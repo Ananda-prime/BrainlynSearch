@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1660" width="1320" height="1660" font-family="Segoe UI, Consolas, Inter, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="1660" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <rect x="30" y="20" width="1260" height="74" rx="12" fill="url(#hdr)" stroke="#334155" stroke-width="1.2" filter="url(#sh)"/>
+  <text x="660" y="52" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="700">Technical Boil-Down Logic — Identifying the Exact Person's Court Records</text>
+  <text x="660" y="76" text-anchor="middle" fill="#94a3b8" font-size="12.5">Exact Decision Gates, SQL Filtering, Multi-Signal Scoring Formula &amp; Elimination Paths (main.py + voter_matcher.py)</text>
+
+  <!-- ==================== START / INPUT ==================== -->
+  <g filter="url(#sh)">
+    <rect x="190" y="114" width="620" height="72" rx="36" fill="#1e293b" stroke="#6366f1" stroke-width="1.8"/>
+    <text x="500" y="140" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">POST /search  (or /upload-screener row)</text>
+    <text x="500" y="160" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-family="Consolas, monospace">name, state, district, father_name?, age?, location_hint?, threshold</text>
+    <text x="500" y="177" text-anchor="middle" fill="#94a3b8" font-size="11">Normalize: _norm_text() [strip . - _ / &amp; collapse spaces] + _compact_text() [alphanumeric only]</text>
+  </g>
+
+  <line x1="500" y1="186" x2="500" y2="216" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ==================== DECISION 1: IDENTITY CLUES ==================== -->
+  <g filter="url(#sh)">
+    <polygon points="500,220 690,268 500,316 310,268" fill="#172033" stroke="#8b5cf6" stroke-width="1.8"/>
+    <text x="500" y="262" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">User gave clues?</text>
+    <text x="500" y="280" text-anchor="middle" fill="#c4b5fd" font-size="11">(father_name / age / pin / PS)</text>
+  </g>
+
+  <!-- YES Branch -> Right Box: Silent Voter DB Pre-Resolution -->
+  <line x1="690" y1="268" x2="774" y2="268" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="730" y="258" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">YES</text>
+
+  <g filter="url(#sh)">
+    <rect x="780" y="210" width="505" height="156" rx="12" fill="#172033" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="798" y="232" fill="#c4b5fd" font-size="12.5" font-weight="700">search_voter_profiles()  [SERVER-SIDE SILENT]</text>
+    <text x="798" y="253" fill="#e2e8f0" font-size="11" font-family="Consolas, monospace">SELECT ... FROM voter_records.&lt;state&gt;</text>
+    <text x="798" y="270" fill="#93c5fd" font-size="11" font-family="Consolas, monospace">WHERE name IN (UPPER, Title)</text>
+    <text x="798" y="287" fill="#93c5fd" font-size="11" font-family="Consolas, monospace">  AND fathers_name LIKE '%FATHER%'</text>
+    <text x="798" y="304" fill="#93c5fd" font-size="11" font-family="Consolas, monospace">  AND age BETWEEN (a-3) AND (a+3)</text>
+    <text x="798" y="321" fill="#93c5fd" font-size="11" font-family="Consolas, monospace">  AND (pin_code / police_station / area LIKE ...)</text>
+    <text x="798" y="341" fill="#6ee7b7" font-size="11">→ Resolves in-memory profile: {district, birth_yr, father, ps, pin}</text>
+    <text x="798" y="357" fill="#94a3b8" font-size="10.5">  (If state table missing → build_synthetic_voter_profile() from clues)</text>
+  </g>
+
+  <!-- Arrow from Right Box back into Court Fetch (Inject resolved_district) -->
+  <path d="M 1032 366 L 1032 422 L 728 422" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrB)"/>
+  <text x="895" y="413" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Inject pre-resolved District (avoids LIMIT 60 blind spot)</text>
+
+  <!-- NO Branch -> Down to Court Fetch -->
+  <line x1="500" y1="316" x2="500" y2="372" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="480" y="346" text-anchor="end" fill="#94a3b8" font-size="11.5" font-weight="700">NO (Broad)</text>
+
+  <!-- ==================== COURT + LIVE ECOURTS FETCH ==================== -->
+  <g filter="url(#sh)">
+    <rect x="130" y="376" width="592" height="106" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.6"/>
+    <text x="150" y="399" fill="#60a5fa" font-size="13" font-weight="700">PARALLEL COURT RECORD FETCH &amp; MERGE</text>
+    <text x="150" y="420" fill="#e2e8f0" font-size="11.5">1. Historical DB: Local ES → VM Proxy → Direct Neon PG GIN (search_vector @@ plainto_tsquery)</text>
+    <text x="150" y="439" fill="#e2e8f0" font-size="11.5">2. Live eCourts: sync_fetch_ecourts() → normalize_ecourts_item() [39 fields + raw_payload]</text>
+    <text x="150" y="458" fill="#cbd5e1" font-size="11.5">3. Deduplicate by CNR • Confidence: exact=95%, side_token_match(middle name)=92% • Filter &gt;= threshold</text>
+    <text x="150" y="474" fill="#94a3b8" font-size="10.5">   Example pool entering boil-down pipeline: N = 34 to 60 candidate court records</text>
+  </g>
+
+  <line x1="426" y1="482" x2="426" y2="516" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ==================== BOIL-DOWN LOOP CONTAINER ==================== -->
+  <rect x="35" y="520" width="1250" height="632" rx="16" fill="#0d1526" stroke="#334155" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="58" y="545" fill="#818cf8" font-size="13.5" font-weight="700">FOR EACH COURT RECORD  →  score_court_record_against_voter(rec, active_profile)</text>
+
+  <!-- ==================== GATE 1: PARTY Vs-SPLIT ==================== -->
+  <g filter="url(#sh)">
+    <polygon points="426,562 630,612 426,662 222,612" fill="#172033" stroke="#6366f1" stroke-width="1.8"/>
+    <text x="426" y="603" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">GATE 1: Party Vs-Split</text>
+    <text x="426" y="621" text-anchor="middle" fill="#a5b4fc" font-size="11" font-family="Consolas, monospace">best_party_sim &lt; 65% ?</text>
+  </g>
+
+  <!-- Gate 1 YES -> ELIMINATE -->
+  <line x1="630" y1="612" x2="808" y2="612" stroke="#f87171" stroke-width="2" marker-end="url(#arrR)"/>
+  <text x="718" y="603" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">YES (Cross-Party)</text>
+  <g filter="url(#sh)">
+    <rect x="814" y="576" width="445" height="72" rx="10" fill="#2c1016" stroke="#ef4444" stroke-width="1.4"/>
+    <text x="832" y="598" fill="#fca5a5" font-size="12" font-weight="700">✕ ELIMINATED (Cross-Party Name Collision)</text>
+    <text x="832" y="617" fill="#fecaca" font-size="11">Example: "AMIT SUNEJA Vs ASHWANI KUMAR SHARMA"</text>
+    <text x="832" y="635" fill="#f87171" font-size="10.5">Words split across Petitioner &amp; Respondent → Dropped immediately</text>
+  </g>
+
+  <!-- Gate 1 NO -> Base Score -->
+  <line x1="426" y1="662" x2="426" y2="692" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="440" y="681" fill="#34d399" font-size="11" font-weight="700">NO → score = (best_party_sim / 100) × 50   [if Corporate entity: -15 pts]</text>
+
+  <!-- ==================== GATE 2: AGE vs CASE YEAR ==================== -->
+  <g filter="url(#sh)">
+    <polygon points="426,698 630,748 426,798 222,748" fill="#172033" stroke="#ec4899" stroke-width="1.8"/>
+    <text x="426" y="739" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">GATE 2: Age vs Case Year</text>
+    <text x="426" y="757" text-anchor="middle" fill="#f9a8d4" font-size="11" font-family="Consolas, monospace">(case_year - birth_yr) &lt; 15 ?</text>
+  </g>
+
+  <!-- Gate 2 YES -> ELIMINATE -->
+  <line x1="630" y1="748" x2="808" y2="748" stroke="#f87171" stroke-width="2" marker-end="url(#arrR)"/>
+  <text x="718" y="739" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">YES (Impossible)</text>
+  <g filter="url(#sh)">
+    <rect x="814" y="712" width="445" height="72" rx="10" fill="#2c1016" stroke="#ef4444" stroke-width="1.4"/>
+    <text x="832" y="734" fill="#fca5a5" font-size="12" font-weight="700">✕ ELIMINATED (Timeline / Minor Mismatch)</text>
+    <text x="832" y="753" fill="#fecaca" font-size="11">Example: 2011 Civil Suit for 28-yr-old (born ~1998 → age 13)</text>
+    <text x="832" y="771" fill="#f87171" font-size="10.5">Extracts year from year / reg_date / filing_date / CNR[-4:] → Dropped</text>
+  </g>
+
+  <!-- Gate 2 NO -> Gate 3 -->
+  <line x1="426" y1="798" x2="426" y2="830" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="440" y="818" fill="#34d399" font-size="11" font-weight="700">NO (Age plausible)</text>
+
+  <!-- ==================== GATE 3: STRICT DISTRICT MATCH ==================== -->
+  <g filter="url(#sh)">
+    <polygon points="426,834 630,884 426,934 222,884" fill="#172033" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="426" y="875" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">GATE 3: Strict District</text>
+    <text x="426" y="893" text-anchor="middle" fill="#fde68a" font-size="11" font-family="Consolas, monospace">_districts_match(voter, court) ?</text>
+  </g>
+
+  <!-- Gate 3 YES -> Right info note -->
+  <line x1="630" y1="884" x2="808" y2="884" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="718" y="875" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">YES (+25 pts)</text>
+  <g filter="url(#sh)">
+    <rect x="814" y="848" width="445" height="72" rx="10" fill="#0d261f" stroke="#10b981" stroke-width="1.4"/>
+    <text x="832" y="870" fill="#6ee7b7" font-size="12" font-weight="700">✓ district_matched = True  →  score += 25</text>
+    <text x="832" y="889" fill="#d1fae5" font-size="11">Strict normalized compare when court.district_name is present</text>
+    <text x="832" y="907" fill="#34d399" font-size="10.5">(Prevents West vs Central THC collision &amp; North vs North West)</text>
+  </g>
+
+  <!-- Gate 3 NO -> Gate 4 -->
+  <line x1="426" y1="934" x2="426" y2="966" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="440" y="954" fill="#94a3b8" font-size="11">NO (+0 pts)  •  Both paths continue to Gate 4</text>
+  <path d="M 1036 920 L 1036 998 L 728 998" fill="none" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrG)"/>
+
+  <!-- ==================== GATE 4: SECONDARY CLUES + TIER ==================== -->
+  <g filter="url(#sh)">
+    <rect x="130" y="970" width="592" height="162" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+    <text x="150" y="993" fill="#34d399" font-size="12.5" font-weight="700">GATE 4: Secondary Clues Scan + Tier Assignment</text>
+    <text x="150" y="1014" fill="#e2e8f0" font-size="11.5">Corpus = _norm_text(party_name + petitioner + respondent + court_name + eCourts raw_payload)</text>
+    <text x="150" y="1034" fill="#cbd5e1" font-size="11.5">• If fathers_name in corpus (or compact match)   →  <tspan fill="#34d399" font-weight="700">score += 15</tspan>  (father_matched = True)</text>
+    <text x="150" y="1053" fill="#cbd5e1" font-size="11.5">• If clean_police_station OR 6-digit pin in corpus →  <tspan fill="#34d399" font-weight="700">score += 10</tspan>  (ps_matched = True)</text>
+    <line x1="150" y1="1066" x2="702" y2="1066" stroke="#334155" stroke-width="1"/>
+    <text x="150" y="1085" fill="#6ee7b7" font-size="11.5" font-weight="700">• score &gt;= 85  OR  (district_matched AND (father OR ps))  →  tier = "verified" ("High Confidence Match")</text>
+    <text x="150" y="1104" fill="#fbbf24" font-size="11.5" font-weight="700">• district_matched AND score &gt;= 65                         →  tier = "likely"   ("Likely Match")</text>
+    <text x="150" y="1122" fill="#94a3b8" font-size="11.5">• Otherwise                                                →  tier = "low"      (Different District)</text>
+  </g>
+
+  <line x1="426" y1="1132" x2="426" y2="1174" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ==================== GATE 5: STRICT BOIL-DOWN ==================== -->
+  <g filter="url(#sh)">
+    <polygon points="426,1178 656,1232 426,1286 196,1232" fill="#172033" stroke="#34d399" stroke-width="1.8"/>
+    <text x="426" y="1222" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">GATE 5: Strict Boil-Down</text>
+    <text x="426" y="1240" text-anchor="middle" fill="#6ee7b7" font-size="11" font-family="Consolas, monospace">strict_narrow &amp;&amp; resolved_district ?</text>
+  </g>
+
+  <!-- Gate 5 YES -> Drop Low District Noise -->
+  <line x1="656" y1="1232" x2="808" y2="1232" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+  <text x="730" y="1222" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">YES (Boil Down)</text>
+  <g filter="url(#sh)">
+    <rect x="814" y="1190" width="445" height="84" rx="10" fill="#0d261f" stroke="#10b981" stroke-width="1.5"/>
+    <text x="832" y="1212" fill="#6ee7b7" font-size="12" font-weight="700">KEEP ONLY: tier IN ("verified", "likely")</text>
+    <text x="832" y="1232" fill="#93c5fd" font-size="11.5" font-weight="700">   + ALWAYS KEEP: High Court &amp; Supreme Court</text>
+    <text x="832" y="1252" fill="#fca5a5" font-size="11">✕ DROP all tier == "low" (other districts: South, West, North West)</text>
+    <text x="832" y="1267" fill="#94a3b8" font-size="10.5">   Result: Cuts 85–95% of unrelated namesake cases</text>
+  </g>
+
+  <!-- Gate 5 NO -> Keep Broad -->
+  <line x1="426" y1="1286" x2="426" y2="1330" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="440" y="1312" fill="#94a3b8" font-size="11">NO → Keep all non-eliminated records (Broad Search)</text>
+  <path d="M 1036 1274 L 1036 1384 L 780 1384" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <!-- ==================== STEP 6: FINAL RANK, RISK & ZERO-LEAK ==================== -->
+  <g filter="url(#sh)">
+    <rect x="130" y="1334" width="646" height="114" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="150" y="1358" fill="#fbbf24" font-size="13" font-weight="700">FINAL RANKING, RISK TUNING &amp; ZERO-LEAK PRIVACY GATE</text>
+    <text x="150" y="1379" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">SORT BY: (tier_priority DESC, identity_score DESC, is_live DESC, confidence DESC)</text>
+    <text x="150" y="1399" fill="#cbd5e1" font-size="11.5">• _is_criminal_record_py(): Exempt NI Act 138, MACT, Traffic, Consumer, NCLT, Arbitration</text>
+    <text x="150" y="1418" fill="#6ee7b7" font-size="11.5" font-weight="600">• Discard active_profile from RAM • Never return voter_match / EPIC / PII to browser</text>
+    <text x="150" y="1436" fill="#94a3b8" font-size="10.5">• Log anonymized audit trail to users.db (query_logs)</text>
+  </g>
+
+  <line x1="453" y1="1448" x2="453" y2="1482" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <!-- ==================== END: CLEAN COURT OUTPUT ==================== -->
+  <g filter="url(#sh)">
+    <rect x="130" y="1486" width="1130" height="96" rx="16" fill="#064e3b" fill-opacity="0.45" stroke="#10b981" stroke-width="1.8"/>
+    <text x="158" y="1514" fill="#6ee7b7" font-size="14.5" font-weight="700">OUTPUT TO USER: Clean, Boiled-Down Court Case Cards Only</text>
+    <text x="158" y="1537" fill="#f8fafc" font-size="12">• Ranked court records with CNR, Party Name, District, CRIMINAL/CIVIL badge, PENDING/DISPOSED, Live Verified &amp; Likely/High Confidence pill</text>
+    <text x="158" y="1558" fill="#a7f3d0" font-size="12">• Final 100% Confirmation (when multiple same-district namesakes remain): User clicks "Get Report" → live eCourts docket (FIR PS / Address / Father)</text>
+    <text x="158" y="1574" fill="#94a3b8" font-size="10.5">• Zero voter data, zero EPIC, zero background source metadata exposed in UI or Network JSON</text>
+  </g>
+
+  <!-- Footer Legend -->
+  <rect x="30" y="1604" width="1260" height="38" rx="8" fill="#111827" stroke="#1e293b"/>
+  <polygon points="60,1615 74,1623 60,1631 46,1623" fill="#172033" stroke="#8b5cf6" stroke-width="1.4"/>
+  <text x="84" y="1627" fill="#cbd5e1" font-size="11.5">Decision Gate</text>
+  <rect x="200" y="1615" width="16" height="16" rx="3" fill="#2c1016" stroke="#ef4444" stroke-width="1.4"/>
+  <text x="224" y="1627" fill="#fca5a5" font-size="11.5">Eliminated / Dropped Noise</text>
+  <rect x="415" y="1615" width="16" height="16" rx="3" fill="#0d261f" stroke="#10b981" stroke-width="1.4"/>
+  <text x="439" y="1627" fill="#6ee7b7" font-size="11.5">Verified / Kept Match</text>
+  <rect x="605" y="1615" width="16" height="16" rx="3" fill="#1e293b" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="629" y="1627" fill="#93c5fd" font-size="11.5">Process / SQL / Scoring Stage</text>
+  <text x="1270" y="1627" text-anchor="end" fill="#64748b" font-size="11">Brainlynsearch AI • Technical Reference</text>
+</svg>
+

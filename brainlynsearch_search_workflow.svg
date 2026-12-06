@@ -1,0 +1,270 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1370" width="1200" height="1370" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="step1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="outputGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.65"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="1370" fill="url(#bgGrad)"/>
+
+  <!-- Header Banner -->
+  <rect x="40" y="24" width="1120" height="78" rx="14" fill="url(#headerGrad)" stroke="#334155" stroke-width="1.2" filter="url(#shadow)"/>
+  <text x="600" y="57" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700" letter-spacing="0.4">Brainlynsearch AI — Search &amp; Silent Identity Resolution Workflow</text>
+  <text x="600" y="83" text-anchor="middle" fill="#94a3b8" font-size="13">End-to-End Architecture: User Query → Parallel Court, eCourts &amp; Silent Background Matching → Clean Court Results</text>
+
+  <!-- ==================== STEP 1: USER INPUT ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="100" y="128" width="1000" height="104" rx="14" fill="url(#step1Grad)" stroke="#6366f1" stroke-width="1.5"/>
+    <rect x="122" y="142" width="76" height="22" rx="11" fill="#6366f1"/>
+    <text x="160" y="157" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">STEP 1</text>
+    <text x="212" y="158" fill="#f8fafc" font-size="16" font-weight="700">User Enters Search Query (Interactive Search or Batch Excel/CSV Screener)</text>
+
+    <!-- Essential Pills -->
+    <text x="124" y="186" fill="#a5b4fc" font-size="11.5" font-weight="700">ESSENTIAL:</text>
+    <rect x="206" y="171" width="110" height="22" rx="6" fill="#0f172a" stroke="#4f46e5" stroke-width="1"/>
+    <text x="261" y="186" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Name *</text>
+    <rect x="326" y="171" width="195" height="22" rx="6" fill="#0f172a" stroke="#4f46e5" stroke-width="1"/>
+    <text x="423" y="186" text-anchor="middle" fill="#e2e8f0" font-size="11.5">State (36 States Dropdown)</text>
+    <rect x="531" y="171" width="225" height="22" rx="6" fill="#0f172a" stroke="#4f46e5" stroke-width="1"/>
+    <text x="643" y="186" text-anchor="middle" fill="#e2e8f0" font-size="11.5">District (775 Cached &lt;1ms)</text>
+    <rect x="766" y="171" width="170" height="22" rx="6" fill="#0f172a" stroke="#4f46e5" stroke-width="1"/>
+    <text x="851" y="186" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Court Type / CNR</text>
+
+    <!-- Optional Clues Pills -->
+    <text x="124" y="216" fill="#34d399" font-size="11.5" font-weight="700">OPTIONAL:</text>
+    <rect x="206" y="201" width="210" height="22" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+    <text x="311" y="216" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Father's / Husband's Name</text>
+    <rect x="426" y="201" width="115" height="22" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+    <text x="483" y="216" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Age (e.g. 28)</text>
+    <rect x="551" y="201" width="185" height="22" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+    <text x="643" y="216" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Pin Code / Locality</text>
+    <rect x="746" y="201" width="190" height="22" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+    <text x="841" y="216" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Reg. Year &amp; Threshold %</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="600" y1="232" x2="600" y2="262" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+
+  <!-- ==================== STEP 2: NORMALIZATION & CACHE ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="170" y="266" width="860" height="70" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.3"/>
+    <rect x="192" y="280" width="76" height="22" rx="11" fill="#3b82f6"/>
+    <text x="230" y="295" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">STEP 2</text>
+    <text x="282" y="296" fill="#f8fafc" font-size="15" font-weight="700">Input Normalization &amp; Fast Cache Lookup</text>
+    <text x="282" y="320" fill="#94a3b8" font-size="12">Trim &amp; collapse spaces • Case / dot / hyphen normalization • Canonical State map • Redis / In-Memory cache check</text>
+  </g>
+
+  <!-- Fan-out Arrows 2 -> 3A, 3B, 3C -->
+  <path d="M 600 336 L 600 358 L 220 358 L 220 384" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <line x1="600" y1="336" x2="600" y2="384" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <path d="M 600 358 L 980 358 L 980 384" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <!-- ==================== STEP 3: PARALLEL EXECUTION (3 LANES) ==================== -->
+  <!-- Lane 3A: Silent Background Identity Engine -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="388" width="340" height="206" rx="14" fill="#172033" stroke="#8b5cf6" stroke-width="1.5"/>
+    <rect x="68" y="404" width="74" height="21" rx="10" fill="#7c3aed"/>
+    <text x="105" y="418" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">STEP 3A</text>
+    <text x="152" y="419" fill="#f8fafc" font-size="14" font-weight="700">Silent Identity Engine</text>
+    <rect x="68" y="432" width="218" height="20" rx="5" fill="#4c1d95" fill-opacity="0.55"/>
+    <text x="177" y="446" text-anchor="middle" fill="#ddd6fe" font-size="10.5" font-weight="600">SERVER-SIDE ONLY • ZERO UI EXPOSURE</text>
+    <text x="68" y="472" fill="#cbd5e1" font-size="12">• Queries voter_records.&lt;state&gt; (B-Tree)</text>
+    <text x="68" y="494" fill="#cbd5e1" font-size="12">• SQL WHERE: father, age ±3, pin/PS</text>
+    <text x="68" y="516" fill="#cbd5e1" font-size="12">• Resolves in-memory profile:</text>
+    <text x="80" y="536" fill="#a5b4fc" font-size="11.5">District • Est. Birth Year • Father • PS</text>
+    <text x="68" y="560" fill="#94a3b8" font-size="11.5">• Fallback: Synthetic profile from manual</text>
+    <text x="80" y="577" fill="#94a3b8" font-size="11.5">clues for not-yet-loaded states</text>
+  </g>
+
+  <!-- Dashed arrow from 3A to 3B (Pre-resolved District injection) -->
+  <line x1="390" y1="490" x2="426" y2="490" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowIndigo)"/>
+  <text x="408" y="479" text-anchor="middle" fill="#c4b5fd" font-size="9.5" font-weight="700">District</text>
+
+  <!-- Lane 3B: Historical Court Records Search -->
+  <g filter="url(#shadow)">
+    <rect x="430" y="388" width="340" height="206" rx="14" fill="#172033" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect x="448" y="404" width="74" height="21" rx="10" fill="#2563eb"/>
+    <text x="485" y="418" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">STEP 3B</text>
+    <text x="532" y="419" fill="#f8fafc" font-size="14" font-weight="700">Court Records Search</text>
+    <rect x="448" y="432" width="232" height="20" rx="5" fill="#1e3a8a" fill-opacity="0.6"/>
+    <text x="564" y="446" text-anchor="middle" fill="#bfdbfe" font-size="10.5" font-weight="600">MULTI-TIER RESILIENT FETCH</text>
+    <text x="448" y="472" fill="#cbd5e1" font-size="12">1. Local Elasticsearch (ES Index)</text>
+    <text x="448" y="494" fill="#cbd5e1" font-size="12">2. Live VM Proxy Fallback (brainlyn.com)</text>
+    <text x="448" y="516" fill="#cbd5e1" font-size="12">3. Direct Neon PostgreSQL GIN Fallback</text>
+    <text x="460" y="536" fill="#93c5fd" font-size="11.5">(Uses pre-resolved District directly!)</text>
+    <text x="448" y="560" fill="#94a3b8" font-size="11.5">• Token-subset scoring ensures middle</text>
+    <text x="460" y="577" fill="#94a3b8" font-size="11.5">names &amp; double spaces pass 90% slider</text>
+  </g>
+
+  <!-- Lane 3C: Live eCourts Real-Time Sync -->
+  <g filter="url(#shadow)">
+    <rect x="810" y="388" width="340" height="206" rx="14" fill="#172033" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="828" y="404" width="74" height="21" rx="10" fill="#059669"/>
+    <text x="865" y="418" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">STEP 3C</text>
+    <text x="912" y="419" fill="#f8fafc" font-size="14" font-weight="700">Live eCourts Sync</text>
+    <rect x="828" y="432" width="225" height="20" rx="5" fill="#064e3b" fill-opacity="0.7"/>
+    <text x="940" y="446" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="600">PARALLEL REAL-TIME ENRICHMENT</text>
+    <text x="828" y="472" fill="#cbd5e1" font-size="12">• Queries webapi.ecourtsindia.com</text>
+    <text x="828" y="494" fill="#cbd5e1" font-size="12">• Normalizes 39 fields + raw_payload</text>
+    <text x="828" y="516" fill="#cbd5e1" font-size="12">• Deduplicates by unique CNR</text>
+    <text x="828" y="538" fill="#6ee7b7" font-size="11.5">• Upgrades matches to Live Verified</text>
+    <text x="828" y="560" fill="#94a3b8" font-size="11.5">• Async background persistence to</text>
+    <text x="840" y="577" fill="#94a3b8" font-size="11.5">lexisearch.ecourts_live_records</text>
+  </g>
+
+  <!-- Converge Arrows 3A, 3B, 3C -> Step 4 -->
+  <path d="M 220 594 L 220 620 L 600 620 L 600 644" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <line x1="600" y1="594" x2="600" y2="644" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <path d="M 980 594 L 980 620 L 600 620" fill="none" stroke="#34d399" stroke-width="2"/>
+
+  <!-- ==================== STEP 4: 4-STAGE BOIL-DOWN & SCORING ENGINE ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="648" width="1100" height="252" rx="16" fill="#131c2e" stroke="#6366f1" stroke-width="1.6"/>
+    <rect x="72" y="666" width="76" height="22" rx="11" fill="#6366f1"/>
+    <text x="110" y="681" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">STEP 4</text>
+    <text x="162" y="682" fill="#f8fafc" font-size="16" font-weight="700">4-Stage Silent Scoring &amp; Boil-Down Engine (Applies to DB + Live eCourts Records)</text>
+
+    <!-- Filter Card 1 -->
+    <rect x="72" y="704" width="248" height="128" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="86" y="726" fill="#818cf8" font-size="12" font-weight="700">FILTER 1 • PARTY Vs-SPLIT</text>
+    <text x="86" y="747" fill="#e2e8f0" font-size="11.5">Splits Petitioner vs Respondent</text>
+    <text x="86" y="766" fill="#94a3b8" font-size="11">• Kills cross-party collisions</text>
+    <text x="86" y="784" fill="#94a3b8" font-size="11">• Compact space/dot matching</text>
+    <text x="86" y="802" fill="#94a3b8" font-size="11">• Corporate penalty (-15 pts)</text>
+    <text x="86" y="822" fill="#34d399" font-size="11.5" font-weight="700">Score: up to +50 pts</text>
+
+    <!-- Filter Card 2 -->
+    <rect x="338" y="704" width="248" height="128" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="352" y="726" fill="#f472b6" font-size="12" font-weight="700">FILTER 2 • AGE vs CASE YEAR</text>
+    <text x="352" y="747" fill="#e2e8f0" font-size="11.5">Timeline Sanity Check</text>
+    <text x="352" y="766" fill="#94a3b8" font-size="11">• age_at_case = year - birth_yr</text>
+    <text x="352" y="784" fill="#94a3b8" font-size="11">• If age_at_case &lt; 15 yrs:</text>
+    <text x="352" y="802" fill="#f87171" font-size="11" font-weight="600">  → Immediately ELIMINATED</text>
+    <text x="352" y="822" fill="#cbd5e1" font-size="11.5" font-weight="600">Removes impossible timelines</text>
+
+    <!-- Filter Card 3 -->
+    <rect x="604" y="704" width="248" height="128" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="618" y="726" fill="#fbbf24" font-size="12" font-weight="700">FILTER 3 • STRICT DISTRICT</text>
+    <text x="618" y="747" fill="#e2e8f0" font-size="11.5">Jurisdiction Alignment</text>
+    <text x="618" y="766" fill="#94a3b8" font-size="11">• Exact district match (no West/</text>
+    <text x="618" y="782" fill="#94a3b8" font-size="11">  Central THC overlap)</text>
+    <text x="618" y="802" fill="#94a3b8" font-size="11">• Preserves High &amp; Supreme Ct</text>
+    <text x="618" y="822" fill="#34d399" font-size="11.5" font-weight="700">Score: +25 pts</text>
+
+    <!-- Filter Card 4 -->
+    <rect x="870" y="704" width="258" height="128" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="884" y="726" fill="#34d399" font-size="12" font-weight="700">FILTER 4 • SECONDARY CLUES</text>
+    <text x="884" y="747" fill="#e2e8f0" font-size="11.5">Deep Text &amp; Payload Scan</text>
+    <text x="884" y="766" fill="#94a3b8" font-size="11">• Scans party_name, court_name</text>
+    <text x="884" y="782" fill="#94a3b8" font-size="11">  &amp; live eCourts raw_payload</text>
+    <text x="884" y="802" fill="#94a3b8" font-size="11">• Father (+15) • PS / Pin (+10)</text>
+    <text x="884" y="822" fill="#34d399" font-size="11.5" font-weight="700">Score: up to +25 pts</text>
+
+    <!-- Formula & Strict Narrow Strip -->
+    <rect x="72" y="848" width="1056" height="36" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="600" y="871" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">
+      Total Score = Name (50) + District (25) + Father (15) + PS/Pin (10)   |   When clues are entered: Strict Boil-Down drops unrelated districts
+    </text>
+  </g>
+
+  <!-- Split Arrows 4 -> 5A & 5B -->
+  <path d="M 600 900 L 600 924 L 315 924 L 315 948" fill="none" stroke="#818cf8" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <path d="M 600 924 L 885 924 L 885 948" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <!-- ==================== STEP 5: RISK TUNING & PRIVACY GATE ==================== -->
+  <!-- 5A: Risk Classification -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="952" width="530" height="114" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="1.4"/>
+    <rect x="70" y="968" width="76" height="21" rx="10" fill="#d97706"/>
+    <text x="108" y="982" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">STEP 5A</text>
+    <text x="158" y="983" fill="#f8fafc" font-size="14.5" font-weight="700">Tuned Criminal vs. Civil Risk Classification</text>
+    <text x="70" y="1008" fill="#cbd5e1" font-size="12">• Exempts NI Act Sec 138 (Cheque Bounce), MACT, Traffic, Consumer</text>
+    <text x="78" y="1026" fill="#cbd5e1" font-size="12">(NCDRC/SCDRC), NCLT, Arbitration &amp; Family from false Criminal flags</text>
+    <text x="70" y="1048" fill="#fca5a5" font-size="11.5" font-weight="600">• Flags High Risk ONLY for genuine IPC / BNS / Sessions / Criminal cases</text>
+  </g>
+
+  <!-- 5B: Zero-Leak Privacy Gate -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="952" width="530" height="114" rx="14" fill="#1e293b" stroke="#10b981" stroke-width="1.4"/>
+    <rect x="640" y="968" width="76" height="21" rx="10" fill="#059669"/>
+    <text x="678" y="982" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">STEP 5B</text>
+    <text x="728" y="983" fill="#f8fafc" font-size="14.5" font-weight="700">Zero-Leak Privacy &amp; Response Gate</text>
+    <text x="640" y="1008" fill="#cbd5e1" font-size="12">• Discards temporary in-memory identity profile immediately</text>
+    <text x="640" y="1028" fill="#cbd5e1" font-size="12">• Strips all EPIC IDs, addresses, and internal source metadata</text>
+    <text x="640" y="1048" fill="#6ee7b7" font-size="11.5" font-weight="600">• Browser UI &amp; Network tab receive ONLY clean court case records</text>
+  </g>
+
+  <!-- Converge Arrows 5A & 5B -> Step 6 -->
+  <path d="M 315 1066 L 315 1090 L 600 1090 L 600 1114" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <path d="M 885 1066 L 885 1090 L 600 1090" fill="none" stroke="#34d399" stroke-width="2"/>
+
+  <!-- ==================== STEP 6: FINAL OUTPUT ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="100" y="1118" width="1000" height="154" rx="16" fill="url(#outputGrad)" stroke="#10b981" stroke-width="1.8"/>
+    <rect x="124" y="1136" width="76" height="22" rx="11" fill="#10b981"/>
+    <text x="162" y="1151" text-anchor="middle" fill="#052e16" font-size="11" font-weight="800">STEP 6</text>
+    <text x="214" y="1152" fill="#f8fafc" font-size="16" font-weight="700">Clean, Ranked Court Case Cards Rendered to User</text>
+
+    <!-- Mock Result Card Preview inside Step 6 -->
+    <rect x="124" y="1170" width="952" height="84" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="144" y="1194" fill="#f8fafc" font-size="14" font-weight="700">AMIT SHARMA  Vs  MCD</text>
+    <rect x="905" y="1178" width="152" height="22" rx="11" fill="#1e293b" stroke="#475569"/>
+    <text x="981" y="1193" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">DLCT050000952019</text>
+
+    <!-- Badges row -->
+    <text x="144" y="1219" fill="#94a3b8" font-size="11.5">Search Confidence: <tspan fill="#4ade80" font-weight="700">95%</tspan></text>
+    <rect x="296" y="1206" width="90" height="19" rx="4" fill="#064e3b"/>
+    <text x="341" y="1219" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">District Court</text>
+    <rect x="396" y="1206" width="84" height="19" rx="4" fill="#78350f"/>
+    <text x="438" y="1219" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="700">Likely Match</text>
+    <rect x="490" y="1206" width="52" height="19" rx="4" fill="#1e3a8a"/>
+    <text x="516" y="1219" text-anchor="middle" fill="#60a5fa" font-size="10.5" font-weight="700">CIVIL</text>
+    <rect x="552" y="1206" width="68" height="19" rx="4" fill="#713f12"/>
+    <text x="586" y="1219" text-anchor="middle" fill="#facc15" font-size="10.5" font-weight="700">PENDING</text>
+
+    <rect x="932" y="1210" width="125" height="28" rx="6" fill="#4f46e5"/>
+    <text x="994" y="1228" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Get Report ↗</text>
+
+    <text x="144" y="1242" fill="#94a3b8" font-size="11">State: Delhi  •  District: Central  •  Case No: Misc. Civil Appeal/320/2019  •  Click "Get Report" for full live eCourts docket</text>
+  </g>
+
+  <!-- Footer Legend -->
+  <rect x="40" y="1298" width="1120" height="46" rx="10" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="80" cy="1321" r="6" fill="#7c3aed"/>
+  <text x="94" y="1325" fill="#cbd5e1" font-size="11.5">Silent Server-Side Only</text>
+  <circle cx="265" cy="1321" r="6" fill="#2563eb"/>
+  <text x="279" y="1325" fill="#cbd5e1" font-size="11.5">Court Records Engine</text>
+  <circle cx="445" cy="1321" r="6" fill="#059669"/>
+  <text x="459" y="1325" fill="#cbd5e1" font-size="11.5">Live eCourts &amp; Privacy Gate</text>
+  <circle cx="655" cy="1321" r="6" fill="#d97706"/>
+  <text x="669" y="1325" fill="#cbd5e1" font-size="11.5">Risk Classification</text>
+  <text x="1135" y="1325" text-anchor="end" fill="#64748b" font-size="11.5">Applies to /search &amp; /upload-screener</text>
+</svg>
+

@@ -126,7 +126,7 @@ def cmd_info(email: str):
 
 
 def cmd_import_db(src_path: str):
-    """Import and merge users from another users.db SQLite file."""
+    """Import and merge users from another users.db SQLite file, preserving roles and metadata."""
     if not os.path.exists(src_path):
         print(f"[ERROR] Source database file not found at: {src_path}")
         sys.exit(1)
@@ -135,17 +135,16 @@ def cmd_import_db(src_path: str):
     src_conn = sqlite3.connect(src_path)
     src_conn.row_factory = sqlite3.Row
     try:
-        src_users = src_conn.execute(
-            "SELECT email, password_hash, full_name, is_approved, created_at FROM users"
-        ).fetchall()
+        src_cols = [c[1] for c in src_conn.execute("PRAGMA table_info(users)").fetchall()]
+        src_users = src_conn.execute("SELECT * FROM users").fetchall()
     except Exception as e:
         print(f"[ERROR] Failed to read from source users table: {e}")
         src_conn.close()
         sys.exit(1)
-    src_conn.close()
 
     if not src_users:
         print("[INFO] No users found in the source database.")
+        src_conn.close()
         return
 
     dest_conn = get_conn()
@@ -159,10 +158,18 @@ def cmd_import_db(src_path: str):
             name = u["full_name"]
             approved = u["is_approved"]
             created = u["created_at"]
+            role = u["role"] if ("role" in src_cols and u["role"]) else "individual"
+            tenant_id = u["tenant_id"] if "tenant_id" in src_cols else None
+            org_name = u["organization_name"] if "organization_name" in src_cols else None
+            org_domain = u["organization_domain"] if "organization_domain" in src_cols else None
+            
+            sub_status = u["subscription_status"] if ("subscription_status" in src_cols and u["subscription_status"]) else (
+                "purchased" if role in ("super_admin", "org_admin", "org_user") else "unpurchased"
+            )
 
             # Check if user already exists
             existing = dest_conn.execute(
-                "SELECT id FROM users WHERE email = ?", (email,)
+                "SELECT id, role, tenant_id FROM users WHERE email = ?", (email,)
             ).fetchone()
 
             if existing:
@@ -178,19 +185,24 @@ def cmd_import_db(src_path: str):
             else:
                 dest_conn.execute(
                     """
-                    INSERT INTO users (email, password_hash, full_name, is_approved, created_at, role, tenant_id, organization_name, organization_domain)
-                    VALUES (?, ?, ?, ?, ?, 'individual', NULL, NULL, NULL)
+                    INSERT INTO users (
+                        email, password_hash, full_name, is_approved, created_at,
+                        role, tenant_id, organization_name, organization_domain, subscription_status
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (email, pwd_hash, name, approved, created)
+                    (email, pwd_hash, name, approved, created, role, tenant_id, org_name, org_domain, sub_status)
                 )
                 inserted_count += 1
         dest_conn.commit()
     except Exception as e:
         dest_conn.rollback()
         print(f"[ERROR] Failed to merge databases: {e}")
+        src_conn.close()
         dest_conn.close()
         sys.exit(1)
 
+    src_conn.close()
     dest_conn.close()
     print(f"\n[SUCCESS] Import complete:")
     print(f"  - Users imported/inserted: {inserted_count}")
@@ -200,7 +212,7 @@ def cmd_import_db(src_path: str):
 
 def cmd_set_role(email: str, role: str):
     """Set role for a specific user (super_admin, org_admin, org_user, individual)."""
-    valid_roles = ["super_admin", "org_admin", "org_user", "individual"]
+    valid_roles = ["super_admin", "org_admin", "org_user", "individual", "user"]
     role = role.lower().strip()
     if role not in valid_roles:
         print(f"[ERROR] Invalid role '{role}'. Valid options are: {', '.join(valid_roles)}")
@@ -238,7 +250,7 @@ def cmd_add_user(email: str, password: str, name: str = "Test User", role: str =
     """Add a new user directly into the database without OTP verification."""
     email = email.lower().strip()
     role = role.lower().strip()
-    valid_roles = ["super_admin", "org_admin", "org_user", "individual"]
+    valid_roles = ["super_admin", "org_admin", "org_user", "individual", "user"]
     if role not in valid_roles:
         print(f"[ERROR] Invalid role '{role}'. Valid options are: {', '.join(valid_roles)}")
         return

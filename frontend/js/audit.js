@@ -13,7 +13,7 @@ let allMonthsCollapsedState = false;
 async function openAuditLogModal(metricType = 'searches', preserveSearch = false, targetUser = '') {
     activeAuditMetric = metricType;
     activeAuditTargetUser = targetUser || '';
-    
+
     const searchInput = document.getElementById('audit-search-input');
     if (searchInput) {
         if (targetUser) {
@@ -65,7 +65,7 @@ async function openAuditLogModal(metricType = 'searches', preserveSearch = false
 
     const modal = document.getElementById('audit-log-modal');
     if (modal) modal.classList.add('active');
-    
+
     await fetchAuditLogs(targetUser);
 }
 
@@ -141,7 +141,7 @@ function renderAuditLogsTable() {
     const searchInput = document.getElementById('audit-search-input');
     const monthSelect = document.getElementById('audit-month-filter');
     const countEl = document.getElementById('audit-count-badge');
-    
+
     if (!tbody) return;
 
     const searchTerm = (searchInput ? searchInput.value : '').toLowerCase().trim();
@@ -241,38 +241,37 @@ function renderAuditLogsTable() {
 
             // 1. Timestamp
             const dateTd = document.createElement('td');
-            dateTd.style.padding = '12px 14px';
             dateTd.style.color = 'var(--text-sub)';
             dateTd.style.whiteSpace = 'nowrap';
-            dateTd.style.fontSize = '0.82rem';
+            dateTd.style.fontSize = '0.78rem';
             if (log.created_at) {
                 const d = new Date(log.created_at);
-                dateTd.innerText = !isNaN(d.getTime()) 
-                    ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                dateTd.innerText = !isNaN(d.getTime())
+                    ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' })
                     : log.created_at;
+                dateTd.title = !isNaN(d.getTime()) ? d.toLocaleString() : log.created_at;
             } else {
                 dateTd.innerText = 'N/A';
             }
 
             // 2. User / Org
             const userTd = document.createElement('td');
-            userTd.style.padding = '12px 14px';
             const userName = log.full_name || log.user_email || 'Unknown User';
             const userOrg = log.organization_name ? ` (${log.organization_name})` : '';
+            const emailLine = `${log.user_email || 'N/A'}${userOrg}`;
             userTd.innerHTML = `
-                <div style="font-weight: 600; color: var(--text-main); font-size: 0.85rem;">${userName}</div>
-                <div style="font-size: 0.74rem; color: var(--text-muted);">${log.user_email || 'N/A'}${userOrg}</div>
+                <div style="font-weight: 600; color: var(--text-main); font-size: 0.81rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${userName}">${userName}</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${emailLine}">${emailLine}</div>
             `;
 
             // 3. Action Type
             const actionTd = document.createElement('td');
-            actionTd.style.padding = '12px 14px';
             let actionBadgeClass = 'badge individual';
             let actionLabel = log.query_type || 'SEARCH';
             if (actionLabel === 'interactive_search') {
-                actionLabel = 'INTERACTIVE SEARCH';
+                actionLabel = 'INTERACTIVE';
             } else if (actionLabel === 'screener_query') {
-                actionLabel = 'SCREENER LOOKUP';
+                actionLabel = 'SCREENER';
             } else if (actionLabel === 'report_generated') {
                 actionLabel = 'AI REPORT';
                 actionBadgeClass = 'badge super_admin';
@@ -284,37 +283,41 @@ function renderAuditLogsTable() {
 
             // 4. Query Target / Search Term
             const targetTd = document.createElement('td');
-            targetTd.style.padding = '12px 14px';
             targetTd.style.fontWeight = '600';
             targetTd.style.color = '#93c5fd';
-            targetTd.style.fontSize = '0.85rem';
-            targetTd.style.maxWidth = '260px';
-            targetTd.style.wordBreak = 'break-word';
+            targetTd.style.fontSize = '0.81rem';
+            targetTd.style.whiteSpace = 'nowrap';
+            targetTd.style.overflow = 'hidden';
+            targetTd.style.textOverflow = 'ellipsis';
             targetTd.innerText = log.search_query || 'Default Query';
+            targetTd.title = log.search_query || 'Default Query';
 
             // 5. State / Details
             const detailsTd = document.createElement('td');
-            detailsTd.style.padding = '12px 14px';
-            detailsTd.style.fontSize = '0.8rem';
+            detailsTd.style.fontSize = '0.78rem';
             detailsTd.style.color = 'var(--text-sub)';
+            detailsTd.style.whiteSpace = 'nowrap';
+            detailsTd.style.overflow = 'hidden';
+            detailsTd.style.textOverflow = 'ellipsis';
             const stateStr = log.state_name ? `State: ${log.state_name}` : '';
             const detailsStr = log.details || '';
-            detailsTd.innerText = [stateStr, detailsStr].filter(Boolean).join(' | ') || 'Default Params';
+            const detailText = [stateStr, detailsStr].filter(Boolean).join(' | ') || 'Default Params';
+            detailsTd.innerText = detailText;
+            detailsTd.title = detailText;
 
             // 6. Risk Level
             const riskTd = document.createElement('td');
-            riskTd.style.padding = '12px 14px';
             riskTd.style.textAlign = 'center';
             const rLvl = (log.risk_level || 'low').toLowerCase();
             let riskBadgeClass = 'approved';
-            let riskLabel = 'Civil (Low Risk)';
+            let riskLabel = 'Civil';
             if (rLvl === 'high') {
                 riskBadgeClass = 'danger';
                 const statusTag = log.case_status ? ` (${log.case_status.charAt(0).toUpperCase() + log.case_status.slice(1)})` : '';
                 riskLabel = `Criminal${statusTag}`;
             } else if (rLvl === 'medium') {
                 riskBadgeClass = 'pending';
-                riskLabel = 'Review Needed';
+                riskLabel = 'Review';
             }
             riskTd.innerHTML = `<span class="badge ${riskBadgeClass}">${riskLabel}</span>`;
 
@@ -406,7 +409,7 @@ function exportAuditLogsCSV() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Brainlyn_Audit_Trail_${activeAuditMetric}_${new Date().toISOString().slice(0,10)}.csv`);
+    link.setAttribute("download", `Brainlyn_Audit_Trail_${activeAuditMetric}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

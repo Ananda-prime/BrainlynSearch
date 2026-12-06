@@ -1,0 +1,1031 @@
+/* ==========================================================================
+   Brainlynsearch AI — Complete Legal Institutional Dual-Theme System
+   Covers EVERY component across index.html, user_dashboard.html, login.html & dashboard.html
+   Synced with brainlynsearch_theme_colors.json
+   ========================================================================== */
+
+:root {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --bg: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.1);
+}
+
+/* ── LIGHT INSTITUTIONAL LEGAL THEME ── */
+[data-theme="light"] {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --bg: #f4f6fb;
+    --bg-dark: #f4f6fb;
+    --bg-glass: #ffffff;
+    --border-glass: #e2e8f0;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --text: #0f172a;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+}
+
+html[data-theme="light"],
+[data-theme="light"] body {
+    background-color: #f4f6fb !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] body::before {
+    background-image:
+        radial-gradient(ellipse at 50% 25%, rgba(244, 246, 251, 0.94) 0%, rgba(241, 245, 249, 0.96) 60%, rgba(226, 232, 240, 0.94) 100%),
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(124, 58, 237, 0.05) 0px, transparent 50%) !important;
+}
+
+/* ── TOP NAVBAR & BRAND LOGO ── */
+[data-theme="light"] .top-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-theme="light"] .top-nav-brand,
+[data-theme="light"] .brand-title {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .brand-sub {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .courthouse-logo-svg {
+    color: #d97706 !important;
+}
+
+[data-theme="light"] #navPageTitle,
+[data-theme="light"] .top-user-name {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .top-user-role {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .top-navbar button[title="Back to Search"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .top-navbar button[title="Back to Search"]:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+/* ── LEFT SIDEBAR & ACTIVE NAV ITEMS ── */
+[data-theme="light"] .sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .sidebar-toggle-btn {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="light"] .sidebar-menu-item a,
+[data-theme="light"] .nav-item {
+    color: #475569 !important;
+    background: transparent !important;
+}
+
+[data-theme="light"] .sidebar-menu-item a:hover,
+[data-theme="light"] .nav-item:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .sidebar-menu-item.active a,
+[data-theme="light"] .nav-item.active {
+    background: #eef2ff !important;
+    color: #3730a3 !important;
+    border: 1px solid #c7d2fe !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+[data-theme="light"] .sidebar-menu-item.active svg,
+[data-theme="light"] .nav-item.active svg {
+    stroke: #4f46e5 !important;
+}
+
+[data-theme="light"] .btn-logout,
+[data-theme="light"] .logout-btn,
+[data-theme="light"] .sidebar-logout-btn {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    color: #dc2626 !important;
+}
+
+/* ── INTERACTIVE SEARCH PANEL & ALL INPUTS / SELECTS ── */
+[data-theme="light"] .search-container,
+[data-theme="light"] .empty-search-card,
+[data-theme="light"] .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-theme="light"] .section-label {
+    color: #4f46e5 !important;
+}
+
+[data-theme="light"] .section-label.optional {
+    color: #475569 !important;
+}
+
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="number"],
+[data-theme="light"] input[type="email"],
+[data-theme="light"] input[type="password"],
+[data-theme="light"] input[type="search"],
+[data-theme="light"] select,
+[data-theme="light"] textarea,
+[data-theme="light"] .search-container input,
+[data-theme="light"] .search-container select,
+[data-theme="light"] .form-input {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+    color: #64748b !important;
+}
+
+[data-theme="light"] input:focus,
+[data-theme="light"] select:focus {
+    background: #ffffff !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+}
+
+[data-theme="light"] .toggle-container label,
+[data-theme="light"] .search-container label {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .threshold-pill {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+
+/* ── COURT RECORD CARDS & BADGES ── */
+[data-theme="light"] .card:hover {
+    border-color: #4f46e5 !important;
+}
+
+[data-theme="light"] .card-party-title,
+[data-theme="light"] #totalCount,
+[data-theme="light"] #searchTime {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .card-grid,
+[data-theme="light"] .card-grid div {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .card-grid .label {
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+
+[data-theme="light"] .cnr-badge {
+    background: #eef2ff !important;
+    border: 1px solid #c7d2fe !important;
+    color: #3730a3 !important;
+}
+
+[data-theme="light"] .btn-get-report {
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important;
+    border: 1px solid #c7d2fe !important;
+    color: #4338ca !important;
+}
+
+[data-theme="light"] .btn-get-report:hover {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .stats {
+    color: #475569 !important;
+}
+
+/* ── BATCH SCREENER PANEL (#panel-screener) ── */
+[data-theme="light"] .screener-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+}
+
+[data-theme="light"] .screener-card h3 {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .screener-card label {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .drop-zone {
+    background: #f8fafc !important;
+    border: 2px dashed #a5b4fc !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .drop-zone:hover,
+[data-theme="light"] .drop-zone.dragover {
+    background: #eef2ff !important;
+    border-color: #4f46e5 !important;
+}
+
+[data-theme="light"] .drop-zone h4,
+[data-theme="light"] .drop-zone p,
+[data-theme="light"] .drop-zone span,
+[data-theme="light"] .drop-zone div {
+    color: #334155 !important;
+}
+
+/* ── PARTNER & DEVELOPER API PORTAL (#panel-developer) ── */
+[data-theme="light"] .dev-portal-container {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+}
+
+[data-theme="light"] .dev-header h2,
+[data-theme="light"] .dev-table-card h3 {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .dev-header p,
+[data-theme="light"] .dev-table-card p {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .dev-metric-card,
+[data-theme="light"] .dev-table-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .dev-metric-card div {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .dev-metric-card > div:last-child > div:first-child {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .dev-badge-green {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+
+[data-theme="light"] .dev-badge-indigo {
+    background: #eef2ff !important;
+    color: #3730a3 !important;
+    border: 1px solid #c7d2fe !important;
+}
+
+[data-theme="light"] .dev-badge-amber {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border: 1px solid #fde68a !important;
+}
+
+[data-theme="light"] .dev-table th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .dev-table td {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme="light"] .action-bar-clear {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .action-bar-clear:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+/* ── ANALYTICS & USER MANAGEMENT CONSOLE (user_dashboard.html) ── */
+[data-theme="light"] .metric-card,
+[data-theme="light"] .chart-card,
+[data-theme="light"] .table-card,
+[data-theme="light"] .panel-card,
+[data-theme="light"] .glass-card,
+[data-theme="light"] .auth-card,
+[data-theme="light"] .login-card,
+[data-theme="light"] .modal-content {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Fix gradient-clipped KPI numbers, donut center, chart titles & inline light-colored text */
+[data-theme="light"] .metric-value,
+[data-theme="light"] .donut-kpi-val,
+[data-theme="light"] .chart-legend-val,
+[data-theme="light"] .chart-title,
+[data-theme="light"] .chart-title span,
+[data-theme="light"] #topUserName {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background: none !important;
+}
+
+[data-theme="light"] .donut-kpi-lbl,
+[data-theme="light"] .chart-subtitle,
+[data-theme="light"] .chart-legend-item,
+[data-theme="light"] .metric-footer,
+[data-theme="light"] .metric-title {
+    color: #475569 !important;
+}
+
+[data-theme="light"] span[style*="color: #f8fafc"],
+[data-theme="light"] span[style*="color:#f8fafc"],
+[data-theme="light"] span[style*="color: #f1f5f9"],
+[data-theme="light"] span[style*="color:#f1f5f9"],
+[data-theme="light"] span[style*="color: #ffffff"],
+[data-theme="light"] span[style*="color:#ffffff"],
+[data-theme="light"] span[style*="color: white"] {
+    color: #0f172a !important;
+}
+
+/* Preserve crisp white text inside dark hero banners & primary indigo buttons */
+[data-theme="light"] .hero-banner *,
+[data-theme="light"] .btn-search-now *,
+[data-theme="light"] .action-bar-btn * {
+    color: #ffffff !important;
+}
+
+/* Fix My Usage | Super Admin Platform Console scope tabs */
+[data-theme="light"] .scope-tabs,
+[data-theme="light"] .view-tabs,
+[data-theme="light"] .tab-switcher,
+[data-theme="light"] .console-tabs {
+    background: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] .scope-tab,
+[data-theme="light"] .view-tab,
+[data-theme="light"] .tab-btn {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .scope-tab.active,
+[data-theme="light"] .view-tab.active,
+[data-theme="light"] .tab-btn.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Fix 7D | 14D | 30D range pill controls */
+[data-theme="light"] .range-pills {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] .range-pill {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .range-pill.active {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] div[style*="rgba(0,0,0,0.2)"],
+[data-theme="light"] div[style*="rgba(0, 0, 0, 0.2)"],
+[data-theme="light"] .admin-filter-bar {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .table-title {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .table-header-bar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] table th,
+[data-theme="light"] .data-table th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] table td,
+[data-theme="light"] .data-table td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .data-table tbody tr.org-user-row:hover {
+    background: #f8fafc !important;
+}
+
+[data-theme="light"] .data-table .user-cell-name {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .data-table .user-cell-email,
+[data-theme="light"] .data-table .date-cell {
+    color: #64748b !important;
+}
+
+/* Organization Group Header Row (Light Mode) */
+[data-theme="light"] .org-group-header-row {
+    background: #eef2ff !important;
+    border-top: 1px solid #c7d2fe !important;
+    border-bottom: 1px solid #c7d2fe !important;
+}
+
+[data-theme="light"] .org-group-header-row:hover {
+    background: #e0e7ff !important;
+}
+
+[data-theme="light"] .org-group-header-cell {
+    color: #1e1b4b !important;
+}
+
+[data-theme="light"] .org-group-domain {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .org-group-stats-pill {
+    background: #ffffff !important;
+    color: #3730a3 !important;
+    border: 1px solid #c7d2fe !important;
+}
+
+/* Semantic Badges (High-Contrast Institutional Light Mode) */
+[data-theme="light"] .badge.super_admin {
+    background: #f5f3ff !important;
+    color: #6d28d9 !important;
+    border: 1px solid #ddd6fe !important;
+}
+
+[data-theme="light"] .badge.org_admin {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+}
+
+[data-theme="light"] .badge.org_user,
+[data-theme="light"] .badge.individual {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+
+[data-theme="light"] .badge.user {
+    background: #f0f9ff !important;
+    color: #0369a1 !important;
+    border: 1px solid #bae6fd !important;
+}
+
+[data-theme="light"] .badge.approved {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+}
+
+[data-theme="light"] .badge.pending {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border: 1px solid #fde68a !important;
+}
+
+[data-theme="light"] .badge.danger {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+}
+
+[data-theme="light"] .sub-dot-purchased {
+    color: #059669 !important;
+}
+
+[data-theme="light"] .sub-dot-unpurchased {
+    color: #d97706 !important;
+}
+
+/* Action Buttons (High-Contrast Light Mode) */
+[data-theme="light"] .action-btn {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .action-btn:hover {
+    background: #eef2ff !important;
+    border-color: #a5b4fc !important;
+    color: #3730a3 !important;
+}
+
+[data-theme="light"] .action-btn.success {
+    background: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    color: #047857 !important;
+}
+
+[data-theme="light"] .action-btn.success:hover {
+    background: #d1fae5 !important;
+    border-color: #6ee7b7 !important;
+}
+
+[data-theme="light"] .action-btn.danger {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    color: #b91c1c !important;
+}
+
+[data-theme="light"] .action-btn.danger:hover {
+    background: #fee2e2 !important;
+    border-color: #fca5a5 !important;
+}
+
+/* ── GUIDED USER WIZARD (role === 'user') ── */
+[data-theme="light"] #guidedStageStart,
+[data-theme="light"] #guidedStageQuestions,
+[data-theme="light"] #guidedStageSummary {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] #guidedStageStart h2,
+[data-theme="light"] #guidedSubjectLabel,
+[data-theme="light"] #guidedQuestionText,
+[data-theme="light"] #guidedSideLocation,
+[data-theme="light"] #guidedSummaryText {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #guidedStageQuestions > div:first-child {
+    background: linear-gradient(90deg, #f8fafc, #eef2ff) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] #guidedStageQuestions > div:nth-child(2) > div:first-child {
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] #guidedStageQuestions > div:nth-child(2) > div:nth-child(2) {
+    background: linear-gradient(145deg, #ffffff, #f5f3ff) !important;
+}
+
+/* ── FOOTER ── */
+[data-theme="light"] footer,
+[data-theme="light"] .site-footer {
+    color: #64748b !important;
+    border-top-color: #e2e8f0 !important;
+}
+
+[data-theme="light"] footer a,
+[data-theme="light"] .site-footer a {
+    color: #475569 !important;
+}
+
+/* ── SHARED THEME TOGGLE PILL ── */
+.brainlyn-theme-pill,
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.72);
+    color: #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Outfit', sans-serif;
+    white-space: nowrap;
+}
+
+.brainlyn-theme-pill:hover,
+.theme-toggle-btn:hover {
+    border-color: #6366f1;
+    color: #ffffff;
+}
+
+[data-theme="light"] .brainlyn-theme-pill,
+[data-theme="light"] .theme-toggle-btn {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .brainlyn-theme-pill:hover,
+[data-theme="light"] .theme-toggle-btn:hover {
+    border-color: #4f46e5 !important;
+    color: #4f46e5 !important;
+    background: #eef2ff !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ALL MODAL & POPUP WINDOWS — LIGHT MODE INSTITUTIONAL THEME
+   Covers: Audit Trail, User Analytics, Billing Invoice, Role Edit,
+   Delete Confirm, Case Report Dossier, API Key Modals, Upgrade Modal
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 1. Standard Dashboard Modals (.modal-overlay / .modal-box) */
+[data-theme="light"] .modal-overlay,
+[data-theme="light"] .report-modal-backdrop,
+[data-theme="light"] .upgrade-modal-overlay,
+[data-theme="light"] #createKeyModal,
+[data-theme="light"] #keyCreatedModal {
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(6px) !important;
+}
+
+[data-theme="light"] .modal-box {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22) !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .modal-title {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-close {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .modal-close:hover {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-footer {
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+/* Modal inner tables, group rows, cards & dark-inline surfaces */
+[data-theme="light"] .modal-body div[style*="rgba(0,0,0,0.15)"],
+[data-theme="light"] .modal-body div[style*="rgba(0, 0, 0, 0.15)"],
+[data-theme="light"] .modal-body div[style*="rgba(0,0,0,0.2)"],
+[data-theme="light"] .modal-body div[style*="rgba(0, 0, 0, 0.2)"],
+[data-theme="light"] .modal-body div[style*="rgba(0,0,0,0.3)"],
+[data-theme="light"] .modal-body div[style*="rgba(0, 0, 0, 0.3)"] {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .modal-body div[style*="rgba(255,255,255,0.03)"],
+[data-theme="light"] .modal-body div[style*="rgba(255, 255, 255, 0.03)"],
+[data-theme="light"] .modal-body div[style*="rgba(255,255,255,0.02)"],
+[data-theme="light"] .modal-body div[style*="rgba(255, 255, 255, 0.02)"] {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] {
+    background: #eef2ff !important;
+    border-top: 1px solid #c7d2fe !important;
+    border-bottom: 1px solid #c7d2fe !important;
+}
+
+[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] td,
+[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] span {
+    color: #1e1b4b !important;
+}
+
+[data-theme="light"] .modal-body tbody tr:hover {
+    background: #f8fafc !important;
+}
+
+.modal-body .badge {
+    white-space: nowrap;
+}
+
+[data-theme="light"] .modal-box [style*="color: #f8fafc"],
+[data-theme="light"] .modal-box [style*="color:#f8fafc"],
+[data-theme="light"] .modal-box [style*="color: #ffffff"],
+[data-theme="light"] .modal-box [style*="color:#ffffff"],
+[data-theme="light"] .modal-box [style*="color: #fff"],
+[data-theme="light"] .modal-box [style*="color:#fff"] {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box #u-modal-avatar {
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .modal-box [style*="color: #a5b4fc"],
+[data-theme="light"] .modal-box [style*="color:#a5b4fc"],
+[data-theme="light"] .modal-box [style*="color: #818cf8"],
+[data-theme="light"] .modal-box [style*="color:#818cf8"] {
+    color: #4338ca !important;
+}
+
+[data-theme="light"] .modal-box [style*="color: #34d399"],
+[data-theme="light"] .modal-box [style*="color:#34d399"] {
+    color: #047857 !important;
+}
+
+[data-theme="light"] .modal-box [style*="color: #93c5fd"],
+[data-theme="light"] .modal-box [style*="color:#93c5fd"] {
+    color: #1d4ed8 !important;
+}
+
+[data-theme="light"] .modal-box .rate-input,
+[data-theme="light"] .modal-box select.form-input,
+[data-theme="light"] .modal-box input.form-input {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box .rate-input:focus,
+[data-theme="light"] .modal-box select.form-input:focus,
+[data-theme="light"] .modal-box input.form-input:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+}
+
+/* 2. Case Report Dossier Modal (index.html) */
+[data-theme="light"] .report-modal {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25) !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] #reportModalTitle {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #reportModalSubtitle {
+    color: #475569 !important;
+}
+
+[data-theme="light"] #reportModalCnrBadge {
+    background: #eef2ff !important;
+    color: #3730a3 !important;
+    border: 1px solid #c7d2fe !important;
+}
+
+[data-theme="light"] .report-modal-tabs {
+    background: #f1f5f9 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .report-tab-btn {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .report-tab-btn:hover {
+    color: #0f172a !important;
+    background: #e2e8f0 !important;
+}
+
+[data-theme="light"] .report-tab-btn.active {
+    background: #ffffff !important;
+    color: #4338ca !important;
+    border-bottom-color: #4f46e5 !important;
+}
+
+[data-theme="light"] .report-modal-body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-body .detail-card,
+[data-theme="light"] .report-modal-body .info-box,
+[data-theme="light"] .report-modal-body .report-section-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+/* 3. Create API Key & Key Created Modals (index.html) */
+[data-theme="light"] #createKeyModal > div,
+[data-theme="light"] #keyCreatedModal > div {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25) !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #createKeyModal h3,
+[data-theme="light"] #keyCreatedModal h3 {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #createKeyModal label,
+[data-theme="light"] #keyCreatedModal label {
+    color: #334155 !important;
+}
+
+[data-theme="light"] #createKeyModal input,
+[data-theme="light"] #keyCreatedModal input {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #keyCreatedModal #rawSecretKeyDisplay {
+    background: #f1f5f9 !important;
+    color: #0369a1 !important;
+    border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] #keyCreatedModal div[style*="rgba(245, 158, 11"] {
+    background: #fffbeb !important;
+    border-color: #fde68a !important;
+    color: #92400e !important;
+}
+
+/* 4. Upgrade Paywall Modal (index.html) */
+[data-theme="light"] .upgrade-modal-box {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25) !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .upgrade-modal-box h2,
+[data-theme="light"] .upgrade-modal-box h3 {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .upgrade-modal-box .tier-card {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UNIVERSAL PROPER-FIT TABLE LAYOUT INSIDE ALL MODALS & WINDOWS
+   ═══════════════════════════════════════════════════════════════ */
+.modal-body table,
+.report-modal-body table,
+.dev-table,
+.match-table,
+.report-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 0.81rem !important;
+}
+
+.modal-body table th,
+.report-modal-body table th,
+.dev-table th,
+.match-table th,
+.report-table th {
+    padding: 9px 10px !important;
+    font-size: 0.71rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+.modal-body table td,
+.report-modal-body table td,
+.dev-table td,
+.match-table td,
+.report-table td {
+    padding: 9px 10px !important;
+    vertical-align: middle !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+}
+
+.modal-body table .badge,
+.report-modal-body table .badge {
+    white-space: nowrap !important;
+    font-size: 0.67rem !important;
+    padding: 3px 8px !important;
+}
+
+/* Audit Trail Modal — balanced 6-column fixed fit */
+#audit-log-modal table {
+    table-layout: fixed;
+}
+#audit-log-modal table th:nth-child(1),
+#audit-log-modal table td:nth-child(1) { width: 16%; white-space: nowrap; }
+#audit-log-modal table th:nth-child(2),
+#audit-log-modal table td:nth-child(2) { width: 22%; }
+#audit-log-modal table th:nth-child(3),
+#audit-log-modal table td:nth-child(3) { width: 16%; white-space: nowrap; }
+#audit-log-modal table th:nth-child(4),
+#audit-log-modal table td:nth-child(4) { width: 16%; }
+#audit-log-modal table th:nth-child(5),
+#audit-log-modal table td:nth-child(5) { width: 16%; }
+#audit-log-modal table th:nth-child(6),
+#audit-log-modal table td:nth-child(6) { width: 14%; text-align: center; white-space: nowrap; }
+
+/* Billing Invoice Audited Query Logs — balanced 5-column fixed fit */
+#billing-audit-logs-container table {
+    table-layout: fixed;
+}
+#billing-audit-logs-container table th:nth-child(1),
+#billing-audit-logs-container table td:nth-child(1) { width: 19%; white-space: nowrap; }
+#billing-audit-logs-container table th:nth-child(2),
+#billing-audit-logs-container table td:nth-child(2) { width: 25%; }
+#billing-audit-logs-container table th:nth-child(3),
+#billing-audit-logs-container table td:nth-child(3) { width: 18%; white-space: nowrap; }
+#billing-audit-logs-container table th:nth-child(4),
+#billing-audit-logs-container table td:nth-child(4) { width: 24%; }
+#billing-audit-logs-container table th:nth-child(5),
+#billing-audit-logs-container table td:nth-child(5) { width: 14%; text-align: center; white-space: nowrap; }
+
+/* Billing Invoice Rate Card Table */
+#billing-report-modal #inv-line-items-body td,
+#billing-report-modal thead th {
+    vertical-align: middle;
+}
+
+/* Unified Pixel-Identical Navbar Brand Lock Across All Pages */
+.top-navbar {
+    text-align: left !important;
+    margin-bottom: 0 !important;
+}
+
+.top-nav-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    text-align: left !important;
+}
+
+.brand-text-col {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    text-align: left !important;
+}
+
+.brand-title {
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 1.2rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.4px !important;
+    line-height: 1.15 !important;
+}

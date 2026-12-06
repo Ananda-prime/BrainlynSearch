@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brainlynsearch AI | Report Dashboard</title>
+    <title>Watch Dog | Verification Report Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -12,9 +12,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
         // Inline script to prevent theme flash (Dark theme is default)
-        const theme = localStorage.getItem('theme') || 'dark';
+        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', theme);
     </script>
+    <link rel="stylesheet" href="/css/theme.css?v=2">
+    <script src="/js/theme.js"></script>
     <style>
         :root {
             --bg: #0f121d;
@@ -67,7 +69,9 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         [data-theme="light"] {
@@ -448,19 +452,65 @@
             border-radius: 3px 3px 0 0;
         }
 
-        .stat-card.purple::after { background: var(--purple); box-shadow: 0 0 12px var(--purple); }
-        .stat-card.orange::after { background: var(--orange); box-shadow: 0 0 12px var(--orange); }
-        .stat-card.green::after  { background: var(--green);  box-shadow: 0 0 12px var(--green); }
-        .stat-card.blue::after   { background: var(--blue);   box-shadow: 0 0 12px var(--blue); }
-        .stat-card.risk-high::after { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
-        .stat-card.risk-low::after  { background: #10b981; box-shadow: 0 0 12px #10b981; }
+        .stat-card.purple::after {
+            background: var(--purple);
+            box-shadow: 0 0 12px var(--purple);
+        }
 
-        .stat-card.green     { box-shadow: var(--card-shadow-green); border-color: var(--green-border); }
-        .stat-card.purple    { box-shadow: var(--card-shadow-purple); border-color: var(--purple-border); }
-        .stat-card.orange    { box-shadow: var(--card-shadow-orange); border-color: var(--orange-border); }
-        .stat-card.blue      { box-shadow: var(--card-shadow-blue); border-color: var(--blue-border); }
-        .stat-card.risk-high { box-shadow: 0 4px 20px rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); }
-        .stat-card.risk-low  { box-shadow: 0 4px 20px rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.45); }
+        .stat-card.orange::after {
+            background: var(--orange);
+            box-shadow: 0 0 12px var(--orange);
+        }
+
+        .stat-card.green::after {
+            background: var(--green);
+            box-shadow: 0 0 12px var(--green);
+        }
+
+        .stat-card.blue::after {
+            background: var(--blue);
+            box-shadow: 0 0 12px var(--blue);
+        }
+
+        .stat-card.risk-high::after {
+            background: #ef4444;
+            box-shadow: 0 0 12px #ef4444;
+        }
+
+        .stat-card.risk-low::after {
+            background: #10b981;
+            box-shadow: 0 0 12px #10b981;
+        }
+
+        .stat-card.green {
+            box-shadow: var(--card-shadow-green);
+            border-color: var(--green-border);
+        }
+
+        .stat-card.purple {
+            box-shadow: var(--card-shadow-purple);
+            border-color: var(--purple-border);
+        }
+
+        .stat-card.orange {
+            box-shadow: var(--card-shadow-orange);
+            border-color: var(--orange-border);
+        }
+
+        .stat-card.blue {
+            box-shadow: var(--card-shadow-blue);
+            border-color: var(--blue-border);
+        }
+
+        .stat-card.risk-high {
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.22);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .stat-card.risk-low {
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.22);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
 
         /* Circular icon on the left */
         .icon-circle {
@@ -475,12 +525,41 @@
             flex-shrink: 0;
         }
 
-        .stat-card.purple .icon-circle { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
-        .stat-card.orange .icon-circle { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
-        .stat-card.green  .icon-circle { border-color: var(--green);  color: var(--green);  background: var(--green-light); }
-        .stat-card.blue   .icon-circle { border-color: var(--blue);   color: var(--blue);   background: var(--blue-light); }
-        .stat-card.risk-high .icon-circle { border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.15); }
-        .stat-card.risk-low  .icon-circle { border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.15); }
+        .stat-card.purple .icon-circle {
+            border-color: var(--purple);
+            color: var(--purple);
+            background: var(--purple-light);
+        }
+
+        .stat-card.orange .icon-circle {
+            border-color: var(--orange);
+            color: var(--orange);
+            background: var(--orange-light);
+        }
+
+        .stat-card.green .icon-circle {
+            border-color: var(--green);
+            color: var(--green);
+            background: var(--green-light);
+        }
+
+        .stat-card.blue .icon-circle {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        .stat-card.risk-high .icon-circle {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .stat-card.risk-low .icon-circle {
+            border-color: #10b981;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+        }
 
         .stat-body {
             display: flex;
@@ -639,7 +718,8 @@
 
         .timeline-line {
             position: absolute;
-            top: 52px; /* Centered with circles */
+            top: 52px;
+            /* Centered with circles */
             left: 5%;
             right: 5%;
             height: 2px;
@@ -668,18 +748,41 @@
             background: var(--card-bg);
             border: 2px solid;
             color: var(--text-main);
-            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
             margin-bottom: 8px;
             transition: all 0.3s ease;
         }
 
         /* Color variations for timeline circles */
-        .timeline-node.purple .timeline-circle { border-color: var(--purple); box-shadow: 0 0 12px rgba(176, 87, 255, 0.2); }
-        .timeline-node.blue .timeline-circle { border-color: #3b82f6; box-shadow: 0 0 12px rgba(59, 130, 246, 0.2); }
-        .timeline-node.orange .timeline-circle { border-color: var(--orange); box-shadow: 0 0 12px rgba(255, 140, 0, 0.2); }
-        .timeline-node.red .timeline-circle { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.2); }
-        .timeline-node.green .timeline-circle { border-color: var(--green); box-shadow: 0 0 12px rgba(0, 255, 157, 0.2); }
-        .timeline-node.cyan .timeline-circle { border-color: #06b6d4; box-shadow: 0 0 12px rgba(6, 182, 212, 0.2); }
+        .timeline-node.purple .timeline-circle {
+            border-color: var(--purple);
+            box-shadow: 0 0 12px rgba(176, 87, 255, 0.2);
+        }
+
+        .timeline-node.blue .timeline-circle {
+            border-color: #3b82f6;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .timeline-node.orange .timeline-circle {
+            border-color: var(--orange);
+            box-shadow: 0 0 12px rgba(255, 140, 0, 0.2);
+        }
+
+        .timeline-node.red .timeline-circle {
+            border-color: #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .timeline-node.green .timeline-circle {
+            border-color: var(--green);
+            box-shadow: 0 0 12px rgba(0, 255, 157, 0.2);
+        }
+
+        .timeline-node.cyan .timeline-circle {
+            border-color: #06b6d4;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+        }
 
         .timeline-dot {
             width: 8px;
@@ -693,12 +796,29 @@
             transition: all 0.3s ease;
         }
 
-        .timeline-node.purple .timeline-dot { background: var(--purple); }
-        .timeline-node.blue .timeline-dot { background: #3b82f6; }
-        .timeline-node.orange .timeline-dot { background: var(--orange); }
-        .timeline-node.red .timeline-dot { background: #ef4444; }
-        .timeline-node.green .timeline-dot { background: var(--green); }
-        .timeline-node.cyan .timeline-dot { background: #06b6d4; }
+        .timeline-node.purple .timeline-dot {
+            background: var(--purple);
+        }
+
+        .timeline-node.blue .timeline-dot {
+            background: #3b82f6;
+        }
+
+        .timeline-node.orange .timeline-dot {
+            background: var(--orange);
+        }
+
+        .timeline-node.red .timeline-dot {
+            background: #ef4444;
+        }
+
+        .timeline-node.green .timeline-dot {
+            background: var(--green);
+        }
+
+        .timeline-node.cyan .timeline-dot {
+            background: #06b6d4;
+        }
 
         .timeline-cases {
             font-size: 0.8rem;
@@ -737,10 +857,29 @@
             transition: all 0.3s ease;
         }
 
-        .journey-step.purple .journey-circle { border-color: var(--purple); color: var(--journey-purple); box-shadow: 0 0 15px rgba(168, 85, 247, 0.05); }
-        .journey-step.blue .journey-circle { border-color: var(--blue); color: var(--journey-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.05); }
-        .journey-step.green .journey-circle { border-color: var(--green); color: var(--journey-green); box-shadow: 0 0 15px rgba(16, 185, 129, 0.05); }
-        .journey-step.orange .journey-circle { border-color: var(--orange); color: var(--journey-orange); box-shadow: 0 0 15px rgba(255, 140, 0, 0.05); }
+        .journey-step.purple .journey-circle {
+            border-color: var(--purple);
+            color: var(--journey-purple);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.05);
+        }
+
+        .journey-step.blue .journey-circle {
+            border-color: var(--blue);
+            color: var(--journey-blue);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.05);
+        }
+
+        .journey-step.green .journey-circle {
+            border-color: var(--green);
+            color: var(--journey-green);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.05);
+        }
+
+        .journey-step.orange .journey-circle {
+            border-color: var(--orange);
+            color: var(--journey-orange);
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.05);
+        }
 
         .journey-label {
             font-size: 0.8rem;
@@ -759,7 +898,8 @@
             font-size: 1.2rem;
             color: var(--text-muted);
             opacity: 0.5;
-            padding-bottom: 25px; /* aligned with center of circles */
+            padding-bottom: 25px;
+            /* aligned with center of circles */
         }
 
         /* --- Table Area --- */
@@ -783,7 +923,8 @@
             border-bottom: 2px solid var(--table-header-border);
             border-top: 1px solid var(--table-header-border);
             border-right: 1px solid rgba(255, 255, 255, 0.08);
-            color: #ffffff !important; /* Ensure white text on header banner */
+            color: #ffffff !important;
+            /* Ensure white text on header banner */
             padding: 12px 16px;
             font-weight: 600;
             font-size: 0.8rem;
@@ -844,11 +985,25 @@
             color: #ffffff !important;
         }
 
-        .sno-badge.purple { background: var(--purple); }
-        .sno-badge.green { background: var(--green); }
-        .sno-badge.blue { background: #3b82f6; }
-        .sno-badge.orange { background: var(--orange); }
-        .sno-badge.red { background: #ef4444; }
+        .sno-badge.purple {
+            background: var(--purple);
+        }
+
+        .sno-badge.green {
+            background: var(--green);
+        }
+
+        .sno-badge.blue {
+            background: #3b82f6;
+        }
+
+        .sno-badge.orange {
+            background: var(--orange);
+        }
+
+        .sno-badge.red {
+            background: #ef4444;
+        }
 
         /* Status Badges */
         .badge {
@@ -1019,7 +1174,8 @@
         <div class="top-nav">
             <div class="logo">
                 <div class="logo-icon">BI</div>
-                <span>Brainlynsearch AI</span>
+                <img src="/assets/watchdog-logo.svg" alt="Watch Dog" style="width: 30px; height: 32px; object-fit: contain; margin-right: 6px; vertical-align: middle;">
+                <span>WATCH DOG</span>
             </div>
             <div class="main-title">LEGAL CASE ANALYTICS REPORT</div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
@@ -1068,7 +1224,13 @@
             <!-- Card 1: Total Selected -->
             <div class="stat-card purple">
                 <div class="icon-circle">
-                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
                 </div>
                 <div class="stat-body">
                     <div class="stat-title">Total Selected</div>
@@ -1079,7 +1241,11 @@
             <!-- Card 2: Pending Cases -->
             <div class="stat-card orange">
                 <div class="icon-circle">
-                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 00-.586-1.414L12 12l4.414-4.414A2 2 0 0017 6.172V2M7 22v-4.172a2 2 0 01.586-1.414L12 12 7.586 7.586A2 2 0 017 6.172V2"/></svg>
+                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path
+                            d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 00-.586-1.414L12 12l4.414-4.414A2 2 0 0017 6.172V2M7 22v-4.172a2 2 0 01.586-1.414L12 12 7.586 7.586A2 2 0 017 6.172V2" />
+                    </svg>
                 </div>
                 <div class="stat-body">
                     <div class="stat-title">Pending Cases</div>
@@ -1090,7 +1256,11 @@
             <!-- Card 3: Disposed Cases -->
             <div class="stat-card green">
                 <div class="icon-circle">
-                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                    </svg>
                 </div>
                 <div class="stat-body">
                     <div class="stat-title">Disposed Cases</div>
@@ -1101,7 +1271,14 @@
             <!-- Card 4: Courts Involved -->
             <div class="stat-card blue">
                 <div class="icon-circle">
-                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z"/><line x1="5" y1="10" x2="5" y2="21"/><line x1="9" y1="10" x2="9" y2="21"/><line x1="15" y1="10" x2="15" y2="21"/><line x1="19" y1="10" x2="19" y2="21"/></svg>
+                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z" />
+                        <line x1="5" y1="10" x2="5" y2="21" />
+                        <line x1="9" y1="10" x2="9" y2="21" />
+                        <line x1="15" y1="10" x2="15" y2="21" />
+                        <line x1="19" y1="10" x2="19" y2="21" />
+                    </svg>
                 </div>
                 <div class="stat-body">
                     <div class="stat-title">Courts Involved</div>
@@ -1112,11 +1289,15 @@
             <!-- Card 5: Litigation Risk Profile -->
             <div class="stat-card risk-low" id="dash-risk-card">
                 <div class="icon-circle" id="dash-risk-icon">
-                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
                 </div>
                 <div class="stat-body">
                     <div class="stat-title">Risk Profile</div>
-                    <div class="stat-value" id="dash-risk-val" style="font-size: 1.45rem; letter-spacing: -0.3px;">LOW RISK</div>
+                    <div class="stat-value" id="dash-risk-val" style="font-size: 1.45rem; letter-spacing: -0.3px;">LOW
+                        RISK</div>
                     <div class="stat-subtitle" id="dash-risk-sub">No Criminal Record</div>
                 </div>
             </div>
@@ -1125,15 +1306,25 @@
         <div class="charts-grid">
             <!-- Court Distribution Card -->
             <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; font-size: 0.95rem;">Court Distribution</div>
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-grow: 1; padding: 10px 0;">
+                <div class="chart-title"
+                    style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; font-size: 0.95rem;">
+                    Court Distribution</div>
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-grow: 1; padding: 10px 0;">
                     <div class="chart-container" style="width: 50%; height: 180px;">
                         <canvas id="courtChart"></canvas>
                     </div>
                     <div class="custom-legend">
                         <div class="legend-row">
                             <div class="legend-icon-box purple">
-                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z"/><line x1="5" y1="10" x2="5" y2="21"/><line x1="9" y1="10" x2="9" y2="21"/><line x1="15" y1="10" x2="15" y2="21"/><line x1="19" y1="10" x2="19" y2="21"/></svg>
+                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z" />
+                                    <line x1="5" y1="10" x2="5" y2="21" />
+                                    <line x1="9" y1="10" x2="9" y2="21" />
+                                    <line x1="15" y1="10" x2="15" y2="21" />
+                                    <line x1="19" y1="10" x2="19" y2="21" />
+                                </svg>
                             </div>
                             <div class="legend-text-box">
                                 <div class="legend-court-name">Supreme Court</div>
@@ -1142,7 +1333,14 @@
                         </div>
                         <div class="legend-row">
                             <div class="legend-icon-box green">
-                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z"/><line x1="5" y1="10" x2="5" y2="21"/><line x1="9" y1="10" x2="9" y2="21"/><line x1="15" y1="10" x2="15" y2="21"/><line x1="19" y1="10" x2="19" y2="21"/></svg>
+                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z" />
+                                    <line x1="5" y1="10" x2="5" y2="21" />
+                                    <line x1="9" y1="10" x2="9" y2="21" />
+                                    <line x1="15" y1="10" x2="15" y2="21" />
+                                    <line x1="19" y1="10" x2="19" y2="21" />
+                                </svg>
                             </div>
                             <div class="legend-text-box">
                                 <div class="legend-court-name">High Court</div>
@@ -1151,7 +1349,14 @@
                         </div>
                         <div class="legend-row">
                             <div class="legend-icon-box orange">
-                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z"/><line x1="5" y1="10" x2="5" y2="21"/><line x1="9" y1="10" x2="9" y2="21"/><line x1="15" y1="10" x2="15" y2="21"/><line x1="19" y1="10" x2="19" y2="21"/></svg>
+                                <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor"
+                                    stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M3 21h18M3 10h18M12 3l9 7H3l9-7z" />
+                                    <line x1="5" y1="10" x2="5" y2="21" />
+                                    <line x1="9" y1="10" x2="9" y2="21" />
+                                    <line x1="15" y1="10" x2="15" y2="21" />
+                                    <line x1="19" y1="10" x2="19" y2="21" />
+                                </svg>
                             </div>
                             <div class="legend-text-box">
                                 <div class="legend-court-name">District Court</div>
@@ -1168,8 +1373,11 @@
             <!-- Case Age Analysis Card -->
             <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">Case Age Analysis (By Filing Year)</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">Number of Cases</div>
+                    <div class="chart-title"
+                        style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">
+                        Case Age Analysis (By Filing Year)</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">
+                        Number of Cases</div>
                 </div>
                 <div class="chart-container" style="height: 180px; flex-grow: 1;">
                     <canvas id="timelineChart"></canvas>
@@ -1184,8 +1392,11 @@
             <!-- Litigation Timeline Card -->
             <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">Litigation Timeline (By Filing Year)</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">Chronological case distribution</div>
+                    <div class="chart-title"
+                        style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">
+                        Litigation Timeline (By Filing Year)</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">
+                        Chronological case distribution</div>
                 </div>
                 <div class="timeline-container" id="litigation-timeline-wrapper">
                     <!-- Dynamic timeline nodes injected here -->
@@ -1195,14 +1406,21 @@
             <!-- Case Journey Card -->
             <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                    <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">Case Journey Overview</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">Milestones in case lifecycle</div>
+                    <div class="chart-title"
+                        style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; font-size: 0.95rem;">
+                        Case Journey Overview</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;">
+                        Milestones in case lifecycle</div>
                 </div>
                 <div class="journey-container">
                     <div class="journey-step purple">
                         <div class="journey-circle">
                             <!-- Document Icon -->
-                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
                         </div>
                         <div class="journey-label">Filed</div>
                         <div class="journey-value" id="journey-filed">0</div>
@@ -1211,7 +1429,11 @@
                     <div class="journey-step blue">
                         <div class="journey-circle">
                             <!-- Hearings Icon -->
-                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m14-14a4 4 0 11-8 0 4 4 0 018 0zM9 15h1m2-7.5V10"/></svg>
+                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m14-14a4 4 0 11-8 0 4 4 0 018 0zM9 15h1m2-7.5V10" />
+                            </svg>
                         </div>
                         <div class="journey-label">Hearings</div>
                         <div class="journey-value" id="journey-hearings">0</div>
@@ -1220,7 +1442,11 @@
                     <div class="journey-step green">
                         <div class="journey-circle">
                             <!-- Arguments Icon -->
-                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                            </svg>
                         </div>
                         <div class="journey-label">Arguments</div>
                         <div class="journey-value" id="journey-arguments">0</div>
@@ -1229,7 +1455,11 @@
                     <div class="journey-step orange">
                         <div class="journey-circle">
                             <!-- Pending Icon -->
-                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0zM12 2v6m0 8v6"/></svg>
+                            <svg style="width: 22px; height: 22px;" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0zM12 2v6m0 8v6" />
+                            </svg>
                         </div>
                         <div class="journey-label">Pending</div>
                         <div class="journey-value" id="journey-pending">0</div>
@@ -1239,7 +1469,9 @@
         </div>
 
         <div class="table-card">
-            <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; font-size: 0.95rem;">Selected Legal Cases</div>
+            <div class="chart-title"
+                style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; font-size: 0.95rem;">
+                Selected Legal Cases</div>
             <table class="styled-table">
                 <thead>
                     <tr>
@@ -1301,7 +1533,7 @@
 
             // Update custom legend text details
             const totalCases = Object.values(courts).reduce((a, b) => a + b, 0) || 1;
-            
+
             const supremeCount = courts['Supreme Court'] || 0;
             const supremePercent = ((supremeCount / totalCases) * 100).toFixed(supremeCount > 0 ? (supremeCount % totalCases === 0 ? 0 : 1) : 0);
             document.getElementById('legend-val-supreme').innerText = `${supremeCount} Case${supremeCount !== 1 ? 's' : ''} (${supremePercent}%)`;
@@ -1325,11 +1557,11 @@
                     if (chart.config.type !== 'doughnut') return;
                     var ctx = chart.ctx;
                     ctx.restore();
-                    
+
                     var chartArea = chart.chartArea;
                     var x = (chartArea.left + chartArea.right) / 2;
                     var y = (chartArea.top + chartArea.bottom) / 2;
-                    
+
                     const totalVal = Object.values(courts).reduce((a, b) => a + b, 0);
 
                     ctx.textAlign = 'center';
@@ -1380,7 +1612,7 @@
 
             // 2. Bar Chart (Case Age Analysis)
             const timelineCtx = document.getElementById('timelineChart').getContext('2d');
-            
+
             // Calculate age bins dynamically
             const currentYear = new Date().getFullYear();
             let bin0 = 0; // 0 - 2 Years
@@ -1416,8 +1648,8 @@
                 ['10+ Years', `(${currentYear - 11} & Earlier)`]
             ];
 
-            const barColors = isLightTheme 
-                ? ['#3b82f6', '#8b5cf6', '#2563eb', '#ea580c'] 
+            const barColors = isLightTheme
+                ? ['#3b82f6', '#8b5cf6', '#2563eb', '#ea580c']
                 : ['#60a5fa', '#b057ff', '#3b82f6', '#ff8c00'];
 
             timelineChartInstance = new Chart(timelineCtx, {
@@ -1459,7 +1691,7 @@
                             align: 'top',
                             font: { weight: 'bold', size: 12, family: "'Outfit', sans-serif" },
                             offset: 2,
-                            formatter: function(value) {
+                            formatter: function (value) {
                                 return value > 0 ? value : '';
                             }
                         }
@@ -1647,7 +1879,7 @@
             if (partyNames.size > 2) nameList += ' and others';
             if (!nameList) nameList = 'various parties';
 
-            const riskBadgeHtml = isHighRisk 
+            const riskBadgeHtml = isHighRisk
                 ? `<span style="background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>HIGH RISK</span>`
                 : `<span style="background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>LOW RISK</span>`;
 
@@ -1661,9 +1893,9 @@
             // Set document title so PDF downloads with "name_BrainlynsearchAI"
             if (records.length > 0 && records[0].party_name) {
                 let sanitizedName = records[0].party_name.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30).replace(/_+$/, '');
-                document.title = `${sanitizedName}_BrainlynsearchAI`;
+                document.title = `${sanitizedName}_WatchDog`;
             } else {
-                document.title = `Legal_Report_BrainlynsearchAI`;
+                document.title = `Verification_Report_WatchDog`;
             }
 
             // Save globally for theme toggling
@@ -1687,14 +1919,14 @@
             const timelineWrapper = document.getElementById('litigation-timeline-wrapper');
             if (timelineWrapper) {
                 // Get unique sorted years ascending
-                const sortedTimelineYears = Object.keys(years).map(Number).sort((a,b) => a - b);
-                
+                const sortedTimelineYears = Object.keys(years).map(Number).sort((a, b) => a - b);
+
                 // Select up to 6 years
                 // If there are more than 6 years, let's slice it to the most recent 6 to avoid overcrowding
                 const displayYears = sortedTimelineYears.slice(-6);
-                
+
                 const colorClasses = ['purple', 'blue', 'orange', 'red', 'green', 'cyan'];
-                
+
                 if (displayYears.length === 0) {
                     timelineWrapper.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; text-align:center; width:100%; padding:20px;">No timeline data available</div>';
                 } else {
@@ -1703,7 +1935,7 @@
                         const colorClass = colorClasses[index % colorClasses.length];
                         const caseCount = years[year];
                         const caseLabel = caseCount === 1 ? '1 Case' : `${caseCount} Cases`;
-                        
+
                         timelineHtml += `
                             <div class="timeline-node ${colorClass}">
                                 <div class="timeline-circle">${year}</div>
@@ -1721,14 +1953,14 @@
             const journeyHearings = document.getElementById('journey-hearings');
             const journeyArguments = document.getElementById('journey-arguments');
             const journeyPending = document.getElementById('journey-pending');
-            
+
             if (journeyFiled) {
                 const filedCount = records.length;
                 const hearingsCount = filedCount; // Every case has hearings
                 // Arguments: Disposed Cases + 60% of Pending Cases (realistic funnel representation)
                 const argumentsCount = final + Math.round(pending * 0.6);
                 const pendingCount = pending;
-                
+
                 journeyFiled.innerText = filedCount.toLocaleString();
                 journeyHearings.innerText = hearingsCount.toLocaleString();
                 journeyArguments.innerText = argumentsCount.toLocaleString();
@@ -1738,12 +1970,12 @@
             // 3. Populate Table
             const tbody = document.getElementById('dash-table-body');
             const colors = ['purple', 'green', 'blue', 'orange', 'red'];
-            
+
             function calculateDuration(origDateStr) {
                 if (!origDateStr || origDateStr === 'N/A') return 'N/A';
                 const parsed = parseLegalDate(origDateStr);
                 if (!parsed) return 'N/A';
-                
+
                 const today = new Date();
                 let diffYear = today.getFullYear() - parsed.getFullYear();
                 let diffMonth = today.getMonth() - parsed.getMonth();
@@ -1752,7 +1984,7 @@
                     diffMonth += 12;
                 }
                 if (diffYear < 0) return 'N/A';
-                
+
                 let parts = [];
                 if (diffYear > 0) parts.push(`${diffYear}Y`);
                 if (diffMonth > 0) parts.push(`${diffMonth}M`);
@@ -1851,7 +2083,7 @@
                     } catch (e) { }
                 }
             }
-            const fileName = `${baseName}_BrainlynsearchAI.pdf`;
+            const fileName = `${baseName}_WatchDog.pdf`;
 
             // ── ROOT FIX ──
             // Problem: html2pdf.js captures from body which is full-viewport wide (1500px+).
@@ -2011,7 +2243,7 @@
                 pdf.setFont('helvetica', 'bold');
                 pdf.setFontSize(8);
                 pdf.setTextColor(isLightTheme ? 79 : 176, isLightTheme ? 70 : 87, isLightTheme ? 229 : 255); // Indigo/Purple
-                pdf.text('Brainlynsearch AI', margin, topMargin - 7);
+                pdf.text('WATCH DOG — Person Check & Verification', margin, topMargin - 7);
 
                 pdf.setFont('helvetica', 'normal');
                 pdf.setFontSize(7);

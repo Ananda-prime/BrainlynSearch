@@ -135,10 +135,10 @@ function initUserCharts(data) {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8', maxTicksLimit: 7, maxRotation: 0 } },
+                    x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', maxTicksLimit: 7, maxRotation: 0 } },
                     y: { 
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                        ticks: { precision: 0, font: { size: 10 }, color: '#94a3b8' },
+                        grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { precision: 0, font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8' },
                         beginAtZero: true
                     }
                 }
@@ -163,14 +163,14 @@ function initUserCharts(data) {
                     data: totalQueries > 0 ? [interactiveCount, batchCount] : [1],
                     backgroundColor: totalQueries > 0 ? ['#6366f1', '#a78bfa'] : ['rgba(255,255,255,0.08)'],
                     borderWidth: 2,
-                    borderColor: '#1e293b'
+                    borderColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#ffffff' : '#1e293b'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11 }, color: '#94a3b8' } }
+                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8' } }
                 },
                 cutout: '72%'
             }
@@ -218,10 +218,10 @@ function initUserCharts(data) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, color: '#94a3b8' } } },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8' } } },
                 scales: {
-                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8', maxTicksLimit: 7 } },
-                    y: { stacked: true, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { precision: 0, font: { size: 10 }, color: '#94a3b8' }, beginAtZero: true }
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', maxTicksLimit: 7 } },
+                    y: { stacked: true, grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' }, ticks: { precision: 0, font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8' }, beginAtZero: true }
                 }
             }
         });
@@ -278,8 +278,8 @@ function initUserCharts(data) {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { precision: 0, font: { size: 10 } } },
-                    y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    x: { grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' }, ticks: { precision: 0, font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8' } },
+                    y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: document.documentElement.getAttribute('data-theme') === 'light' ? '#1e293b' : '#cbd5e1' } }
                 }
             }
         });

@@ -21,7 +21,16 @@ async function initProfile() {
                     const u = data.user;
                     name = u.full_name || u.email.split('@')[0];
                     role = u.role || 'individual';
+                    const sub = (u.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased');
+                    window.currentUserRole = role;
+                    window.currentUserEmail = u.email || '';
+                    window.currentUserSubscription = sub;
+                    if (typeof currentUserRole !== 'undefined') currentUserRole = role;
+                    if (typeof currentUserEmail !== 'undefined') currentUserEmail = u.email || '';
+                    if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = sub;
                     applyProfileToUI(name, role);
+                    if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
+                    if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
                     return currentUserProfile;
                 }
             }
@@ -42,9 +51,18 @@ async function initProfile() {
                 full_name: payload.name,
                 role: payload.role,
                 tenant_id: payload.tenant_id,
-                organization_name: payload.organization_name
+                organization_name: payload.organization_name,
+                subscription_status: (payload.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased')
             };
+            window.currentUserRole = role;
+            window.currentUserEmail = payload.sub || '';
+            window.currentUserSubscription = currentUserProfile.subscription_status;
+            if (typeof currentUserRole !== 'undefined') currentUserRole = role;
+            if (typeof currentUserEmail !== 'undefined') currentUserEmail = payload.sub || '';
+            if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = currentUserProfile.subscription_status;
             applyProfileToUI(name, role);
+            if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
+            if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
             return currentUserProfile;
         } catch (e) {
             console.error("Token decode error:", e);
@@ -60,6 +78,7 @@ function applyProfileToUI(name, role) {
     if (role === "super_admin") prettyRole = "Super Admin";
     else if (role === "org_admin") prettyRole = "Org Admin";
     else if (role === "org_user") prettyRole = "Org User";
+    else if (role === "user") prettyRole = "User";
 
     const nameEl = document.getElementById("profile-name-val") || document.getElementById("profile-name");
     const roleEl = document.getElementById("profile-role-val") || document.getElementById("profile-role");

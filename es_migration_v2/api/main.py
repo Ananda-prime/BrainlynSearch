@@ -34,6 +34,13 @@ try:
     from api.services.ecourts_service import sync_fetch_ecourts, LIVE_SYNC_ENABLED, fetch_case_report_by_cnr
     from api.services.similarity_engine import filter_and_score_ecourts_records
     from api.services.ingestion_worker import persist_ecourts_records, save_case_report, get_case_report_from_db
+    from api.services.voter_matcher import (
+        lookup_voter_by_epic,
+        search_voter_profiles,
+        build_synthetic_voter_profile,
+        apply_voter_identity_scoring,
+        get_voter_db_connection,
+    )
     from api.api_key_auth import get_api_key_client, generate_api_key, list_api_keys, revoke_api_key
 except ImportError:
     from query_builder import build_es_query
@@ -41,6 +48,13 @@ except ImportError:
     from services.ecourts_service import sync_fetch_ecourts, LIVE_SYNC_ENABLED, fetch_case_report_by_cnr
     from services.similarity_engine import filter_and_score_ecourts_records
     from services.ingestion_worker import persist_ecourts_records, save_case_report, get_case_report_from_db
+    from services.voter_matcher import (
+        lookup_voter_by_epic,
+        search_voter_profiles,
+        build_synthetic_voter_profile,
+        apply_voter_identity_scoring,
+        get_voter_db_connection,
+    )
     from api_key_auth import get_api_key_client, generate_api_key, list_api_keys, revoke_api_key
 
 # Shared thread pool for parallel eCourts API fetches (reused across all requests)
@@ -64,7 +78,7 @@ def _prefetch_next_page(params: dict, user: str):
     except Exception as e:
         pass
 
-app = FastAPI(title="Brainlynsearch Elasticsearch API")
+app = FastAPI(title="Watch Dog Verification API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -147,7 +161,15 @@ def get_sqlite_conn():
     return conn
 
 _CRIMINAL_KEYWORDS_REGEX = re.compile(
-    r'\b(CRIMINAL|CC|CRA|CRMP|CRMC|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|CRPC|POCSO|NDPS|SC\/ST|CALENDAR CASE)\b',
+    r'\b(CRIMINAL|CRA|CRMP|CRMC|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|BNS|CRPC|BNSS|POCSO|NDPS|SC\/ST|CALENDAR CASE)\b',
+    re.IGNORECASE
+)
+_SERIOUS_CRIMINAL_OVERRIDE_REGEX = re.compile(
+    r'\b(IPC|BNS|POCSO|NDPS|SESSIONS|SC\/ST|ARMS ACT|302|304|307|376|406|420|498A|MURDER|RAPE|THEFT|ROBBERY|FRAUD|FORGERY)\b',
+    re.IGNORECASE
+)
+_NON_CRIMINAL_EXEMPT_REGEX = re.compile(
+    r'\b(138\s*N\.?I\.?\s*ACT|N\.?I\.?\s*ACT|NEGOTIABLE\s+INSTRUMENT|CHEQUE\s+BOUNCE|MACT|MOTOR\s+ACCIDENT|CHALLAN|TRAFFIC|MUNICIPAL|CONSUMER|NCDRC|SCDRC|DCDRC|JAGRITI|NCLT|ARBITRATION|CIVIL\s+SUIT|FAMILY\s+COURT|DIVORCE|MAINTENANCE|RENT\s+CONTROL|EXECUTION|COMMERCIAL\s+SUIT)\b',
     re.IGNORECASE
 )
 _PARTY_CRIMINAL_REGEX = re.compile(
@@ -156,17 +178,33 @@ _PARTY_CRIMINAL_REGEX = re.compile(
 )
 
 def _is_criminal_record_py(rec: dict) -> bool:
-    """Classifies a legal record as Criminal (True) or Civil (False)."""
+    """
+    Classifies a legal record as Criminal (True) or Civil/Commercial (False).
+    Exempts commercial/civil magistrate matters (NI Act Sec 138 cheque bounce, MACT, traffic challans,
+    consumer complaints, NCLT, arbitration, family/rent disputes) unless serious criminal statutes apply.
+    """
     if not rec or not isinstance(rec, dict):
         return False
+
     ct = str(rec.get("case_type") or rec.get("caseType") or "").strip()
-    if "CRIMINAL" in ct.upper() or _CRIMINAL_KEYWORDS_REGEX.search(ct):
-        return True
+    cn = str(rec.get("case_number") or "").strip()
     p = str(rec.get("party_name") or "").strip()
+    court = str(rec.get("establishment_name") or rec.get("court_name") or "").strip()
+    acts = str(rec.get("acts_sections") or "")
+    combined = f"{ct} {cn} {p} {court} {acts}"
+
+    # Check non-criminal commercial/civil exemptions first (unless serious criminal statute is present)
+    if _NON_CRIMINAL_EXEMPT_REGEX.search(combined) and not _SERIOUS_CRIMINAL_OVERRIDE_REGEX.search(combined):
+        return False
+
+    if "CRIMINAL" in ct.upper() or _CRIMINAL_KEYWORDS_REGEX.search(ct) or _CRIMINAL_KEYWORDS_REGEX.search(cn):
+        return True
+    # Bare 'CC' is Criminal ONLY in non-consumer magistrate/district courts
+    if ct.upper() == "CC" and not re.search(r'\b(CONSUMER|NCDRC|SCDRC|DCDRC|JAGRITI)\b', combined, re.IGNORECASE):
+        return True
     if _PARTY_CRIMINAL_REGEX.search(p):
         return True
-    acts = str(rec.get("acts_sections") or "")
-    if re.search(r'\b(IPC|CRPC|INDIAN PENAL CODE|CODE OF CRIMINAL PROCEDURE)\b', acts, re.IGNORECASE):
+    if re.search(r'\b(IPC|BNS|CRPC|BNSS|INDIAN PENAL CODE|CODE OF CRIMINAL PROCEDURE)\b', acts, re.IGNORECASE):
         return True
     return False
 
@@ -810,13 +848,27 @@ def read_user_dashboard():
 def read_login_page():
     if not os.path.exists(LOGIN_PATH):
         raise HTTPException(status_code=404, detail="login.html not found")
-    return FileResponse(LOGIN_PATH)
+    return FileResponse(
+        LOGIN_PATH,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
+    )
 
 @app.get("/login.html")
 def read_login_html_page():
     if not os.path.exists(LOGIN_PATH):
         raise HTTPException(status_code=404, detail="login.html not found")
-    return FileResponse(LOGIN_PATH)
+    return FileResponse(
+        LOGIN_PATH,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
+    )
 
 @app.get("/{filename}.pdf")
 @app.get("/orders/{filename}.pdf")
@@ -1007,7 +1059,7 @@ def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] =
     return None
 
 class SearchRequest(BaseModel):
-    name: str
+    name: Optional[str] = ""
     state: Optional[str] = None
     district: Optional[str] = None
     registration_date: Optional[str] = None
@@ -1018,10 +1070,129 @@ class SearchRequest(BaseModel):
     petitioner: Optional[bool] = False
     respondent: Optional[bool] = False
     threshold: Optional[float] = None
+    # Optional neutral candidate disambiguation clues (processed silently in background)
+    father_name: Optional[str] = None
+    age: Optional[int] = None
+    location_hint: Optional[str] = None
 
 class SuggestRequest(BaseModel):
     name: str
     field: Optional[str] = "party_name"
+
+_ALL_INDIAN_STATES_LIST = [
+    "Andaman and Nicobar Islands",
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chandigarh",
+    "Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jammu and Kashmir",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Ladakh",
+    "Lakshadweep",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Puducherry",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+]
+
+_FALLBACK_DISTRICTS_MAP: Dict[str, List[str]] = {
+    "delhi": [
+        "Central", "East", "New Delhi", "North", "North East",
+        "North West", "Shahdara", "South", "South East", "South West", "West",
+    ],
+}
+
+_DISTRICTS_CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "districts_cache.json")
+_DISTRICTS_MEMORY_CACHE: Dict[str, List[str]] = {}
+if os.path.exists(_DISTRICTS_CACHE_FILE):
+    try:
+        with open(_DISTRICTS_CACHE_FILE, "r", encoding="utf-8") as _dcf:
+            _loaded_dc = json.load(_dcf)
+            if isinstance(_loaded_dc, dict):
+                _DISTRICTS_MEMORY_CACHE.update(_loaded_dc)
+    except Exception as _dc_err:
+        print(f"[Locations Cache Warning] Could not load districts_cache.json: {_dc_err}")
+
+
+@app.get("/api/locations/states")
+def list_all_states():
+    """Returns the complete canonical list of all 36 Indian States & Union Territories."""
+    return {"success": True, "states": _ALL_INDIAN_STATES_LIST}
+
+
+@app.get("/api/locations/districts")
+def list_districts_for_state(state: Optional[str] = None):
+    """Returns the complete sorted list of distinct court districts for the given state (cached in memory)."""
+    if not state or not state.strip():
+        return {"success": True, "state": "", "districts": []}
+
+    clean_key = re.sub(r'[^a-z0-9]', '', state.strip().lower())
+    canonical_state = CANONICAL_STATES_MAP.get(clean_key, state.strip())
+    slug = re.sub(r'[^a-z0-9]+', '_', canonical_state.lower()).strip('_')
+
+    if slug in _DISTRICTS_MEMORY_CACHE:
+        return {"success": True, "state": canonical_state, "districts": _DISTRICTS_MEMORY_CACHE[slug], "cached": True}
+
+    districts: List[str] = []
+    for _conn_fn in (get_voter_db_connection, get_db_connection):
+        if districts:
+            break
+        conn = _conn_fn()
+        if not conn:
+            continue
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT 1 FROM information_schema.tables WHERE table_schema = 'district_courts' AND table_name = %s LIMIT 1;",
+                    (slug,),
+                )
+                if not cur.fetchone():
+                    continue
+                cur.execute(
+                    f"""
+                    SELECT DISTINCT TRIM(district_name) AS d
+                    FROM district_courts.{slug}
+                    WHERE district_name IS NOT NULL AND TRIM(district_name) <> ''
+                    ORDER BY d ASC;
+                    """
+                )
+                rows = cur.fetchall()
+                districts = [str(r[0]).strip() for r in rows if r and r[0] and str(r[0]).strip().lower() not in ("unknown", "none", "null", "na", "n/a")]
+        except Exception as e:
+            print(f"[Locations API Warning] District fetch error for {slug}: {e}")
+        finally:
+            conn.close()
+
+    if not districts and slug in _FALLBACK_DISTRICTS_MAP:
+        districts = list(_FALLBACK_DISTRICTS_MAP[slug])
+
+    if districts:
+        _DISTRICTS_MEMORY_CACHE[slug] = districts
+
+    return {"success": True, "state": canonical_state, "districts": districts, "cached": False}
 
 @app.post("/search")
 def search_records(
@@ -1032,7 +1203,22 @@ def search_records(
 ):
     global _LOCAL_ES_OFFLINE_UNTIL
     start_time = time.time()
-    
+
+    # Normalize whitespace on all string search inputs so extra spaces / casing never miss records
+    import re as _norm_re
+    if req.name:
+        req.name = _norm_re.sub(r'\s+', ' ', req.name).strip()
+    if req.state:
+        req.state = _norm_re.sub(r'\s+', ' ', req.state).strip()
+    if req.district:
+        req.district = _norm_re.sub(r'\s+', ' ', req.district).strip()
+    if req.cnr:
+        req.cnr = _norm_re.sub(r'\s+', '', req.cnr).strip().upper()
+    if req.father_name:
+        req.father_name = _norm_re.sub(r'\s+', ' ', req.father_name).strip()
+    if req.location_hint:
+        req.location_hint = _norm_re.sub(r'\s+', ' ', req.location_hint).strip()
+
     if (not req.name or len(req.name.strip()) < 2) and (not req.cnr or len(req.cnr.strip()) < 5):
         raise HTTPException(status_code=400, detail="Must provide at least a name (2+ chars) or CNR (5+ chars)")
         
@@ -1118,12 +1304,26 @@ def search_records(
         elif req.court_type == "supreme":
             target_index = "supreme_court_records"
 
-        # 0.5 Kick off eCourts API fetch in parallel only on initial search (page 1)
+        # 0.5 Kick off eCourts API fetch AND silent background identity resolution in parallel (page 1)
         _ecourts_future = None
         search_query_term = req.name.strip() if req.name and len(req.name.strip()) >= 2 else (req.cnr.strip() if req.cnr and len(req.cnr.strip()) >= 5 else None)
         if req.page == 1 and search_query_term and LIVE_SYNC_ENABLED:
             _ecourts_future = _ecourts_executor.submit(
                 sync_fetch_ecourts, search_query_term, is_petitioner_active, is_respondent_active
+            )
+
+        _bg_identity_future = None
+        if req.page == 1 and req.name and len(req.name.strip()) >= 2:
+            _bg_identity_future = _ecourts_executor.submit(
+                search_voter_profiles,
+                req.name,
+                req.state,
+                req.district,
+                None,
+                req.father_name,
+                req.age,
+                req.location_hint,
+                5,
             )
 
         # 1. Multi-Index Search
@@ -1152,8 +1352,9 @@ def search_records(
                 es_is_available = False
 
         if not es_is_available or not all_hits:
-            # Fetch historical search records from live VM fallback
-            vm_payload = req.model_dump()
+            # Fetch historical search records from live VM fallback (strip voter-only keys)
+            _voter_only_keys = {"voter_id", "father_name", "age", "location_hint", "use_voter_match", "selected_voter"}
+            vm_payload = {k: v for k, v in req.model_dump().items() if k not in _voter_only_keys}
             vm_response = _proxy_to_live_api("/search", vm_payload, current_user)
             if vm_response and vm_response.get("success"):
                 vm_data = vm_response.get("data", [])
@@ -1161,6 +1362,126 @@ def search_records(
                 for r in vm_data:
                     final_records.append(r)
                 print(f"[VM Fallback] Fetched {len(vm_data)} records from live VM (Total in index: {total_hits})")
+
+            # Direct PostgreSQL GIN search_vector fallback when both local ES and VM proxy are unavailable
+            _pre_resolved_identity_profile = None
+            if not final_records and (req.name or req.cnr):
+                try:
+                    import re as _pg_re
+                    import difflib as _pg_difflib
+
+                    # Fix #2: If user provided Father/Age/Pin clues and no explicit district, await the fast
+                    # (~50ms) background identity lookup FIRST so PG queries the exact resolved district!
+                    _has_clue_for_pg = bool(
+                        (req.father_name and req.father_name.strip())
+                        or req.age is not None
+                        or (req.location_hint and req.location_hint.strip())
+                    )
+                    effective_pg_district = (req.district or "").strip()
+                    if _has_clue_for_pg and not effective_pg_district and _bg_identity_future:
+                        try:
+                            _v_pre = _bg_identity_future.result(timeout=2.5)
+                            _bg_identity_future = None  # consumed
+                            if isinstance(_v_pre, dict):
+                                _cands = _v_pre.get("candidates", []) or []
+                                if len(_cands) == 1:
+                                    _pre_resolved_identity_profile = _cands[0]
+                                elif len(_cands) > 1 and _cands[0].get("candidate_match_score", 0) >= 60.0:
+                                    _pre_resolved_identity_profile = _cands[0]
+                            if _pre_resolved_identity_profile and _pre_resolved_identity_profile.get("district"):
+                                effective_pg_district = str(_pre_resolved_identity_profile["district"]).strip()
+                        except Exception as _pre_err:
+                            print(f"[Background Identity Pre-Resolve Note] {_pre_err}")
+
+                    # Try primary Neon DB with full court+voter cluster first, then fallback to default DATABASE_URL
+                    for _conn_fn in (get_voter_db_connection, get_db_connection):
+                        if final_records:
+                            break
+                        pg_conn = _conn_fn()
+                        if not pg_conn:
+                            continue
+                        try:
+                            with pg_conn.cursor(cursor_factory=RealDictCursor) as pg_cur:
+                                target_pg_table = "lexisearch.court_records"
+                                if req.state and req.state.strip():
+                                    clean_st_key = _pg_re.sub(r'[^a-z0-9]', '', req.state.strip().lower())
+                                    canonical_st = CANONICAL_STATES_MAP.get(clean_st_key, req.state.strip())
+                                    st_slug = _pg_re.sub(r'[^a-z0-9]+', '_', canonical_st.lower()).strip('_')
+                                    pg_cur.execute(
+                                        "SELECT 1 FROM information_schema.tables WHERE table_schema = 'district_courts' AND table_name = %s LIMIT 1;",
+                                        (st_slug,)
+                                    )
+                                    if pg_cur.fetchone():
+                                        target_pg_table = f"district_courts.{st_slug}"
+
+                                pg_where = []
+                                pg_params = []
+                                if req.cnr and req.cnr.strip():
+                                    pg_where.append("UPPER(cnr) LIKE %s")
+                                    pg_params.append(f"%{req.cnr.strip().upper()}%")
+                                elif req.name and req.name.strip():
+                                    ts_clean_name = _pg_re.sub(r'[.\-_/]+', ' ', req.name.strip())
+                                    pg_where.append("search_vector @@ plainto_tsquery('english', %s)")
+                                    pg_params.append(ts_clean_name)
+
+                                if effective_pg_district:
+                                    pg_where.append("district_name ILIKE %s")
+                                    pg_params.append(f"%{effective_pg_district}%")
+
+                                pg_sql = f"SELECT * FROM {target_pg_table} WHERE {' AND '.join(pg_where)} LIMIT 60;"
+                                pg_cur.execute(pg_sql, tuple(pg_params))
+                                pg_rows = pg_cur.fetchall()
+
+                                if not pg_rows and effective_pg_district and len(pg_where) > 1:
+                                    pg_cur.execute(
+                                        f"SELECT * FROM {target_pg_table} WHERE {pg_where[0]} LIMIT 60;",
+                                        (pg_params[0],)
+                                    )
+                                    pg_rows = pg_cur.fetchall()
+
+                                q_norm = _pg_re.sub(r'\s+', ' ', _pg_re.sub(r'[.\-_/]+', ' ', (req.name or '').lower())).strip()
+                                q_compact = _pg_re.sub(r'[^a-z0-9]', '', q_norm)
+                                q_tokens = [t for t in _pg_re.findall(r'[a-z]+', q_norm) if len(t) > 1]
+                                for row in pg_rows:
+                                    rec = dict(row)
+                                    rec.pop("search_vector", None)
+                                    if "state_code" in rec and "state_name" not in rec:
+                                        rec["state_name"] = rec["state_code"]
+                                    if rec.get("case_type"):
+                                        rec["case_type"] = str(rec["case_type"]).upper()
+                                    else:
+                                        cn_upper = str(rec.get("case_number") or "").upper()
+                                        if "CRIMINAL" in cn_upper or "CR." in cn_upper or "FIR" in cn_upper or _is_criminal_record_py(rec):
+                                            rec["case_type"] = "CRIMINAL"
+                                        elif any(k in cn_upper for k in ("CIVIL", "SUIT", "ARBITRATION", "EXECUTION", "FAMILY", "RENT", "COMMERCIAL")):
+                                            rec["case_type"] = "CIVIL"
+                                    rec["source_index"] = "court_records"
+                                    p_norm = _pg_re.sub(r'\s+', ' ', _pg_re.sub(r'[.\-_/]+', ' ', str(rec.get("party_name") or "").lower())).strip()
+                                    p_compact = _pg_re.sub(r'[^a-z0-9]', '', p_norm)
+                                    # Fix #4: Check individual-party token subset so middle names ('AMIT KUMAR SHARMA') pass 90% slider
+                                    party_sides = _pg_re.split(r'\bvs\b|\bversus\b', p_norm)
+                                    side_token_match = bool(q_tokens) and any(
+                                        all(qt in set(_pg_re.findall(r'[a-z]+', side)) for qt in q_tokens)
+                                        for side in party_sides
+                                    )
+                                    if req.cnr and not q_norm:
+                                        rec["confidence"] = 100.0
+                                    elif q_norm and (q_norm in p_norm or (len(q_compact) >= 5 and q_compact in p_compact)):
+                                        rec["confidence"] = 95.0
+                                    elif side_token_match:
+                                        rec["confidence"] = 92.0
+                                    elif q_norm:
+                                        rec["confidence"] = round(_pg_difflib.SequenceMatcher(None, q_norm, p_norm).ratio() * 100.0, 1)
+                                    else:
+                                        rec["confidence"] = 90.0
+                                    final_records.append(rec)
+
+                                total_hits = max(total_hits, len(final_records))
+                                print(f"[PG Direct Fallback] Fetched {len(final_records)} court records from {target_pg_table} (district='{effective_pg_district}')")
+                        finally:
+                            pg_conn.close()
+                except Exception as pg_fb_err:
+                    print(f"[PG Direct Fallback Warning] {pg_fb_err}")
         
         if all_hits:
             max_score = (es_response.get("hits", {}).get("max_score") if 'es_response' in locals() else None) or 1.0
@@ -1414,6 +1735,34 @@ def search_records(
                 import threading
                 threading.Thread(target=persist_ecourts_records, args=(live_records_to_persist,), daemon=True).start()
 
+        # 2.5 Silent background identity resolution (NEVER exposed to client response)
+        active_identity_profile = locals().get("_pre_resolved_identity_profile")
+        if not active_identity_profile and _bg_identity_future:
+            try:
+                v_res = _bg_identity_future.result(timeout=2.5)
+                if isinstance(v_res, dict):
+                    candidates = v_res.get("candidates", []) or []
+                    if len(candidates) == 1:
+                        active_identity_profile = candidates[0]
+                    elif len(candidates) > 1:
+                        top_c = candidates[0]
+                        has_clue = bool(req.father_name or req.age is not None or req.location_hint or req.district)
+                        if has_clue and top_c.get("candidate_match_score", 0) >= 60.0:
+                            active_identity_profile = top_c
+            except Exception as bg_err:
+                print(f"[Background Identity Note] {bg_err}")
+
+        # Fallback: build silent synthetic profile from manual clues for any state
+        if not active_identity_profile:
+            active_identity_profile = build_synthetic_voter_profile(
+                name=req.name,
+                state=req.state,
+                district=req.district,
+                father_name=req.father_name,
+                age=req.age,
+                location_hint=req.location_hint,
+            )
+
         # If neither ES nor eCourts found records
         if not final_records and not all_hits:
             return {"success": True, "data": [], "total": 0, "search_time_ms": round((time.time() - start_time) * 1000, 2)}
@@ -1431,11 +1780,26 @@ def search_records(
         if req.state and req.state.strip():
             final_records = [r for r in final_records if _matches_state_filter(req.state.strip(), r)]
 
-        # Sort final list: Prioritize Live Verified records first, then highest confidence
-        final_records.sort(key=lambda x: (
-            1 if (x.get("source_index") == "ecourts_live_records" or x.get("source_table") == "ecourts_live_records" or x.get("is_live")) else 0,
-            x.get("confidence", 0)
-        ), reverse=True)
+        # Apply silent background identity scoring across ALL records (ES/Postgres + live eCourts)
+        _has_user_identity_clues = bool(
+            (req.father_name and req.father_name.strip())
+            or req.age is not None
+            or (req.location_hint and req.location_hint.strip())
+        )
+        if active_identity_profile:
+            final_records = apply_voter_identity_scoring(
+                final_records,
+                active_identity_profile,
+                strict_narrow=_has_user_identity_clues,
+            )
+            if _has_user_identity_clues:
+                is_filtered_search = True
+        else:
+            # Sort final list: Prioritize Live Verified records first, then highest confidence
+            final_records.sort(key=lambda x: (
+                1 if (x.get("source_index") == "ecourts_live_records" or x.get("source_table") == "ecourts_live_records" or x.get("is_live")) else 0,
+                x.get("confidence", 0)
+            ), reverse=True)
 
         total_filtered = len(final_records)
         if is_filtered_search and all_hits:
@@ -1645,19 +2009,28 @@ def get_case_report_endpoint(
     if not clean_cnr or len(clean_cnr) < 5:
         raise HTTPException(status_code=400, detail="Invalid CNR format")
 
-    # Check if caller is platform admin (super_admin / platform_admin)
+    # Check caller subscription_status (any unpurchased role is blocked from viewing case reports)
     is_platform_admin = False
     try:
         conn = get_sqlite_conn()
         cur = conn.cursor()
-        cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (current_user,))
+        cur.execute("SELECT role, subscription_status FROM users WHERE LOWER(email) = LOWER(?);", (current_user,))
         u_row = cur.fetchone()
-        u_role = (u_row["role"] if u_row else None) or "individual"
-        if u_role in ["super_admin", "platform_admin"] or current_user.lower() in [
-            "anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"
-        ]:
-            is_platform_admin = True
         conn.close()
+        if u_row:
+            u_role = (u_row["role"] or "individual").lower()
+            u_sub = (u_row["subscription_status"] or "unpurchased").strip().lower()
+            if u_sub not in ("purchased", "subscribed"):
+                raise HTTPException(
+                    status_code=403,
+                    detail="Upgrade required: Case reports are locked for unpurchased accounts."
+                )
+            if u_role in ["super_admin", "platform_admin"] or current_user.lower() in [
+                "anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"
+            ]:
+                is_platform_admin = True
+    except HTTPException:
+        raise
     except Exception:
         pass
 
@@ -2065,10 +2438,15 @@ async def upload_screener(
         "accused", "defendant", "director", "obligor", "debtor",
         "guarantor", "individual", "entity", "company", "party", "firm"
     ]
-    PAN_ALIASES     = ["pan no", "pan number", "pan_no", "pancard", "tax id", "id number", "cin", "pan"]
-    ADDRESS_ALIASES = ["address", "registered address", "residence", "addr", "location", "city", "state"]
-    REGION_ALIASES  = ["region", "zone", "area", "branch", "territory", "district"]
-    SL_ALIASES      = ["sl no", "s.no", "sno", "sr no", "serial no", "sr", "serial", "sl", "id", "#"]
+    PAN_ALIASES      = ["pan no", "pan number", "pan_no", "pancard", "tax id", "id number", "cin", "pan"]
+    ADDRESS_ALIASES  = ["address", "registered address", "residence", "addr", "location", "city"]
+    REGION_ALIASES   = ["region", "zone", "area", "branch", "territory"]
+    STATE_ALIASES    = ["state", "state name", "state_name", "province"]
+    DISTRICT_ALIASES = ["district", "district name", "district_name"]
+    FATHER_ALIASES   = ["father name", "fathers name", "father s name", "husband name", "spouse name", "guardian name", "relative name", "s o", "w o", "father"]
+    AGE_ALIASES      = ["age", "years", "age yrs", "candidate age"]
+    PIN_ALIASES      = ["pin code", "pincode", "pin", "postal code", "zip", "police station", "locality"]
+    SL_ALIASES       = ["sl no", "s.no", "sno", "sr no", "serial no", "sr", "serial", "sl", "id", "#"]
 
     def _clean_header_cell(c: str) -> str:
         return re.sub(r'[^A-Z0-9]', ' ', str(c or '').upper()).strip()
@@ -2108,6 +2486,11 @@ async def upload_screener(
         pan_col = None
         addr_col = None
         reg_col = None
+        state_col = None
+        dist_col = None
+        father_col = None
+        age_col = None
+        pin_col = None
         sl_col = None
         raw_headers = []
 
@@ -2125,6 +2508,11 @@ async def upload_screener(
                 pan_col = find_col(row_headers_cleaned, PAN_ALIASES)
                 addr_col = find_col(row_headers_cleaned, ADDRESS_ALIASES)
                 reg_col = find_col(row_headers_cleaned, REGION_ALIASES)
+                state_col = find_col(row_headers_cleaned, STATE_ALIASES)
+                dist_col = find_col(row_headers_cleaned, DISTRICT_ALIASES)
+                father_col = find_col(row_headers_cleaned, FATHER_ALIASES)
+                age_col = find_col(row_headers_cleaned, AGE_ALIASES)
+                pin_col = find_col(row_headers_cleaned, PIN_ALIASES)
                 sl_col = find_col(row_headers_cleaned, SL_ALIASES)
                 break
 
@@ -2156,12 +2544,43 @@ async def upload_screener(
                 v = row[col]
                 return str(v).strip() if v is not None and str(v).lower() not in ("none", "nan", "n/a", "null") else ""
 
+            addr_val = safe_get(addr_col)
+            state_val = safe_get(state_col)
+            dist_val = safe_get(dist_col)
+            father_val = safe_get(father_col)
+            pin_val = safe_get(pin_col)
+            age_str = safe_get(age_col)
+            age_int = None
+            if age_str:
+                m_age = re.search(r'\b(\d{2,3})\b', age_str)
+                if m_age:
+                    parsed_a = int(m_age.group(1))
+                    if 18 <= parsed_a <= 110:
+                        age_int = parsed_a
+
+            # Auto-extract state & 6-digit pin from address if dedicated columns are absent
+            if not pin_val and addr_val:
+                m_pin = re.search(r'\b([1-9]\d{5})\b', addr_val)
+                if m_pin:
+                    pin_val = m_pin.group(1)
+            if not state_val and addr_val:
+                addr_low = addr_val.lower()
+                for st_name in _ALL_INDIAN_STATES_LIST:
+                    if st_name.lower() in addr_low:
+                        state_val = st_name
+                        break
+
             entities.append({
-                "sl_no":   safe_get(sl_col) or str(len(entities) + 1),
-                "name":    name,
-                "pan":     safe_get(pan_col),
-                "address": safe_get(addr_col),
-                "region":  safe_get(reg_col),
+                "sl_no":       safe_get(sl_col) or str(len(entities) + 1),
+                "name":        name,
+                "pan":         safe_get(pan_col),
+                "address":     addr_val,
+                "region":      safe_get(reg_col),
+                "state":       state_val,
+                "district":    dist_val,
+                "father_name": father_val,
+                "age":         age_int,
+                "pin_code":    pin_val,
             })
 
         detected_columns = {
@@ -2196,8 +2615,19 @@ async def upload_screener(
     for entity in entities:
         name = entity["name"]
         
-        # Call Interactive Search internally (pass current_user and set log_query_type=None)
-        req = SearchRequest(name=name, court_type=court_type, page=1, size=50)
+        # Call Interactive Search internally with optional disambiguation clues (silent background matching)
+        req = SearchRequest(
+            name=name,
+            state=entity.get("state") or None,
+            district=entity.get("district") or None,
+            court_type=court_type,
+            page=1,
+            size=50,
+            threshold=threshold,
+            father_name=entity.get("father_name") or None,
+            age=entity.get("age"),
+            location_hint=entity.get("pin_code") or None,
+        )
         search_res = search_records(req, current_user=current_user, log_query_type=None)
         
         matches = []
@@ -2321,7 +2751,7 @@ def download_screener_report(req: ReportRequest, current_user: str = Depends(get
 
     # ── Title banner ──
     ws.merge_cells("A1:H1")
-    ws["A1"] = "BRAINLYNSEARCH AI — Name Screening Verification Report"
+    ws["A1"] = "WATCH DOG — Name Screening Verification Report"
     cell_style(ws["A1"], bold=True, fg=WHITE, bg=PURPLE, size=14, align="center")
     ws.row_dimensions[1].height = 32
 
@@ -2437,7 +2867,7 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
     ws.merge_cells("A1:J1")
-    ws["A1"] = "BRAINLYNSEARCH AI — Complete Batch Screening Summary"
+    ws["A1"] = "WATCH DOG — Complete Batch Screening Summary"
     cell_style(ws["A1"], bold=True, fg=WHITE, bg=PURPLE, size=14, align="center")
     ws.row_dimensions[1].height = 32
 
@@ -2771,7 +3201,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
     try:
         cur = conn.cursor()
         cur.execute(
-            "SELECT full_name, role, tenant_id, organization_name, password_hash, is_approved FROM users WHERE email = ?;",
+            "SELECT full_name, role, tenant_id, organization_name, password_hash, is_approved, subscription_status FROM users WHERE email = ?;",
             (email,)
         )
         user = cur.fetchone()
@@ -2791,7 +3221,8 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
         "name": user["full_name"],
         "role": user["role"],
         "tenant_id": user["tenant_id"],
-        "organization_name": user["organization_name"]
+        "organization_name": user["organization_name"],
+        "subscription_status": user["subscription_status"] or "unpurchased"
     })
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -3860,7 +4291,7 @@ def create_user_by_admin(req: CreateUserRequest, admin_user: str = Depends(get_c
             org_name = caller["organization_name"]
             org_dom = caller["organization_domain"]
         else:
-            valid_roles = ["super_admin", "org_admin", "org_user", "individual"]
+            valid_roles = ["super_admin", "org_admin", "org_user", "individual", "user"]
             if role not in valid_roles:
                 raise HTTPException(status_code=400, detail=f"Invalid role. Options are: {', '.join(valid_roles)}")
             tenant_id = req.tenant_id
@@ -3958,7 +4389,7 @@ def create_organization_by_admin(req: CreateOrgRequest, admin_user: str = Depend
 
 @app.put("/api/admin/users/{user_id}/role")
 def update_user_role(user_id: int, req: UpdateRoleRequest, admin_user: str = Depends(get_current_admin_user)):
-    valid_roles = ["super_admin", "org_admin", "org_user", "individual"]
+    valid_roles = ["super_admin", "org_admin", "org_user", "individual", "user"]
     role = req.role.lower().strip()
     if role not in valid_roles:
         raise HTTPException(status_code=400, detail=f"Invalid role. Options are: {', '.join(valid_roles)}")

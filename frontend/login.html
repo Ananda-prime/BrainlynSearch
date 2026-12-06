@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brainlynsearch - Secure Login</title>
+    <title>Watch Dog — Secure Login</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css?v=2">
+    <script src="/js/theme.js"></script>
     <style>
         :root {
             --primary: #6366f1;
@@ -28,6 +30,13 @@
             font-family: 'Outfit', sans-serif;
         }
 
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
         body {
             background-color: var(--bg-dark);
             background-image:
@@ -37,19 +46,20 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow-y: auto;
-            padding: 40px 20px;
+            padding: 20px 16px;
             position: relative;
         }
 
-        /* Ambient Glow Backgrounds */
+        /* Ambient Glow Backgrounds (fixed so they never expand scroll height/width) */
         .glow-orange {
-            position: absolute;
+            position: fixed;
             width: 400px;
             height: 400px;
             background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
@@ -57,10 +67,11 @@
             right: -100px;
             filter: blur(80px);
             z-index: 0;
+            pointer-events: none;
         }
 
         .glow-blue {
-            position: absolute;
+            position: fixed;
             width: 500px;
             height: 500px;
             background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
@@ -68,50 +79,103 @@
             left: -150px;
             filter: blur(100px);
             z-index: 0;
+            pointer-events: none;
         }
 
         /* Glass Container Card */
         .card-container {
             background: var(--bg-glass);
             border: 1px solid var(--border-glass);
-            border-radius: 24px;
+            border-radius: 22px;
             width: 100%;
-            max-width: 450px;
-            padding: 40px;
+            max-width: 430px;
+            padding: 26px 32px;
             backdrop-filter: blur(20px);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             z-index: 1;
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
+            margin: auto;
+        }
+
+        /* Light Theme Alignment for Login Card */
+        [data-theme="light"] .card-container {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+            color: #0f172a;
+        }
+
+        [data-theme="light"] .header h1 {
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="light"] .header p,
+        [data-theme="light"] .input-group label {
+            color: #475569;
+        }
+
+        [data-theme="light"] .tabs {
+            border-bottom-color: #e2e8f0;
+        }
+
+        [data-theme="light"] .tab-btn {
+            color: #64748b !important;
+            background: transparent !important;
+        }
+
+        [data-theme="light"] .tab-btn.active {
+            color: #4f46e5 !important;
+            background: transparent !important;
+            -webkit-text-fill-color: #4f46e5 !important;
+        }
+
+        [data-theme="light"] .input-group input {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+        }
+
+        [data-theme="light"] .input-group input:focus {
+            background: #ffffff;
+            border-color: #4f46e5;
         }
 
         /* Brand Header */
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 18px;
+        }
+
+        .header img {
+            width: 52px !important;
+            height: 54px !important;
+            margin: 0 auto 0.4rem !important;
         }
 
         .header h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 2.5rem;
+            font-size: 1.95rem;
             font-weight: 800;
             background: linear-gradient(to right, #818cf8, #c084fc);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
             letter-spacing: -0.5px;
         }
 
         .header p {
             color: var(--text-sub);
-            font-size: 0.95rem;
+            font-size: 0.88rem;
         }
 
         /* Navigation Tabs */
         .tabs {
             display: flex;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 25px;
+            margin-bottom: 18px;
             position: relative;
         }
 
@@ -120,9 +184,9 @@
             background: none;
             border: none;
             color: var(--text-sub);
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
-            padding: 12px;
+            padding: 10px;
             cursor: pointer;
             transition: color 0.3s;
             position: relative;
@@ -153,16 +217,16 @@
         }
 
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             position: relative;
         }
 
         .input-group label {
             display: block;
             color: var(--text-sub);
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 500;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: 0.3px;
         }
 
@@ -170,10 +234,10 @@
             width: 100%;
             background: rgba(0, 0, 0, 0.2);
             border: 1px solid var(--border-glass);
-            border-radius: 12px;
-            padding: 12px 16px;
+            border-radius: 10px;
+            padding: 10px 14px;
             color: var(--text-main);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             transition: all 0.3s;
         }
 
@@ -226,15 +290,27 @@
             width: 100%;
             background: var(--primary);
             border: none;
-            border-radius: 12px;
-            padding: 14px;
+            border-radius: 10px;
+            padding: 12px;
             color: white;
-            font-size: 1rem;
+            font-size: 0.96rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-            margin-top: 10px;
+            margin-top: 6px;
+        }
+
+        [data-theme="light"] #type-ind,
+        [data-theme="light"] #type-org,
+        [data-theme="light"] #flow-create,
+        [data-theme="light"] #flow-join {
+            color: #334155 !important;
+        }
+
+        [data-theme="light"] #org-options {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
         }
 
         .submit-btn:hover {
@@ -386,7 +462,8 @@
 
         <!-- Brand Title -->
         <div class="header">
-            <h1>Brainlynsearch</h1>
+            <img src="/assets/watchdog-logo.svg" alt="Watch Dog" style="width: 68px; height: 72px; margin: 0 auto 0.65rem; display: block; object-fit: contain;">
+            <h1>WATCH DOG</h1>
             <p id="card-desc">Secure access to litigation records</p>
         </div>
 

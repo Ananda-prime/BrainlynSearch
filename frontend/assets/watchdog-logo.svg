@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 136" width="128" height="136" fill="none">
+  <defs>
+    <!-- Metallic Silver Shield Rim -->
+    <linearGradient id="wdRim" x1="12" y1="8" x2="112" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="35%" stop-color="#cbd5e1"/>
+      <stop offset="68%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <!-- Deep Institutional Navy Shield Fill -->
+    <linearGradient id="wdBody" x1="20" y1="14" x2="104" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <!-- Crisp Watchdog White-Silver Silhouette -->
+    <linearGradient id="wdDog" x1="28" y1="28" x2="88" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <!-- Camera Lens / Verification Optic -->
+    <radialGradient id="wdLens" cx="42%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="75%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <!-- Verification Checkmark Green -->
+    <linearGradient id="wdCheck" x1="60" y1="92" x2="118" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="55%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+    <filter id="wdShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Shield -->
+  <path d="M64 6 L112 24 V66 C112 98 89 119 64 130 C39 119 16 98 16 66 V24 L64 6 Z"
+        fill="url(#wdRim)" filter="url(#wdShadow)"/>
+
+  <!-- Inner Navy Shield -->
+  <path d="M64 13 L105 28.5 V65.5 C105 93.5 85 112 64 122 C43 112 23 93.5 23 65.5 V28.5 L64 13 Z"
+        fill="url(#wdBody)" stroke="#475569" stroke-width="1.2"/>
+
+  <!-- Verification Lens / Optic behind Watchdog -->
+  <circle cx="82" cy="48" r="19" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>
+  <circle cx="82" cy="48" r="14" fill="url(#wdLens)" stroke="#38bdf8" stroke-width="1.2"/>
+  <circle cx="82" cy="48" r="7" fill="#0f172a" fill-opacity="0.72"/>
+  <circle cx="78" cy="44" r="3" fill="#ffffff" fill-opacity="0.9"/>
+  <circle cx="86" cy="52" r="1.4" fill="#bae6fd" fill-opacity="0.85"/>
+
+  <!-- Clean Watchdog Silhouette Facing Right -->
+  <path d="M31 86
+           C34 74 41 64 46 56
+           L50 34
+           C51 29 56 26 60 28
+           L62 41
+           C68 41 75 43 81 48
+           L93 52
+           C96 53 97 57 95 60
+           C92 65 86 68 78 68
+           C72 68 68 71 65 76
+           C61 84 60 95 61 112
+           C49 106 38 97 31 86 Z"
+        fill="url(#wdDog)" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+
+  <!-- Watchdog Fur / Collar Detail & Eye -->
+  <path d="M46 56 L53 66 L58 58 L61 68" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M70 50 C73 48.5 76.5 49 78.5 51" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <circle cx="93.5" cy="54.5" r="2.2" fill="#0f172a"/>
+
+  <!-- Bold Emerald Verification Checkmark -->
+  <path d="M62 88 L77 104 L117 60 L108 52 L77 86 L70 79 Z"
+        fill="url(#wdCheck)" stroke="#052e16" stroke-width="1.6" stroke-linejoin="round" filter="url(#wdShadow)"/>
+</svg>
+

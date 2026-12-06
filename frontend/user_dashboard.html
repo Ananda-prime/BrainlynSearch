@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brainlynsearch AI | Enterprise Analytics & Console</title>
+    <title>Watch Dog | Analytics &amp; Console</title>
 
     <!-- Typography & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
@@ -17,7 +17,8 @@
     <link rel="stylesheet" href="css/base.css?v=4">
     <link rel="stylesheet" href="css/components.css?v=4">
     <link rel="stylesheet" href="css/modals.css?v=4">
-    <link rel="stylesheet" href="css/user_dashboard.css?v=4">
+    <link rel="stylesheet" href="css/user_dashboard.css?v=5">
+    <script src="/js/theme.js?v=5"></script>
     <style>
         /* ── Unified Legal Pillars Backdrop Across All Views ── */
         html {
@@ -200,6 +201,7 @@
             margin-left: 68px !important;
         }
     </style>
+    <link rel="stylesheet" href="/css/theme.css?v=6">
 </head>
 
 <body>
@@ -207,20 +209,12 @@
          FIXED TOP GLOBAL NAVIGATION BAR (matches index.html)
          ═══════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/" title="Brainlynsearch AI">
-            <svg class="courthouse-logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 22 7 12 2" fill="rgba(245, 158, 11, 0.15)"></polygon>
-                <line x1="4" y1="21" x2="20" y2="21" stroke-width="2.5"></line>
-                <line x1="6" y1="7" x2="6" y2="18" stroke-width="2"></line>
-                <line x1="10" y1="7" x2="10" y2="18" stroke-width="2"></line>
-                <line x1="14" y1="7" x2="14" y2="18" stroke-width="2"></line>
-                <line x1="18" y1="7" x2="18" y2="18" stroke-width="2"></line>
-                <line x1="2" y1="18" x2="22" y2="18" stroke-width="2"></line>
-            </svg>
+        <a class="top-nav-brand" href="/" title="Watch Dog — Person Check &amp; Verification">
+            <img src="/assets/watchdog-logo.svg" alt="Watch Dog"
+                style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
-                <div class="brand-title">Brainlynsearch <span class="brand-ai-gradient">AI</span></div>
-                <div class="brand-sub">INSTITUTIONAL LEGAL INTELLIGENCE</div>
+                <div class="brand-title">WATCH <span class="brand-ai-gradient">DOG</span></div>
+                <div class="brand-sub">PERSON CHECK &amp; VERIFICATION</div>
             </div>
         </a>
 
@@ -237,7 +231,7 @@
         </div>
 
         <!-- User Pill -->
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div class="top-nav-actions" style="display:flex;align-items:center;gap:14px;">
             <button onclick="window.location.href='/'"
                 style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:500;transition:all 0.2s;"
                 title="Back to Search">
@@ -545,7 +539,7 @@
                             <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
                             <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
                         </svg>QUICK START ONBOARDING</span>
-                    <h2 class="onboarding-title">Welcome to Brainlynsearch AI Platform</h2>
+                    <h2 class="onboarding-title">Welcome to Watch Dog Platform</h2>
                     <p class="onboarding-desc">
                         Get started by searching Indian judicial records, tribunal litigation, and company compliance
                         histories with high-precision AI semantic search.
@@ -828,31 +822,31 @@
                 </div>
 
                 <!-- Admin Search & Filter Bar -->
-                <div
-                    style="padding: 16px 20px; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                <div class="admin-filter-bar">
                     <input type="text" id="search-users" class="form-input"
                         placeholder="Search by name, email, or domain..." oninput="filterUsersUI()"
-                        style="flex: 2; min-width: 200px;">
+                        style="flex: 2; min-width: 180px;">
                     <select id="filter-org" class="form-input" onchange="filterUsersUI()"
-                        style="flex: 1; min-width: 160px;">
+                        style="flex: 1; min-width: 145px;">
                         <option value="all">All Organizations / Domains</option>
                     </select>
                     <select id="filter-role" class="form-input" onchange="filterUsersUI()"
-                        style="flex: 1; min-width: 120px;">
+                        style="flex: 1; min-width: 110px;">
                         <option value="all">All Roles</option>
                         <option value="super_admin">Super Admin</option>
                         <option value="org_admin">Org Admin</option>
                         <option value="org_user">Org Member</option>
                         <option value="individual">Individual</option>
+                        <option value="user">User (Guided Search)</option>
                     </select>
                     <select id="filter-subscription" class="form-input" onchange="filterUsersUI()"
-                        style="flex: 1; min-width: 140px;">
+                        style="flex: 1; min-width: 130px;">
                         <option value="all">All Subscriptions</option>
                         <option value="purchased">Purchased / Subscribed</option>
                         <option value="unpurchased">Unpurchased / Free</option>
                     </select>
                     <select id="filter-status" class="form-input" onchange="filterUsersUI()"
-                        style="flex: 1; min-width: 120px;">
+                        style="flex: 1; min-width: 110px;">
                         <option value="all">All Statuses</option>
                         <option value="approved">Approved</option>
                         <option value="pending">Pending</option>
@@ -860,19 +854,19 @@
                 </div>
 
                 <!-- Admin Users Table -->
-                <div style="overflow-x: auto;">
+                <div class="data-table-scroll">
                     <table class="data-table">
                         <thead>
                             <tr>
                                 <th>#</th>
                                 <th>User</th>
                                 <th>Role</th>
-                                <th>Organization / Domain</th>
+                                <th>Organization</th>
                                 <th id="th-subscription">Subscription</th>
-                                <th>Searches</th>
-                                <th>Reports</th>
+                                <th class="col-num">Searches</th>
+                                <th class="col-num">Reports</th>
                                 <th>Status</th>
-                                <th>Joined Date</th>
+                                <th>Joined</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -909,6 +903,7 @@
                         Role</label>
                     <select id="modal-role-select" class="form-input">
                         <option value="individual">Individual</option>
+                        <option value="user">User (Guided Search)</option>
                         <option value="org_user">Organization Member</option>
                         <option value="org_admin">Organization Admin</option>
                         <option value="super_admin">Super Admin</option>
@@ -1266,13 +1261,13 @@
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                             <span
-                                style="font-size: 1.4rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px;">BRAINLYN</span>
+                                style="font-size: 1.4rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px;">WATCH DOG</span>
                             <span
                                 style="font-size: 0.85rem; font-weight: 700; color: #818cf8; background: rgba(99,102,241,0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(99,102,241,0.3);">ENTERPRISE
                                 SAAS</span>
                         </div>
-                        <div style="font-size: 0.8rem; color: var(--text-sub);" id="inv-issuer-company">Brainlyn AI
-                            Search Platform</div>
+                        <div style="font-size: 0.8rem; color: var(--text-sub);" id="inv-issuer-company">Watch Dog
+                            Person Check &amp; Verification</div>
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-dept">Enterprise
                             Billing Operations</div>
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-email">
@@ -1556,12 +1551,12 @@
                         <thead>
                             <tr
                                 style="background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
-                                <th style="padding: 12px 14px; font-weight: 600;">Timestamp</th>
-                                <th style="padding: 12px 14px; font-weight: 600;">User / Org</th>
-                                <th style="padding: 12px 14px; font-weight: 600;">Action Type</th>
-                                <th style="padding: 12px 14px; font-weight: 600;">Query Target / Search Term</th>
-                                <th style="padding: 12px 14px; font-weight: 600;">State / Details</th>
-                                <th style="padding: 12px 14px; font-weight: 600; text-align: center;">Risk Level</th>
+                                <th>Timestamp</th>
+                                <th>User / Org</th>
+                                <th>Action</th>
+                                <th>Query Target</th>
+                                <th>State / Details</th>
+                                <th style="text-align: center;">Risk Level</th>
                             </tr>
                         </thead>
                         <tbody id="audit-log-table-body">
@@ -1581,8 +1576,8 @@
     <script src="js/auth.js"></script>
     <script src="js/user_analytics.js"></script>
     <script src="js/billing.js"></script>
-    <script src="js/audit.js"></script>
-    <script src="js/user_dashboard.js"></script>
+    <script src="js/audit.js?v=2"></script>
+    <script src="js/user_dashboard.js?v=6"></script>
 
     <!-- Page Lifecycle Listener -->
     <script>

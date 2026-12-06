@@ -1,0 +1,342 @@
+{
+  "brand": "Watch Dog",
+  "fontFamily": "'Outfit', sans-serif",
+  "defaultTheme": "dark",
+  "sharedTokens": {
+    "brandPrimary": "#6366f1",
+    "brandPrimaryHover": "#4f46e5",
+    "brandSecondary": "#8b5cf6",
+    "logoAccentGold": "#f59e0b",
+    "thresholdScale": {
+      "broad": "#ef4444",
+      "balanced": "#eab308",
+      "strict": "#10b981"
+    }
+  },
+  "themes": {
+    "dark": {
+      "themeMode": "dark-institutional-glass",
+      "globalVariables": {
+        "primary": "#6366f1",
+        "primaryHover": "#4f46e5",
+        "background": "#0f172a",
+        "cardBackground": "rgba(30, 41, 59, 0.7)",
+        "textPrimary": "#f1f5f9",
+        "textMuted": "#94a3b8",
+        "border": "rgba(255, 255, 255, 0.1)"
+      },
+      "backgroundAtmosphere": {
+        "base": "#0f172a",
+        "vignetteOverlay": "radial-gradient(ellipse at 50% 25%, rgba(9, 13, 22, 0.85) 0%, rgba(9, 13, 22, 0.6) 55%, rgba(9, 13, 22, 0.9) 100%)",
+        "topLeftGlow": "rgba(99, 102, 241, 0.15)",
+        "bottomRightGlow": "rgba(168, 85, 247, 0.12)"
+      },
+      "navigation": {
+        "topNavbar": {
+          "background": "#080c14",
+          "borderBottom": "rgba(255, 255, 255, 0.08)",
+          "brandText": "#f8fafc",
+          "brandAiGradient": ["#818cf8", "#c084fc"],
+          "logoAccentGold": "#f59e0b"
+        },
+        "sidebar": {
+          "background": "#080c14",
+          "borderRight": "rgba(255, 255, 255, 0.08)",
+          "itemInactiveText": "#94a3b8",
+          "itemActiveBackground": "rgba(99, 102, 241, 0.18)",
+          "itemActiveText": "#c7d2fe",
+          "avatarBackground": "#6366f1",
+          "avatarText": "#ffffff"
+        },
+        "logoutButton": {
+          "background": "rgba(239, 68, 68, 0.08)",
+          "border": "rgba(239, 68, 68, 0.28)",
+          "text": "#f87171"
+        }
+      },
+      "headingsAndSearchPanel": {
+        "mainTitleGradient": "linear-gradient(to right, #818cf8, #c084fc)",
+        "mainTitleGlow": "rgba(129, 140, 248, 0.35)",
+        "headerBadge": {
+          "background": "rgba(15, 23, 42, 0.65)",
+          "border": "rgba(255, 255, 255, 0.12)",
+          "text": "#cbd5e1"
+        },
+        "searchContainer": {
+          "background": "rgba(30, 41, 59, 0.7)",
+          "border": "rgba(255, 255, 255, 0.1)",
+          "text": "#f1f5f9"
+        },
+        "inputsAndSelects": {
+          "background": "rgba(11, 17, 32, 0.9)",
+          "border": "rgba(148, 163, 184, 0.22)",
+          "text": "#f8fafc",
+          "placeholder": "#94a3b8"
+        },
+        "searchNowButton": {
+          "background": "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
+          "text": "#ffffff"
+        }
+      },
+      "courtRecordCards": {
+        "card": {
+          "background": "rgba(22, 30, 49, 0.98)",
+          "border": "rgba(255, 255, 255, 0.1)",
+          "hoverBorder": "#6366f1",
+          "title": "#ffffff",
+          "metadata": "#cbd5e1",
+          "mutedLabel": "#94a3b8",
+          "nextHearingDate": "#38bdf8"
+        },
+        "cnrBadge": {
+          "background": "rgba(99, 102, 241, 0.35)",
+          "border": "rgba(99, 102, 241, 0.5)",
+          "text": "#e0e7ff"
+        },
+        "getReportButton": {
+          "background": "linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(139, 92, 246, 0.28))",
+          "border": "rgba(129, 140, 248, 0.45)",
+          "text": "#c7d2fe"
+        }
+      },
+      "semanticBadges": {
+        "courtType": {
+          "districtCourt": { "text": "#10b981", "background": "rgba(16, 185, 129, 0.12)", "border": "rgba(16, 185, 129, 0.3)" },
+          "highCourt": { "text": "#a78bfa", "background": "rgba(139, 92, 246, 0.15)", "border": "rgba(139, 92, 246, 0.3)" },
+          "supremeCourt": { "text": "#fbbf24", "background": "rgba(245, 158, 11, 0.15)", "border": "rgba(245, 158, 11, 0.3)" }
+        },
+        "verification": {
+          "liveVerified": { "text": "#34d399", "background": "rgba(16, 185, 129, 0.15)", "border": "rgba(16, 185, 129, 0.3)" },
+          "highConfidenceMatch": { "text": "#34d399", "background": "rgba(16, 185, 129, 0.18)", "border": "rgba(16, 185, 129, 0.45)" },
+          "likelyMatch": { "text": "#fbbf24", "background": "rgba(245, 158, 11, 0.16)", "border": "rgba(245, 158, 11, 0.4)" }
+        },
+        "caseType": {
+          "civil": { "text": "#60a5fa", "background": "rgba(59, 130, 246, 0.15)", "border": "rgba(59, 130, 246, 0.3)" },
+          "criminal": { "text": "#f87171", "background": "rgba(239, 68, 68, 0.15)", "border": "rgba(239, 68, 68, 0.3)" },
+          "other": { "text": "#a78bfa", "background": "rgba(167, 139, 250, 0.15)", "border": "rgba(167, 139, 250, 0.3)" }
+        },
+        "caseStatus": {
+          "disposed": { "text": "#34d399", "background": "rgba(16, 185, 129, 0.15)", "border": "rgba(16, 185, 129, 0.3)" },
+          "pending": { "text": "#fbbf24", "background": "rgba(245, 158, 11, 0.15)", "border": "rgba(245, 158, 11, 0.3)" },
+          "other": { "text": "#94a3b8", "background": "rgba(148, 163, 184, 0.15)", "border": "rgba(148, 163, 184, 0.3)" }
+        },
+        "confidenceScore": {
+          "high": "#4ade80",
+          "medium": "#facc15",
+          "low": "#fb923c"
+        }
+      },
+      "guidedUserWizard": {
+        "startHeroCard": {
+          "background": "linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.78))",
+          "border": "rgba(99, 102, 241, 0.3)",
+          "badgeText": "#a5b4fc",
+          "badgeBackground": "rgba(99, 102, 241, 0.16)",
+          "badgeBorder": "rgba(99, 102, 241, 0.38)"
+        },
+        "questionContainer": {
+          "background": "rgba(11, 17, 32, 0.94)",
+          "border": "rgba(99, 102, 241, 0.28)",
+          "headerBackground": "linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(30, 27, 75, 0.88))",
+          "stepBadgeText": "#c7d2fe",
+          "stepBadgeBackground": "rgba(99, 102, 241, 0.2)",
+          "stepBadgeBorder": "rgba(99, 102, 241, 0.4)"
+        },
+        "progressBar": {
+          "track": "rgba(255, 255, 255, 0.07)",
+          "fill": "linear-gradient(90deg, #4f46e5, #8b5cf6)",
+          "text": "#ffffff"
+        },
+        "leftInfoPanel": {
+          "background": "rgba(15, 23, 42, 0.92)",
+          "borderRight": "rgba(99, 102, 241, 0.18)",
+          "sectionLabel": "#818cf8",
+          "sourceTileBackground": "rgba(30, 41, 59, 0.75)",
+          "sourceTileBorder": "rgba(148, 163, 184, 0.14)",
+          "didYouKnowTitle": "#fbbf24",
+          "bodyText": "#94a3b8"
+        },
+        "rightQuestionPanel": {
+          "background": "linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(30, 27, 75, 0.65))",
+          "warningIcon": "#fbbf24",
+          "title": "#f8fafc",
+          "subtitle": "#a5b4fc",
+          "tickerHighlight": "#c7d2fe"
+        },
+        "buttons": {
+          "primaryConfirm": { "background": "linear-gradient(135deg, #6366f1, #4f46e5)", "text": "#ffffff" },
+          "optionChoice": { "background": "rgba(99, 102, 241, 0.16)", "border": "rgba(99, 102, 241, 0.35)", "text": "#e0e7ff" },
+          "secondaryUnknown": { "background": "rgba(30, 41, 59, 0.85)", "border": "rgba(148, 163, 184, 0.25)", "text": "#cbd5e1" }
+        },
+        "summaryBar": {
+          "background": "linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(15, 23, 42, 0.92))",
+          "border": "rgba(99, 102, 241, 0.35)",
+          "label": "#a5b4fc",
+          "text": "#f8fafc"
+        }
+      }
+    },
+    "light": {
+      "themeMode": "light-institutional-clean",
+      "globalVariables": {
+        "primary": "#4f46e5",
+        "primaryHover": "#4338ca",
+        "background": "#f8fafc",
+        "cardBackground": "rgba(255, 255, 255, 0.95)",
+        "textPrimary": "#0f172a",
+        "textMuted": "#475569",
+        "border": "#e2e8f0"
+      },
+      "backgroundAtmosphere": {
+        "base": "#f8fafc",
+        "vignetteOverlay": "radial-gradient(ellipse at 50% 25%, rgba(248, 250, 252, 0.92) 0%, rgba(241, 245, 249, 0.95) 60%, rgba(226, 232, 240, 0.92) 100%)",
+        "topLeftGlow": "rgba(99, 102, 241, 0.08)",
+        "bottomRightGlow": "rgba(168, 85, 247, 0.06)"
+      },
+      "navigation": {
+        "topNavbar": {
+          "background": "#ffffff",
+          "borderBottom": "#e2e8f0",
+          "brandText": "#0f172a",
+          "brandAiGradient": ["#4f46e5", "#7c3aed"],
+          "logoAccentGold": "#d97706"
+        },
+        "sidebar": {
+          "background": "#ffffff",
+          "borderRight": "#e2e8f0",
+          "itemInactiveText": "#475569",
+          "itemActiveBackground": "rgba(79, 70, 229, 0.1)",
+          "itemActiveText": "#4338ca",
+          "avatarBackground": "#4f46e5",
+          "avatarText": "#ffffff"
+        },
+        "logoutButton": {
+          "background": "#fef2f2",
+          "border": "#fecaca",
+          "text": "#dc2626"
+        }
+      },
+      "headingsAndSearchPanel": {
+        "mainTitleGradient": "linear-gradient(to right, #4f46e5, #7c3aed)",
+        "mainTitleGlow": "rgba(79, 70, 229, 0.12)",
+        "headerBadge": {
+          "background": "#eef2ff",
+          "border": "#c7d2fe",
+          "text": "#3730a3"
+        },
+        "searchContainer": {
+          "background": "#ffffff",
+          "border": "#e2e8f0",
+          "text": "#0f172a"
+        },
+        "inputsAndSelects": {
+          "background": "#f8fafc",
+          "border": "#cbd5e1",
+          "text": "#0f172a",
+          "placeholder": "#64748b"
+        },
+        "searchNowButton": {
+          "background": "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
+          "text": "#ffffff"
+        }
+      },
+      "courtRecordCards": {
+        "card": {
+          "background": "#ffffff",
+          "border": "#e2e8f0",
+          "hoverBorder": "#4f46e5",
+          "title": "#0f172a",
+          "metadata": "#334155",
+          "mutedLabel": "#64748b",
+          "nextHearingDate": "#0284c7"
+        },
+        "cnrBadge": {
+          "background": "#eef2ff",
+          "border": "#c7d2fe",
+          "text": "#3730a3"
+        },
+        "getReportButton": {
+          "background": "linear-gradient(135deg, #eef2ff, #f5f3ff)",
+          "border": "#c7d2fe",
+          "text": "#4338ca"
+        }
+      },
+      "semanticBadges": {
+        "courtType": {
+          "districtCourt": { "text": "#047857", "background": "#ecfdf5", "border": "#a7f3d0" },
+          "highCourt": { "text": "#6d28d9", "background": "#f5f3ff", "border": "#ddd6fe" },
+          "supremeCourt": { "text": "#b45309", "background": "#fffbeb", "border": "#fde68a" }
+        },
+        "verification": {
+          "liveVerified": { "text": "#047857", "background": "#ecfdf5", "border": "#a7f3d0" },
+          "highConfidenceMatch": { "text": "#047857", "background": "#d1fae5", "border": "#6ee7b7" },
+          "likelyMatch": { "text": "#b45309", "background": "#fffbeb", "border": "#fde68a" }
+        },
+        "caseType": {
+          "civil": { "text": "#1d4ed8", "background": "#eff6ff", "border": "#bfdbfe" },
+          "criminal": { "text": "#b91c1c", "background": "#fef2f2", "border": "#fecaca" },
+          "other": { "text": "#6d28d9", "background": "#f5f3ff", "border": "#ddd6fe" }
+        },
+        "caseStatus": {
+          "disposed": { "text": "#047857", "background": "#ecfdf5", "border": "#a7f3d0" },
+          "pending": { "text": "#b45309", "background": "#fffbeb", "border": "#fde68a" },
+          "other": { "text": "#475569", "background": "#f1f5f9", "border": "#cbd5e1" }
+        },
+        "confidenceScore": {
+          "high": "#15803d",
+          "medium": "#b45309",
+          "low": "#c2410c"
+        }
+      },
+      "guidedUserWizard": {
+        "startHeroCard": {
+          "background": "linear-gradient(135deg, #ffffff, #eef2ff)",
+          "border": "#c7d2fe",
+          "badgeText": "#4338ca",
+          "badgeBackground": "#eef2ff",
+          "badgeBorder": "#c7d2fe"
+        },
+        "questionContainer": {
+          "background": "#ffffff",
+          "border": "#cbd5e1",
+          "headerBackground": "linear-gradient(90deg, #f8fafc, #eef2ff)",
+          "stepBadgeText": "#3730a3",
+          "stepBadgeBackground": "#e0e7ff",
+          "stepBadgeBorder": "#c7d2fe"
+        },
+        "progressBar": {
+          "track": "#e2e8f0",
+          "fill": "linear-gradient(90deg, #4f46e5, #7c3aed)",
+          "text": "#ffffff"
+        },
+        "leftInfoPanel": {
+          "background": "#f8fafc",
+          "borderRight": "#e2e8f0",
+          "sectionLabel": "#4f46e5",
+          "sourceTileBackground": "#ffffff",
+          "sourceTileBorder": "#e2e8f0",
+          "didYouKnowTitle": "#b45309",
+          "bodyText": "#475569"
+        },
+        "rightQuestionPanel": {
+          "background": "linear-gradient(145deg, #ffffff, #f5f3ff)",
+          "warningIcon": "#d97706",
+          "title": "#0f172a",
+          "subtitle": "#4f46e5",
+          "tickerHighlight": "#3730a3"
+        },
+        "buttons": {
+          "primaryConfirm": { "background": "linear-gradient(135deg, #4f46e5, #6366f1)", "text": "#ffffff" },
+          "optionChoice": { "background": "#eef2ff", "border": "#c7d2fe", "text": "#3730a3" },
+          "secondaryUnknown": { "background": "#f1f5f9", "border": "#cbd5e1", "text": "#334155" }
+        },
+        "summaryBar": {
+          "background": "linear-gradient(135deg, #eef2ff, #ffffff)",
+          "border": "#c7d2fe",
+          "label": "#4338ca",
+          "text": "#0f172a"
+        }
+      }
+    }
+  }
+}

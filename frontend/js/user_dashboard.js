@@ -412,15 +412,15 @@ function renderVolumeChart(data, days = 7) {
                 x: { 
                     grid: { display: false }, 
                     ticks: { 
-                        color: '#94a3b8', 
-                        font: { size: 10 },
+                        color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', 
+                        font: { size: 11, weight: '600' },
                         maxTicksLimit: Math.min(days, 7),
                         maxRotation: 0
                     } 
                 },
                 y: { 
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                    ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } },
+                    grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', precision: 0, font: { size: 11, weight: '600' } },
                     beginAtZero: true
                 }
             }
@@ -511,7 +511,7 @@ function renderRiskChart(data, days = 14) {
             plugins: { 
                 legend: { 
                     position: 'bottom', 
-                    labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 }, padding: 10 } 
+                    labels: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', boxWidth: 10, font: { size: 11, weight: '600' }, padding: 10 } 
                 },
                 tooltip: {
                     backgroundColor: 'rgba(15, 23, 42, 0.95)',
@@ -526,12 +526,12 @@ function renderRiskChart(data, days = 14) {
                 x: { 
                     stacked: true,
                     grid: { display: false }, 
-                    ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: Math.min(days, 7) } 
+                    ticks: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', font: { size: 11, weight: '600' }, maxTicksLimit: Math.min(days, 7) } 
                 },
                 y: { 
                     stacked: true,
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
-                    ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 },
+                    grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' }, 
+                    ticks: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', font: { size: 11, weight: '600' }, precision: 0 },
                     beginAtZero: true
                 }
             }
@@ -589,7 +589,7 @@ function initDashboardCharts(data) {
                     data: chartData,
                     backgroundColor: chartColors,
                     borderWidth: 2,
-                    borderColor: '#0f172a',
+                    borderColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#ffffff' : '#0f172a',
                     hoverOffset: 4
                 }]
             },
@@ -733,13 +733,13 @@ function initDashboardCharts(data) {
                 },
                 scales: {
                     x: { 
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
-                        ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } },
+                        grid: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#e2e8f0' : 'rgba(255, 255, 255, 0.05)' }, 
+                        ticks: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#334155' : '#94a3b8', precision: 0, font: { size: 11, weight: '600' } },
                         beginAtZero: true
                     },
                     y: { 
                         grid: { display: false }, 
-                        ticks: { color: '#cbd5e1', font: { size: 11, weight: '500' } } 
+                        ticks: { color: document.documentElement.getAttribute('data-theme') === 'light' ? '#0f172a' : '#cbd5e1', font: { size: 12, weight: '600' } } 
                     }
                 }
             }
@@ -829,6 +829,7 @@ function populateRoleFilterDropdown() {
             <option value="org_admin">Org Admin</option>
             <option value="org_user">Org Member</option>
             <option value="individual">Individual</option>
+            <option value="user">User (Guided Search)</option>
         `;
     }
 
@@ -919,30 +920,27 @@ function renderAdminUsersTable() {
 
         // Group Header Row
         const groupHeaderTr = document.createElement('tr');
-        groupHeaderTr.style.background = 'rgba(99, 102, 241, 0.08)';
-        groupHeaderTr.style.borderTop = '1px solid rgba(99, 102, 241, 0.2)';
-        groupHeaderTr.style.borderBottom = '1px solid rgba(99, 102, 241, 0.2)';
-        groupHeaderTr.style.cursor = 'pointer';
+        groupHeaderTr.className = 'org-group-header-row';
         groupHeaderTr.onclick = () => toggleOrgGroup(orgIdSlug);
 
         groupHeaderTr.innerHTML = `
-            <td colspan="10" style="padding: 10px 14px; font-weight: 700; color: #a5b4fc; font-size: 0.85rem;">
+            <td colspan="10" class="org-group-header-cell">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="org-chevron-${orgIdSlug}">▼</span>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span class="org-chevron-${orgIdSlug}" style="font-size: 0.7rem;">▼</span>
                         <span style="letter-spacing: 0.4px;">${orgKey.toUpperCase()}</span>
-                        ${group.domain ? `<span style="font-size: 0.75rem; color: var(--text-sub); font-weight: normal;">• Domain: ${group.domain}</span>` : ''}
-                        <span class="badge individual" style="font-size: 0.7rem; font-weight: 600;">
-                            ${group.users.length} Users | ${group.totalSearches} Searches | ${group.totalReports} Reports
+                        ${group.domain ? `<span class="org-group-domain">• ${group.domain}</span>` : ''}
+                        <span class="org-group-stats-pill">
+                            ${group.users.length} Users · ${group.totalSearches} Searches · ${group.totalReports} Reports
                         </span>
                     </div>
                     ${isAnalyticsMode ? `
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <button class="action-btn" onclick="event.stopPropagation(); openBillingReportModal('organization', '${orgKey}')" style="padding: 4px 9px; font-size: 0.72rem; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #34d399;" title="Inspect organization statement">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button class="action-btn success" onclick="event.stopPropagation(); openBillingReportModal('organization', '${orgKey}')" style="padding: 4px 8px; font-size: 0.72rem;" title="Inspect organization statement">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                             <span>Org Billing</span>
                         </button>
-                        <button class="action-btn" onclick="event.stopPropagation(); openAuditLogModal('searches', true, '${group.domain || orgKey}')" style="padding: 4px 9px; font-size: 0.72rem;" title="Audit all activity for this organization">
+                        <button class="action-btn" onclick="event.stopPropagation(); openAuditLogModal('searches', true, '${group.domain || orgKey}')" style="padding: 4px 8px; font-size: 0.72rem;" title="Audit all activity for this organization">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             <span>Audit Export</span>
                         </button>
@@ -962,40 +960,40 @@ function renderAdminUsersTable() {
             const idTd = document.createElement('td');
             idTd.innerText = `#${u.id}`;
             idTd.style.color = 'var(--text-muted)';
-            idTd.style.fontSize = '0.8rem';
+            idTd.style.fontSize = '0.76rem';
+            idTd.style.whiteSpace = 'nowrap';
 
             const userTd = document.createElement('td');
+            userTd.className = 'user-cell';
             userTd.innerHTML = `
-                <div style="font-weight: 600; color: var(--text-main);">${u.full_name || 'N/A'}</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">${u.email}</div>
+                <div class="user-cell-name" title="${u.full_name || 'N/A'}">${u.full_name || 'N/A'}</div>
+                <div class="user-cell-email" title="${u.email}">${u.email}</div>
             `;
 
             const roleTd = document.createElement('td');
+            roleTd.style.whiteSpace = 'nowrap';
             const rBadge = document.createElement('span');
             rBadge.className = `badge ${u.role || 'individual'}`;
             rBadge.innerText = (u.role || 'individual').replace(/_/g, ' ').toUpperCase();
             roleTd.appendChild(rBadge);
 
             const orgTd = document.createElement('td');
+            orgTd.className = 'org-cell';
             orgTd.innerText = u.organization_name || 'Individual';
-            orgTd.style.fontSize = '0.82rem';
+            orgTd.title = u.organization_name || 'Individual';
 
             const subTd = document.createElement('td');
+            subTd.style.whiteSpace = 'nowrap';
             const uSub = (u.subscription_status || '').toLowerCase();
             const isPurchased = (uSub === 'purchased' || uSub === 'subscribed');
             
             const subBadge = document.createElement('span');
             subBadge.className = `badge ${isPurchased ? 'approved' : 'pending'}`;
             subBadge.style.cursor = 'pointer';
-            subBadge.style.display = 'inline-flex';
-            subBadge.style.alignItems = 'center';
-            subBadge.style.gap = '5px';
-            subBadge.style.fontSize = '0.74rem';
-            subBadge.style.fontWeight = '700';
             subBadge.title = 'Click to toggle subscription access (Purchased vs Unpurchased)';
             subBadge.innerHTML = isPurchased 
-                ? `<span style="color:#34d399">●</span> PURCHASED` 
-                : `<span style="color:#fbbf24">●</span> UNPURCHASED`;
+                ? `<span class="sub-dot-purchased">●</span> PURCHASED` 
+                : `<span class="sub-dot-unpurchased">●</span> UNPURCHASED`;
             subBadge.onclick = async (e) => {
                 e.stopPropagation();
                 const newStatus = isPurchased ? 'unpurchased' : 'purchased';
@@ -1008,76 +1006,84 @@ function renderAdminUsersTable() {
             }
 
             const searchesTd = document.createElement('td');
+            searchesTd.className = 'col-num';
             searchesTd.innerText = u.total_searches || 0;
             searchesTd.style.fontWeight = '600';
 
             const reportsTd = document.createElement('td');
+            reportsTd.className = 'col-num';
             reportsTd.innerText = u.total_reports || 0;
 
             const statusTd = document.createElement('td');
+            statusTd.style.whiteSpace = 'nowrap';
             const statusBadge = document.createElement('span');
             statusBadge.className = `badge ${u.is_approved ? 'approved' : 'pending'}`;
             statusBadge.innerText = u.is_approved ? 'Approved' : 'Pending';
             statusTd.appendChild(statusBadge);
 
             const dateTd = document.createElement('td');
+            dateTd.className = 'date-cell';
             dateTd.innerText = new Date(u.created_at).toLocaleDateString(undefined, {
                 year: 'numeric',
                 month: 'short',
                 day: 'numeric'
             });
-            dateTd.style.color = 'var(--text-sub)';
 
             const actionsTd = document.createElement('td');
-            actionsTd.style.whiteSpace = 'nowrap';
+            actionsTd.className = 'actions-cell';
 
-            const btnStyle = 'padding: 5px 10px; font-size: 0.75rem; font-weight: 500; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;';
+            const actionsWrap = document.createElement('div');
+            actionsWrap.className = 'actions-wrap';
+
+            const btnStyle = 'padding: 4px 7px; font-size: 0.71rem; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;';
 
             if (isAnalyticsMode) {
                 // Read-only / Analytics inspection mode (ONLY Analytics & Billing)
                 const analyticsBtn = document.createElement('button');
                 analyticsBtn.className = 'action-btn';
                 analyticsBtn.style.cssText = btnStyle;
-                analyticsBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg><span>Analytics</span>`;
+                analyticsBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg><span>Analytics</span>`;
                 analyticsBtn.onclick = () => openUserAnalyticsModal(u.email, u.full_name || u.email);
 
                 const billingBtn = document.createElement('button');
                 billingBtn.className = 'action-btn';
                 billingBtn.style.cssText = btnStyle;
-                billingBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Billing</span>`;
+                billingBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Billing</span>`;
                 billingBtn.onclick = () => openBillingReportModal('individual', u.email);
 
-                actionsTd.appendChild(analyticsBtn);
-                actionsTd.appendChild(document.createTextNode(' '));
-                actionsTd.appendChild(billingBtn);
+                actionsWrap.appendChild(analyticsBtn);
+                actionsWrap.appendChild(billingBtn);
             } else {
                 // User Management mode (Pure Administration: Role, Deactivate/Approve, Delete)
                 const editBtn = document.createElement('button');
                 editBtn.className = 'action-btn';
                 editBtn.style.cssText = btnStyle;
-                editBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Role</span>`;
+                editBtn.title = 'Modify Role & Organization';
+                editBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Role</span>`;
                 editBtn.onclick = () => openRoleModal(u.id, u.email, u.role, u.organization_name, u.organization_domain, u.subscription_status);
 
                 const toggleStatusBtn = document.createElement('button');
                 toggleStatusBtn.className = `action-btn ${u.is_approved ? 'danger' : 'success'}`;
                 toggleStatusBtn.style.cssText = btnStyle;
+                toggleStatusBtn.title = u.is_approved ? 'Deactivate user' : 'Approve user';
                 toggleStatusBtn.innerHTML = u.is_approved 
-                    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>Deactivate</span>`
-                    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Approve</span>`;
+                    ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg><span>Disable</span>`
+                    : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Approve</span>`;
                 toggleStatusBtn.onclick = () => toggleUserStatus(u.id, !u.is_approved);
 
                 const delBtn = document.createElement('button');
                 delBtn.className = 'action-btn danger';
-                delBtn.style.cssText = btnStyle;
-                delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg><span>Delete</span>`;
+                delBtn.style.cssText = 'padding: 4px 6px; font-size: 0.71rem; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center;';
+                delBtn.title = 'Delete user';
+                delBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
                 delBtn.onclick = () => openDeleteModal(u.id, u.email);
 
-                actionsTd.appendChild(editBtn);
-                actionsTd.appendChild(document.createTextNode(' '));
-                actionsTd.appendChild(toggleStatusBtn);
-                actionsTd.appendChild(document.createTextNode(' '));
-                actionsTd.appendChild(delBtn);
+                actionsWrap.appendChild(editBtn);
+                actionsWrap.appendChild(toggleStatusBtn);
+                actionsWrap.appendChild(delBtn);
             }
+
+            actionsTd.appendChild(actionsWrap);
 
             tr.appendChild(idTd);
             tr.appendChild(userTd);
@@ -1145,6 +1151,7 @@ function openRoleModal(userId, email, currentRole, orgName, orgDomain, currentSu
     } else {
         roleSelect.innerHTML = `
             <option value="individual">Individual (Free Tier)</option>
+            <option value="user">User (Guided Search)</option>
             <option value="org_user">Organization Member (org_user)</option>
             <option value="org_admin">Organization Administrator (org_admin)</option>
             <option value="super_admin">Platform Super Admin (super_admin)</option>
