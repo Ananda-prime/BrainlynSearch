@@ -1,0 +1,392 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1660" width="1440" height="1660">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+
+    <!-- Card Gradients -->
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="50%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="purpleCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#172554" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="greenCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cyanCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c4a6e" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="pinkCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#831843" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="amberCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="redCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Subtle Grid Pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+
+    <!-- Arrow Markers -->
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+
+    <!-- Drop Shadow -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <style>
+    .font { font-family: 'Segoe UI', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #ffffff; letter-spacing: 0.6px; }
+    .sub { font-size: 13px; fill: #cbd5e1; letter-spacing: 0.4px; }
+    .layer-tag { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .card-title { font-size: 15px; font-weight: 700; fill: #f8fafc; }
+    .card-text { font-size: 12px; fill: #cbd5e1; }
+    .card-muted { font-size: 11px; fill: #94a3b8; }
+    .pill-txt { font-size: 11px; font-weight: 700; }
+    .step-num { font-size: 12px; font-weight: 700; fill: #ffffff; }
+  </style>
+
+  <!-- Canvas Background -->
+  <rect width="1440" height="1660" fill="url(#bgGrad)"/>
+  <rect width="1440" height="1660" fill="url(#grid)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- HEADER BANNER                                                      -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="24" width="1360" height="92" rx="14" fill="url(#headerGrad)" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="72" y="62" class="font h1">WATCH DOG / BRAINLYNSEARCH AI — END-TO-END TRIPLE-SOURCE WORKFLOW</text>
+    <text x="72" y="88" class="font sub">Name Search  →  Parallel Court Retrieval &amp; Filtering  →  Courts + OpenSanctions (1.26M) + MCA (2.01M)  →  Certified A4 PDF Report</text>
+
+    <!-- Legend Pills -->
+    <rect x="975" y="42" width="128" height="24" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+    <text x="1039" y="58" text-anchor="middle" class="font pill-txt" fill="#34d399">INDIAN COURTS</text>
+
+    <rect x="1113" y="42" width="148" height="24" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1"/>
+    <text x="1187" y="58" text-anchor="middle" class="font pill-txt" fill="#38bdf8">OPENSANCTIONS 1.26M</text>
+
+    <rect x="1271" y="42" width="108" height="24" rx="12" fill="#831843" stroke="#f472b6" stroke-width="1"/>
+    <text x="1325" y="58" text-anchor="middle" class="font pill-txt" fill="#f472b6">MCA 2.01M</text>
+
+    <text x="1378" y="92" text-anchor="end" class="mono card-muted">21 / 40 Benchmark Sources Live</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 1: USER INPUT & SEARCH TRIGGER                               -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="142" width="1360" height="114" rx="12" fill="url(#purpleCard)" stroke="#8b5cf6" stroke-width="1.5"/>
+    <rect x="60" y="156" width="90" height="22" rx="6" fill="#6d28d9"/>
+    <text x="105" y="171" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 1</text>
+    <text x="164" y="172" class="font card-title">User Name Search &amp; Batch Screener Input  (frontend/index.html)</text>
+
+    <!-- Sub-box 1A: Single Search -->
+    <rect x="60" y="188" width="625" height="52" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#4c1d95" stroke-width="1"/>
+    <text x="76" y="209" class="font card-text" font-weight="700" fill="#c4b5fd">Single Person / Entity Search &amp; Guided Wizard</text>
+    <text x="76" y="228" class="font card-muted">Inputs: Party Name (required) • State • District • Court Type • Filing Date • Optional Clues (Father's Name, Age, Location)</text>
+
+    <!-- Sub-box 1B: Batch Screener -->
+    <rect x="705" y="188" width="445" height="52" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#4c1d95" stroke-width="1"/>
+    <text x="721" y="209" class="font card-text" font-weight="700" fill="#c4b5fd">Batch Screener (Institutional Bulk Upload)</text>
+    <text x="721" y="228" class="font card-muted">Excel/CSV upload with Name, PAN Number, Region → Bulk parallel screening</text>
+
+    <!-- API Call Pill -->
+    <rect x="1170" y="188" width="210" height="52" rx="8" fill="#312e81" stroke="#818cf8" stroke-width="1.2"/>
+    <text x="1275" y="210" text-anchor="middle" class="mono pill-txt" fill="#e0e7ff">POST /search</text>
+    <text x="1275" y="228" text-anchor="middle" class="font card-muted">JWT Bearer Auth Header</text>
+  </g>
+
+  <!-- Arrow L1 -> L2 -->
+  <line x1="720" y1="256" x2="720" y2="292" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 2: PARALLEL MULTI-SOURCE COURT RETRIEVAL                     -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="296" width="1360" height="196" rx="12" fill="#111827" fill-opacity="0.92" stroke="#334155" stroke-width="1.5"/>
+    <rect x="60" y="310" width="90" height="22" rx="6" fill="#059669"/>
+    <text x="105" y="325" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 2</text>
+    <text x="164" y="326" class="font card-title">FastAPI Orchestrator &amp; Parallel Court Retrieval  (es_migration_v2/api/main.py)</text>
+    <text x="1380" y="325" text-anchor="end" class="font card-muted">State Alias Normalization • Redis Cache Check • Parallel Thread Execution</text>
+
+    <!-- Branch 2A: Elasticsearch -->
+    <rect x="60" y="346" width="420" height="128" rx="10" fill="url(#greenCard)" stroke="#10b981" stroke-width="1.4"/>
+    <text x="78" y="370" class="font card-title">Branch A — Elasticsearch Court Indices</text>
+    <text x="78" y="390" class="mono card-muted" fill="#6ee7b7">query_builder.py → localhost:9201</text>
+    <text x="78" y="412" class="font card-text">• Indices: supreme_court_records, high_court_records,</text>
+    <text x="78" y="430" class="font card-text">  and district court_records</text>
+    <text x="78" y="448" class="font card-text">• Analyzers: standard_folding, beider_morse phonetic,</text>
+    <text x="78" y="464" class="font card-text">  and 2–3 char n-gram fuzzy matching</text>
+
+    <!-- Branch 2B: eCourts Live API -->
+    <rect x="510" y="346" width="420" height="128" rx="10" fill="url(#greenCard)" stroke="#10b981" stroke-width="1.4"/>
+    <text x="528" y="370" class="font card-title">Branch B — eCourts Partner Live API</text>
+    <text x="528" y="390" class="mono card-muted" fill="#6ee7b7">ecourts_service.py → webapi.ecourtsindia.com</text>
+    <text x="528" y="412" class="font card-text">• Real-time live court search fired in parallel with ES</text>
+    <text x="528" y="430" class="font card-text">• Auto-fallback to Neon PG lexisearch.ecourts_live_records</text>
+    <text x="528" y="448" class="font card-text">  if external API is slow or unreachable</text>
+    <text x="528" y="464" class="font card-text">• Background ingestion persists fresh hits to PG + ES</text>
+
+    <!-- Branch 2C: Voter Identity Disambiguation -->
+    <rect x="960" y="346" width="420" height="128" rx="10" fill="url(#purpleCard)" stroke="#818cf8" stroke-width="1.4"/>
+    <text x="978" y="370" class="font card-title">Branch C — Voter Identity Disambiguation</text>
+    <text x="978" y="390" class="mono card-muted" fill="#a5b4fc">voter_matcher.py → Neon PG voter_records.*</text>
+    <text x="978" y="412" class="font card-text">• Triggered silently when Father's Name, Age, or</text>
+    <text x="978" y="430" class="font card-text">  Location Hint clues are supplied</text>
+    <text x="978" y="448" class="font card-text">• Resolves exact district/constituency in ~50ms to</text>
+    <text x="978" y="464" class="font card-text">  boost true-positive court matches for the subject</text>
+  </g>
+
+  <!-- Arrows L2 -> L3 -->
+  <line x1="270" y1="474" x2="270" y2="526" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="720" y1="474" x2="720" y2="526" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="1170" y1="474" x2="1170" y2="526" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 3: FILTERING, DEDUPLICATION, SCORING & CRIMINAL TAGGING      -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="530" width="1360" height="132" rx="12" fill="#111827" fill-opacity="0.95" stroke="#6366f1" stroke-width="1.5"/>
+    <rect x="60" y="544" width="90" height="22" rx="6" fill="#4f46e5"/>
+    <text x="105" y="559" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 3</text>
+    <text x="164" y="560" class="font card-title">Filtering, Deduplication, Similarity Scoring &amp; Criminal Risk Tagging  (main.py + similarity_engine.py)</text>
+
+    <!-- 4 Pipeline Steps -->
+    <rect x="60" y="578" width="305" height="68" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="74" y="598" class="font card-text" font-weight="700" fill="#a5b4fc">1. Hard Metadata Filters</text>
+    <text x="74" y="616" class="font card-muted">State alias match, District match, Court</text>
+    <text x="74" y="632" class="font card-muted">Type, Petitioner/Respondent, Filing Date</text>
+
+    <line x1="365" y1="612" x2="395" y2="612" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+    <rect x="400" y="578" width="305" height="68" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="414" y="598" class="font card-text" font-weight="700" fill="#a5b4fc">2. Cross-Source Deduplication</text>
+    <text x="414" y="616" class="font card-muted">Merges ES hits + Live eCourts hits by</text>
+    <text x="414" y="632" class="font card-muted">CNR / Diary Number; marks Live Verified</text>
+
+    <line x1="705" y1="612" x2="735" y2="612" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+    <rect x="740" y="578" width="305" height="68" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="754" y="598" class="font card-text" font-weight="700" fill="#a5b4fc">3. Similarity &amp; Identity Ranking</text>
+    <text x="754" y="616" class="font card-muted">Band name similarity score + Voter</text>
+    <text x="754" y="632" class="font card-muted">district boost → Sorted by confidence</text>
+
+    <line x1="1045" y1="612" x2="1075" y2="612" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+    <rect x="1080" y="578" width="300" height="68" rx="8" fill="#3b0764" fill-opacity="0.55" stroke="#c084fc" stroke-width="1"/>
+    <text x="1094" y="598" class="font card-text" font-weight="700" fill="#f87171">4. Criminal Risk Classifier</text>
+    <text x="1094" y="616" class="font card-muted">Detects IPC/BNS/CrPC/POCSO/NDPS,</text>
+    <text x="1094" y="632" class="font card-muted">CC/CRA/Bail/Sessions/FIR/State vs.</text>
+  </g>
+
+  <!-- Arrow L3 -> L4 -->
+  <line x1="720" y1="662" x2="720" y2="698" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 4: RESULTS REVIEW & REPORT TRIGGER                           -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="702" width="1360" height="106" rx="12" fill="url(#purpleCard)" stroke="#8b5cf6" stroke-width="1.5"/>
+    <rect x="60" y="716" width="90" height="22" rx="6" fill="#7c3aed"/>
+    <text x="105" y="731" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 4</text>
+    <text x="164" y="732" class="font card-title">Interactive Results Selection &amp; Report Generation Trigger  (frontend/index.html → generatePDF())</text>
+
+    <rect x="60" y="748" width="430" height="44" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#4c1d95"/>
+    <text x="76" y="774" class="font card-text">User reviews ranked court hits &amp; checks relevant cases</text>
+
+    <line x1="490" y1="770" x2="520" y2="770" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+    <rect x="525" y="748" width="420" height="44" rx="8" fill="#0f172a" fill-opacity="0.75" stroke="#4c1d95"/>
+    <text x="541" y="766" class="font card-text">Logs audit → <tspan class="mono" fill="#a5b4fc">POST /api/stats/log_report</tspan></text>
+    <text x="541" y="784" class="font card-muted">Saves selected cases + query meta to sessionStorage</text>
+
+    <line x1="945" y1="770" x2="975" y2="770" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+    <rect x="980" y="748" width="400" height="44" rx="8" fill="#312e81" stroke="#818cf8"/>
+    <text x="1180" y="775" text-anchor="middle" class="font card-text" font-weight="700" fill="#ffffff">Opens Live Report: /dashboard.html</text>
+  </g>
+
+  <!-- Fan-out Arrows L4 -> L5 -->
+  <line x1="270" y1="808" x2="270" y2="848" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <line x1="720" y1="808" x2="720" y2="848" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+  <line x1="1170" y1="808" x2="1170" y2="848" stroke="#f472b6" stroke-width="2.2" marker-end="url(#arrowPink)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 5: TRIPLE-SOURCE PARALLEL ENRICHMENT ON DASHBOARD.HTML       -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="852" width="1360" height="232" rx="12" fill="#111827" fill-opacity="0.94" stroke="#475569" stroke-width="1.5"/>
+    <rect x="60" y="866" width="90" height="22" rx="6" fill="#0284c7"/>
+    <text x="105" y="881" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 5</text>
+    <text x="164" y="882" class="font card-title">Triple-Source Parallel Report Enrichment  (frontend/dashboard.html → loadComplianceEnrichment())</text>
+    <text x="1380" y="881" text-anchor="end" class="font card-muted">All 3 Data Pillars Execute Concurrently via Promise.all()</text>
+
+    <!-- Pillar 5A: Indian Court Analytics -->
+    <rect x="60" y="902" width="420" height="162" rx="10" fill="url(#greenCard)" stroke="#10b981" stroke-width="1.6"/>
+    <text x="78" y="926" class="font card-title" fill="#34d399">Pillar 1 — Indian Court Analytics</text>
+    <text x="78" y="946" class="mono card-muted" fill="#6ee7b7">Client-Side from sessionStorage</text>
+    <text x="78" y="970" class="font card-text">• 5 KPI Stat Cards (Total, Pending, Disposed, Courts, Risk)</text>
+    <text x="78" y="990" class="font card-text">• Court Distribution Doughnut (SC / HC / DC)</text>
+    <text x="78" y="1010" class="font card-text">• Case Age Analysis Bar Chart (0–2, 2–5, 5–10, 10+ Yrs)</text>
+    <text x="78" y="1030" class="font card-text">• Litigation Timeline + Case Journey Funnel</text>
+    <text x="78" y="1050" class="font card-text">• Selected Legal Cases Docket Table with Durations</text>
+
+    <!-- Pillar 5B: OpenSanctions AML / PEP -->
+    <rect x="510" y="902" width="420" height="162" rx="10" fill="url(#cyanCard)" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="528" y="926" class="font card-title" fill="#38bdf8">Pillar 2 — OpenSanctions AML &amp; PEP</text>
+    <text x="528" y="946" class="mono card-muted" fill="#7dd3fc">POST /api/aml/screen → opensanctions_service.py</text>
+    <text x="528" y="970" class="font card-text">• 1,260,502 Entities (ES Primary → Neon PG Fallback)</text>
+    <text x="528" y="990" class="font card-text">• 74,563 Global Sanctions + 731,113 PEPs</text>
+    <text x="528" y="1010" class="font card-text">• 252,470 Crime/Warrants + 202,356 Debarments (NSE)</text>
+    <text x="528" y="1030" class="font card-text">• Fuzzy similarity filter (min_score ≥ 0.72) + DOB/PAN boost</text>
+    <text x="528" y="1050" class="font card-text">• Returns scored matches + category_counts + status</text>
+
+    <!-- Pillar 5C: MCA Corporate & Directors -->
+    <rect x="960" y="902" width="420" height="162" rx="10" fill="url(#pinkCard)" stroke="#f472b6" stroke-width="1.6"/>
+    <text x="978" y="926" class="font card-title" fill="#f472b6">Pillar 3 — MCA Corporate &amp; Directors</text>
+    <text x="978" y="946" class="mono card-muted" fill="#f9a8d4">POST /api/mca/screen → mca_service.py</text>
+    <text x="978" y="970" class="font card-text">• 2,009,961 Records (ES Primary → Neon PG Fallback)</text>
+    <text x="978" y="990" class="font card-text">• 1.16M Disqualified Directors + 656K Defaulter Companies</text>
+    <text x="978" y="1010" class="font card-text">• 82K Defaulter Dirs + 80K Dormant + 24K Strike-Off + Vanishing</text>
+    <text x="978" y="1030" class="font card-text">• Similarity filter (min_score ≥ 0.78) + DIN/CIN dedup</text>
+    <text x="978" y="1050" class="font card-text">• Returns DINs, CINs, ROC, Section 164(2)(a) &amp; Periods</text>
+  </g>
+
+  <!-- Converging Arrows L5 -> L6 -->
+  <line x1="270" y1="1064" x2="270" y2="1116" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="720" y1="1064" x2="720" y2="1116" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <line x1="1170" y1="1064" x2="1170" y2="1116" stroke="#f472b6" stroke-width="2" marker-end="url(#arrowPink)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 6: UNIFIED COMPOSITE RISK SCORING & REPORT ASSEMBLY          -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="1120" width="1360" height="162" rx="12" fill="url(#redCard)" stroke="#ef4444" stroke-width="1.5"/>
+    <rect x="60" y="1134" width="90" height="22" rx="6" fill="#dc2626"/>
+    <text x="105" y="1149" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 6</text>
+    <text x="164" y="1150" class="font card-title">Unified Composite Risk Scoring (0–100) &amp; Report Assembly  (frontend/dashboard.html)</text>
+
+    <!-- Box 6A: Gauge -->
+    <rect x="60" y="1170" width="305" height="94" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#ef4444" stroke-width="1"/>
+    <text x="76" y="1192" class="font card-text" font-weight="700" fill="#fca5a5">Composite Risk Score Gauge</text>
+    <text x="76" y="1212" class="font card-muted">• 0–25: NO RISK (Green)</text>
+    <text x="76" y="1230" class="font card-muted">• 26–60: MODERATE RISK (Amber)</text>
+    <text x="76" y="1248" class="font card-muted">• 61–100: HIGH RISK (Red — Crim/Sanc/MCA)</text>
+
+    <!-- Box 6B: Matched Tables -->
+    <rect x="385" y="1170" width="320" height="94" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#475569" stroke-width="1"/>
+    <text x="401" y="1192" class="font card-text" font-weight="700" fill="#f8fafc">Matched Entity Dossiers</text>
+    <text x="401" y="1212" class="font card-muted">• Selected Legal Cases Table (CNRs)</text>
+    <text x="401" y="1230" class="font card-muted">• MCA Disqualified Directors &amp; Cos Table</text>
+    <text x="401" y="1248" class="font card-muted">• OpenSanctions AML/PEP Matches Table</text>
+
+    <!-- Box 6C: Coverage Matrix -->
+    <rect x="725" y="1170" width="325" height="94" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#475569" stroke-width="1"/>
+    <text x="741" y="1192" class="font card-text" font-weight="700" fill="#f8fafc">Search Coverage Matrix</text>
+    <text x="741" y="1212" class="font card-muted">• Live hit counts for Courts, OpenSanctions</text>
+    <text x="741" y="1230" class="font card-muted">  &amp; MCA Corporate Compliance</text>
+    <text x="741" y="1248" class="font card-muted">• Clear status tags for planned sources</text>
+
+    <!-- Box 6D: Conclusion & Disclaimer -->
+    <rect x="1070" y="1170" width="310" height="94" rx="8" fill="#0f172a" fill-opacity="0.82" stroke="#475569" stroke-width="1"/>
+    <text x="1086" y="1192" class="font card-text" font-weight="700" fill="#f8fafc">Conclusion &amp; Governance</text>
+    <text x="1086" y="1212" class="font card-muted">• Dynamic Executive Conclusion Callout</text>
+    <text x="1086" y="1230" class="font card-muted">• 3-Tier Risk Indicator Guide</text>
+    <text x="1086" y="1248" class="font card-muted">• Legal Disclaimer + Watch Dog Stamp</text>
+  </g>
+
+  <!-- Arrow L6 -> L7 -->
+  <line x1="720" y1="1282" x2="720" y2="1320" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- LAYER 7: CERTIFIED MULTI-PAGE A4 PDF EXPORT                        -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="1324" width="1360" height="118" rx="12" fill="url(#amberCard)" stroke="#f59e0b" stroke-width="1.5"/>
+    <rect x="60" y="1338" width="90" height="22" rx="6" fill="#d97706"/>
+    <text x="105" y="1353" text-anchor="middle" class="font layer-tag" fill="#ffffff">LAYER 7</text>
+    <text x="164" y="1354" class="font card-title">Certified Multi-Page A4 PDF Export  (dashboard.html → downloadPDF())</text>
+
+    <rect x="60" y="1372" width="305" height="52" rx="8" fill="#0f172a" fill-opacity="0.8" stroke="#92400e"/>
+    <text x="76" y="1393" class="font card-text" font-weight="700" fill="#fcd34d">1. Audit &amp; Theme Capture</text>
+    <text x="76" y="1411" class="font card-muted">Logs POST /api/stats/log_download; 1.5× DPI</text>
+
+    <line x1="365" y1="1398" x2="395" y2="1398" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <rect x="400" y="1372" width="320" height="52" rx="8" fill="#0f172a" fill-opacity="0.8" stroke="#92400e"/>
+    <text x="416" y="1393" class="font card-text" font-weight="700" fill="#fcd34d">2. Smart Row-Aware Slicing</text>
+    <text x="416" y="1411" class="font card-muted">Never splits tr, stat-card, chart-card, boxes</text>
+
+    <line x1="720" y1="1398" x2="750" y2="1398" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <rect x="755" y="1372" width="305" height="52" rx="8" fill="#0f172a" fill-opacity="0.8" stroke="#92400e"/>
+    <text x="771" y="1393" class="font card-text" font-weight="700" fill="#fcd34d">3. A4 Header &amp; Footer Stamping</text>
+    <text x="771" y="1411" class="font card-muted">Watch Dog banner, Confidential, Page X of Y</text>
+
+    <line x1="1060" y1="1398" x2="1090" y2="1398" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <rect x="1095" y="1372" width="285" height="52" rx="8" fill="#b45309" stroke="#fbbf24"/>
+    <text x="1237" y="1393" text-anchor="middle" class="font card-text" font-weight="700" fill="#ffffff">Final Deliverable</text>
+    <text x="1237" y="1411" text-anchor="middle" class="mono card-muted" fill="#fef3c7">&lt;Subject&gt;_WatchDog.pdf</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- FOOTER: BACKGROUND DATA INGESTION & DAILY SYNC PIPELINES           -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="1474" width="1360" height="148" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="64" y="1502" class="font card-title" fill="#94a3b8">BACKGROUND DATA SYNC &amp; SERVER DEPLOYMENT PIPELINES (Pattern A: Source → Neon PostgreSQL → Elasticsearch)</text>
+
+    <!-- Pipeline 1: Courts -->
+    <rect x="64" y="1518" width="415" height="84" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+    <text x="80" y="1540" class="font card-text" font-weight="700" fill="#34d399">1. Indian Courts Sync</text>
+    <text x="80" y="1560" class="mono card-muted">python es_migration_v2/sync.py</text>
+    <text x="80" y="1580" class="font card-muted">Neon PG court tables → ES (SC, HC, District) + Live API</text>
+
+    <!-- Pipeline 2: OpenSanctions -->
+    <rect x="512" y="1518" width="415" height="84" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+    <text x="528" y="1540" class="font card-text" font-weight="700" fill="#38bdf8">2. OpenSanctions Daily Delta Sync (Cron)</text>
+    <text x="528" y="1560" class="mono card-muted">sync_opensanctions.py --delta  (1.26M rows)</text>
+    <text x="528" y="1580" class="font card-muted">Daily CSV → Neon PG (last_change upsert) → ES delta</text>
+
+    <!-- Pipeline 3: MCA -->
+    <rect x="960" y="1518" width="416" height="84" rx="8" fill="#1e293b" stroke="#f472b6" stroke-width="1"/>
+    <text x="976" y="1540" class="font card-text" font-weight="700" fill="#f472b6">3. MCA Lossless Ingestion (Excel + PDF + OCR)</text>
+    <text x="976" y="1560" class="mono card-muted">sync_mca.py --reindex-only  (2.01M rows)</text>
+    <text x="976" y="1580" class="font card-muted">241/241 MCA files → Neon PG (JSONB) → ES mca_records</text>
+  </g>
+</svg>
+

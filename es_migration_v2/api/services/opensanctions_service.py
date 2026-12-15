@@ -1,0 +1,260 @@
+"""
+OpenSanctions Local Screening Service (Elasticsearch Primary + PostgreSQL Fallback)
+===================================================================================
+Screens a subject's name (with optional DOB, country, and ID/PAN) against the
+locally synced `opensanctions_records` Elasticsearch index (or PostgreSQL table
+`lexisearch.opensanctions_records` if ES is unavailable) and returns categorized
+AML, PEP, Sanctions, Debarment, and Warrant matches for the Watch Dog report.
+"""
+
+import os
+import difflib
+from typing import Dict, Any, List, Optional
+from urllib.parse import urlparse
+
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from elasticsearch import Elasticsearch
+from dotenv import load_dotenv
+
+_env_path = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
+    ".env",
+)
+load_dotenv(dotenv_path=_env_path, override=True)
+load_dotenv(override=True)
+
+ES_URL = os.getenv("ES_URL", "http://localhost:9201")
+ES_INDEX = "opensanctions_records"
+PG_URL = os.getenv("DATABASE_URL")
+
+_es_client: Optional[Elasticsearch] = None
+
+
+def _get_es() -> Elasticsearch:
+    global _es_client
+    if _es_client is None:
+        _es_client = Elasticsearch(ES_URL, request_timeout=10, retry_on_timeout=False, max_retries=1)
+    return _es_client
+
+
+def _name_similarity(q: str, target: str) -> float:
+    if not q or not target:
+        return 0.0
+    return round(difflib.SequenceMatcher(None, q.lower().strip(), target.lower().strip()).ratio(), 3)
+
+
+def _best_match_score(query_name: str, name: str, aliases: List[str], dob: Optional[str], doc_dobs: List[str]) -> float:
+    best = _name_similarity(query_name, name)
+    for al in aliases or []:
+        s = _name_similarity(query_name, al)
+        if s > best:
+            best = s
+    # Boost if DOB matches
+    if dob and doc_dobs:
+        clean_dob = dob.strip()
+        for d in doc_dobs:
+            if clean_dob and (clean_dob in d or d in clean_dob):
+                best = min(1.0, round(best + 0.12, 3))
+                break
+    return best
+
+
+def _search_es(
+    name: str,
+    dob: Optional[str] = None,
+    country: Optional[str] = None,
+    identifier: Optional[str] = None,
+    size: int = 25,
+) -> Optional[List[Dict[str, Any]]]:
+    try:
+        es = _get_es()
+        if not es.indices.exists(index=ES_INDEX):
+            return None
+
+        should_clauses: List[Dict[str, Any]] = [
+            {"match_phrase": {"name": {"query": name, "boost": 6.0}}},
+            {"match": {"name": {"query": name, "fuzziness": "AUTO", "operator": "and", "boost": 4.0}}},
+            {"match": {"aliases": {"query": name, "fuzziness": "AUTO", "boost": 3.0}}},
+            {"match": {"name.phonetic": {"query": name, "boost": 2.0}}},
+            {"match": {"aliases.phonetic": {"query": name, "boost": 1.5}}},
+            {"match": {"name.ngram": {"query": name, "boost": 1.0}}},
+        ]
+
+        if dob:
+            should_clauses.append({"term": {"birth_date": {"value": dob.strip(), "boost": 5.0}}})
+        if country:
+            should_clauses.append({"term": {"countries": {"value": country.strip().lower(), "boost": 2.0}}})
+        if identifier:
+            should_clauses.append({"term": {"identifiers": {"value": identifier.strip(), "boost": 8.0}}})
+
+        body = {
+            "size": size,
+            "query": {
+                "bool": {
+                    "should": should_clauses,
+                    "minimum_should_match": 1,
+                }
+            },
+        }
+        res = es.search(index=ES_INDEX, body=body)
+        hits = res.get("hits", {}).get("hits", [])
+        out: List[Dict[str, Any]] = []
+        for h in hits:
+            src = h.get("_source", {})
+            src["_es_score"] = h.get("_score", 0.0)
+            out.append(src)
+        return out
+    except Exception as e:
+        print(f"[OpenSanctionsService] ES search unavailable, falling back to PG: {e}")
+        return None
+
+
+def _search_pg(name: str, size: int = 25) -> List[Dict[str, Any]]:
+    if not PG_URL:
+        return []
+    try:
+        url = urlparse(PG_URL)
+        conn = psycopg2.connect(
+            user=url.username,
+            password=url.password,
+            host=url.hostname,
+            port=url.port or 5432,
+            database=url.path.lstrip("/"),
+            sslmode="require",
+            connect_timeout=5,
+        )
+        term = f"%{name.strip()}%"
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                """
+                SELECT entity_id, schema_type, name, aliases, birth_date, countries,
+                       addresses, identifiers, sanctions_info, program_ids, datasets,
+                       categories, first_seen, last_seen, last_change
+                FROM lexisearch.opensanctions_records
+                WHERE name ILIKE %s OR aliases ILIKE %s
+                LIMIT %s
+                """,
+                (term, term, size),
+            )
+            rows = cur.fetchall()
+        conn.close()
+
+        results: List[Dict[str, Any]] = []
+        for r in rows:
+            results.append({
+                "entity_id": r["entity_id"],
+                "schema_type": r["schema_type"],
+                "name": r["name"],
+                "aliases": [a.strip() for a in (r["aliases"] or "").split(";") if a.strip()],
+                "birth_date": [d.strip() for d in (r["birth_date"] or "").split(";") if d.strip()],
+                "countries": [c.strip().lower() for c in (r["countries"] or "").split(";") if c.strip()],
+                "addresses": r["addresses"] or "",
+                "identifiers": [i.strip() for i in (r["identifiers"] or "").split(";") if i.strip()],
+                "sanctions_info": r["sanctions_info"] or "",
+                "program_ids": [p.strip() for p in (r["program_ids"] or "").split(";") if p.strip()],
+                "datasets": [d.strip() for d in (r["datasets"] or "").split(";") if d.strip()],
+                "categories": r["categories"] or [],
+                "first_seen": r["first_seen"] or "",
+                "last_seen": r["last_seen"] or "",
+            })
+        return results
+    except Exception as e:
+        print(f"[OpenSanctionsService] PG fallback error: {e}")
+        return []
+
+
+def screen_subject(
+    name: str,
+    dob: Optional[str] = None,
+    country: Optional[str] = "in",
+    identifier: Optional[str] = None,
+    min_score: float = 0.72,
+    size: int = 25,
+) -> Dict[str, Any]:
+    """
+    Screen a subject against local OpenSanctions data (ES primary, PG fallback)
+    and return Watch Dog report-ready AML/PEP/Sanctions breakdown.
+    """
+    clean_name = (name or "").strip()
+    if len(clean_name) < 2:
+        return {
+            "success": True,
+            "source": "none",
+            "total_matches": 0,
+            "aml_pep_status": "No Adverse Match Found",
+            "category_counts": {
+                "sanctions": 0,
+                "peps": 0,
+                "crime": 0,
+                "debarment": 0,
+                "india_regulatory": 0,
+            },
+            "matches": [],
+        }
+
+    raw_hits = _search_es(clean_name, dob=dob, country=country, identifier=identifier, size=size)
+    source_used = "elasticsearch"
+    if raw_hits is None:
+        raw_hits = _search_pg(clean_name, size=size)
+        source_used = "postgresql"
+
+    filtered: List[Dict[str, Any]] = []
+    category_counts = {
+        "sanctions": 0,
+        "peps": 0,
+        "crime": 0,
+        "debarment": 0,
+        "india_regulatory": 0,
+    }
+
+    for doc in raw_hits:
+        sim = _best_match_score(
+            clean_name,
+            doc.get("name", ""),
+            doc.get("aliases") or [],
+            dob,
+            doc.get("birth_date") or [],
+        )
+        if sim < min_score:
+            continue
+
+        cats = doc.get("categories") or []
+        for c in cats:
+            if c in category_counts:
+                category_counts[c] += 1
+
+        filtered.append({
+            "entity_id": doc.get("entity_id"),
+            "schema_type": doc.get("schema_type"),
+            "name": doc.get("name"),
+            "aliases": doc.get("aliases") or [],
+            "birth_date": doc.get("birth_date") or [],
+            "countries": doc.get("countries") or [],
+            "addresses": doc.get("addresses") or "",
+            "identifiers": doc.get("identifiers") or [],
+            "sanctions_info": doc.get("sanctions_info") or "",
+            "datasets": doc.get("datasets") or [],
+            "categories": cats,
+            "match_score": sim,
+            "last_seen": doc.get("last_seen") or "",
+        })
+
+    filtered.sort(key=lambda x: x["match_score"], reverse=True)
+
+    if filtered:
+        hit_cats = [k.upper() for k, v in category_counts.items() if v > 0]
+        aml_status = f"{len(filtered)} Potential Match(es) Found ({', '.join(hit_cats) or 'WATCHLIST'})"
+    else:
+        aml_status = "No Adverse Match Found (Screened Clear)"
+
+    return {
+        "success": True,
+        "source": source_used,
+        "query_name": clean_name,
+        "total_matches": len(filtered),
+        "aml_pep_status": aml_status,
+        "category_counts": category_counts,
+        "matches": filtered,
+    }
+

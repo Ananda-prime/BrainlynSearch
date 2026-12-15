@@ -2174,6 +2174,78 @@ def get_case_report_endpoint(
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# OpenSanctions Local AML / PEP / Sanctions Screening Endpoint (Pattern A)
+# ──────────────────────────────────────────────────────────────────────────────
+
+class AMLScreenRequest(BaseModel):
+    name: str
+    dob: Optional[str] = None
+    country: Optional[str] = "in"
+    identifier: Optional[str] = None
+    min_score: Optional[float] = 0.72
+    size: Optional[int] = 25
+
+@app.post("/api/aml/screen")
+def aml_screen_subject(
+    req: AMLScreenRequest,
+    current_user: str = Depends(get_current_user)
+):
+    """
+    Screen a subject against locally synced OpenSanctions datasets
+    (Elasticsearch primary with PostgreSQL fallback).
+    """
+    try:
+        try:
+            from api.services.opensanctions_service import screen_subject
+        except ImportError:
+            from services.opensanctions_service import screen_subject
+
+        return screen_subject(
+            name=req.name,
+            dob=req.dob,
+            country=req.country,
+            identifier=req.identifier,
+            min_score=req.min_score if req.min_score is not None else 0.72,
+            size=req.size if req.size is not None else 25,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AML screening failed: {e}")
+
+
+class MCAScreenRequest(BaseModel):
+    name: str
+    din: Optional[str] = None
+    cin: Optional[str] = None
+    min_score: Optional[float] = 0.78
+    size: Optional[int] = 25
+
+@app.post("/api/mca/screen")
+def mca_screen_subject(
+    req: MCAScreenRequest,
+    current_user: str = Depends(get_current_user)
+):
+    """
+    Screen a subject or company against locally synced MCA Disqualified Directors,
+    Defaulter Companies, Strike-Off, Dormant, Vanishing & MLM records (2.01M rows).
+    """
+    try:
+        try:
+            from api.services.mca_service import screen_mca
+        except ImportError:
+            from services.mca_service import screen_mca
+
+        return screen_mca(
+            name=req.name,
+            din=req.din,
+            cin=req.cin,
+            min_score=req.min_score if req.min_score is not None else 0.78,
+            size=req.size if req.size is not None else 25,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"MCA screening failed: {e}")
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Partner REST API v1 & Developer Key Endpoints
 # ──────────────────────────────────────────────────────────────────────────────
 

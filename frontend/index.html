@@ -2676,7 +2676,7 @@
             color: #ffffff;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=6">
+    <link rel="stylesheet" href="/css/theme.css?v=10">
 </head>
 
 <body>
@@ -3820,6 +3820,9 @@
             slider.style.setProperty('--thumb-color', meta.color);
             slider.style.setProperty('--thumb-glow', meta.glow);
 
+            const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+            const unfilledBg = isLightTheme ? '#cbd5e1' : 'rgba(255, 255, 255, 0.14)';
+
             // Production-grade spectrum gradient from Red (70%) -> Amber -> Yellow -> Lime -> Green (100%)
             slider.style.background = `linear-gradient(to right, 
                 #ef4444 0%, 
@@ -3827,9 +3830,15 @@
                 #eab308 ${Math.min(pct, 55)}%, 
                 #84cc16 ${Math.min(pct, 80)}%, 
                 ${meta.color} ${pct}%, 
-                rgba(255, 255, 255, 0.12) ${pct}%, 
-                rgba(255, 255, 255, 0.12) 100%)`;
+                ${unfilledBg} ${pct}%, 
+                ${unfilledBg} 100%)`;
         }
+
+        // Re-sync slider tracks whenever Light/Dark theme toggles
+        new MutationObserver(() => updateSliderTrack()).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             updateSliderTrack();

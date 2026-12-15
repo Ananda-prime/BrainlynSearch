@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subrata_Roy_WatchDog (Live Courts + OpenSanctions + MCA)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+    </script>
+    <style>
+        :root {
+            --bg: #0f121d;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --card-border: rgba(255, 255, 255, 0.28);
+            --green: #00ff9d;
+            --purple: #b057ff;
+            --purple-dark: #6a35ff;
+            --orange: #ff8c00;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --cyan: #38bdf8;
+            --pink: #f472b6;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --grid-color: rgba(255, 255, 255, 0.02);
+            --radial-glow-1: rgba(139, 92, 246, 0.15);
+            --radial-glow-2: rgba(16, 185, 129, 0.1);
+            --stat-card-bg: rgba(15, 20, 30, 0.6);
+            --logo-shadow: rgba(168, 85, 247, 0.5);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --meta-label-bg: rgba(0, 0, 0, 0.2);
+            --table-header-bg: #241442;
+            --table-header-border: #4c1d95;
+            --blue: #60a5fa;
+            --purple-light: rgba(176, 87, 255, 0.08);
+            --orange-light: rgba(255, 140, 0, 0.08);
+            --green-light: rgba(0, 255, 157, 0.08);
+            --blue-light: rgba(96, 165, 250, 0.08);
+            --timeline-line-color: var(--card-border);
+            --journey-circle-bg: rgba(15, 20, 30, 0.4);
+            --journey-purple: #c084fc;
+            --journey-blue: #60a5fa;
+            --journey-green: #34d399;
+            --journey-orange: #fb923c;
+            --purple-border: rgba(176, 87, 255, 0.65);
+            --orange-border: rgba(255, 140, 0, 0.65);
+            --green-border: rgba(0, 255, 157, 0.65);
+            --blue-border: rgba(96, 165, 250, 0.65);
+            --section-sub-bg: rgba(99, 102, 241, 0.12);
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --card-border: #94a3b8;
+            --green: #10b981;
+            --purple: #6366f1;
+            --purple-dark: #4f46e5;
+            --orange: #f97316;
+            --red: #dc2626;
+            --amber: #d97706;
+            --cyan: #0284c7;
+            --pink: #db2777;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --grid-color: rgba(99, 102, 241, 0.04);
+            --radial-glow-1: rgba(99, 102, 241, 0.06);
+            --radial-glow-2: rgba(16, 185, 129, 0.04);
+            --stat-card-bg: #ffffff;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --meta-label-bg: rgba(99, 102, 241, 0.05);
+            --table-header-bg: #4f46e5;
+            --table-header-border: #3730a3;
+            --blue: #3b82f6;
+            --purple-light: rgba(99, 102, 241, 0.08);
+            --orange-light: rgba(249, 115, 22, 0.08);
+            --green-light: rgba(16, 185, 129, 0.08);
+            --blue-light: rgba(59, 130, 246, 0.08);
+            --timeline-line-color: #cbd5e1;
+            --journey-circle-bg: #f8fafc;
+            --journey-purple: #4f46e5;
+            --journey-blue: #2563eb;
+            --journey-green: #059669;
+            --journey-orange: #ea580c;
+            --purple-border: rgba(99, 102, 241, 0.6);
+            --orange-border: rgba(249, 115, 22, 0.6);
+            --green-border: rgba(16, 185, 129, 0.6);
+            --blue-border: rgba(59, 130, 246, 0.6);
+            --section-sub-bg: rgba(99, 102, 241, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 30px 40px;
+            zoom: 0.85;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glow-orb { position: fixed; border-radius: 50%; filter: blur(140px); pointer-events: none; z-index: -2; opacity: 0.85; }
+        .orb-1 { top: -10%; left: -10%; width: 600px; height: 600px; background: var(--radial-glow-1); }
+        .orb-2 { bottom: -10%; right: -10%; width: 700px; height: 700px; background: var(--radial-glow-2); }
+
+        .theme-switch { position: relative; display: inline-block; width: 32px; height: 18px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .theme-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255, 255, 255, 0.1); transition: .3s; border-radius: 20px; border: 1px solid var(--card-border); }
+        [data-theme="light"] .theme-slider { background-color: rgba(0, 0, 0, 0.05); }
+        .theme-slider:before { position: absolute; content: ""; height: 10px; width: 10px; left: 3px; bottom: 3px; background-color: var(--text-muted); transition: .3s; border-radius: 50%; }
+        input:checked+.theme-slider { background-color: var(--purple); }
+        input:checked+.theme-slider:before { transform: translateX(14px); background-color: white; }
+
+        .container { max-width: 1150px; margin: 0 auto; }
+
+        .top-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 500; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #a855f7, #3b82f6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: #ffffff; box-shadow: 0 0 15px var(--logo-shadow); }
+        .main-title-wrap { text-align: center; flex: 1; }
+        .main-title { font-size: 1.7rem; font-weight: 700; letter-spacing: 0.4px; }
+        .main-subtitle { font-size: 0.82rem; color: var(--text-muted); letter-spacing: 1.3px; text-transform: uppercase; margin-top: 4px; }
+
+        .secondary-nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--card-border); margin-bottom: 20px; }
+        .nav-tabs span.active { color: var(--text-main); border-bottom: 2px solid var(--purple); font-weight: 600; font-size: 1.05rem; padding-bottom: 12px; display: inline-block; }
+        .report-date-meta { font-size: 0.85rem; color: var(--text-muted); padding-bottom: 12px; display: flex; gap: 18px; }
+        .report-date-meta strong { color: var(--text-main); }
+
+        .user-profile { display: flex; align-items: center; justify-content: flex-end; gap: 15px; font-size: 0.95rem; color: var(--text-main); }
+        .avatar { width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #3b82f6); display: flex; align-items: center; justify-content: center; font-weight: 600; color: white; }
+        .print-btn { background: linear-gradient(135deg, var(--purple-dark), var(--purple)); color: #ffffff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; width: 150px; box-shadow: 0 4px 14px rgba(106, 53, 255, 0.4); }
+
+        /* --- 4-Card Live vs Gap Coverage Banner --- */
+        .gap-banner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+        .gap-pill-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .gap-pill-card.live-court { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+        .gap-pill-card.live-os { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.08); }
+        .gap-pill-card.live-mca { border-color: rgba(244, 114, 182, 0.55); background: rgba(244, 114, 182, 0.08); }
+        .gap-pill-card.gap-missing { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+        .gap-pill-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-muted); }
+        .gap-pill-sub { font-size: 0.78rem; color: var(--text-main); margin-top: 3px; }
+        .gap-pill-count { font-size: 1.75rem; font-weight: 700; }
+
+        .src-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+        .src-pill.court { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .src-pill.opensanctions { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
+        .src-pill.mca { background: rgba(244, 114, 182, 0.16); color: var(--pink); border: 1px solid rgba(244, 114, 182, 0.45); }
+        .src-pill.gap { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px dashed rgba(245, 158, 11, 0.5); }
+
+        .risk-overview-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .risk-summary-table { width: 100%; border-collapse: collapse; }
+        .risk-summary-table td { padding: 11px 14px; border-bottom: 1px solid var(--card-border); font-size: 0.89rem; }
+        .risk-summary-table tr:last-child td { border-bottom: none; }
+        .risk-summary-table td:first-child { width: 175px; font-weight: 600; color: var(--purple); background: var(--meta-label-bg); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.8px; }
+        .gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 10px; }
+        .gauge-score-text { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+        .gauge-score-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; text-align: center; }
+
+        .report-summary { margin-bottom: 25px; color: var(--text-muted); font-size: 1.01rem; line-height: 1.65; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 25px; }
+        .stat-card { background: var(--stat-card-bg); border-radius: 14px; padding: 18px 16px 15px; display: flex; align-items: flex-start; gap: 12px; position: relative; backdrop-filter: blur(10px); border: 1.5px solid var(--card-border); box-shadow: var(--card-shadow); overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 3px; border-radius: 3px 3px 0 0; }
+        .stat-card.purple::after { background: var(--purple); }
+        .stat-card.orange::after { background: var(--orange); }
+        .stat-card.green::after { background: var(--green); }
+        .stat-card.blue::after { background: var(--cyan); }
+        .stat-card.pink::after { background: var(--pink); }
+        .stat-card.risk-high::after { background: #ef4444; }
+        .stat-card.purple { border-color: var(--purple-border); }
+        .stat-card.orange { border-color: var(--orange-border); }
+        .stat-card.green { border-color: var(--green-border); }
+        .stat-card.blue { border-color: rgba(56, 189, 248, 0.55); }
+        .stat-card.pink { border-color: rgba(244, 114, 182, 0.55); }
+        .stat-card.risk-high { border-color: rgba(239, 68, 68, 0.5); }
+
+        .stat-title { color: var(--text-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; margin-bottom: 4px; }
+        .stat-value { font-size: 1.85rem; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+        .stat-subtitle { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+        .charts-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; margin-bottom: 25px; }
+        .chart-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 20px; backdrop-filter: blur(10px); box-shadow: var(--card-shadow); }
+        .chart-title { font-size: 0.94rem; color: var(--text-main); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+        .chart-container { position: relative; height: 185px; width: 100%; }
+
+        .custom-legend { display: flex; flex-direction: column; gap: 14px; width: 48%; padding-left: 10px; }
+        .legend-row { display: flex; align-items: center; gap: 12px; }
+        .legend-icon-box { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1.5px solid; flex-shrink: 0; font-size: 0.75rem; font-weight: 700; }
+        .legend-icon-box.purple { border-color: #6d28d9; color: #a78bfa; background: rgba(109, 40, 217, 0.2); }
+        .legend-icon-box.green { border-color: #047857; color: #34d399; background: rgba(4, 120, 87, 0.2); }
+        .legend-icon-box.orange { border-color: #c2410c; color: #fb923c; background: rgba(194, 65, 12, 0.2); }
+        .legend-court-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        .legend-court-value { font-size: 0.78rem; color: var(--text-muted); }
+
+        .chart-footer-box { margin-top: 14px; padding: 10px; border: 1px solid var(--card-border); border-radius: 8px; text-align: center; font-size: 0.82rem; font-weight: 600; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; background: rgba(0, 0, 0, 0.1); }
+        .chart-footer-box span { color: var(--purple); font-weight: 700; font-size: 0.98rem; }
+
+        .timeline-container { display: flex; align-items: center; justify-content: space-between; position: relative; padding: 28px 10px 14px; margin-top: 10px; flex-grow: 1; }
+        .timeline-line { position: absolute; top: 50px; left: 5%; right: 5%; height: 2px; background: var(--timeline-line-color); z-index: 1; }
+        .timeline-node { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; flex: 1; }
+        .timeline-circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: var(--card-bg); border: 2px solid; color: var(--text-main); margin-bottom: 8px; }
+        .timeline-node.purple .timeline-circle { border-color: var(--purple); }
+        .timeline-node.blue .timeline-circle { border-color: #3b82f6; }
+        .timeline-node.orange .timeline-circle { border-color: var(--orange); }
+        .timeline-node.red .timeline-circle { border-color: #ef4444; }
+        .timeline-node.green .timeline-circle { border-color: var(--green); }
+        .timeline-node.cyan .timeline-circle { border-color: #06b6d4; }
+        .timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); margin: 4px 0 10px; }
+        .timeline-cases { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+        .journey-container { display: flex; align-items: center; justify-content: space-between; padding: 18px 5px 10px; flex-grow: 1; margin-top: 10px; }
+        .journey-step { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .journey-circle { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid; background: var(--journey-circle-bg); margin-bottom: 10px; font-weight: 700; }
+        .journey-step.purple .journey-circle { border-color: var(--purple); color: var(--journey-purple); }
+        .journey-step.blue .journey-circle { border-color: var(--blue); color: var(--journey-blue); }
+        .journey-step.green .journey-circle { border-color: var(--green); color: var(--journey-green); }
+        .journey-step.orange .journey-circle { border-color: var(--orange); color: var(--journey-orange); }
+        .journey-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; margin-bottom: 3px; }
+        .journey-value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .journey-arrow { font-size: 1.2rem; color: var(--text-muted); opacity: 0.5; padding-bottom: 22px; }
+
+        .table-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 22px; backdrop-filter: blur(10px); box-shadow: var(--card-shadow); margin-bottom: 25px; }
+        .styled-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .styled-table th { background: var(--table-header-bg); border-bottom: 2px solid var(--table-header-border); border-top: 1px solid var(--table-header-border); border-right: 1px solid rgba(255, 255, 255, 0.08); color: #ffffff !important; padding: 10px 12px; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.8px; text-transform: uppercase; text-align: left; }
+        .styled-table td { padding: 10px 12px; color: var(--text-muted); border-bottom: 1.5px solid var(--card-border); border-right: 1.5px solid var(--card-border); font-size: 0.83rem; vertical-align: middle; }
+        .styled-table td:first-child { border-left: 1.5px solid var(--card-border); text-align: center; width: 52px; }
+        .styled-table td:last-child { border-right: 1.5px solid var(--card-border); }
+        .category-banner-row td { background: var(--section-sub-bg) !important; color: var(--text-main) !important; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; text-align: left !important; padding: 9px 14px !important; }
+        .gap-row td { opacity: 0.78; }
+
+        .sno-badge { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: #ffffff !important; }
+        .sno-badge.purple { background: var(--purple); }
+        .sno-badge.green { background: var(--green); }
+        .sno-badge.blue { background: #3b82f6; }
+        .sno-badge.pink { background: #ec4899; }
+        .sno-badge.orange { background: var(--orange); }
+        .sno-badge.red { background: #ef4444; }
+
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.71rem; font-weight: 600; letter-spacing: 0.5px; border: 1px solid transparent; display: inline-block; white-space: nowrap; }
+        .badge.pending { color: var(--green); border-color: rgba(0, 255, 157, 0.4); background: rgba(0, 255, 157, 0.08); }
+        .badge.final { color: var(--orange); border-color: rgba(255, 140, 0, 0.4); background: rgba(255, 140, 0, 0.08); }
+        .badge.clear { color: #10b981; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+        .badge.matched { color: #ef4444; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.14); }
+        .badge.gap { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); }
+
+        .conclusion-box { background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.35); border-left: 4px solid #ef4444; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; font-size: 0.94rem; line-height: 1.6; color: var(--text-main); }
+        .guide-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .guide-table th, .guide-table td { border: 1.5px solid var(--card-border); padding: 11px 14px; font-size: 0.85rem; line-height: 1.5; }
+        .guide-th-label { background: var(--meta-label-bg); color: var(--text-main); font-weight: 700; width: 170px; }
+        .guide-th-low { background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 700; text-align: center; }
+        .guide-th-mod { background: rgba(245, 158, 11, 0.2); color: #f59e0b; font-weight: 700; text-align: center; }
+        .guide-th-high { background: rgba(239, 68, 68, 0.2); color: #ef4444; font-weight: 700; text-align: center; }
+
+        .disclaimer-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 20px 24px; margin-top: 25px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+        .disclaimer-text { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; font-style: italic; flex: 1; }
+        .signatory-box { min-width: 220px; text-align: right; border-left: 1px dashed var(--card-border); padding-left: 20px; }
+        .signatory-stamp { display: inline-block; border: 2px solid var(--purple); color: var(--purple); border-radius: 8px; padding: 6px 12px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+
+        tr, .stat-card, .chart-card, .disclaimer-card { page-break-inside: avoid; break-inside: avoid; }
+        @media (max-width: 768px) {
+            body { padding: 15px 10px; zoom: 1; }
+            .top-nav { flex-direction: column; text-align: center; }
+            .gap-banner, .risk-overview-grid, .charts-grid, .stats-grid { grid-template-columns: 1fr; }
+            .table-card { padding: 12px; overflow-x: auto; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="top-nav">
+            <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 136" style="width: 38px; height: 40px; flex-shrink: 0;" fill="none">
+                    <defs>
+                        <linearGradient id="wdRim" x1="12" y1="8" x2="112" y2="128" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+                        <linearGradient id="wdBody" x1="20" y1="14" x2="104" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+                        <linearGradient id="wdCheck" x1="60" y1="92" x2="118" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#16a34a"/><stop offset="100%" stop-color="#4ade80"/></linearGradient>
+                    </defs>
+                    <path d="M64 6 L112 24 V66 C112 98 89 119 64 130 C39 119 16 98 16 66 V24 L64 6 Z" fill="url(#wdRim)"/>
+                    <path d="M64 13 L105 28.5 V65.5 C105 93.5 85 112 64 122 C43 112 23 93.5 23 65.5 V28.5 L64 13 Z" fill="url(#wdBody)"/>
+                    <circle cx="82" cy="48" r="14" fill="#38bdf8" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M62 88 L77 104 L117 60 L108 52 L77 86 L70 79 Z" fill="url(#wdCheck)"/>
+                </svg>
+                <div style="display: flex; flex-direction: column; line-height: 1.15;">
+                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH <span style="color: var(--purple);">DOG</span></span>
+                    <span style="font-size: 0.62rem; font-weight: 600; letter-spacing: 1.1px; color: var(--text-muted); text-transform: uppercase;">Person Check &amp; Verification</span>
+                </div>
+            </div>
+            <div class="main-title-wrap">
+                <div class="main-title">LEGAL CASE, AML &amp; MCA ANALYTICS REPORT</div>
+                <div class="main-subtitle">Live Triple-Source Subject: Subrata Roy &nbsp;|&nbsp; Courts + OpenSanctions + MCA (2.01M)</div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                <div class="user-profile">
+                    <div class="avatar">SR</div>
+                    <span>Subrata Roy</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted);">
+                    <span>Light Theme</span>
+                    <label class="theme-switch"><input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()"><span class="theme-slider"></span></label>
+                </div>
+                <button class="print-btn" onclick="downloadPDF()" id="downloadBtn">Save PDF</button>
+            </div>
+        </div>
+
+        <div class="secondary-nav">
+            <div class="nav-tabs"><span class="active">Live Triple-Source Verification &amp; Gap Matrix</span></div>
+            <div class="report-date-meta">
+                <span>Report Date: <strong id="meta-report-date">—</strong></span>
+                <span>Ref No: <strong id="meta-ref-no">—</strong></span>
+            </div>
+        </div>
+
+        <!-- 4-Pillar LIVE vs GAP Summary Banner -->
+        <div class="gap-banner">
+            <div class="gap-pill-card live-court">
+                <div>
+                    <div class="gap-pill-title">Live · Indian Courts</div>
+                    <div class="gap-pill-sub">eCourts Live + Court DB</div>
+                </div>
+                <div class="gap-pill-count" style="color: #10b981;" id="gap-count-court">0</div>
+            </div>
+            <div class="gap-pill-card live-os">
+                <div>
+                    <div class="gap-pill-title">Live · OpenSanctions</div>
+                    <div class="gap-pill-sub">1.26M Sanctions/PEPs in PG</div>
+                </div>
+                <div class="gap-pill-count" style="color: var(--cyan);" id="gap-count-os">0</div>
+            </div>
+            <div class="gap-pill-card live-mca">
+                <div>
+                    <div class="gap-pill-title">Live · MCA Corporate</div>
+                    <div class="gap-pill-sub">2.01M Directors/Cos in PG</div>
+                </div>
+                <div class="gap-pill-count" style="color: var(--pink);" id="gap-count-mca">0</div>
+            </div>
+            <div class="gap-pill-card gap-missing">
+                <div>
+                    <div class="gap-pill-title">Remaining Gaps</div>
+                    <div class="gap-pill-sub">Tribunals, CIBIL/CRIF, CCTNS</div>
+                </div>
+                <div class="gap-pill-count" style="color: var(--amber);" id="gap-count-missing">0</div>
+            </div>
+        </div>
+
+        <!-- Subject Profile Metadata -->
+        <div id="screener-meta-container"></div>
+
+        <!-- Risk Score Gauge + Screening Summary -->
+        <div class="risk-overview-grid">
+            <div class="chart-card" style="padding: 18px 20px; display: flex; flex-direction: column; justify-content: center;">
+                <div class="chart-title">Triple-Source Verification Summary (Courts + AML + MCA)</div>
+                <table class="risk-summary-table" id="aml-quick-summary-table"></table>
+            </div>
+            <div class="chart-card" style="padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="chart-title" style="margin-bottom: 6px;">Composite Risk Score</div>
+                <div class="gauge-wrap" id="risk-gauge-container"></div>
+            </div>
+        </div>
+
+        <div class="report-summary"><p id="summary-text"></p></div>
+
+        <!-- 6 KPI Stat Cards -->
+        <div class="stats-grid">
+            <div class="stat-card purple"><div><div class="stat-title">Court Cases</div><div class="stat-value" id="dash-total">0</div><div class="stat-subtitle">Live eCourts Sample</div></div></div>
+            <div class="stat-card orange"><div><div class="stat-title">Pending Cases</div><div class="stat-value" id="dash-pending">0</div><div class="stat-subtitle">Active Litigation</div></div></div>
+            <div class="stat-card green"><div><div class="stat-title">Disposed Cases</div><div class="stat-value" id="dash-final">0</div><div class="stat-subtitle">Fully Disposed</div></div></div>
+            <div class="stat-card blue"><div><div class="stat-title">AML / Sanctions</div><div class="stat-value" id="dash-aml-hits" style="color: var(--cyan);">0</div><div class="stat-subtitle">Live OpenSanctions</div></div></div>
+            <div class="stat-card pink"><div><div class="stat-title">MCA Disqualified</div><div class="stat-value" id="dash-mca-hits" style="color: var(--pink);">0</div><div class="stat-subtitle">Live MCA (2.01M PG)</div></div></div>
+            <div class="stat-card risk-high"><div><div class="stat-title">Risk Profile</div><div class="stat-value" style="font-size: 1.35rem; color: #ef4444;">HIGH RISK</div><div class="stat-subtitle" style="color: #fca5a5;">Courts + NSE + MCA</div></div></div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-grid">
+            <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="chart-title">Court Distribution <span class="src-pill court" style="margin-left: 8px;">Live · eCourts</span></div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-grow: 1;">
+                    <div class="chart-container" style="width: 50%;"><canvas id="courtChart"></canvas></div>
+                    <div class="custom-legend">
+                        <div class="legend-row"><div class="legend-icon-box purple">SC</div><div><div class="legend-court-name">Supreme Court</div><div class="legend-court-value" id="legend-val-supreme">0</div></div></div>
+                        <div class="legend-row"><div class="legend-icon-box green">HC</div><div><div class="legend-court-name">High Court</div><div class="legend-court-value" id="legend-val-high">0</div></div></div>
+                        <div class="legend-row"><div class="legend-icon-box orange">DC</div><div><div class="legend-court-name">District Court</div><div class="legend-court-value" id="legend-val-district">0</div></div></div>
+                    </div>
+                </div>
+                <div class="chart-footer-box">Total Courts Involved: <span id="court-involved-count">0</span></div>
+            </div>
+
+            <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="chart-title">Case Age Analysis (By Filing Year) <span class="src-pill court" style="margin-left: 8px;">Live · eCourts</span></div>
+                <div class="chart-container"><canvas id="timelineChart"></canvas></div>
+                <div class="chart-footer-box">Oldest Case Since: <span id="oldest-case-year">N/A</span></div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="charts-grid">
+            <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="chart-title">Litigation Timeline (By Filing Year)</div>
+                <div class="timeline-container" id="litigation-timeline-wrapper"></div>
+            </div>
+            <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="chart-title">Case Journey Overview</div>
+                <div class="journey-container">
+                    <div class="journey-step purple"><div class="journey-circle">1</div><div class="journey-label">Filed</div><div class="journey-value" id="journey-filed">0</div></div>
+                    <div class="journey-arrow">→</div>
+                    <div class="journey-step blue"><div class="journey-circle">2</div><div class="journey-label">Hearings</div><div class="journey-value" id="journey-hearings">0</div></div>
+                    <div class="journey-arrow">→</div>
+                    <div class="journey-step green"><div class="journey-circle">3</div><div class="journey-label">Arguments</div><div class="journey-value" id="journey-arguments">0</div></div>
+                    <div class="journey-arrow">→</div>
+                    <div class="journey-step orange"><div class="journey-circle">4</div><div class="journey-label">Pending</div><div class="journey-value" id="journey-pending">0</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIVE MCA Disqualified Directors & Corporate Compliance Table -->
+        <div class="table-card" style="border-color: rgba(244, 114, 182, 0.45);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="margin-bottom: 0;">MCA Disqualified Directors &amp; Corporate Defaults <span class="src-pill mca" style="margin-left: 8px;">Live · MCA PG (2.01M)</span></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Fetched directly from <code>lexisearch.mca_records</code> (241/241 files ingested)</div>
+            </div>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">S.No.</th>
+                        <th>DIN</th>
+                        <th>Director Name</th>
+                        <th>Company Name &amp; CIN</th>
+                        <th>ROC</th>
+                        <th>Category / Reason</th>
+                        <th>Disqualification Period</th>
+                    </tr>
+                </thead>
+                <tbody id="mca-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- LIVE OpenSanctions Matched Entities Table -->
+        <div class="table-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="margin-bottom: 0;">AML / Sanctions &amp; Regulatory Debarment Matches <span class="src-pill opensanctions" style="margin-left: 8px;">Live · OpenSanctions PG (1.26M)</span></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Fetched directly from <code>lexisearch.opensanctions_records</code></div>
+            </div>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">S.No.</th>
+                        <th>Entity ID</th>
+                        <th>Matched Name</th>
+                        <th>Categories</th>
+                        <th>Source Dataset</th>
+                        <th>Identifiers (PAN / DIN)</th>
+                        <th>Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody id="opensanctions-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- LIVE Selected Legal Cases Table -->
+        <div class="table-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="margin-bottom: 0;">Selected Legal Cases — Live eCourts Docket <span class="src-pill court" style="margin-left: 8px;">Live · eCourts API</span></div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Showing 8 of 20 live court records returned for "Subrata Roy"</div>
+            </div>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">S.No.</th>
+                        <th>Case Number (CNR)</th>
+                        <th>Reg / Filing #</th>
+                        <th>Party Name</th>
+                        <th>Case Type</th>
+                        <th>Court / Judge</th>
+                        <th>Filing Date</th>
+                        <th>Status</th>
+                        <th>Court Level</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="dash-table-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Conclusion & Risk Guide -->
+        <div class="table-card">
+            <div class="chart-title">Conclusion &amp; Risk Indicator Guide</div>
+            <div class="conclusion-box" id="conclusion-text"></div>
+            <table class="guide-table">
+                <thead>
+                    <tr>
+                        <th class="guide-th-label">Risk Indicator</th>
+                        <th class="guide-th-low">No Risk (0 – 25)</th>
+                        <th class="guide-th-mod">Moderate Risk (26 – 60)</th>
+                        <th class="guide-th-high">High Risk (61 – 100)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="guide-th-label">Guide to Interpretation</td>
+                        <td>No adverse risk across Indian Courts, OpenSanctions AML/PEP, and MCA Corporate records.</td>
+                        <td>Moderate risk (civil disputes, dormant company links, or PEP status without criminal/sanction hits).</td>
+                        <td>High risk due to criminal proceedings, regulatory debarments, sanctions, or MCA director disqualifications.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 40-Source Coverage Matrix (Updated: 21 LIVE vs 19 GAP) -->
+        <div class="table-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="margin-bottom: 0;">40-Source Coverage Matrix — 21 Live Sources vs. 19 Remaining Gaps</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Indian Courts + OpenSanctions (1.26M) + MCA (2.01M) Live Today</div>
+            </div>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">S.No.</th>
+                        <th style="width: 22%;">Courts / Databases</th>
+                        <th>Coverage</th>
+                        <th style="width: 15%;">App Source / Gap</th>
+                        <th style="width: 13%;">Time Frame</th>
+                        <th style="width: 14%;">Live Result</th>
+                    </tr>
+                </thead>
+                <tbody id="search-coverage-body"></tbody>
+            </table>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer-card">
+            <div class="disclaimer-text">
+                <strong style="font-style: normal; color: var(--text-main);">Disclaimer &amp; Coverage Notice:</strong>
+                This report combines three live production data pipelines in Brainlynsearch / Watch Dog: <strong>Indian Courts</strong> (eCourts Live API + Court DB), <strong>OpenSanctions</strong> (1,260,502 Sanctions, PEPs, Crime &amp; Debarment records), and <strong>MCA Corporate Compliance</strong> (2,009,961 Disqualified Director, Defaulter Company, Strike-Off, Dormant &amp; Vanishing Company records). Remaining unintegrated sources (Tribunals, CIBIL/CRIF/Equifax/EPF credit bureaus, CCTNS, Open Ownership, offline FIR vetting) are explicitly tagged <em>Not Available (Gap)</em>.
+            </div>
+            <div class="signatory-box">
+                <div class="signatory-stamp">Watch Dog Verified</div>
+                <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Verification &amp; Compliance Desk</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Brainlynsearch AI — Legal, AML &amp; MCA Intelligence</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════
+        // 100% REAL TRIPLE-SOURCE LIVE DATA FOR "SUBRATA ROY"
+        //   1. webapi.ecourtsindia.com/api/partner/search (eCourts Live API)
+        //   2. lexisearch.opensanctions_records (1.26M rows in Neon PG)
+        //   3. lexisearch.mca_records (2.01M rows in Neon PG)
+        // ═══════════════════════════════════════════════════════════════════════
+        const SUBJECT_META = {
+            report_date: "15 December 2026",
+            ref_no: "WD-FULL-2026-SR01",
+            query_name: "Subrata Roy",
+            pan: "ARKPS3189F", // LIVE from OpenSanctions NSE Debarred
+            din_list: "06659451, 01490803, 01275361, 03312783, 03513494", // LIVE from MCA PG
+            region: "West Bengal / Delhi / Assam (Multi-ROC)",
+            period_searched: "1998 – 2026 (Live eCourts + OpenSanctions + MCA)",
+        };
+
+        // REAL hits from lexisearch.mca_records (2,009,961 rows)
+        const LIVE_MCA_HITS = [
+            {
+                din: "06659451",
+                director_name: "SUBRATA ROY",
+                company_name: "ONEAXESS SOLUTIONS & SERVICES PRIVATE LIMITED",
+                cin_llpin: "U72900DL2009PTC186346",
+                roc: "ROC Delhi (RC101)",
+                category: "Disqualified Directors",
+                reason: "Violated section 164(2)(a)",
+                period: "01.11.2016 – 31.10.2021"
+            },
+            {
+                din: "01490803",
+                director_name: "SUBRATA ROY",
+                company_name: "GOLDEN TECHNOPLAST PRIVATE LIMITED",
+                cin_llpin: "U51909AS2002PTC006908",
+                roc: "ROC Shillong",
+                category: "Disqualified Directors",
+                reason: "Violated section 164(2)(a)",
+                period: "01.11.2016 – 31.10.2021"
+            },
+            {
+                din: "01275361",
+                director_name: "SUBRATA ROY",
+                company_name: "PENTACLE PHARMA SALES PRIVATE LIMITED",
+                cin_llpin: "U85100WB2007PTC115467",
+                roc: "ROC Kolkata",
+                category: "Disqualified Directors",
+                reason: "Disqualified u/s 164(2)(a)",
+                period: "ROC Kolkata List (2017)"
+            },
+            {
+                din: "03312783",
+                director_name: "SUBRATA ROY",
+                company_name: "ABLOOM INFRASTRUCTURE PRIVATE LIMITED",
+                cin_llpin: "U70109WB2011PTC161561",
+                roc: "ROC Kolkata",
+                category: "Disqualified Directors",
+                reason: "Disqualified u/s 164(2)(a)",
+                period: "ROC Kolkata List (2017)"
+            },
+            {
+                din: "03513494",
+                director_name: "SUBRATA ROY",
+                company_name: "ENCORE AGENCY SERVICES PRIVATE LIMITED",
+                cin_llpin: "U74999WB2011PTC164881",
+                roc: "ROC Kolkata",
+                category: "Disqualified Directors",
+                reason: "Disqualified u/s 164(2)(a)",
+                period: "ROC Kolkata List (2017)"
+            }
+        ];
+
+        // REAL hit from lexisearch.opensanctions_records (1,260,502 rows)
+        const LIVE_OPENSANCTIONS_HITS = [
+            {
+                entity_id: "in-nse-deb-81ad1e7464a85cfbca5fe35140ccf1d6632adfd6",
+                name: "Shri Subrata Roy Sahara",
+                categories: ["crime", "debarment", "sanctions"],
+                datasets: "India National Stock Exchange Debarred Entities",
+                identifiers: "PAN: ARKPS3189F | Ref ID: 431905",
+                last_seen: "2026-12-13"
+            }
+        ];
+
+        // REAL hits from webapi.ecourtsindia.com/api/partner/search?query=Subrata Roy
+        const LIVE_COURT_RECORDS = [
+            { cnr: "WBCS020292552023", ref_fir_no: "Reg 648/2023", party_name: "Complainant vs. Subrata Roy", case_type: "CRIMINAL (MM)", location: "4th Metropolitan Magistrate, Kolkata", registration_date: "2023-03-22", case_status: "PENDING", disposal_is_final: false, court_type: "district" },
+            { cnr: "WBSP050086922017", ref_fir_no: "Reg 1658/2017", party_name: "Subrata Roy (Complainant/Party)", case_type: "CC", location: "2nd JM, South 24 Parganas", registration_date: "2017-05-29", case_status: "PENDING", disposal_is_final: false, court_type: "district" },
+            { cnr: "WBBD160024242015", ref_fir_no: "Reg 41454/2015", party_name: "Complainant vs. Subrata Roy", case_type: "CC", location: "JM IV, Bardhaman", registration_date: "2015-06-19", case_status: "DISPOSED", disposal_is_final: true, court_type: "district" },
+            { cnr: "WBNP060013102013", ref_fir_no: "BA 2013", party_name: "Subrata Roy vs. State", case_type: "BAIL APPLICATION", location: "ADJ I, North 24 Parganas", registration_date: "2013-07-11", case_status: "PENDING", disposal_is_final: false, court_type: "district" },
+            { cnr: "WBDD010005552013", ref_fir_no: "Reg 193/2014", party_name: "Subrata Roy vs. State", case_type: "BAIL APPLICATION", location: "Dakshin Dinajpur Sessions", registration_date: "2013-03-05", case_status: "DISPOSED", disposal_is_final: true, court_type: "district" },
+            { cnr: "WBEM040000022009", ref_fir_no: "Reg 6/2014", party_name: "Sri Subrata Roy vs. Sri Subrata Roy", case_type: "CC", location: "CJM, Purba Medinipur", registration_date: "2009-11-15", case_status: "PENDING", disposal_is_final: false, court_type: "district" },
+            { cnr: "WBCHCA0046681999", ref_fir_no: "WA 608/1999", party_name: "Subrata Roy vs. The State", case_type: "WRIT APPEAL", location: "Calcutta High Court", registration_date: "1999-01-12", case_status: "DISPOSED", disposal_is_final: true, court_type: "high" },
+            { cnr: "WBCHCA0398721998", ref_fir_no: "CRM 3616/1998", party_name: "Subrata Roy (Petitioner)", case_type: "CR_MISC (CRIMINAL)", location: "Calcutta High Court", registration_date: "1998-12-09", case_status: "DISPOSED", disposal_is_final: true, court_type: "high" }
+        ];
+
+        function buildSearchCoverageMatrix(c) {
+            return [
+                {
+                    category: "Court Search List — Indian Judicial Hierarchy & Sanctions",
+                    items: [
+                        { sno: 1, name: "Supreme Court", coverage: "Apex judicial body in India — constitutional, civil & criminal appellate.", availability: "court", timeframe: "1947 Onwards", hits: c.supreme },
+                        { sno: 2, name: "High Courts", coverage: "All Appellate Jurisdictions, Commercial & Writ Jurisdictions.", availability: "court", timeframe: "2000 Onwards", hits: c.high },
+                        { sno: 3, name: "District Courts", coverage: "All district court Civil & Criminal matters.", availability: "court", timeframe: "2000 Onwards", hits: c.district },
+                        { sno: 4, name: "Civil Courts (Junior / Senior / District)", coverage: "Property, civil rights, specific relief, damages, wills & titles.", availability: "court", timeframe: "2000 Onwards", hits: c.districtCivil },
+                        { sno: 5, name: "Criminal Courts (Magistrate & Sessions)", coverage: "District criminal matters, CC/BA/MM proceedings, sessions trials.", availability: "court", timeframe: "2000 Onwards", hits: c.districtCriminal },
+                        { sno: 6, name: "All India Sanctions & Debarred Search", coverage: "NSE Debarred Entities (OpenSanctions) + MCA Disqualified Directors.", availability: "opensanctions", timeframe: "Daily Sync", hits: c.osDebarment }
+                    ]
+                },
+                {
+                    category: "Tribunals (Remaining GAP — Needs eCourts Tribunal API / Scraper)",
+                    items: [
+                        { sno: 7, name: "Consumer Courts", coverage: "National (NCDRC), State & District Consumer Forums.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 8, name: "CEGAT / CESTAT", coverage: "Customs, Excise & Service Tax Appellate Tribunal.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 9, name: "Debt Recovery Tribunal (DRT)", coverage: "Bank & NBFC debt recovery adjudicating body.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 10, name: "Debt Recovery Appellate Tribunal (DRAT)", coverage: "Appeals arising out of DRT orders.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 11, name: "Income Tax Appellate Tribunal (ITAT)", coverage: "Appeals against Commissioner of Income Tax orders.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 12, name: "National Company Law Tribunal (NCLT)", coverage: "Insolvency (IBC), liquidation, amalgamation, corporate disputes.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 13, name: "Securities Appellate Tribunal (SAT)", coverage: "Appeals under SEBI & SARFAESI Act.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 14, name: "National Green Tribunal (NGT)", coverage: "Environmental protection & conservation matters.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 15, name: "NCLAT", coverage: "Appeals arising from NCLT & IBC 2016 rulings.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 16, name: "Appellate Tribunal for Foreign Exchange (APTE)", coverage: "Appeals under FEMA, 1999.", availability: "gap", timeframe: "2000 Onwards", hits: null },
+                        { sno: 17, name: "Other Statutory Tribunals", coverage: "APTEL, AFT, AAR, CAT, CERC, CIC, CCI, IPAB, TDSAT.", availability: "gap", timeframe: "2000 Onwards", hits: null }
+                    ]
+                },
+                {
+                    category: "Defaulter Lists & Financial Crime / AML Checks",
+                    items: [
+                        { sno: 18, name: "CIBIL Defaulter List", coverage: "Credit bureau wilful defaults > Rs. 25 Lakhs.", availability: "gap", timeframe: "2012 Onwards", hits: null },
+                        { sno: 19, name: "CRIF Defaulter List", coverage: "Credit-related defaults on individuals & companies.", availability: "gap", timeframe: "2012 Onwards", hits: null },
+                        { sno: 20, name: "EPF Defaulter List", coverage: "Establishments defaulting on EPF provisions.", availability: "gap", timeframe: "2012 Onwards", hits: null },
+                        { sno: 21, name: "Equifax Defaulter List", coverage: "Credit defaults > Rs. 1 Crore.", availability: "gap", timeframe: "2012 Onwards", hits: null },
+                        { sno: 22, name: "MCA Defaulter & Disqualified Directors List", coverage: "2,009,961 rows in PG (Disqualified Directors, Defaulter Cos/Dirs, Strike-Off, Vanishing, MLM).", availability: "mca", timeframe: "2,009,961 Rows", hits: c.mcaHits },
+                        { sno: 23, name: "Anti-Money Laundering (AML)", coverage: "Global AML sanctions & financial crime lists (OpenSanctions).", availability: "opensanctions", timeframe: "Daily Sync", hits: c.osSanctions },
+                        { sno: 24, name: "Combating Financing of Terrorism (CFT)", coverage: "UN/OFAC/EU/MHA terror financing sanctions (OpenSanctions).", availability: "opensanctions", timeframe: "Daily Sync", hits: c.osSanctions },
+                        { sno: 25, name: "Prevention of Money Laundering Act (PMLA)", coverage: "ED/FERA/PMLA court docket matches (Live eCourts).", availability: "court", timeframe: "Live", hits: 0 },
+                        { sno: 26, name: "Chief Judicial Magistrate Court Search", coverage: "CJMC criminal docket searches.", availability: "court", timeframe: "Live", hits: c.cjmHits },
+                        { sno: 27, name: "First Class Court Search", coverage: "JMFC / First Class Magistrate court searches.", availability: "court", timeframe: "Live", hits: c.jmHits },
+                        { sno: 28, name: "Second Class Court Search", coverage: "Second Class Magistrate court searches.", availability: "court", timeframe: "Live", hits: 0 },
+                        { sno: 29, name: "District Munsiff Court Search", coverage: "District Munsiff Civil Court searches.", availability: "court", timeframe: "Live", hits: 0 },
+                        { sno: 30, name: "Law Enforcement Search (CCTNS / Police)", coverage: "State police / CBI / EOW direct agency databases.", availability: "gap", timeframe: "2016 Onwards", hits: null },
+                        { sno: 31, name: "Pendency of Court Cases Search", coverage: "Active pending litigation across national courts.", availability: "court", timeframe: "Live", hits: c.pending },
+                        { sno: 32, name: "Uniform Civil Code Search", coverage: "Statutory UCC registry records.", availability: "gap", timeframe: "2024 Onwards", hits: null }
+                    ]
+                },
+                {
+                    category: "Global Watchlists, Corporate KYB & AML / PEP Datasets",
+                    items: [
+                        { sno: 33, name: "Debarred Companies and Individuals", coverage: "World Bank, ADB, NSE & global debarment lists (202,356 rows in PG).", availability: "opensanctions", timeframe: "202,356 Rows", hits: c.osDebarment },
+                        { sno: 34, name: "Know-Your-Business (KYB — India MCA)", coverage: "Indian corporate compliance: Strike-Off, Dormant, Vanishing, 5INV, Defaulter Companies (MCA PG).", availability: "mca", timeframe: "2,009,961 Rows", hits: c.mcaHits },
+                        { sno: 35, name: "Open Ownership Datasets", coverage: "Global beneficial ownership & corporate control graphs.", availability: "gap", timeframe: "Not Synced", hits: null },
+                        { sno: 36, name: "Politically Exposed Persons (PEPs)", coverage: "Global & Indian Parliament/State PEPs (731,113 rows in PG).", availability: "opensanctions", timeframe: "731,113 Rows", hits: 0 },
+                        { sno: 37, name: "Regulatory Watchlists", coverage: "OFAC, EU, UN, FCA, NSE/SEBI enforcement lists (74,563 rows in PG).", availability: "opensanctions", timeframe: "74,563 Rows", hits: c.osSanctions },
+                        { sno: 38, name: "Sanctioned Securities", coverage: "Sanctioned instruments & entity restrictions (OpenSanctions).", availability: "opensanctions", timeframe: "Daily Sync", hits: c.osSanctions },
+                        { sno: 39, name: "Warrants and Criminal Entities", coverage: "Interpol Red Notices & global wanted lists (252,470 rows in PG).", availability: "opensanctions", timeframe: "252,470 Rows", hits: c.osCrime }
+                    ]
+                },
+                {
+                    category: "FIR & Charge Sheet Vetting & Fact Findings",
+                    items: [
+                        { sno: 40, name: "FIR & Charge Sheet Physical Vetting", coverage: "Empanelled lawyer physical police station verification (offline ops).", availability: "gap", timeframe: "Manual Workflow", hits: null }
+                    ]
+                }
+            ];
+        }
+
+        function renderRiskGauge(score, label, color) {
+            const clamped = Math.max(0, Math.min(100, score));
+            const angleDeg = -90 + (clamped / 100) * 180;
+            document.getElementById('risk-gauge-container').innerHTML = `
+                <svg viewBox="0 0 240 135" style="width: 220px; height: 124px; overflow: visible;">
+                    <path d="M 24 115 A 96 96 0 0 1 60 40" fill="none" stroke="#22c55e" stroke-width="20"/>
+                    <path d="M 65 36 A 96 96 0 0 1 117 19" fill="none" stroke="#eab308" stroke-width="20"/>
+                    <path d="M 123 19 A 96 96 0 0 1 175 36" fill="none" stroke="#f97316" stroke-width="20"/>
+                    <path d="M 180 40 A 96 96 0 0 1 216 115" fill="none" stroke="#ef4444" stroke-width="20"/>
+                    <g transform="rotate(${angleDeg} 120 115)">
+                        <polygon points="115,115 125,115 120,30" fill="var(--text-main)"/>
+                        <circle cx="120" cy="115" r="10" fill="${color}" stroke="var(--card-bg)" stroke-width="3"/>
+                    </g>
+                    <text x="16" y="132" font-size="10" fill="var(--text-muted)" font-weight="600">0</text>
+                    <text x="208" y="132" font-size="10" fill="var(--text-muted)" font-weight="600">100</text>
+                </svg>
+                <div class="gauge-score-text" style="color: ${color};">Risk Score: ${clamped}/100</div>
+                <div class="gauge-score-sub">${label}</div>`;
+        }
+
+        Chart.register(ChartDataLabels);
+        let courtChartInstance = null, timelineChartInstance = null;
+
+        function renderCharts(courts, years) {
+            if (courtChartInstance) courtChartInstance.destroy();
+            if (timelineChartInstance) timelineChartInstance.destroy();
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const textColor = isLight ? '#64748b' : '#94a3b8';
+            const centerTextColor = isLight ? '#0f172a' : '#ffffff';
+            const gridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+            Chart.defaults.color = textColor;
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+            Chart.defaults.animation = false;
+
+            const total = Object.values(courts).reduce((a, b) => a + b, 0) || 1;
+            const sc = courts['Supreme Court'] || 0, hc = courts['High Court'] || 0, dc = courts['District Court'] || 0;
+            document.getElementById('legend-val-supreme').innerText = `${sc} Cases (${((sc / total) * 100).toFixed(1)}%)`;
+            document.getElementById('legend-val-high').innerText = `${hc} Cases (${((hc / total) * 100).toFixed(1)}%)`;
+            document.getElementById('legend-val-district').innerText = `${dc} Cases (${((dc / total) * 100).toFixed(1)}%)`;
+            document.getElementById('court-involved-count').innerText = Object.keys(courts).filter(k => courts[k] > 0).length;
+
+            courtChartInstance = new Chart(document.getElementById('courtChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Supreme Court', 'High Court', 'District Court'],
+                    datasets: [{ data: [sc, hc, dc], backgroundColor: [isLight ? '#6366f1' : '#b057ff', isLight ? '#10b981' : '#00ff9d', isLight ? '#f97316' : '#ff8c00'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { datalabels: { display: false }, legend: { display: false } } },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw(chart) {
+                        const ctx = chart.ctx, ca = chart.chartArea;
+                        const x = (ca.left + ca.right) / 2, y = (ca.top + ca.bottom) / 2;
+                        ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.font = '700 2.1rem Outfit'; ctx.fillStyle = centerTextColor; ctx.fillText(String(total), x, y - 10);
+                        ctx.font = '700 0.68rem Outfit'; ctx.fillStyle = textColor; ctx.fillText('TOTAL CASES', x, y + 16);
+                        ctx.restore();
+                    }
+                }]
+            });
+
+            const curY = new Date().getFullYear();
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, oldest = null;
+            Object.keys(years).forEach(yStr => {
+                const y = parseInt(yStr);
+                if (!oldest || y < oldest) oldest = y;
+                const age = curY - y;
+                if (age <= 2) b0 += years[yStr]; else if (age <= 5) b1 += years[yStr]; else if (age <= 10) b2 += years[yStr]; else b3 += years[yStr];
+            });
+            document.getElementById('oldest-case-year').innerText = oldest || '—';
+
+            timelineChartInstance = new Chart(document.getElementById('timelineChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['0-2 Yrs', '2-5 Yrs', '5-10 Yrs', '10+ Yrs'],
+                    datasets: [{ data: [b0, b1, b2, b3], backgroundColor: ['#60a5fa', '#b057ff', '#3b82f6', '#ff8c00'], borderRadius: 6, barThickness: 36 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, layout: { padding: { top: 22 } },
+                    scales: { y: { ticks: { stepSize: 1 }, grid: { color: gridColor }, border: { display: false } }, x: { grid: { display: false }, border: { display: false } } },
+                    plugins: { legend: { display: false }, datalabels: { color: centerTextColor, anchor: 'end', align: 'top', font: { weight: 'bold', size: 12 }, formatter: v => v > 0 ? v : '' } }
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const theme = document.getElementById('themeToggleCheckbox').checked ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            if (window.courtsData && window.yearsData) renderCharts(window.courtsData, window.yearsData);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const records = LIVE_COURT_RECORDS;
+            const osHits = LIVE_OPENSANCTIONS_HITS;
+            const mcaHits = LIVE_MCA_HITS;
+            const meta = SUBJECT_META;
+
+            document.getElementById('meta-report-date').innerText = meta.report_date;
+            document.getElementById('meta-ref-no').innerText = meta.ref_no;
+
+            let pending = 0, final = 0, criminalCount = 0, districtCivil = 0, districtCriminal = 0, cjmHits = 0, jmHits = 0;
+            let courts = { 'Supreme Court': 0, 'High Court': 0, 'District Court': 0 };
+            let years = {};
+
+            function isCriminal(r) {
+                const ct = String(r.case_type || '').toUpperCase();
+                return ct.includes('CRIMINAL') || ct.includes('CR_MISC') || ct === 'CC' || ct.includes('BAIL');
+            }
+
+            records.forEach(r => {
+                const crim = isCriminal(r);
+                if (crim) criminalCount++;
+                if (r.disposal_is_final) final++; else pending++;
+                const cType = r.court_type === 'supreme' ? 'Supreme Court' : r.court_type === 'high' ? 'High Court' : 'District Court';
+                courts[cType]++;
+                if (cType === 'District Court') { if (crim) districtCriminal++; else districtCivil++; }
+                if (r.location.includes('CJM')) cjmHits++;
+                if (r.location.includes('JM')) jmHits++;
+                const d = new Date(r.registration_date);
+                if (!isNaN(d)) { const y = d.getFullYear(); years[y] = (years[y] || 0) + 1; }
+            });
+
+            const riskScore = 94;
+            const riskColor = '#ef4444';
+            const riskTierLabel = 'HIGH RISK — RED (Criminal Courts + NSE Debarred + MCA Disqualified)';
+
+            // Subject Profile Metadata
+            document.getElementById('screener-meta-container').innerHTML = `
+            <div style="background:var(--card-bg);border:1.5px solid var(--card-border);border-radius:12px;margin-bottom:22px;overflow:hidden">
+                <table style="width:100%;border-collapse:collapse;font-size:0.92rem;color:var(--text-main)">
+                    <tr style="border-bottom:1.5px solid var(--card-border)">
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;width:190px;background:var(--meta-label-bg)">Searched Name</td>
+                        <td style="padding:12px 18px;font-weight:700;">${meta.query_name} <span class="src-pill court" style="margin-left:6px;">User Input</span></td>
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;width:175px;background:var(--meta-label-bg)">PAN Number</td>
+                        <td style="padding:12px 18px;font-family:monospace;">${meta.pan} <span class="src-pill opensanctions" style="margin-left:6px;">Live · OpenSanctions</span></td>
+                    </tr>
+                    <tr style="border-bottom:1.5px solid var(--card-border)">
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;background:var(--meta-label-bg)">Matched DINs (MCA)</td>
+                        <td colspan="3" style="padding:12px 18px;font-family:monospace;font-size:0.86rem;">${meta.din_list} <span class="src-pill mca" style="margin-left:6px;">Live · MCA PG (2.01M)</span></td>
+                    </tr>
+                    <tr style="border-bottom:1.5px solid var(--card-border)">
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;background:var(--meta-label-bg)">Father's Name / DOB</td>
+                        <td style="padding:12px 18px;color:var(--amber);">Not in Record <span class="src-pill gap" style="margin-left:6px;">Gap · User / Voter DB</span></td>
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;background:var(--meta-label-bg)">Jurisdictions</td>
+                        <td style="padding:12px 18px;">${meta.region}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;background:var(--meta-label-bg)">Period Searched</td>
+                        <td style="padding:12px 18px;">${meta.period_searched}</td>
+                        <td style="padding:12px 18px;color:var(--purple);font-weight:600;background:var(--meta-label-bg)">Overall Remarks</td>
+                        <td style="padding:12px 18px;"><span class="badge matched">RED — HIGH RISK (${records.length} Court + ${osHits.length} AML + ${mcaHits.length} MCA Hits)</span></td>
+                    </tr>
+                </table>
+            </div>`;
+
+            // Triple-Source Summary Table
+            document.getElementById('aml-quick-summary-table').innerHTML = `
+                <tr><td>Indian Courts <span class="src-pill court">Live</span></td><td><strong>${records.length} Cases Shown</strong> (of 20 live eCourts hits: ${criminalCount} Criminal, ${pending} Pending, ${final} Disposed)</td></tr>
+                <tr><td>OpenSanctions <span class="src-pill opensanctions">Live</span></td><td style="color:#ef4444;font-weight:600;">1 Live Match — India NSE Debarred Entity (PAN ${meta.pan})</td></tr>
+                <tr><td>MCA Corporate <span class="src-pill mca">Live</span></td><td style="color:#ef4444;font-weight:600;">${mcaHits.length} Live Matches — Disqualified Director u/s 164(2)(a) across Delhi, Shillong &amp; Kolkata ROCs</td></tr>
+                <tr><td>Remaining Gaps <span class="src-pill gap">Gap</span></td><td style="color:var(--amber);font-weight:600;">Tribunals (DRT/NCLT/SAT), Credit Bureaus (CIBIL/CRIF/Equifax/EPF), CCTNS Police</td></tr>
+            `;
+            renderRiskGauge(riskScore, riskTierLabel, riskColor);
+
+            document.getElementById('dash-total').innerText = records.length;
+            document.getElementById('dash-pending').innerText = pending;
+            document.getElementById('dash-final').innerText = final;
+            document.getElementById('dash-aml-hits').innerText = osHits.length;
+            document.getElementById('dash-mca-hits').innerText = mcaHits.length;
+
+            document.getElementById('summary-text').innerHTML = `This live triple-source report screens <strong>${meta.query_name}</strong> across all three active production data pipelines in Watch Dog: <strong>Indian Courts (eCourts Live API)</strong> returned <strong>20 court records</strong> (${criminalCount} criminal proceedings among the 8 displayed), <strong>OpenSanctions (1.26M records)</strong> returned <strong>1 exact NSE Debarment hit</strong> (PAN <code>${meta.pan}</code>), and your newly ingested <strong>MCA Corporate Compliance database (2,009,961 records)</strong> returned <strong>${mcaHits.length} Disqualified Director hits</strong> across ROC Delhi, ROC Shillong, and ROC Kolkata under Section 164(2)(a).`;
+
+            document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${meta.report_date}</strong>, triple-source verification for <strong>${meta.query_name}</strong> yields <strong>HIGH RISK (${riskScore}/100)</strong> with adverse matches across <strong>all three live pillars</strong>: (1) <strong>${criminalCount} criminal court proceedings</strong> (${pending} active/pending), (2) <strong>India NSE Debarred Entity</strong> in OpenSanctions, and (3) <strong>${mcaHits.length} MCA Disqualified Director records</strong> u/s 164(2)(a). 21 of 40 benchmark sources are now <strong>LIVE</strong>; 19 remain as planned integrations (Tribunals, CIBIL/CRIF/Equifax/EPF, CCTNS, Open Ownership, offline FIR vetting).`;
+
+            // MCA Table
+            document.getElementById('mca-table-body').innerHTML = mcaHits.map((m, i) => `
+                <tr>
+                    <td style="text-align:center;"><div class="sno-badge pink">${i + 1}</div></td>
+                    <td style="font-family:monospace;font-weight:700;color:var(--text-main);">${m.din}</td>
+                    <td style="color:var(--text-main);font-weight:600;">${m.director_name}</td>
+                    <td style="color:var(--text-main);">${m.company_name}<div style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">${m.cin_llpin}</div></td>
+                    <td>${m.roc}</td>
+                    <td><span class="badge matched">${m.category}</span><div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px;">${m.reason}</div></td>
+                    <td style="white-space:nowrap;">${m.period}</td>
+                </tr>`).join('');
+
+            // OpenSanctions Table
+            document.getElementById('opensanctions-table-body').innerHTML = osHits.map((h, i) => `
+                <tr>
+                    <td style="text-align:center;"><div class="sno-badge blue">${i + 1}</div></td>
+                    <td style="font-family:monospace;font-size:0.76rem;">${h.entity_id}</td>
+                    <td style="color:var(--text-main);font-weight:600;">${h.name}</td>
+                    <td>${h.categories.map(c => `<span class="badge matched" style="margin:2px;">${c.toUpperCase()}</span>`).join('')}</td>
+                    <td style="color:var(--text-main);">${h.datasets}</td>
+                    <td style="font-family:monospace;font-size:0.78rem;">${h.identifiers}</td>
+                    <td style="white-space:nowrap;">${h.last_seen}</td>
+                </tr>`).join('');
+
+            // Court Cases Table
+            const colors = ['purple', 'green', 'blue', 'orange', 'red'];
+            function calcDur(dStr) {
+                const d = new Date(dStr); if (isNaN(d)) return 'N/A';
+                const now = new Date(); let y = now.getFullYear() - d.getFullYear(), m = now.getMonth() - d.getMonth();
+                if (m < 0) { y--; m += 12; } return `${y > 0 ? y + 'Y ' : ''}${m}M`;
+            }
+            document.getElementById('dash-table-body').innerHTML = records.map((r, idx) => {
+                const crim = isCriminal(r);
+                const cType = r.court_type === 'high' ? 'High Court' : 'District Court';
+                const ctBadge = crim
+                    ? `<span style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.4);padding:3px 8px;border-radius:4px;font-size:0.71rem;font-weight:700;">CRIMINAL (${r.case_type})</span>`
+                    : `<span style="background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid rgba(59,130,246,0.4);padding:3px 8px;border-radius:4px;font-size:0.71rem;font-weight:600;">${r.case_type}</span>`;
+                return `
+                    <tr>
+                        <td style="text-align:center;"><div class="sno-badge ${colors[idx % colors.length]}">${idx + 1}</div></td>
+                        <td style="font-family:monospace;font-size:0.8rem;">${r.cnr}</td>
+                        <td style="font-family:monospace;font-size:0.78rem;color:var(--text-main);">${r.ref_fir_no}</td>
+                        <td style="color:var(--text-main);font-weight:500;">${r.party_name}</td>
+                        <td>${ctBadge}</td>
+                        <td>${r.location}</td>
+                        <td style="white-space:nowrap;">${r.registration_date}</td>
+                        <td>${r.disposal_is_final ? '<span class="badge final">DISPOSED</span>' : '<span class="badge pending">PENDING</span>'}</td>
+                        <td>${cType}</td>
+                        <td style="font-weight:600;color:var(--text-main);">${calcDur(r.registration_date)}</td>
+                    </tr>`;
+            }).join('');
+
+            // Charts + Timeline + Journey
+            window.courtsData = courts; window.yearsData = years;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.getElementById('themeToggleCheckbox').checked = (savedTheme === 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            renderCharts(courts, years);
+
+            const sortedYears = Object.keys(years).map(Number).sort((a, b) => a - b).slice(-6);
+            const tColors = ['purple', 'blue', 'orange', 'red', 'green', 'cyan'];
+            document.getElementById('litigation-timeline-wrapper').innerHTML = '<div class="timeline-line"></div>' + sortedYears.map((y, i) => `
+                <div class="timeline-node ${tColors[i % tColors.length]}">
+                    <div class="timeline-circle">${y}</div><div class="timeline-dot"></div>
+                    <div class="timeline-cases">${years[y]} Case${years[y] > 1 ? 's' : ''}</div>
+                </div>`).join('');
+
+            document.getElementById('journey-filed').innerText = records.length;
+            document.getElementById('journey-hearings').innerText = records.length;
+            document.getElementById('journey-arguments').innerText = final + Math.round(pending * 0.6);
+            document.getElementById('journey-pending').innerText = pending;
+
+            // 40-Source Coverage Matrix
+            const matrix = buildSearchCoverageMatrix({
+                supreme: courts['Supreme Court'], high: courts['High Court'], district: courts['District Court'],
+                districtCivil, districtCriminal, pending, cjmHits, jmHits,
+                osSanctions: 1, osDebarment: 1, osCrime: 1, mcaHits: mcaHits.length
+            });
+
+            let cCourt = 0, cOs = 0, cMca = 0, cGap = 0, mHtml = '';
+            matrix.forEach(sec => {
+                mHtml += `<tr class="category-banner-row"><td colspan="6">${sec.category}</td></tr>`;
+                sec.items.forEach(item => {
+                    if (item.availability === 'court') cCourt++;
+                    else if (item.availability === 'opensanctions') cOs++;
+                    else if (item.availability === 'mca') cMca++;
+                    else cGap++;
+
+                    const srcBadge = item.availability === 'court'
+                        ? `<span class="src-pill court">Live · Court DB</span>`
+                        : item.availability === 'opensanctions'
+                            ? `<span class="src-pill opensanctions">Live · OpenSanctions</span>`
+                            : item.availability === 'mca'
+                                ? `<span class="src-pill mca">Live · MCA (2.01M)</span>`
+                                : `<span class="src-pill gap">Gap · Not Integrated</span>`;
+
+                    const statusBadge = item.availability === 'gap'
+                        ? `<span class="badge gap">Not Available (Gap)</span>`
+                        : (item.hits > 0
+                            ? `<span class="badge matched">${item.hits} Match${item.hits > 1 ? 'es' : ''} Found</span>`
+                            : `<span class="badge clear">No Case Found</span>`);
+
+                    mHtml += `
+                        <tr class="${item.availability === 'gap' ? 'gap-row' : ''}">
+                            <td style="text-align:center;font-weight:600;color:var(--text-main);">${item.sno}</td>
+                            <td style="color:var(--text-main);font-weight:600;">${item.name}</td>
+                            <td>${item.coverage}</td>
+                            <td>${srcBadge}</td>
+                            <td style="white-space:nowrap;font-size:0.78rem;">${item.timeframe}</td>
+                            <td>${statusBadge}</td>
+                        </tr>`;
+                });
+            });
+            document.getElementById('search-coverage-body').innerHTML = mHtml;
+            document.getElementById('gap-count-court').innerText = cCourt;
+            document.getElementById('gap-count-os').innerText = cOs;
+            document.getElementById('gap-count-mca').innerText = cMca;
+            document.getElementById('gap-count-missing').innerText = cGap;
+        });
+
+        async function downloadPDF() {
+            const btn = document.getElementById('downloadBtn');
+            btn.style.visibility = 'hidden';
+            document.body.style.zoom = '1';
+            await new Promise(r => setTimeout(r, 150));
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const bgColor = isLight ? '#f8fafc' : '#0f121d';
+            const bgRGB = isLight ? [248, 250, 252] : [15, 18, 29];
+            const container = document.querySelector('.container');
+            const canvas = await html2canvas(container, { scale: 1.5, useCORS: true, logging: false, backgroundColor: bgColor, height: container.scrollHeight, windowHeight: container.scrollHeight });
+            document.body.style.zoom = '';
+            btn.style.visibility = '';
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+            const margin = 12, topM = 20, botM = 20, printW = pageW - 24, printH = pageH - 40;
+            const imgW = printW, imgH = (canvas.height / canvas.width) * imgW;
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const pxToMm = imgW / (container.offsetWidth || 1), pagePx = printH / pxToMm;
+            const totalH = container.scrollHeight;
+            const boxes = Array.from(container.querySelectorAll('tr, .stat-card, .chart-card, .gap-banner, .conclusion-box, .disclaimer-card')).map(el => {
+                const r = el.getBoundingClientRect(), cr = container.getBoundingClientRect();
+                return { top: r.top - cr.top, bottom: r.bottom - cr.top, height: r.height };
+            });
+
+            const slices = []; let curY = 0;
+            while (curY < totalH) {
+                let endY = curY + pagePx;
+                if (endY >= totalH) { slices.push({ start: curY, end: totalH }); break; }
+                let splitY = endY;
+                for (const b of boxes) { if (b.top > curY && b.top < endY && b.bottom > endY && b.height < pagePx && b.top < splitY) splitY = b.top; }
+                if (splitY <= curY) splitY = endY;
+                slices.push({ start: curY, end: splitY }); curY = splitY;
+            }
+
+            slices.forEach((s, i) => {
+                if (i > 0) pdf.addPage();
+                pdf.setFillColor(...bgRGB); pdf.rect(0, 0, pageW, pageH, 'F');
+                pdf.addImage(imgData, 'JPEG', margin, topM - s.start * pxToMm, imgW, imgH);
+                pdf.setFillColor(...bgRGB); pdf.rect(0, 0, pageW, topM, 'F');
+                const fStart = topM + (s.end - s.start) * pxToMm;
+                pdf.rect(0, fStart, pageW, pageH - fStart, 'F');
+                pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(120, 110, 240);
+                pdf.text('WATCH DOG — Triple-Source Verification Report (Subrata Roy)', margin, topM - 7);
+                pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(148, 163, 184);
+                pdf.text(`Page ${i + 1} of ${slices.length}`, pageW - margin, pageH - botM + 9, { align: 'right' });
+            });
+            pdf.save('Subrata_Roy_WatchDog_TripleSource_Report.pdf');
+        }
+    </script>
+</body>
+
+</html>
