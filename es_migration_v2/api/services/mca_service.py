@@ -7,7 +7,9 @@ Screens a subject's name (plus optional DIN or CIN) against the locally synced
 """
 
 import os
+import time
 import difflib
+import threading
 from typing import Dict, Any, List, Optional
 from urllib.parse import urlparse
 
@@ -28,12 +30,16 @@ ES_INDEX = "mca_records"
 PG_URL = os.getenv("DATABASE_URL")
 
 _es_client: Optional[Elasticsearch] = None
+_es_down_until: float = 0.0
+_CACHE_LOCK = threading.Lock()
+_RESULT_CACHE: Dict[str, tuple] = {}
+_CACHE_TTL = 900  # 15 minutes
 
 
 def _get_es() -> Elasticsearch:
     global _es_client
     if _es_client is None:
-        _es_client = Elasticsearch(ES_URL, request_timeout=10, retry_on_timeout=False, max_retries=1)
+        _es_client = Elasticsearch(ES_URL, request_timeout=0.2, retry_on_timeout=False, max_retries=0)
     return _es_client
 
 
@@ -49,9 +55,13 @@ def _search_es(
     cin: Optional[str] = None,
     size: int = 30,
 ) -> Optional[List[Dict[str, Any]]]:
+    global _es_down_until
+    if time.time() < _es_down_until:
+        return None
     try:
         es = _get_es()
         if not es.indices.exists(index=ES_INDEX):
+            _es_down_until = time.time() + 600.0
             return None
 
         should_clauses: List[Dict[str, Any]] = [
@@ -72,7 +82,8 @@ def _search_es(
         )
         return [h.get("_source", {}) for h in res.get("hits", {}).get("hits", [])]
     except Exception as e:
-        print(f"[MCAService] ES unavailable, falling back to PG: {e}")
+        _es_down_until = time.time() + 600.0
+        print(f"[MCAService] ES unavailable (circuit-breaker 600s), falling back to PG: {e}")
         return None
 
 
@@ -85,75 +96,70 @@ def _search_pg(
     if not PG_URL:
         return []
     try:
-        url = urlparse(PG_URL)
-        conn = psycopg2.connect(
-            user=url.username,
-            password=url.password,
-            host=url.hostname,
-            port=url.port or 5432,
-            database=url.path.lstrip("/"),
-            sslmode="require",
-            connect_timeout=8,
-        )
-        clean_lower = name.strip().lower()
+        try:
+            from api.services.pg_pool import get_pg_conn
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+
         rows: List[Dict[str, Any]] = []
+        with get_pg_conn() as conn:
+            if conn is None:
+                return []
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # 1. Exact B-tree index lookup on DIN / CIN when provided (<2ms)
+                if din:
+                    cur.execute(
+                        """
+                        SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                               company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                        FROM lexisearch.mca_records
+                        WHERE din = %s
+                        LIMIT %s;
+                        """,
+                        (din.strip().zfill(8), size),
+                    )
+                    rows.extend([dict(r) for r in cur.fetchall()])
 
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            # 1. Fast exact indexed lookup on LOWER(director_name) / LOWER(company_name) / DIN / CIN
-            if din:
-                cur.execute(
-                    """
-                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
-                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
-                    FROM lexisearch.mca_records
-                    WHERE din = %s
-                    LIMIT %s;
-                    """,
-                    (din.strip().zfill(8), size),
-                )
-                rows.extend([dict(r) for r in cur.fetchall()])
+                if cin and len(rows) < size:
+                    cur.execute(
+                        """
+                        SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                               company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                        FROM lexisearch.mca_records
+                        WHERE cin_llpin = %s
+                        LIMIT %s;
+                        """,
+                        (cin.strip().upper(), size - len(rows)),
+                    )
+                    rows.extend([dict(r) for r in cur.fetchall()])
 
-            if cin and len(rows) < size:
-                cur.execute(
-                    """
-                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
-                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
-                    FROM lexisearch.mca_records
-                    WHERE cin_llpin = %s
-                    LIMIT %s;
-                    """,
-                    (cin.strip().upper(), size - len(rows)),
-                )
-                rows.extend([dict(r) for r in cur.fetchall()])
+                # 2. Single round-trip UNION ALL using GIN trigram indexes (~1.7ms vs 5,331ms Seq Scan!)
+                if name and len(name.strip()) >= 2 and len(rows) < size:
+                    term = f"%{name.strip()}%"
+                    rem = size - len(rows)
+                    cur.execute(
+                        """
+                        (
+                            SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                   company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                            FROM lexisearch.mca_records
+                            WHERE director_name ILIKE %s
+                            LIMIT %s
+                        )
+                        UNION ALL
+                        (
+                            SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                   company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                            FROM lexisearch.mca_records
+                            WHERE company_name ILIKE %s
+                            LIMIT %s
+                        )
+                        LIMIT %s;
+                        """,
+                        (term, rem, term, rem, rem),
+                    )
+                    rows.extend([dict(r) for r in cur.fetchall()])
 
-            if len(rows) < size:
-                cur.execute(
-                    """
-                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
-                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
-                    FROM lexisearch.mca_records
-                    WHERE LOWER(director_name) = %s OR LOWER(company_name) = %s
-                    LIMIT %s;
-                    """,
-                    (clean_lower, clean_lower, size - len(rows)),
-                )
-                rows.extend([dict(r) for r in cur.fetchall()])
-
-            # 2. If exact index lookup returned nothing, try prefix/substring match on director_name
-            if not rows:
-                cur.execute(
-                    """
-                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
-                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
-                    FROM lexisearch.mca_records
-                    WHERE director_name ILIKE %s
-                    LIMIT %s;
-                    """,
-                    (f"%{name.strip()}%", size),
-                )
-                rows.extend([dict(r) for r in cur.fetchall()])
-
-        conn.close()
         return rows
     except Exception as e:
         print(f"[MCAService] PG fallback error: {e}")
@@ -182,6 +188,12 @@ def screen_mca(
             "dins": [],
             "matches": [],
         }
+
+    cache_key = f"{clean_name.lower()}|{din or ''}|{cin or ''}|{min_score}|{size}"
+    with _CACHE_LOCK:
+        cached = _RESULT_CACHE.get(cache_key)
+        if cached and (time.time() - cached[0] < _CACHE_TTL):
+            return cached[1]
 
     raw_hits = _search_es(clean_name, din=din, cin=cin, size=size * 2)
     source_used = "elasticsearch"
@@ -256,7 +268,7 @@ def screen_mca(
     else:
         mca_status = "No Adverse MCA Match Found (2.01M Records Screened)"
 
-    return {
+    result = {
         "success": True,
         "source": source_used,
         "query_name": clean_name,
@@ -266,4 +278,9 @@ def screen_mca(
         "dins": sorted(dins_found),
         "matches": deduped,
     }
+    with _CACHE_LOCK:
+        if len(_RESULT_CACHE) > 2000:
+            _RESULT_CACHE.clear()
+        _RESULT_CACHE[cache_key] = (time.time(), result)
+    return result
 

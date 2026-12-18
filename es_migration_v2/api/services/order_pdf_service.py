@@ -415,7 +415,7 @@ def generate_order_pdf(
                 f"Repository: National Judicial Data Grid / eCourts Live Portal<br/>"
                 f"Verification Hash: BLS-VERIFIED-{sec_hash}<br/>"
                 f"Certified Timestamp: {now_str}<br/>"
-                f"Certified By: Brainlynsearch Institutional Legal Intelligence"
+                f"Certified By: Watch Dog AI Institutional Legal Intelligence"
                 f"</font>",
                 table_cell_style
             ),

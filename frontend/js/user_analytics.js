@@ -114,9 +114,9 @@ function initUserCharts(data) {
                 datasets: [{
                     label: 'Searches',
                     data: counts,
-                    borderColor: '#6366f1',
+                    borderColor: '#1e40af',
                     borderWidth: 3,
-                    pointBackgroundColor: '#6366f1',
+                    pointBackgroundColor: '#1e40af',
                     pointBorderColor: 'rgba(255,255,255,0.1)',
                     pointHoverRadius: 6,
                     tension: 0.35,
@@ -124,8 +124,8 @@ function initUserCharts(data) {
                     backgroundColor: (context) => {
                         const ctx = context.chart.ctx;
                         const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-                        gradient.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-                        gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+                        gradient.addColorStop(0, 'rgba(30, 64, 175, 0.28)');
+                        gradient.addColorStop(1, 'rgba(30, 64, 175, 0)');
                         return gradient;
                     }
                 }]
@@ -161,7 +161,7 @@ function initUserCharts(data) {
                 labels: ['Interactive Search', 'Batch Screener'],
                 datasets: [{
                     data: totalQueries > 0 ? [interactiveCount, batchCount] : [1],
-                    backgroundColor: totalQueries > 0 ? ['#6366f1', '#a78bfa'] : ['rgba(255,255,255,0.08)'],
+                    backgroundColor: totalQueries > 0 ? ['#1e40af', '#f59e0b'] : ['rgba(255,255,255,0.08)'],
                     borderWidth: 2,
                     borderColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#ffffff' : '#1e293b'
                 }]
@@ -267,7 +267,7 @@ function initUserCharts(data) {
                 labels: stateNames,
                 datasets: [{
                     data: stateCounts,
-                    backgroundColor: '#a78bfa',
+                    backgroundColor: '#f59e0b',
                     borderRadius: 6,
                     barThickness: 14
                 }]

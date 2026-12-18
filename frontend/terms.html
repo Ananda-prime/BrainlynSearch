@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Dog AI | Terms of Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        const _savedTheme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', _savedTheme);
+    </script>
+    <link rel="stylesheet" href="/css/theme.css?v=17">
+    <script src="/js/theme.js?v=2"></script>
+    <style>
+        :root {
+            --tos-bg: #070b14;
+            --tos-card: rgba(15, 23, 42, 0.86);
+            --tos-surface: rgba(30, 41, 59, 0.55);
+            --tos-border: rgba(148, 163, 184, 0.2);
+            --tos-text: #f1f5f9;
+            --tos-muted: #94a3b8;
+            --tos-accent: #60a5fa;
+            --tos-accent-bg: rgba(37, 99, 235, 0.14);
+            --tos-warn-bg: rgba(245, 158, 11, 0.1);
+            --tos-warn-border: rgba(245, 158, 11, 0.4);
+        }
+
+        [data-theme="light"] {
+            --tos-bg: #f8fafc;
+            --tos-card: #ffffff;
+            --tos-surface: #f1f5f9;
+            --tos-border: #e2e8f0;
+            --tos-text: #0f172a;
+            --tos-muted: #475569;
+            --tos-accent: #1e40af;
+            --tos-accent-bg: #eff6ff;
+            --tos-warn-bg: #fffbeb;
+            --tos-warn-border: #fcd34d;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background: var(--tos-bg);
+            color: var(--tos-text);
+            line-height: 1.72;
+        }
+
+        .tos-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 32px;
+            background: var(--tos-card);
+            border-bottom: 1px solid var(--tos-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .tos-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--tos-text);
+        }
+
+        .tos-brand img { width: 34px; height: 36px; object-fit: contain; }
+        .tos-brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.6px; }
+        .tos-brand-title span { color: var(--tos-accent); }
+        .tos-brand-sub { font-size: 0.62rem; font-weight: 600; letter-spacing: 1px; color: var(--tos-muted); text-transform: uppercase; }
+
+        .tos-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tos-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--tos-border);
+            background: var(--tos-surface);
+            color: var(--tos-text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tos-back-btn:hover {
+            border-color: var(--tos-accent);
+            color: var(--tos-accent);
+        }
+
+        .tos-layout {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 36px 24px 64px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .tos-toc {
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 108px);
+            overflow-y: auto;
+            background: var(--tos-card);
+            border: 1px solid var(--tos-border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .tos-toc-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--tos-accent);
+            margin-bottom: 12px;
+        }
+
+        .tos-toc ol {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .tos-toc a {
+            display: block;
+            padding: 5px 8px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            color: var(--tos-muted);
+            transition: all 0.15s ease;
+        }
+
+        .tos-toc a:hover {
+            background: var(--tos-accent-bg);
+            color: var(--tos-accent);
+        }
+
+        .tos-content {
+            background: var(--tos-card);
+            border: 1px solid var(--tos-border);
+            border-radius: 16px;
+            padding: 40px 44px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .tos-hero {
+            border-bottom: 1px solid var(--tos-border);
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+        }
+
+        .tos-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--tos-accent-bg);
+            color: var(--tos-accent);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .tos-hero h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .tos-effective {
+            font-size: 0.88rem;
+            color: var(--tos-muted);
+            font-weight: 500;
+        }
+
+        .tos-notice {
+            background: var(--tos-warn-bg);
+            border: 1px solid var(--tos-warn-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 18px 0;
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+
+        .tos-section {
+            padding-top: 24px;
+            margin-top: 24px;
+            border-top: 1px solid var(--tos-border);
+            scroll-margin-top: 86px;
+        }
+
+        .tos-section h2 {
+            margin: 0 0 12px;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--tos-accent);
+            letter-spacing: 0.2px;
+        }
+
+        .tos-section h3 {
+            margin: 16px 0 8px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--tos-text);
+        }
+
+        .tos-section p {
+            margin: 0 0 12px;
+            font-size: 0.93rem;
+            color: var(--tos-text);
+        }
+
+        .tos-section ul {
+            margin: 8px 0 14px;
+            padding-left: 22px;
+        }
+
+        .tos-section li {
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: var(--tos-text);
+        }
+
+        .tos-contact-card {
+            background: var(--tos-surface);
+            border: 1px solid var(--tos-border);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-top: 12px;
+        }
+
+        .tos-contact-card p { margin: 6px 0; }
+
+        .tos-footer {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px 24px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.84rem;
+            color: var(--tos-muted);
+            border-top: 1px solid var(--tos-border);
+        }
+
+        .tos-footer a {
+            color: var(--tos-muted);
+            text-decoration: none;
+            margin-left: 14px;
+        }
+
+        .tos-footer a:hover { color: var(--tos-accent); }
+
+        @media (max-width: 920px) {
+            .tos-layout { grid-template-columns: 1fr; }
+            .tos-toc { position: static; max-height: 280px; }
+            .tos-content { padding: 26px 22px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="tos-navbar">
+        <a class="tos-brand" href="/">
+            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI">
+            <div>
+                <div class="tos-brand-title">WATCH DOG <span>AI</span></div>
+                <div class="tos-brand-sub">Person Check &amp; Verification</div>
+            </div>
+        </a>
+        <div class="tos-nav-right top-nav-actions">
+            <a class="tos-back-btn" href="/">← Back to Watch Dog AI</a>
+        </div>
+    </header>
+
+    <main class="tos-layout">
+        <aside class="tos-toc" aria-label="Table of Contents">
+            <div class="tos-toc-title">Table of Contents</div>
+            <ol>
+                <li><a href="#sec-1">1. Review &amp; Content Guidelines</a></li>
+                <li><a href="#sec-2">2. Permission to Use Postings &amp; Information</a></li>
+                <li><a href="#sec-3">3. Arbitration</a></li>
+                <li><a href="#sec-4">4. Class Action Waiver</a></li>
+                <li><a href="#sec-5">5. Forum Selection</a></li>
+                <li><a href="#sec-6">6. Legal Age Requirement &amp; User Obligations</a></li>
+                <li><a href="#sec-7">7. License Grants</a></li>
+                <li><a href="#sec-8">8. Restrictions</a></li>
+                <li><a href="#sec-9">9. Compliance Notice &amp; Legal Obligations</a></li>
+                <li><a href="#sec-10">10. Orders Placed Through the Websites</a></li>
+                <li><a href="#sec-11">11. Membership Plan Offers &amp; Modifications</a></li>
+                <li><a href="#sec-12">12. Cancellation Policy</a></li>
+                <li><a href="#sec-13">13. Taxes</a></li>
+                <li><a href="#sec-14">14. Discounts &amp; Promotions</a></li>
+                <li><a href="#sec-15">15. Billing Errors</a></li>
+                <li><a href="#sec-16">16. Reversals &amp; Chargebacks</a></li>
+                <li><a href="#sec-17">17. General Payment Information</a></li>
+                <li><a href="#sec-18">18. Removing Your Information</a></li>
+                <li><a href="#sec-19">19. Privacy Policy</a></li>
+                <li><a href="#sec-20">20. Postings</a></li>
+                <li><a href="#sec-21">21. Proprietary Rights</a></li>
+                <li><a href="#sec-22">22. Enforcing Security on the Site</a></li>
+                <li><a href="#sec-23">23. Submissions</a></li>
+                <li><a href="#sec-24">24. Third-Party Products/Services</a></li>
+                <li><a href="#sec-25">25. Links to Other Sites</a></li>
+                <li><a href="#sec-26">26. Performance &amp; Disclaimers</a></li>
+                <li><a href="#sec-27">27. Limitations of Liability</a></li>
+                <li><a href="#sec-28">28. Indemnity</a></li>
+                <li><a href="#sec-29">29. Audit</a></li>
+                <li><a href="#sec-30">30. Digital Millennium Copyright Act (DMCA)</a></li>
+                <li><a href="#sec-31">31. Governing Law</a></li>
+                <li><a href="#sec-32">32. Term &amp; Termination</a></li>
+                <li><a href="#sec-33">33. Waiver &amp; Severability</a></li>
+                <li><a href="#sec-34">34. Electronic Signature</a></li>
+                <li><a href="#sec-35">35. Entire Agreement</a></li>
+                <li><a href="#sec-36">36. Contact Information</a></li>
+            </ol>
+        </aside>
+
+        <article class="tos-content">
+            <div class="tos-hero">
+                <div class="tos-badge">Legal Agreement</div>
+                <h1>Watch Dog AI Terms of Use and Conditions of Sale</h1>
+                <div class="tos-effective">Update Effective: September 22, 2026</div>
+            </div>
+
+            <p>These comprehensive Terms of Use and Conditions of Sale (hereinafter referred to as the "Terms" or "Agreement"), together with our incorporated Privacy Policy, constitute a legally binding agreement between you (the user, visitor, or customer) and <strong>Watch Dog AI</strong>, including its operating entities, subsidiaries, and affiliates (collectively, the "Company," "we," "us," or "our").</p>
+
+            <p>These Terms govern your access to and use of all information, digital services, software functionality, data, and materials (collectively, "Services and Materials") provided by the Company on or through the Watch Dog AI Websites and platform ("Websites"); your purchase and management of any Membership Plans ("Membership Plan(s)"); your utilization of background information, research tools, or intelligence services provided in connection with any active subscription; the public display of information about you or your organization on the Websites; and any interactive features, user reviews, or content published by the Company.</p>
+
+            <div class="tos-notice">
+                THE COMPANY IS WILLING TO LICENSE, PERMIT, OR ALLOW YOUR ACCESS AND USE OF THE WEBSITES, THE RELATED SERVICES AND MATERIALS ONLY UPON THE EXPRESS CONDITION THAT YOU ACCEPT, UNDERSTAND, AND AGREE TO COMPLY WITH ALL OF THE TERMS AND CONDITIONS CONTAINED IN THIS ENTIRE DOCUMENT. BY ACCESSING, BROWSING, OR USING THE WEBSITES, YOU EXPRESSLY ACCEPT AND AGREE TO BE BOUND BY AND ABIDE BY ALL THE TERMS CONTAINED HEREIN. FURTHERMORE, BY COMPLETING A PURCHASE, SELECTING A METHOD OF PAYMENT, OR ENTERING PAYMENT METHOD CREDENTIALS, YOU HEREBY AUTHORIZE THE COMPANY TO CHARGE THE SELECTED PAYMENT METHOD AND ITS ASSOCIATED FINANCIAL ACCOUNT FOR THE FULL PURCHASE PRICE OF YOUR CHOSEN MEMBERSHIP PLAN.
+            </div>
+
+            <div class="tos-notice">
+                IF YOU DO NOT AGREE WITH THE ENTIRETY OF THESE TERMS, YOU ARE NOT GRANTED PERMISSION TO ACCESS OR USE THE WEBSITES OR SERVICES AND MATERIALS, AND YOU ARE HEREBY INSTRUCTED TO CEASE USE AND EXIT THE WEBSITES IMMEDIATELY. ANY UNAUTHORIZED ACCESS OR USE OF THE WEBSITES, RELATED SERVICES, AND MATERIALS IS EXPRESSLY PROHIBITED BY LAW.
+            </div>
+
+            <p>The Company reserves the right to update, modify, or amend these Terms at any time by posting the revised version on the Websites or through other appropriate electronic communication channels as required by applicable law. Any such updates, modifications, or amendments shall become effective immediately upon being posted on the Websites. Your continued access or use of the Websites following the posting of revised Terms constitutes your conclusive acceptance of those changes. If you object to any future modifications, you must immediately terminate your account and stop using the Websites.</p>
+
+            <section class="tos-section" id="sec-1">
+                <h2>1. Review &amp; Content Guidelines</h2>
+                <p>The Company cordially invites registered users of the services and products available on Watch Dog AI to submit honest, constructive reviews, ratings, and commentaries regarding our platform, membership plans, features, and overall user experience (collectively referred to as "Reviews") while actively logged into their accounts. To the extent that you choose to submit or post a Review, you explicitly acknowledge, warrant, and agree to the following binding conditions:</p>
+                <ul>
+                    <li><strong>Authenticity of Experience:</strong> You are an actual, verified user of Watch Dog AI and possess direct, first-hand experience with the products, software, and services available through our platform.</li>
+                    <li><strong>Absence of Undisclosed Conflicts:</strong> You do not possess any undisclosed material connection, financial incentive, or employment relationship with the Company that could reasonably be construed to bias, skew, or materially affect the credibility, weight, or objectivity of your review.</li>
+                    <li><strong>Email Verification Match:</strong> You will provide the Company with a valid email address that precisely matches the email address associated with your active user account and interaction history on Watch Dog AI. You understand and agree that if your submitted email address fails to match our system records, your Review will be automatically rejected, withheld from publication, or subsequently removed.</li>
+                    <li><strong>Honesty and Relevance:</strong> You will provide exclusively honest, relevant, and objective reviews reflecting your genuine personal experiences.</li>
+                </ul>
+                <h3>Prohibited Content Standards</h3>
+                <p>You strictly covenant that you will not upload, post, display, transmit, or distribute any material that:</p>
+                <ul>
+                    <li>Interferes with, disrupts, overloads, or compromises the normal operational integrity of the Websites or underlying servers.</li>
+                    <li>Contains defamatory, harassing, abusive, stalking, threatening, intimidating, or malicious statements that infringe upon the legal rights, privacy, or dignity of others.</li>
+                    <li>Incorporates unauthorized copyrighted works, proprietary trademarks, trade secrets, or confidential information belonging to third parties.</li>
+                    <li>Promotes illegal activities, encourages criminal conduct, or gives rise to civil liability under local, state, national, or international law.</li>
+                    <li>Contains vulgar, obscene, profane, sexually explicit, or otherwise socially or professionally objectionable language and imagery.</li>
+                    <li>Impersonates any actual or fictitious person, entity, employee, or representative of the Company, or misrepresents your professional affiliation.</li>
+                    <li>Consists of unsolicited junk mail, commercial spam, phishing links, or unauthorized promotional and advertising materials.</li>
+                    <li>Is completely irrelevant or "off-topic" for the designated review forum.</li>
+                </ul>
+                <p><strong>Company Discretion:</strong> The Company reserves the absolute right, exercisable in its sole and unfettered discretion, to decline posting, withhold, edit, or remove any submitted Review from the Websites at any time, for any reason or no reason whatsoever, without prior notice or explanation to you.</p>
+            </section>
+
+            <section class="tos-section" id="sec-2">
+                <h2>2. Permission to Use Postings &amp; Information</h2>
+                <p>You explicitly acknowledge and agree that you hold no proprietary, ownership, or equity interest in the Websites, underlying software, or managed databases. You agree that in the event you access the Websites or utilize our Services, Materials, and research tools—including, but not limited to, conducting self-searches, submitting feedback, or authorizing third parties to query information on your behalf—you have provided explicit, informed consent for the use, processing, and public display of information pertaining to you (including your name, user attributes, profile data, and identifiers) on the Websites for commercial and non-commercial purposes.</p>
+                <p>Furthermore, by submitting any Review, comment, or user-generated content, you automatically grant the Company a perpetual, royalty-free, irrevocable, non-exclusive, assignable, transferable, and sublicensable right and worldwide license (renewable at the Company's option for a period of ten (10) years) to use, reproduce, modify, publish, translate, create derivative works from, distribute, transmit, perform, and publicly display such content (in whole or in part) in any form, media, or technology now known or later developed. You warrant that you possess all necessary legal rights to grant this license and that all submissions are non-confidential. You acknowledge that the Company acts merely as a passive intermediary hosting user content and assumes no editorial liability for user-submitted reviews.</p>
+            </section>
+
+            <section class="tos-section" id="sec-3">
+                <h2>3. Arbitration</h2>
+                <div class="tos-notice">
+                    PLEASE READ THIS SECTION CAREFULLY, AS IT SIGNIFICANTLY AFFECTS YOUR LEGAL RIGHTS, INCLUDING YOUR RIGHT TO INITIATE A LAWSUIT IN A COURT OF LAW OR PARTICIPATE IN A JURY TRIAL.
+                </div>
+                <p>Subject to the express exceptions set forth below, you and the Company mutually agree that any and all claims, disputes, controversies, or disagreements arising out of, relating to, or connected in any way with these Terms, your use of the Websites, Membership Plans, or Services (collectively, "Claims") shall be resolved exclusively through final and binding arbitration conducted on an individual basis, rather than through litigation in court. This arbitration agreement shall be broadly interpreted and is governed entirely by the Federal Arbitration Act (FAA), 9 U.S.C. sections 1 et seq.</p>
+                <p><strong>Mandatory Informal Negotiation First:</strong> Before initiating formal arbitration proceedings, the aggrieved party must send a written notice ("Notice of Dispute") via registered or certified mail describing the precise nature, basis, and monetary scope of the Claim. The receiving party shall have thirty (30) days from receipt to investigate and provide a detailed written response. The parties agree to engage in good-faith negotiations during this window before taking further action.</p>
+                <p><strong>Arbitration Rules and Administration:</strong> If unresolved via informal negotiation, the arbitration shall be administered by the American Arbitration Association (AAA) in accordance with its Commercial Dispute Resolution Procedures and Consumer-Related Disputes Supplementary Rules (collectively, "AAA Rules"), accessible at www.adr.org. If the AAA is unavailable, a mutually agreed-upon alternative arbitration organization shall administer the proceedings.</p>
+                <p><strong>Location and Proceedings:</strong> Arbitration hearings shall take place in the capital city of your state of residence, or may be conducted telephonically or via video conference upon mutual agreement.</p>
+                <p><strong>Arbitrator's Authority and Decision:</strong> The neutral arbitrator shall apply the substantive laws of the State of California without regard to conflict of law principles. The arbitrator's award shall be final, binding, and enforceable in any court of competent jurisdiction. The arbitrator may award individual relief permitted by law but shall not issue a reasoned written opinion unless requested by both parties.</p>
+                <p><strong>Small Claims Exception:</strong> Either party retains the right to bring an individual action in a small-claims court of proper jurisdiction, provided the action does not seek equitable relief and proceeds strictly on an individual basis.</p>
+                <p><strong>Arbitration Opt-Out Procedure:</strong> You may opt out of this mandatory arbitration provision by sending a signed, written notice of your decision to opt out to the Company's designated address within thirty (30) days of your initial use of the Websites or purchase of Services. The opt-out notice must explicitly state that you reject arbitration and must include your full legal name, physical address, telephone number, and registered email address. Failure to timely submit a compliant opt-out notice constitutes full acceptance of this arbitration mandate.</p>
+            </section>
+
+            <section class="tos-section" id="sec-4">
+                <h2>4. Class Action Waiver</h2>
+                <div class="tos-notice">
+                    SEPARATE AND APART FROM THE MANDATORY ARBITRATION AGREEMENT SET FORTH ABOVE, YOU AND THE COMPANY AGREE THAT TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, EACH PARTY MAY BRING CLAIMS AGAINST THE OTHER ONLY IN AN INDIVIDUAL CAPACITY, AND NOT AS A PLAINTIFF, CLASS REPRESENTATIVE, OR CLASS MEMBER IN ANY PURPORTED CLASS ACTION, COLLECTIVE ACTION, PRIVATE ATTORNEY GENERAL PROCEEDING, OR REPRESENTATIVE LAWSUIT, HOWSOEVER DENOMINATED.
+                </div>
+                <p>The arbitrator or court may not consolidate more than one person's claims and may not preside over any form of representative or class proceeding. This class action waiver is an essential, material term of this Agreement and is non-severable. If this waiver is found to be unenforceable or invalid in its entirety, the parties' agreement to arbitrate shall be rendered null and void.</p>
+            </section>
+
+            <section class="tos-section" id="sec-5">
+                <h2>5. Forum Selection</h2>
+                <p>To the extent that any legal dispute, action, or proceeding is not subject to binding arbitration—or for any judicial proceedings seeking to enforce an arbitration award or obtain preliminary injunctive relief—you and the Company irrevocably consent to the exclusive personal jurisdiction and venue of the state and federal courts located in San Francisco County, California. Both parties expressly waive any objections regarding improper venue, lack of personal jurisdiction, or inconvenient forum, and agree not to seek the transfer of any legal action to another court or jurisdiction.</p>
+            </section>
+
+            <section class="tos-section" id="sec-6">
+                <h2>6. Legal Age Requirement &amp; User Obligations</h2>
+                <p>By installing, accessing, browsing, or utilizing the Websites, you formally represent, warrant, and covenant that you are at least eighteen (18) years of age, or have attained the legal age of majority in your permanent jurisdiction of residence. The Company reserves the right to request official written proof of age at any time during your customer relationship.</p>
+                <p>You further represent and warrant that all information submitted by you to the Websites—including registration forms, billing details, and email communications—is and will remain true, accurate, current, and complete. Providing false, inaccurate, misleading, or incomplete information grants the Company the immediate, unilateral right to suspend or terminate your account, revoke your license, and cancel any pending transactions without notice. You agree to comply with all local, state, national, and international laws, regulations, and ordinances governing your use of the Internet and the Websites. You acknowledge that Internet communications carry inherent security risks and that your use of the Websites is conducted entirely at your own risk.</p>
+            </section>
+
+            <section class="tos-section" id="sec-7">
+                <h2>7. License Grants</h2>
+                <h3>License to Use Websites</h3>
+                <p>Subject to your continuous, strict compliance with these Terms and all applicable guidelines, the Company grants you a revocable, limited, non-exclusive, royalty-free, non-sublicensable, and non-transferable license to access and use the Websites and their core features. You are authorized to download and print informational materials solely for your personal, non-commercial use, provided you preserve all copyright and proprietary notices intact. The Company retains full discretion over the layout, design, features, and accessibility of the Websites, and transfers no ownership or intellectual property title to you.</p>
+                <h3>License Associated with Membership Plans</h3>
+                <p>Upon your successful purchase of or subscription to a Membership Plan, the Company grants you a limited, non-transferable license to access and utilize our proprietary research, data intelligence tools, and background information services strictly for your own internal, personal purposes during your active subscription period. You warrant that your use will be strictly legitimate and non-commercial. You shall not resell, broker, scrape, export, or redistribute data, nor use the tools to create a competing product. Violation of these license restrictions will result in immediate termination of access.</p>
+            </section>
+
+            <section class="tos-section" id="sec-8">
+                <h2>8. Restrictions</h2>
+                <p>You are strictly prohibited from engaging in any of the following unauthorized activities with respect to the Websites, Services, and Materials:</p>
+                <ul>
+                    <li>Modifying, translating, decompiling, disassembling, reverse engineering, or creating derivative works based upon the software, source code, algorithms, or user interfaces of the Websites.</li>
+                    <li>Copying, distributing, broadcasting, transmitting, publishing, licensing, selling, leasing, framing, mirroring, or commercially exploiting any portion of the Websites without express written authorization.</li>
+                    <li>Utilizing any automated data collection mechanism, including "deep links," "page scrapes," "robots," "spiders," "crawlers," or manual scripts, to monitor, acquire, extract, or copy data from the Websites.</li>
+                    <li>Attempting to gain unauthorized access to server infrastructure, administrator accounts, secure databases, or computer networks connected to the Websites via hacking, password mining, or illegitimate bypass methods.</li>
+                    <li>Probing, scanning, or testing the vulnerability of network security, or breaching authentication protocols deployed across the platform.</li>
+                    <li>Performing reverse look-ups, tracing user activities, or harvesting email addresses, contact details, or personal data belonging to other users.</li>
+                    <li>Imposing an unreasonable, disproportionate, or burdensome load on the infrastructural capacity, bandwidth, or servers of the Company.</li>
+                    <li>Forging headers, manipulating IP addresses, or misrepresenting your true identity when transmitting communications to or through the Websites.</li>
+                    <li>Utilizing the platform for any unlawful purpose, harassment, stalking, identity theft, fraud, or to violate federal statutes (such as the Gramm-Leach-Bliley Act, HIPAA, COPPA, or state privacy laws).</li>
+                </ul>
+            </section>
+
+            <section class="tos-section" id="sec-9">
+                <h2>9. Compliance Notice &amp; Legal Obligations</h2>
+                <p><strong>Watch Dog AI</strong> is not a Consumer Reporting Agency (CRA) as defined under the Fair Credit Reporting Act (FCRA), 15 U.S.C. &sect;&sect; 1681 et seq., and the information provided through our platform does not constitute a "consumer report."</p>
+                <p>You expressly agree, warrant, and covenant that you will not use the Websites, Services, Materials, or any data obtained from the Company as a factor in establishing an individual's eligibility for:</p>
+                <ul>
+                    <li>Credit, loans, lines of credit, or checking/deposit accounts.</li>
+                    <li>Employment, hiring, promotion, reassignment, contractor selection, or retention (including household workers such as nannies, babysitters, and cleaners).</li>
+                    <li>Insurance underwriting, health insurance, or risk assessment.</li>
+                    <li>Housing rentals, lease agreements, tenant screening, or residential/commercial property sales.</li>
+                    <li>Educational enrollment, scholarships, fellowships, or professional licenses granted by government instrumentalities.</li>
+                    <li>Any other purpose that requires FCRA compliance or similar statutory oversight.</li>
+                </ul>
+                <p>Violating these restrictions will result in immediate termination of your account, forfeiture of paid fees, and potential civil or criminal liability.</p>
+            </section>
+
+            <section class="tos-section" id="sec-10">
+                <h2>10. Orders Placed Through the Websites</h2>
+                <p>All orders, subscriptions, and purchases submitted through the Websites are subject to final acceptance by the Company. Following your order placement, we will issue a confirmation email acknowledging receipt. The Company reserves the absolute right to refuse, limit, or cancel any order—whether or not confirmed—for any reason whatsoever, including suspected fraudulent activity, pricing errors, or payment card declines, without incurring liability.</p>
+                <p>If your payment method has already been charged for an order subsequently canceled by us, a prompt refund for the charged amount will be issued. Reasons for order rejection include incorrect billing details, fraudulent IP signatures, or prior chargeback disputes.</p>
+            </section>
+
+            <section class="tos-section" id="sec-11">
+                <h2>11. Membership Plan Offers &amp; Modifications</h2>
+                <p>Watch Dog AI offers recurring subscription Membership Plans (such as 30-day or 60-day billing cycles) designed to provide continuous access to our research and intelligence services.</p>
+                <p><strong>Automatic Renewal:</strong> Your membership will automatically renew at the end of each billing cycle (e.g., every 30 or 60 days) at the then-current standard rate plus applicable taxes, charged to your authorized payment method, unless you cancel prior to the renewal date.</p>
+                <div class="tos-notice">
+                    <strong>Negative Option Billing:</strong> BY SIGNING UP FOR A MEMBERSHIP PLAN, YOU EXPRESSLY AUTHORIZE THE COMPANY TO RECURRINGLY CHARGE YOUR DEBIT CARD, CREDIT CARD, OR DIGITAL PAYMENT ACCOUNT FOR THE APPLICABLE SUBSCRIPTION FEES WITHOUT OBTAINING ADDITIONAL SEPARATE APPROVAL FOR EACH RENEWAL CYCLE. THIS TRANSACTION INVOLVES A NEGATIVE OPTION FEATURE; YOU WILL CONTINUOUSLY BE BILLED UNLESS YOU AFFIRMATIVELY CANCEL YOUR SUBSCRIPTION IN ACCORDANCE WITH OUR CANCELLATION POLICY.
+                </div>
+                <p><strong>Price Modifications:</strong> The Company reserves the right to modify subscription pricing or adjust plan features upon providing advance electronic notice to your registered email address. Continued subscription enrollment following such notice constitutes your binding consent to the price modifications.</p>
+            </section>
+
+            <section class="tos-section" id="sec-12">
+                <h2>12. Cancellation Policy</h2>
+                <p>You may cancel your Membership Plan at any time through our online customer account dashboard or by contacting our customer support team directly via live chat or phone. Cancellations take effect at the end of your current active billing period, preventing any future recurring invoices or renewals.</p>
+                <p>You remain fully responsible for paying any outstanding fees, balances, or invoices already issued prior to your cancellation request. Refunds for partial billing periods are generally not provided except where expressly required by applicable state consumer protection laws.</p>
+            </section>
+
+            <section class="tos-section" id="sec-13">
+                <h2>13. Taxes</h2>
+                <p>All purchases, subscriptions, and transactions processed through the Websites are subject to applicable federal, state, and local sales, use, and digital transaction taxes. Taxes will be calculated, itemized, and collected at the time of purchase based on the geographic billing information and postal zip code provided by you during checkout.</p>
+            </section>
+
+            <section class="tos-section" id="sec-14">
+                <h2>14. Discounts &amp; Promotions</h2>
+                <p>Any promotional pricing, introductory rates, coupon codes, or discounted membership offers are valid strictly for the specified promotional term outlined at the time of purchase. Upon expiration of the promotional period, subscriptions will automatically convert and renew at the standard, non-discounted recurring rate unless canceled prior to renewal.</p>
+            </section>
+
+            <section class="tos-section" id="sec-15">
+                <h2>15. Billing Errors</h2>
+                <p>If you discover or reasonably believe that a billing discrepancy, arithmetic error, or unauthorized transaction has occurred on your account, you must notify our customer support department immediately (within thirty (30) days of the transaction date) so that we may investigate and rectify the error. Failure to timely notify us constitutes a waiver of your right to dispute the charge.</p>
+            </section>
+
+            <section class="tos-section" id="sec-16">
+                <h2>16. Reversals &amp; Chargebacks</h2>
+                <p>Initiating an unauthorized bank chargeback, payment reversal, or credit card dispute without first contacting our support team to resolve a billing dispute will be treated as potential fraud and theft of digital services.</p>
+                <p>Incurring a chargeback will result in the immediate suspension or permanent termination of your license and user account. The Company reserves the right to challenge fraudulent chargebacks with financial institutions and pursue collection actions or legal remedies to recover owed funds, administrative fees, and legal costs.</p>
+            </section>
+
+            <section class="tos-section" id="sec-17">
+                <h2>17. General Payment Information</h2>
+                <p>All financial transactions are conducted in United States Dollars (USD). You agree to provide current, accurate, and complete payment card or digital wallet information (such as Apple Pay, Google Pay, or PayPal) and to update your account promptly should your billing details change.</p>
+                <p>You authorize us to retry declined payment transactions using the provided account credentials. Descriptor entries appearing on your credit card or bank statements will reference <strong>"WATCH DOG AI"</strong> or an affiliated customer service billing descriptor.</p>
+            </section>
+
+            <section class="tos-section" id="sec-18">
+                <h2>18. Removing Your Information</h2>
+                <p>If you are an individual who wishes to suppress or remove your personal data from public display within our search databases or directory listings, you may submit a formal request by visiting our online Suppression Center. Requests are processed in accordance with our standard operational verification procedures.</p>
+            </section>
+
+            <section class="tos-section" id="sec-19">
+                <h2>19. Privacy Policy</h2>
+                <p>The collection, storage, processing, and dissemination of your personally identifiable information are governed strictly by our Privacy Policy. By accessing the Websites or creating an account, you acknowledge that you have read, understood, and agreed to our privacy practices as detailed in the <a href="/privacy.html" style="color: var(--tos-accent); font-weight: 600;">Watch Dog AI Privacy Policy</a> accessible via our main portal.</p>
+            </section>
+
+            <section class="tos-section" id="sec-20">
+                <h2>20. Postings</h2>
+                <p>Interactive areas of the Websites—including discussion boards, blogs, user profile pages, and comment sections—allow members to share content ("Forums"). You agree to use these Forums responsibly and adhere strictly to our prohibited content guidelines. Prohibited postings include spam, defamatory remarks, malware links, commercial advertisements, hate speech, and infringing intellectual property. The Company reserves the right to monitor, edit, or remove forum postings at its discretion.</p>
+            </section>
+
+            <section class="tos-section" id="sec-21">
+                <h2>21. Proprietary Rights</h2>
+                <p>All text, graphics, user interfaces, visual designs, photographs, audio clips, video streams, artwork, computer code, software programs, databases, and proprietary documentation—as well as their selection, structure, coordination, expression, and "look and feel"—are owned, controlled, and licensed exclusively by the Company and protected by United States and international copyright, trademark, and trade secret laws.</p>
+                <p>The <strong>Watch Dog AI&reg;</strong> trademark, logo, and related brand marks are exclusive property of the Company. Unauthorized duplication, reproduction, archiving, or commercial exploitation of our intellectual property is strictly prohibited.</p>
+            </section>
+
+            <section class="tos-section" id="sec-22">
+                <h2>22. Enforcing Security on the Site</h2>
+                <p>We employ robust physical, administrative, and technical security safeguards to protect user privacy and data integrity. Access to secure, password-protected areas is strictly restricted to authorized users.</p>
+                <p>Any actual or attempted unauthorized access, security probing, vulnerability testing, or cyber-attacks against our infrastructure will be vigorously prosecuted under federal and state statutes, including the Computer Fraud and Abuse Act (CFAA) and California computer crime laws. The Company reserves the right to monitor and record network traffic and cooperate fully with law enforcement agencies.</p>
+            </section>
+
+            <section class="tos-section" id="sec-23">
+                <h2>23. Submissions</h2>
+                <p>Any feedback, suggestions, improvement ideas, bug reports, or creative concepts submitted by you to the Company regarding our Websites or services ("Feedback") shall be deemed non-confidential and become the sole and exclusive property of the Company. You hereby assign all intellectual property rights in such Feedback to us without compensation, and we are free to use, implement, or commercialize the Feedback without restriction.</p>
+            </section>
+
+            <section class="tos-section" id="sec-24">
+                <h2>24. Third-Party Products/Services</h2>
+                <p>The Websites may feature advertisements, integrated tools, or offerings provided by independent third parties. The Company does not endorse, warrant, or assume responsibility for the quality, accuracy, reliability, or safety of any third-party products, services, or websites. Any commercial dealings or correspondence between you and third-party vendors are strictly between you and the third party.</p>
+            </section>
+
+            <section class="tos-section" id="sec-25">
+                <h2>25. Links to Other Sites</h2>
+                <p>For user convenience, the Websites may contain hyperlinks directing you to external websites maintained by third parties over which we exercise no operational control. Accessing external links is done entirely at your own risk. The Company disclaims all liability for any loss, damage, or inaccurate content encountered on third-party websites.</p>
+            </section>
+
+            <section class="tos-section" id="sec-26">
+                <h2>26. Performance &amp; Disclaimers</h2>
+                <div class="tos-notice">
+                    THE WEBSITES, MEMBERSHIP PLANS, SERVICES, MATERIALS, AND RESEARCH TOOLS ARE PROVIDED ON AN "AS-IS" AND "AS-AVAILABLE" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
+                </div>
+                <p>TO THE FULLEST EXTENT PERMISSIBLE BY APPLICABLE LAW, THE COMPANY EXPRESSLY DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE DATA WILL BE ERROR-FREE, UNINTERRUPTED, OR COMPLETELY ACCURATE. YOU ASSUME TOTAL RESPONSIBILITY AND RISK FOR YOUR USE OF THE WEBSITES. (Note: Disclaimers are inapplicable where prohibited by law, such as in New Jersey).</p>
+            </section>
+
+            <section class="tos-section" id="sec-27">
+                <h2>27. Limitations of Liability</h2>
+                <div class="tos-notice">
+                    TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL WATCH DOG AI, ITS SUBSIDIARIES, AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, OR DATA SUPPLIERS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, PUNITIVE, EXEMPLARY, OR CONSEQUENTIAL DAMAGES—INCLUDING LOSS OF PROFITS, REVENUE, DATA, OR GOODWILL—ARISING OUT OF OR IN CONNECTION WITH YOUR USE OF THE WEBSITES, MEMBERSHIP PLANS, OR SERVICES.
+                </div>
+                <p>IN ANY CIRCUMSTANCE, THE AGGREGATE LIABILITY OF THE COMPANY TO YOU FOR ALL CLAIMS ARISING UNDER THESE TERMS SHALL BE LIMITED TO THE GREATER OF ONE HUNDRED U.S. DOLLARS ($100.00) OR THE TOTAL AMOUNT ACTUALLY PAID BY YOU TO THE COMPANY IN THE TWELVE (12) MONTHS PRECEDING THE INCIDENT GIVING RISE TO LIABILITY.</p>
+            </section>
+
+            <section class="tos-section" id="sec-28">
+                <h2>28. Indemnity</h2>
+                <p>You agree to defend, indemnify, and hold harmless Watch Dog AI, its parent companies, subsidiaries, affiliates, officers, directors, shareholders, employees, contractors, agents, and data licensors from and against any and all claims, liabilities, damages, losses, costs, and expenses (including reasonable attorneys' fees and legal costs) arising out of or related to:</p>
+                <ul>
+                    <li>Your access to or use of the Websites, Membership Plans, and Services.</li>
+                    <li>Your violation of any provision of these Terms or applicable laws.</li>
+                    <li>Your misuse of any information, data, or background reports obtained through the platform.</li>
+                    <li>Any infringing or unlawful content submitted by you through user forums or reviews.</li>
+                </ul>
+            </section>
+
+            <section class="tos-section" id="sec-29">
+                <h2>29. Audit</h2>
+                <p>To ensure full compliance with applicable laws, regulatory mandates, third-party data provider agreements, and these Terms, the Company and its authorized partners reserve the right to conduct periodic reviews and audits of your utilization, storage, and disposal practices regarding data obtained through our platform. You agree to cooperate fully with any audit inquiries and respond within ten (10) business days.</p>
+            </section>
+
+            <section class="tos-section" id="sec-30">
+                <h2>30. Digital Millennium Copyright Act (DMCA)</h2>
+                <p>We respect the intellectual property rights of others and comply with the Digital Millennium Copyright Act (DMCA). If you believe that your copyrighted work has been copied, posted, or made available on the Websites in a manner that constitutes copyright infringement, please submit a formal DMCA written notification containing the following elements to our designated copyright agent:</p>
+                <ul>
+                    <li>A physical or electronic signature of the copyright owner or authorized agent.</li>
+                    <li>Identification of the copyrighted work claimed to have been infringed.</li>
+                    <li>Specific identification of the infringing material and its URL location on the Websites.</li>
+                    <li>Your contact information (address, telephone number, and email address).</li>
+                    <li>A statement that you have a good-faith belief that use of the material is unauthorized.</li>
+                    <li>A statement made under penalty of perjury that the provided information is accurate and that you are authorized to act on behalf of the copyright owner.</li>
+                </ul>
+                <div class="tos-contact-card">
+                    <p><strong>DMCA Agent Contact:</strong></p>
+                    <p><strong>Email:</strong> support@watchdog.ai</p>
+                    <p><strong>Mailing Address:</strong> Watch Dog AI, Attn: DMCA Copyright Agent, 2261 Market Street, STE 46128, San Francisco, CA 94114</p>
+                </div>
+            </section>
+
+            <section class="tos-section" id="sec-31">
+                <h2>31. Governing Law</h2>
+                <p>These Terms, and any dispute arising out of or relating to them or your use of the Websites, shall be governed, construed, and enforced in accordance with the substantive laws of the State of California, without regard to its conflict of law principles. The official text of these Terms shall be in English.</p>
+            </section>
+
+            <section class="tos-section" id="sec-32">
+                <h2>32. Term &amp; Termination</h2>
+                <p>These Terms take effect immediately upon your first access, registration, or interaction with the Websites and remain in full force and effect during your use of our services.</p>
+                <p>The Company reserves the right, in its sole discretion and without prior notice, to suspend or terminate your account, deny access to the Websites, and revoke your license for any reason, including suspected breach of these Terms. Upon termination, all licenses granted to you will instantly terminate, and you must cease all use of the platform.</p>
+            </section>
+
+            <section class="tos-section" id="sec-33">
+                <h2>33. Waiver &amp; Severability</h2>
+                <p>The failure of the Company to enforce any right or provision of these Terms shall not operate as a waiver of such right or provision.</p>
+                <p>If any provision of these Terms is found by a court of competent jurisdiction to be invalid, illegal, or unenforceable, that provision shall be modified to the minimum extent necessary to make it valid and enforceable, and the remaining provisions of these Terms shall remain in full force and effect.</p>
+            </section>
+
+            <section class="tos-section" id="sec-34">
+                <h2>34. Electronic Signature</h2>
+                <p>You acknowledge and agree that by clicking "I Agree," checking a registration box, submitting payment information, or electronically executing a transaction on the Websites, you are submitting a legally binding electronic signature and entering into an enforceable contract. You consent to the use of electronic records and electronic delivery of notices pursuant to the Electronic Signatures in Global and National Commerce Act (E-Sign Act).</p>
+            </section>
+
+            <section class="tos-section" id="sec-35">
+                <h2>35. Entire Agreement</h2>
+                <p>These Terms of Use and Conditions of Sale, together with our Privacy Policy and any applicable product purchase agreements, constitute the entire agreement between you and Watch Dog AI regarding your use of the Websites and supersede all prior or contemporaneous electronic, oral, or written communications, proposals, and agreements between you and the Company.</p>
+            </section>
+
+            <section class="tos-section" id="sec-36">
+                <h2>36. Contact Information</h2>
+                <p>For questions, support inquiries, billing assistance, or legal notices regarding these Terms, please contact us through our official channels:</p>
+                <div class="tos-contact-card">
+                    <p><strong>Help Portal:</strong> Watch Dog AI Help Center</p>
+                    <p><strong>Customer Support Email:</strong> support@watchdog.ai</p>
+                    <p><strong>Corporate Address:</strong> Watch Dog AI, Attn: Policy Compliance &amp; Legal Department, HYDERABAD | BANGALORE | CHENNAI | MUMBAI | INDIA</p>
+                    <p><strong>Arbitration Notices:</strong> Send formal arbitration opt-out notices and Dispute Notices via certified mail to the Corporate Address attention: Legal Arbitration Compliance</p>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="tos-footer">
+        <span>&copy; 2026 Watch Dog AI. All rights reserved.</span>
+        <div>
+            <a href="/">Home</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms of Service</a>
+        </div>
+    </footer>
+</body>
+
+</html>
+

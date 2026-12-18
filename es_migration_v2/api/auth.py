@@ -18,7 +18,7 @@ SMTP_HOST = os.getenv("SMTP_HOST")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587")) if os.getenv("SMTP_PORT") else 587
 SMTP_USERNAME = os.getenv("SMTP_USERNAME")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
-SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USERNAME or "no-reply@brainlynsearch.com")
+SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USERNAME or "no-reply@watchdog.ai")
 
 def hash_password(password: str) -> str:
     # bcrypt expects bytes, so we encode string to bytes first
@@ -61,12 +61,12 @@ def send_otp_email(email: str, otp: str):
     Sends the OTP verification code via email.
     If SMTP settings are not configured, prints the OTP to console for debugging.
     """
-    subject = "Brainlynsearch - Email Verification Code"
+    subject = "Watch Dog AI - Email Verification Code"
     body = f"""
     <html>
       <body style="font-family: Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; padding: 20px; text-align: center;">
         <div style="max-width: 500px; margin: 0 auto; background-color: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 30px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);">
-          <h2 style="color: #ff8c00; margin-bottom: 20px;">Brainlynsearch Registration</h2>
+          <h2 style="color: #ff8c00; margin-bottom: 20px;">Watch Dog AI Registration</h2>
           <p style="font-size: 16px; margin-bottom: 20px;">Use the following One-Time Password (OTP) to verify your account. This code is valid for 1 minute.</p>
           <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #ff8c00; background-color: #0d1117; border: 1px dashed #30363d; padding: 15px; border-radius: 8px; display: inline-block; margin-bottom: 20px;">
             {otp}

@@ -4,16 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch Dog — Secure Login</title>
+    <title>Watch Dog AI — Secure Login</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/css/theme.css?v=2">
+    <link rel="stylesheet" href="/css/theme.css?v=17">
     <script src="/js/theme.js"></script>
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
+            --primary: #2563eb;
+            --primary-hover: #1e40af;
             --bg-dark: #0f172a;
             --bg-glass: rgba(30, 41, 59, 0.7);
             --border-glass: rgba(255, 255, 255, 0.1);
@@ -40,8 +40,8 @@
         body {
             background-color: var(--bg-dark);
             background-image:
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
                 url('/legal_bg.png');
             background-size: cover;
             background-position: center;
@@ -62,7 +62,7 @@
             position: fixed;
             width: 400px;
             height: 400px;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
             top: -100px;
             right: -100px;
             filter: blur(80px);
@@ -74,7 +74,7 @@
             position: fixed;
             width: 500px;
             height: 500px;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
             bottom: -150px;
             left: -150px;
             filter: blur(100px);
@@ -107,7 +107,7 @@
         }
 
         [data-theme="light"] .header h1 {
-            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            background: linear-gradient(to right, #1e40af, #1e40af);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -127,9 +127,9 @@
         }
 
         [data-theme="light"] .tab-btn.active {
-            color: #4f46e5 !important;
+            color: #1e40af !important;
             background: transparent !important;
-            -webkit-text-fill-color: #4f46e5 !important;
+            -webkit-text-fill-color: #1e40af !important;
         }
 
         [data-theme="light"] .input-group input {
@@ -140,7 +140,7 @@
 
         [data-theme="light"] .input-group input:focus {
             background: #ffffff;
-            border-color: #4f46e5;
+            border-color: #1e40af;
         }
 
         /* Brand Header */
@@ -159,7 +159,7 @@
             font-family: 'Outfit', sans-serif;
             font-size: 1.95rem;
             font-weight: 800;
-            background: linear-gradient(to right, #818cf8, #c084fc);
+            background: linear-gradient(to right, #60a5fa, #60a5fa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 4px;
@@ -244,7 +244,7 @@
         .input-group input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
             background: rgba(0, 0, 0, 0.3);
         }
 
@@ -297,7 +297,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
             margin-top: 6px;
         }
 
@@ -316,7 +316,7 @@
         .submit-btn:hover {
             background: var(--primary-hover);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
         }
 
         .submit-btn:active {
@@ -347,7 +347,7 @@
         .otp-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.3);
             background: rgba(0, 0, 0, 0.3);
         }
 
@@ -462,8 +462,8 @@
 
         <!-- Brand Title -->
         <div class="header">
-            <img src="/assets/watchdog-logo.svg" alt="Watch Dog" style="width: 68px; height: 72px; margin: 0 auto 0.65rem; display: block; object-fit: contain;">
-            <h1>WATCH DOG</h1>
+            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI" style="width: 68px; height: 72px; margin: 0 auto 0.65rem; display: block; object-fit: contain;">
+            <h1>WATCH DOG AI</h1>
             <p id="card-desc">Secure access to litigation records</p>
         </div>
 
@@ -524,7 +524,7 @@
                 <div class="input-group">
                     <label>Account Type</label>
                     <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                        <button type="button" id="type-ind" style="border: 1px solid var(--primary); border-radius: 12px; padding: 10px; background: rgba(99, 102, 241, 0.15); color: var(--text-main); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setSignupType('individual')">Individual</button>
+                        <button type="button" id="type-ind" style="border: 1px solid var(--primary); border-radius: 12px; padding: 10px; background: rgba(37, 99, 235, 0.15); color: var(--text-main); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setSignupType('individual')">Individual</button>
                         <button type="button" id="type-org" style="border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setSignupType('org')">Organization</button>
                     </div>
                 </div>
@@ -532,7 +532,7 @@
                 <div id="org-options" style="display: none; margin-bottom: 20px; background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-glass); border-radius: 14px; padding: 18px; animation: fadeIn 0.3s ease;">
                     <label style="display: block; color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">Organization Setup</label>
                     <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                        <button type="button" id="flow-create" style="border: 1px solid var(--primary); border-radius: 8px; padding: 8px; background: rgba(99, 102, 241, 0.1); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setOrgFlow('create')">Create Org</button>
+                        <button type="button" id="flow-create" style="border: 1px solid var(--primary); border-radius: 8px; padding: 8px; background: rgba(37, 99, 235, 0.1); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setOrgFlow('create')">Create Org</button>
                         <button type="button" id="flow-join" style="border: 1px solid var(--border-glass); border-radius: 8px; padding: 8px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setOrgFlow('join')">Join Org</button>
                     </div>
                     
@@ -599,7 +599,7 @@
             
             if (type === 'individual') {
                 btnInd.style.border = '1px solid var(--primary)';
-                btnInd.style.background = 'rgba(99, 102, 241, 0.15)';
+                btnInd.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnInd.style.color = 'var(--text-main)';
                 
                 btnOrg.style.border = '1px solid var(--border-glass)';
@@ -610,7 +610,7 @@
                 document.getElementById('signup-org-name').required = false;
             } else {
                 btnOrg.style.border = '1px solid var(--primary)';
-                btnOrg.style.background = 'rgba(99, 102, 241, 0.15)';
+                btnOrg.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnOrg.style.color = 'var(--text-main)';
                 
                 btnInd.style.border = '1px solid var(--border-glass)';
@@ -632,7 +632,7 @@
             
             if (flow === 'create') {
                 btnCreate.style.border = '1px solid var(--primary)';
-                btnCreate.style.background = 'rgba(99, 102, 241, 0.15)';
+                btnCreate.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnCreate.style.color = 'var(--text-main)';
                 
                 btnJoin.style.border = '1px solid var(--border-glass)';
@@ -644,7 +644,7 @@
                 if (orgJoinInfo) orgJoinInfo.style.display = 'none';
             } else {
                 btnJoin.style.border = '1px solid var(--primary)';
-                btnJoin.style.background = 'rgba(99, 102, 241, 0.15)';
+                btnJoin.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnJoin.style.color = 'var(--text-main)';
                 
                 btnCreate.style.border = '1px solid var(--border-glass)';
@@ -793,9 +793,11 @@
                     localStorage.setItem('token', data.access_token);
                     document.cookie = "access_token=" + encodeURIComponent(data.access_token) + "; path=/; max-age=86400; SameSite=Lax";
                     showMessage('Login successful! Redirecting...', false);
+                    const _previewTok = new URLSearchParams(window.location.search).get('preview');
+                    const _dest = _previewTok ? `/index.html?preview=${encodeURIComponent(_previewTok)}` : '/index.html';
                     setTimeout(() => {
-                        window.location.href = '/';
-                    }, 1000);
+                        window.location.href = _dest;
+                    }, 900);
                 } else if (response.status === 400) {
                     // Could be wrong password OR unregistered email — both return 400
                     showMessage(
@@ -939,6 +941,17 @@
                 resendBtn.disabled = false;
             }
         }
+
+        // Auto-open Sign Up tab when navigated with ?mode=signup from the Watch Dog AI landing page
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'signup' && typeof switchTab === 'function') {
+                switchTab('signup');
+            }
+            if (params.get('preview')) {
+                showMessage('Your verification report is ready and locked. Sign up or log in to unlock full details.', false);
+            }
+        });
     </script>
 </body>
 

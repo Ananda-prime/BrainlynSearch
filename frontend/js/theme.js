@@ -33,6 +33,9 @@
         });
     }
 
+    const MOON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+    const SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`;
+
     function applyBrainlynTheme(theme) {
         const t = theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
@@ -40,9 +43,18 @@
         localStorage.setItem('theme', t);
 
         const icons = document.querySelectorAll('#themeToggleIcon, .brainlyn-theme-icon');
-        const labels = document.querySelectorAll('#themeToggleLabel, .brainlyn-theme-label');
-        icons.forEach(el => { el.textContent = t === 'light' ? '🌙' : '☀️'; });
-        labels.forEach(el => { el.textContent = t === 'light' ? 'Dark' : 'Light'; });
+        icons.forEach(el => { el.innerHTML = t === 'light' ? MOON_SVG : SUN_SVG; });
+        const toggleBtn = document.getElementById('themeToggleBtn');
+        if (toggleBtn) {
+            const tip = t === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+            toggleBtn.title = tip;
+            toggleBtn.setAttribute('aria-label', tip);
+        }
+        const cb = document.getElementById('themeToggleCheckbox');
+        if (cb) cb.checked = (t === 'light');
+        document.querySelectorAll('img[src*="watchdog-icon"]').forEach(img => {
+            img.src = t === 'light' ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
+        });
         syncChartsWithTheme(t);
     }
 
@@ -60,16 +72,18 @@
     document.addEventListener('DOMContentLoaded', function () {
         applyBrainlynTheme(getSavedTheme());
 
-        // Inject toggle pill automatically on pages that don't already define #themeToggleBtn
-        if (!document.getElementById('themeToggleBtn')) {
+        // Inject icon-only toggle button automatically on pages that don't already define a theme toggle
+        if (!document.getElementById('themeToggleBtn') && !document.getElementById('themeToggleCheckbox')) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.id = 'themeToggleBtn';
             btn.className = 'brainlyn-theme-pill';
-            btn.title = 'Switch Light / Dark Theme';
-            btn.onclick = window.toggleBrainlynTheme;
             const cur = getSavedTheme();
-            btn.innerHTML = `<span class="brainlyn-theme-icon">${cur === 'light' ? '🌙' : '☀️'}</span><span class="brainlyn-theme-label">${cur === 'light' ? 'Dark' : 'Light'}</span>`;
+            const tip = cur === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+            btn.title = tip;
+            btn.setAttribute('aria-label', tip);
+            btn.onclick = window.toggleBrainlynTheme;
+            btn.innerHTML = `<span class="brainlyn-theme-icon">${cur === 'light' ? MOON_SVG : SUN_SVG}</span>`;
 
             const navActions = document.querySelector('.top-nav-actions');
             if (navActions) {

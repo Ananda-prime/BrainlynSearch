@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch Dog | Person Check &amp; Verification</title>
+    <title>Watch Dog AI | Person Check &amp; Verification</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
+            --primary: #2563eb;
+            --primary-hover: #1e40af;
             --bg: #0f172a;
             --card-bg: rgba(30, 41, 59, 0.7);
             --text: #f1f5f9;
@@ -22,8 +22,8 @@
 
         /* Light Institutional Clean Theme (Matches brainlynsearch_theme_colors.json) */
         [data-theme="light"] {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
+            --primary: #1e40af;
+            --primary-hover: #1e3a8a;
             --bg: #f8fafc;
             --card-bg: rgba(255, 255, 255, 0.95);
             --text: #0f172a;
@@ -34,8 +34,8 @@
         [data-theme="light"] body::before {
             background-image:
                 radial-gradient(ellipse at 50% 25%, rgba(248, 250, 252, 0.94) 0%, rgba(241, 245, 249, 0.96) 60%, rgba(226, 232, 240, 0.94) 100%),
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.06) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.06) 0px, transparent 50%);
         }
 
         [data-theme="light"] .top-navbar,
@@ -59,8 +59,8 @@
         }
 
         [data-theme="light"] .nav-item.active {
-            background: rgba(79, 70, 229, 0.1) !important;
-            color: #4338ca !important;
+            background: rgba(30, 64, 175, 0.1) !important;
+            color: #1e3a8a !important;
         }
 
         [data-theme="light"] .search-container,
@@ -73,7 +73,7 @@
         }
 
         [data-theme="light"] .card:hover {
-            border-color: #4f46e5 !important;
+            border-color: #1e40af !important;
         }
 
         [data-theme="light"] input[type="text"],
@@ -85,15 +85,15 @@
         }
 
         [data-theme="light"] .cnr-badge {
-            background: #eef2ff !important;
-            border-color: #c7d2fe !important;
-            color: #3730a3 !important;
+            background: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #1e3a8a !important;
         }
 
         [data-theme="light"] .btn-get-report {
-            background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important;
-            border-color: #c7d2fe !important;
-            color: #4338ca !important;
+            background: linear-gradient(135deg, #eff6ff, #eff6ff) !important;
+            border-color: #bfdbfe !important;
+            color: #1e3a8a !important;
         }
 
         [data-theme="light"] .stats {
@@ -118,7 +118,7 @@
         }
 
         [data-theme="light"] #guidedStageQuestions > div:first-child {
-            background: linear-gradient(90deg, #f8fafc, #eef2ff) !important;
+            background: linear-gradient(90deg, #f8fafc, #eff6ff) !important;
             border-bottom-color: #e2e8f0 !important;
         }
 
@@ -129,7 +129,7 @@
         }
 
         [data-theme="light"] #guidedStageQuestions > div:nth-child(2) > div:nth-child(2) {
-            background: linear-gradient(145deg, #ffffff, #f5f3ff) !important;
+            background: linear-gradient(145deg, #ffffff, #eff6ff) !important;
         }
 
         [data-theme="light"] #guidedStageQuestions > div:nth-child(2) > div:nth-child(2) div {
@@ -152,7 +152,7 @@
         }
 
         .theme-toggle-btn:hover {
-            border-color: #6366f1;
+            border-color: #2563eb;
             color: #ffffff;
         }
 
@@ -163,8 +163,8 @@
         }
 
         [data-theme="light"] .theme-toggle-btn:hover {
-            border-color: #4f46e5;
-            color: #4f46e5;
+            border-color: #1e40af;
+            color: #1e40af;
         }
 
         * {
@@ -192,8 +192,8 @@
             z-index: -1;
             background-image:
                 radial-gradient(ellipse at 50% 25%, rgba(9, 13, 22, 0.85) 0%, rgba(9, 13, 22, 0.6) 55%, rgba(9, 13, 22, 0.9) 100%),
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
                 url('/legal_bg.png');
             background-size: cover;
             background-position: center;
@@ -215,10 +215,10 @@
             font-size: 3.2rem;
             font-weight: 700;
             margin-bottom: 0.75rem;
-            background: linear-gradient(to right, #818cf8, #c084fc);
+            background: linear-gradient(to right, #60a5fa, #60a5fa);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 40px rgba(129, 140, 248, 0.35);
+            text-shadow: 0 0 40px rgba(96, 165, 250, 0.35);
             letter-spacing: -0.5px;
         }
 
@@ -285,7 +285,7 @@
         input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
         }
 
         button {
@@ -346,9 +346,9 @@
         }
 
         .cnr-badge {
-            background: rgba(99, 102, 241, 0.35);
-            color: #e0e7ff;
-            border: 1px solid rgba(99, 102, 241, 0.5);
+            background: rgba(37, 99, 235, 0.35);
+            color: #dbeafe;
+            border: 1px solid rgba(37, 99, 235, 0.5);
             padding: 0.25rem 0.75rem;
             border-radius: 99px;
             font-size: 0.75rem;
@@ -367,19 +367,19 @@
 
         .ors-badge {
             display: inline-block;
-            background: rgba(129, 140, 248, 0.18);
-            color: #c7d2fe;
+            background: rgba(96, 165, 250, 0.18);
+            color: #bfdbfe;
             font-size: 0.72rem;
             font-weight: 600;
             padding: 2px 7px;
             border-radius: 4px;
             vertical-align: middle;
             margin-left: 5px;
-            border: 1px solid rgba(129, 140, 248, 0.35);
+            border: 1px solid rgba(96, 165, 250, 0.35);
         }
 
         .party-vs {
-            color: #818cf8;
+            color: #60a5fa;
             font-weight: 800;
             font-size: 0.92rem;
             margin: 0 6px;
@@ -408,9 +408,9 @@
         }
 
         .btn-toggle-parties:hover {
-            background: rgba(99, 102, 241, 0.18);
-            border-color: rgba(99, 102, 241, 0.4);
-            color: #e0e7ff;
+            background: rgba(37, 99, 235, 0.18);
+            border-color: rgba(37, 99, 235, 0.4);
+            color: #dbeafe;
         }
 
         .parties-drawer {
@@ -426,7 +426,7 @@
         .drawer-section-title {
             font-size: 0.72rem;
             font-weight: 700;
-            color: #818cf8;
+            color: #60a5fa;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 6px;
@@ -502,7 +502,7 @@
         /* ── PAYWALL & LOCKED RESULTS TEASER STYLING ── */
         .paywall-banner {
             background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
-            border: 1.5px solid rgba(99, 102, 241, 0.45);
+            border: 1.5px solid rgba(37, 99, 235, 0.45);
             border-radius: 18px;
             padding: 1.8rem 2.2rem;
             margin: 1.5rem 0;
@@ -524,7 +524,7 @@
             left: -20%;
             width: 50%;
             height: 180%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -576,7 +576,7 @@
         }
 
         .btn-upgrade-glow {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
             color: #ffffff;
             font-weight: 700;
             font-size: 0.92rem;
@@ -584,7 +584,7 @@
             border-radius: 12px;
             border: none;
             cursor: pointer;
-            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 18px rgba(37, 99, 235, 0.4);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -594,8 +594,8 @@
 
         .btn-upgrade-glow:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.6);
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            box-shadow: 0 6px 24px rgba(37, 99, 235, 0.6);
+            background: linear-gradient(135deg, #1e40af, #1e40af);
         }
 
         /* Locked Ghost Card */
@@ -612,7 +612,7 @@
         }
 
         .card-locked:hover {
-            border-color: rgba(99, 102, 241, 0.6);
+            border-color: rgba(37, 99, 235, 0.6);
             background: rgba(30, 41, 59, 0.85);
             transform: scale(1.005);
         }
@@ -712,9 +712,9 @@
         }
 
         .tier-card.featured {
-            background: linear-gradient(180deg, rgba(99, 102, 241, 0.14), rgba(15, 23, 42, 0.7));
-            border: 2px solid #6366f1;
-            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.25);
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.14), rgba(15, 23, 42, 0.7));
+            border: 2px solid #2563eb;
+            box-shadow: 0 8px 30px rgba(37, 99, 235, 0.25);
         }
 
         .tier-badge {
@@ -774,13 +774,13 @@
             background: rgba(15, 23, 42, 0.92);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(129, 140, 248, 0.35);
+            border: 1px solid rgba(96, 165, 250, 0.35);
             padding: 0.65rem 1rem 0.65rem 1.4rem;
             border-radius: 9999px;
             display: flex;
             align-items: center;
             gap: 1.25rem;
-            box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7), 0 0 25px -5px rgba(99, 102, 241, 0.35);
+            box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7), 0 0 25px -5px rgba(37, 99, 235, 0.35);
             transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
             z-index: 1000;
             pointer-events: none;
@@ -806,7 +806,7 @@
         }
 
         .action-bar-badge {
-            background: linear-gradient(135deg, var(--primary) 0%, #a855f7 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
             color: #ffffff;
             font-size: 0.8rem;
             font-weight: 700;
@@ -816,7 +816,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
         }
 
         .action-bar-text {
@@ -858,7 +858,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 0.55rem 1.4rem;
@@ -866,14 +866,14 @@
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
             transition: all 0.2s ease;
             white-space: nowrap;
         }
 
         .action-bar-btn:hover {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            box-shadow: 0 6px 22px rgba(99, 102, 241, 0.6);
+            background: linear-gradient(135deg, #1e40af 0%, #1e40af 100%);
+            box-shadow: 0 6px 22px rgba(37, 99, 235, 0.6);
             transform: translateY(-1px);
         }
 
@@ -901,8 +901,8 @@
             align-items: center;
             justify-content: center;
             gap: 0.65rem;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
-            border: 1px solid rgba(129, 140, 248, 0.4);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.4);
             color: #e2e8f0;
             padding: 0.85rem 2.8rem;
             border-radius: 9999px;
@@ -911,14 +911,14 @@
             letter-spacing: 0.3px;
             cursor: pointer;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 0 12px rgba(99, 102, 241, 0.15);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 0 12px rgba(37, 99, 235, 0.15);
         }
 
         .btn-load-more:hover:not(:disabled) {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(139, 92, 246, 0.22) 100%);
-            border-color: rgba(129, 140, 248, 0.75);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.3) 0%, rgba(59, 130, 246, 0.22) 100%);
+            border-color: rgba(96, 165, 250, 0.75);
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.4), 0 0 16px rgba(129, 140, 248, 0.3);
+            box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.4), 0 0 16px rgba(96, 165, 250, 0.3);
             color: #ffffff;
         }
 
@@ -982,9 +982,9 @@
 
         /* ── CASE REPORT BUTTON & MODAL ── */
         .btn-get-report {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(139, 92, 246, 0.28));
-            border: 1px solid rgba(129, 140, 248, 0.45);
-            color: #c7d2fe;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(59, 130, 246, 0.28));
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            color: #bfdbfe;
             font-size: 0.76rem;
             font-weight: 600;
             padding: 6px 13px;
@@ -994,15 +994,15 @@
             align-items: center;
             gap: 6px;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
         }
 
         .btn-get-report:hover {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
             color: #ffffff;
-            border-color: #a5b4fc;
+            border-color: #93c5fd;
             transform: translateY(-1px);
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
         }
 
         .btn-get-report:active {
@@ -1037,8 +1037,8 @@
 
         .report-modal {
             background: #0f172a;
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.18);
+            border: 1px solid rgba(37, 99, 235, 0.35);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px rgba(37, 99, 235, 0.18);
             border-radius: 16px;
             width: 100%;
             max-width: 980px;
@@ -1103,8 +1103,8 @@
 
         .report-tab-btn.active {
             color: #ffffff;
-            background: rgba(99, 102, 241, 0.2);
-            border: 1px solid rgba(99, 102, 241, 0.45);
+            background: rgba(37, 99, 235, 0.2);
+            border: 1px solid rgba(37, 99, 235, 0.45);
         }
 
         .platform-admin-tab {
@@ -1332,7 +1332,7 @@
         }
 
         .brand-ai-gradient {
-            background: linear-gradient(135deg, #818cf8, #a855f7);
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 800;
@@ -1368,9 +1368,9 @@
         }
 
         .top-search-input:focus {
-            border-color: #6366f1 !important;
+            border-color: #2563eb !important;
             background: rgba(15, 23, 42, 0.9) !important;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
             outline: none !important;
         }
 
@@ -1455,7 +1455,7 @@
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, #2563eb, #2563eb);
             color: #ffffff;
             font-weight: 700;
             font-size: 0.95rem;
@@ -1508,7 +1508,7 @@
             height: 26px;
             border-radius: 50%;
             background: #1a2540;
-            border: 1px solid rgba(99, 102, 241, 0.3);
+            border: 1px solid rgba(37, 99, 235, 0.3);
             color: #94a3b8;
             display: flex;
             align-items: center;
@@ -1521,10 +1521,10 @@
         }
 
         .sidebar-toggle-btn:hover {
-            background: #6366f1;
+            background: #2563eb;
             color: #ffffff;
-            border-color: #818cf8;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.6);
             transform: scale(1.12);
         }
 
@@ -1565,8 +1565,8 @@
 
         .sidebar-menu-item.active a {
             background: #18223c !important;
-            border: 1px solid rgba(99, 102, 241, 0.35) !important;
-            color: #a5b4fc !important;
+            border: 1px solid rgba(37, 99, 235, 0.35) !important;
+            color: #93c5fd !important;
             font-weight: 600 !important;
         }
 
@@ -1590,7 +1590,7 @@
         /* Sidebar Trust Badge Card */
         .sidebar-trust-box {
             background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(99, 102, 241, 0.25);
+            border: 1px solid rgba(37, 99, 235, 0.25);
             border-radius: 12px;
             padding: 12px 14px;
             margin-bottom: 12px;
@@ -1620,7 +1620,7 @@
 
         .trust-box-link {
             font-size: 0.74rem;
-            color: #818cf8;
+            color: #60a5fa;
             text-decoration: none;
             font-weight: 600;
             display: inline-flex;
@@ -1630,7 +1630,7 @@
         }
 
         .trust-box-link:hover {
-            color: #a5b4fc;
+            color: #93c5fd;
             text-decoration: underline;
         }
 
@@ -1784,7 +1784,7 @@
         }
 
         .hero-tagline {
-            color: #818cf8;
+            color: #60a5fa;
             font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 1px;
@@ -1807,7 +1807,7 @@
         }
 
         .hero-ai-gradient {
-            background: linear-gradient(135deg, #818cf8 0%, #a855f7 60%, #ec4899 100%);
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 55%, #f59e0b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 900;
@@ -1886,7 +1886,7 @@
         }
 
         .section-label.required {
-            color: #818cf8 !important;
+            color: #60a5fa !important;
         }
 
         .section-label.optional {
@@ -1907,8 +1907,8 @@
 
         .search-container input[type="text"]:focus,
         .search-container select:focus {
-            border-color: #6366f1 !important;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25) !important;
             background: #0a101f !important;
             outline: none !important;
         }
@@ -1916,13 +1916,13 @@
         .btn-search-now {
             width: 200px !important;
             height: 48px !important;
-            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
             font-size: 1rem !important;
             border-radius: 12px !important;
             border: none !important;
-            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.45) !important;
+            box-shadow: 0 4px 18px rgba(37, 99, 235, 0.45) !important;
             cursor: pointer !important;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
             display: inline-flex !important;
@@ -1932,7 +1932,7 @@
 
         .btn-search-now:hover {
             transform: translateY(-2px) !important;
-            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.6) !important;
+            box-shadow: 0 6px 24px rgba(37, 99, 235, 0.6) !important;
         }
 
         /* Empty Search Card */
@@ -2032,7 +2032,7 @@
 
         .drop-zone:hover,
         .drop-zone.dragover {
-            background: rgba(99, 102, 241, .1);
+            background: rgba(37, 99, 235, .1);
             color: var(--text);
         }
 
@@ -2109,7 +2109,7 @@
 
         .progress-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary), #a855f7);
+            background: linear-gradient(90deg, var(--primary), #2563eb);
             border-radius: 4px;
             width: 0;
             transition: width .3s;
@@ -2176,9 +2176,9 @@
             border-radius: 99px;
             font-size: .8rem;
             font-weight: 600;
-            background: rgba(99, 102, 241, 0.35);
-            color: #e0e7ff;
-            border: 1px solid rgba(99, 102, 241, 0.5);
+            background: rgba(37, 99, 235, 0.35);
+            color: #dbeafe;
+            border: 1px solid rgba(37, 99, 235, 0.5);
         }
 
         .match-badge.none {
@@ -2205,7 +2205,7 @@
         }
 
         .match-table th {
-            background: rgba(99, 102, 241, .15);
+            background: rgba(37, 99, 235, .15);
             color: var(--primary);
             padding: .5rem .75rem;
             text-align: left;
@@ -2252,7 +2252,7 @@
         }
 
         .dl-btn:hover {
-            background: rgba(99, 102, 241, .2);
+            background: rgba(37, 99, 235, .2);
             border-color: var(--primary);
         }
 
@@ -2262,8 +2262,8 @@
         }
 
         .dl-btn.pdf {
-            border-color: #7c3aed;
-            color: #a78bfa;
+            border-color: #1e40af;
+            color: #60a5fa;
         }
 
         @media (max-width: 768px) {
@@ -2426,13 +2426,13 @@
             background: var(--thumb-color, var(--primary));
             border: 2px solid #ffffff;
             margin-top: -6px;
-            box-shadow: 0 0 12px var(--thumb-glow, rgba(99, 102, 241, 0.5));
+            box-shadow: 0 0 12px var(--thumb-glow, rgba(37, 99, 235, 0.5));
             transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.22);
-            box-shadow: 0 0 16px var(--thumb-glow, rgba(99, 102, 241, 0.8));
+            box-shadow: 0 0 16px var(--thumb-glow, rgba(37, 99, 235, 0.8));
         }
 
         input[type="range"]::-moz-range-track {
@@ -2448,23 +2448,23 @@
             border: 2px solid #ffffff;
             border-radius: 50%;
             background: var(--thumb-color, var(--primary));
-            box-shadow: 0 0 12px var(--thumb-glow, rgba(99, 102, 241, 0.5));
+            box-shadow: 0 0 12px var(--thumb-glow, rgba(37, 99, 235, 0.5));
             cursor: pointer;
             transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         input[type="range"]::-moz-range-thumb:hover {
             transform: scale(1.22);
-            box-shadow: 0 0 16px var(--thumb-glow, rgba(99, 102, 241, 0.8));
+            box-shadow: 0 0 16px var(--thumb-glow, rgba(37, 99, 235, 0.8));
         }
 
         /* ── Developer Portal Styles (Solid, Non-Transparent, Production Grade) ── */
         .dev-portal-container {
             background: linear-gradient(160deg, #111a33 0%, #0c1324 100%);
-            border: 1px solid rgba(129, 140, 248, 0.28);
+            border: 1px solid rgba(96, 165, 250, 0.28);
             border-radius: 24px;
             padding: 2.25rem;
-            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85), 0 0 40px rgba(99, 102, 241, 0.08);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85), 0 0 40px rgba(37, 99, 235, 0.08);
             margin-bottom: 3rem;
             position: relative;
             z-index: 2;
@@ -2499,9 +2499,9 @@
         }
 
         .dev-badge-indigo {
-            background: rgba(99, 102, 241, 0.16);
-            color: #a5b4fc;
-            border: 1px solid rgba(129, 140, 248, 0.4);
+            background: rgba(37, 99, 235, 0.16);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.4);
         }
 
         .dev-badge-amber {
@@ -2519,7 +2519,7 @@
 
         .dev-metric-card {
             background: #17223e;
-            border: 1px solid rgba(129, 140, 248, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.22);
             border-radius: 18px;
             padding: 1.35rem 1.5rem;
             display: flex;
@@ -2531,8 +2531,8 @@
 
         .dev-metric-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(129, 140, 248, 0.45);
-            box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.65), 0 0 20px rgba(99, 102, 241, 0.15);
+            border-color: rgba(96, 165, 250, 0.45);
+            box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.65), 0 0 20px rgba(37, 99, 235, 0.15);
         }
 
         .dev-metric-icon {
@@ -2542,15 +2542,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(99, 102, 241, 0.18);
-            color: #818cf8;
-            border: 1px solid rgba(129, 140, 248, 0.3);
+            background: rgba(37, 99, 235, 0.18);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
             flex-shrink: 0;
         }
 
         .dev-table-card {
             background: #141c33;
-            border: 1px solid rgba(129, 140, 248, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.22);
             border-radius: 18px;
             padding: 1.75rem;
             margin-bottom: 2rem;
@@ -2597,7 +2597,7 @@
             background: #0b0f19;
             padding: 5px 10px;
             border-radius: 7px;
-            border: 1px solid rgba(129, 140, 248, 0.25);
+            border: 1px solid rgba(96, 165, 250, 0.25);
             color: #38bdf8;
             font-size: 0.85rem;
             font-weight: 600;
@@ -2605,7 +2605,7 @@
 
         .dev-code-card {
             background: #141c33;
-            border: 1px solid rgba(129, 140, 248, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.22);
             border-radius: 18px;
             padding: 1.75rem;
             box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.55);
@@ -2635,15 +2635,15 @@
         }
 
         .dev-code-tab.active {
-            background: #4f46e5;
+            background: #1e40af;
             color: #ffffff;
-            border-color: #6366f1;
-            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
+            border-color: #2563eb;
+            box-shadow: 0 4px 14px rgba(30, 64, 175, 0.45);
         }
 
         .dev-code-box {
             background: #080c16;
-            border: 1px solid rgba(99, 102, 241, 0.3);
+            border: 1px solid rgba(37, 99, 235, 0.3);
             border-radius: 14px;
             padding: 1.35rem 1.5rem;
             font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', Courier, monospace;
@@ -2671,12 +2671,12 @@
         }
 
         .dev-copy-btn:hover {
-            background: rgba(99, 102, 241, 0.25);
-            border-color: rgba(129, 140, 248, 0.5);
+            background: rgba(37, 99, 235, 0.25);
+            border-color: rgba(96, 165, 250, 0.5);
             color: #ffffff;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=10">
+    <link rel="stylesheet" href="/css/theme.css?v=18">
 </head>
 
 <body>
@@ -2711,11 +2711,11 @@
          FIXED TOP GLOBAL NAVIGATION BAR
          ═══════════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/" title="Watch Dog — Person Check &amp; Verification">
-            <img src="/assets/watchdog-logo.svg" alt="Watch Dog"
+        <a class="top-nav-brand" href="/index.html" title="Watch Dog AI — Person Check &amp; Verification">
+            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
                 style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
-                <div class="brand-title">WATCH <span class="brand-ai-gradient">DOG</span></div>
+                <div class="brand-title">WATCH DOG <span class="brand-ai-gradient">AI</span></div>
                 <div class="brand-sub">PERSON CHECK &amp; VERIFICATION</div>
             </div>
         </a>
@@ -2724,9 +2724,8 @@
 
         <!-- Top Right Actions & User Pill -->
         <div class="top-nav-actions" style="display: flex; align-items: center; gap: 12px;">
-            <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Theme">
-                <span id="themeToggleIcon">☀️</span>
-                <span id="themeToggleLabel">Light</span>
+            <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light / Dark Theme" aria-label="Switch Light / Dark Theme">
+                <span id="themeToggleIcon"></span>
             </button>
 
             <div class="top-user-pill" onclick="window.location.href='/user_dashboard.html'"
@@ -2849,7 +2848,7 @@
                         TRUSTED DATA. INFORMED DECISIONS.
                     </div>
                     <h1 class="hero-title">
-                        WATCH <span class="hero-ai-gradient">DOG</span>
+                        WATCH DOG <span class="hero-ai-gradient">AI</span>
                     </h1>
                     <div class="hero-subtitle">
                         High-Performance Legal Record Retrieval
@@ -2885,45 +2884,45 @@
                 <!-- PeopleFinder-Style Guided Search Wizard (Rendered ONLY for role === 'user') -->
                 <div id="guidedUserWizard" style="display: none; margin-bottom: 1.5rem;">
                     <!-- Stage 0: Initial Subject Entry -->
-                    <div id="guidedStageStart" style="background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,27,75,0.78)); border: 1px solid rgba(99,102,241,0.3); border-radius: 18px; padding: 2.2rem 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.45); backdrop-filter: blur(12px);">
+                    <div id="guidedStageStart" style="background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(23,37,84,0.78)); border: 1px solid rgba(37,99,235,0.3); border-radius: 18px; padding: 2.2rem 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.45); backdrop-filter: blur(12px);">
                         <div style="text-align: center; max-width: 680px; margin: 0 auto 1.6rem;">
-                            <span style="display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #a5b4fc; background: rgba(99,102,241,0.16); border: 1px solid rgba(99,102,241,0.38); padding: 4px 12px; border-radius: 999px; margin-bottom: 0.75rem;">Guided Legal Intelligence Search</span>
+                            <span style="display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #93c5fd; background: rgba(37,99,235,0.16); border: 1px solid rgba(37,99,235,0.38); padding: 4px 12px; border-radius: 999px; margin-bottom: 0.75rem;">Guided Legal Intelligence Search</span>
                             <h2 style="margin: 0 0 0.5rem; font-size: 1.75rem; font-weight: 800; color: #f8fafc;">Who are you searching for?</h2>
                             <p style="margin: 0; font-size: 0.92rem; color: #94a3b8;">Enter a name and state — we will ask a few quick confirmation questions to narrow down the exact court records.</p>
                         </div>
                         <div style="display: grid; grid-template-columns: 1.6fr 1.2fr auto; gap: 0.9rem; max-width: 820px; margin: 0 auto; align-items: stretch;">
                             <input type="text" id="guidedNameInput" placeholder="Full Name (e.g. Amit Sharma)" onkeypress="if(event.key==='Enter'){ startGuidedWizard(); }" style="padding: 0.9rem 1.1rem; font-size: 0.98rem; border-radius: 10px; background: rgba(11,17,32,0.88); border: 1px solid rgba(148,163,184,0.22); color: #f8fafc;">
                             <select id="guidedStateInput" style="padding: 0.9rem 1rem; font-size: 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(148,163,184,0.22); color: #f8fafc;"></select>
-                            <button type="button" onclick="startGuidedWizard()" style="padding: 0 1.65rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 22px rgba(99,102,241,0.38);">
+                            <button type="button" onclick="startGuidedWizard()" style="padding: 0 1.65rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 22px rgba(37,99,235,0.38);">
                                 Search →
                             </button>
                         </div>
                     </div>
 
                     <!-- Stage 1-4: Brainlynsearch Dark Indigo Glass Split Confirmation Card -->
-                    <div id="guidedStageQuestions" style="display: none; border-radius: 18px; overflow: hidden; border: 1px solid rgba(99,102,241,0.28); box-shadow: 0 24px 60px rgba(0,0,0,0.5); background: rgba(11,17,32,0.94); backdrop-filter: blur(14px);">
+                    <div id="guidedStageQuestions" style="display: none; border-radius: 18px; overflow: hidden; border: 1px solid rgba(37,99,235,0.28); box-shadow: 0 24px 60px rgba(0,0,0,0.5); background: rgba(11,17,32,0.94); backdrop-filter: blur(14px);">
                         <!-- Subject Header & Progress Bar -->
-                        <div style="background: linear-gradient(90deg, rgba(15,23,42,0.98), rgba(30,27,75,0.88)); padding: 1.3rem 1.75rem 1.05rem; border-bottom: 1px solid rgba(99,102,241,0.2);">
+                        <div style="background: linear-gradient(90deg, rgba(15,23,42,0.98), rgba(23,37,84,0.88)); padding: 1.3rem 1.75rem 1.05rem; border-bottom: 1px solid rgba(37,99,235,0.2);">
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
                                 <div style="font-size: 1.25rem; font-weight: 500; color: #cbd5e1;">
                                     Search Subject: <strong id="guidedSubjectLabel" style="color: #ffffff; font-weight: 800;">-</strong>
                                 </div>
-                                <span id="guidedStepBadge" style="font-size: 0.75rem; font-weight: 700; color: #c7d2fe; background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); padding: 4px 12px; border-radius: 999px;">Step 1 of 4</span>
+                                <span id="guidedStepBadge" style="font-size: 0.75rem; font-weight: 700; color: #bfdbfe; background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4); padding: 4px 12px; border-radius: 999px;">Step 1 of 4</span>
                             </div>
                             <div style="width: 100%; height: 24px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; overflow: hidden; position: relative;">
-                                <div id="guidedProgressBar" style="width: 25%; height: 100%; background: linear-gradient(90deg, #4f46e5, #8b5cf6); transition: width 0.35s ease; display: flex; align-items: center; padding-left: 12px; font-size: 0.76rem; font-weight: 800; color: #ffffff;">25%</div>
+                                <div id="guidedProgressBar" style="width: 25%; height: 100%; background: linear-gradient(90deg, #1e40af, #3b82f6); transition: width 0.35s ease; display: flex; align-items: center; padding-left: 12px; font-size: 0.76rem; font-weight: 800; color: #ffffff;">25%</div>
                             </div>
                         </div>
 
                         <!-- Split Body: Dark Slate Left Panel + Indigo Glass Right Card -->
                         <div style="display: grid; grid-template-columns: 270px 1fr; min-height: 300px;">
                             <!-- Left Info Panel (Dark Navy Theme) -->
-                            <div style="background: rgba(15,23,42,0.92); color: #e2e8f0; padding: 1.5rem 1.35rem; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(99,102,241,0.18);">
+                            <div style="background: rgba(15,23,42,0.92); color: #e2e8f0; padding: 1.5rem 1.35rem; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(37,99,235,0.18);">
                                 <div>
-                                    <div style="font-size: 0.72rem; font-weight: 700; color: #818cf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.25rem;">Location</div>
+                                    <div style="font-size: 0.72rem; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.25rem;">Location</div>
                                     <div id="guidedSideLocation" style="font-size: 0.9rem; font-weight: 600; color: #f8fafc; margin-bottom: 1.3rem;">All India</div>
 
-                                    <div style="font-size: 0.72rem; font-weight: 700; color: #818cf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.65rem;">Sources we check...</div>
+                                    <div style="font-size: 0.72rem; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.65rem;">Sources we check...</div>
                                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; text-align: center; margin-bottom: 1.3rem;">
                                         <div style="background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.14); border-radius: 8px; padding: 0.6rem 0.25rem;">
                                             <div style="font-size: 1.05rem;">🏛️</div>
@@ -2942,17 +2941,17 @@
                                     <div style="font-size: 0.76rem; font-weight: 700; color: #fbbf24; margin-bottom: 0.25rem;">Did you know?</div>
                                     <div style="font-size: 0.76rem; color: #94a3b8; line-height: 1.5;">Confirming just 1–2 details removes up to 95% of unrelated namesake records automatically.</div>
                                 </div>
-                                <div style="font-size: 0.7rem; color: #64748b; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06);">Watch Dog • Person Check &amp; Verification</div>
+                                <div style="font-size: 0.7rem; color: #64748b; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06);">Watch Dog AI • Person Check &amp; Verification</div>
                             </div>
 
                             <!-- Right Interactive Question Card (Deep Indigo Glass) -->
-                            <div style="background: linear-gradient(145deg, rgba(17,24,39,0.96), rgba(30,27,75,0.65)); padding: 1.75rem 2rem; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div style="background: linear-gradient(145deg, rgba(17,24,39,0.96), rgba(23,37,84,0.65)); padding: 1.75rem 2rem; display: flex; flex-direction: column; justify-content: space-between;">
                                 <div>
-                                    <div style="text-align: center; margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(99,102,241,0.2);">
+                                    <div style="text-align: center; margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(37,99,235,0.2);">
                                         <div style="font-size: 1.28rem; font-weight: 800; color: #f8fafc; display: inline-flex; align-items: center; gap: 0.5rem;">
                                             <span style="color: #fbbf24;">⚠</span> Confirm Information
                                         </div>
-                                        <div style="font-size: 0.86rem; color: #a5b4fc; font-style: italic; margin-top: 0.25rem;">Help Narrow Down Your Results</div>
+                                        <div style="font-size: 0.86rem; color: #93c5fd; font-style: italic; margin-top: 0.25rem;">Help Narrow Down Your Results</div>
                                     </div>
 
                                     <div id="guidedQuestionText" style="text-align: center; font-size: 1.06rem; font-weight: 600; color: #f8fafc; margin-bottom: 1.35rem;"></div>
@@ -2961,8 +2960,8 @@
                                     <div id="guidedAnswerArea" style="max-width: 560px; margin: 0 auto;"></div>
                                 </div>
 
-                                <div style="margin-top: 1.5rem; padding-top: 0.85rem; border-top: 1px solid rgba(99,102,241,0.18); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #94a3b8;">
-                                    <span><em>Records we search for...</em> <strong id="guidedTickerText" style="color: #c7d2fe;">Judgements &amp; Court Dockets</strong></span>
+                                <div style="margin-top: 1.5rem; padding-top: 0.85rem; border-top: 1px solid rgba(37,99,235,0.18); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #94a3b8;">
+                                    <span><em>Records we search for...</em> <strong id="guidedTickerText" style="color: #bfdbfe;">Judgements &amp; Court Dockets</strong></span>
                                     <button type="button" onclick="resetGuidedWizard()" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.78rem; text-decoration: underline;">Cancel</button>
                                 </div>
                             </div>
@@ -2970,14 +2969,14 @@
                     </div>
 
                     <!-- Stage 5: Active Summary Bar Above Boiled-Down Results -->
-                    <div id="guidedStageSummary" style="display: none; padding: 1rem 1.35rem; border-radius: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(15,23,42,0.92)); border: 1px solid rgba(99,102,241,0.35); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div id="guidedStageSummary" style="display: none; padding: 1rem 1.35rem; border-radius: 14px; background: linear-gradient(135deg, rgba(37,99,235,0.14), rgba(15,23,42,0.92)); border: 1px solid rgba(37,99,235,0.35); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #a5b4fc; margin-bottom: 0.2rem;">✓ Guided Search Complete</div>
+                            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #93c5fd; margin-bottom: 0.2rem;">✓ Guided Search Complete</div>
                             <div id="guidedSummaryText" style="font-size: 0.96rem; font-weight: 700; color: #f8fafc;"></div>
                         </div>
                         <div style="display: flex; gap: 0.65rem;">
-                            <button type="button" onclick="startGuidedWizard(true)" style="padding: 0.5rem 1rem; border-radius: 8px; background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.45); color: #c7d2fe; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Refine Answers</button>
-                            <button type="button" onclick="resetGuidedWizard()" style="padding: 0.5rem 1rem; border-radius: 8px; background: linear-gradient(135deg, #6366f1, #4f46e5); border: none; color: #ffffff; font-size: 0.8rem; font-weight: 600; cursor: pointer;">+ New Search</button>
+                            <button type="button" onclick="startGuidedWizard(true)" style="padding: 0.5rem 1rem; border-radius: 8px; background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.45); color: #bfdbfe; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Refine Answers</button>
+                            <button type="button" onclick="resetGuidedWizard()" style="padding: 0.5rem 1rem; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #1e40af); border: none; color: #ffffff; font-size: 0.8rem; font-weight: 600; cursor: pointer;">+ New Search</button>
                         </div>
                     </div>
                 </div>
@@ -3000,14 +2999,14 @@
                                         style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: #94a3b8; cursor: pointer; user-select: none;">
                                         <input type="checkbox" id="petitionerToggle" class="filter-checkbox"
                                             onchange="triggerLiveSearch()"
-                                            style="width: 0.95rem !important; height: 0.95rem !important; accent-color: #6366f1; cursor: pointer;">
+                                            style="width: 0.95rem !important; height: 0.95rem !important; accent-color: #2563eb; cursor: pointer;">
                                         Petitioner
                                     </label>
                                     <label
                                         style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: #94a3b8; cursor: pointer; user-select: none;">
                                         <input type="checkbox" id="respondentToggle" class="filter-checkbox"
                                             onchange="triggerLiveSearch()"
-                                            style="width: 0.95rem !important; height: 0.95rem !important; accent-color: #6366f1; cursor: pointer;">
+                                            style="width: 0.95rem !important; height: 0.95rem !important; accent-color: #2563eb; cursor: pointer;">
                                         Respondent
                                     </label>
                                 </div>
@@ -3130,15 +3129,15 @@
                     <span>Found: <strong id="totalCount" style="color: white">0</strong> matches <span
                             id="indexedCountWrapper"
                             style="display: none; color: #94a3b8; font-size: 0.82rem; font-weight: 400; margin-left: 4px;">(out
-                            of <strong id="totalIndexedCount" style="color: #818cf8; font-weight: 600;">0</strong>
+                            of <strong id="totalIndexedCount" style="color: #60a5fa; font-weight: 600;">0</strong>
                             indexed records)</span></span>
                     <span>Time: <strong id="searchTime" style="color: white">0</strong> ms</span>
-                    <span>Index: <strong id="courtIndexName" style="color: #818cf8">court_records</strong></span>
+                    <span>Index: <strong id="courtIndexName" style="color: #60a5fa">court_records</strong></span>
                 </div>
 
                 <div id="results" class="results-list">
                     <div class="empty-search-card">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -3352,7 +3351,7 @@
                                     API Keys</h3>
                                 <p style="margin: 0.3rem 0 0; font-size: 0.84rem; color: #94a3b8;">
                                     API keys authenticate your application via <code
-                                        style="color: #a5b4fc; background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 4px;">X-API-Key</code>
+                                        style="color: #93c5fd; background: rgba(37, 99, 235, 0.15); padding: 2px 6px; border-radius: 4px;">X-API-Key</code>
                                     or Bearer tokens. Keep your keys confidential.
                                 </p>
                             </div>
@@ -3419,7 +3418,7 @@
             <div id="createKeyModal"
                 style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center;">
                 <div
-                    style="background: #1e293b; border: 1px solid rgba(129, 140, 248, 0.3); border-radius: 18px; width: 100%; max-width: 500px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);">
+                    style="background: #1e293b; border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 18px; width: 100%; max-width: 500px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);">
                     <div
                         style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                         <h3 style="margin: 0; font-size: 1.3rem; color: #ffffff;">Generate New Partner API Key</h3>
@@ -3495,27 +3494,17 @@
 
         </div><!-- end .container -->
 
-        <!-- Institutional Footer -->
+        <!-- Standard Footer -->
         <footer class="app-footer">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span>&copy; 2026 Watch Dog. Person Check &amp; Verification System.</span>
+                <span>&copy; 2026 Watch Dog AI. All rights reserved.</span>
             </div>
             <div class="footer-center">
-                <a href="#">Privacy Policy</a>
-                <span class="footer-sep">•</span>
-                <a href="#">Terms of Service</a>
-                <span class="footer-sep">•</span>
-                <a href="#">Court Data Disclaimers</a>
-                <span class="footer-sep">•</span>
-                <a href="#">Security Audits</a>
-                <span class="footer-sep">•</span>
+                <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+                <span class="footer-sep">&middot;</span>
+                <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>
+                <span class="footer-sep">&middot;</span>
                 <a href="#">Contact Support</a>
-            </div>
-            <div class="footer-right">
-                <span class="status-pulse-dot"></span>
-                <span style="color: #cbd5e1; font-weight: 500;">All Systems Operational</span>
-                <span class="footer-sep">|</span>
-                <span style="color: #64748b;">v1.0.0</span>
             </div>
         </footer>
     </div><!-- end .main-content -->
@@ -3716,15 +3705,25 @@
             }
         }
 
+        const WATCHDOG_MOON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        const WATCHDOG_SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`;
+
         function applyTheme(theme) {
             const t = theme === 'light' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', t);
             localStorage.setItem('brainlyn_theme', t);
             localStorage.setItem('theme', t);
             const icon = document.getElementById('themeToggleIcon');
-            const label = document.getElementById('themeToggleLabel');
-            if (icon) icon.textContent = t === 'light' ? '🌙' : '☀️';
-            if (label) label.textContent = t === 'light' ? 'Dark' : 'Light';
+            if (icon) icon.innerHTML = t === 'light' ? WATCHDOG_MOON_SVG : WATCHDOG_SUN_SVG;
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) {
+                const tip = t === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+                btn.title = tip;
+                btn.setAttribute('aria-label', tip);
+            }
+            document.querySelectorAll('img[src*="watchdog-icon"]').forEach(img => {
+                img.src = t === 'light' ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
+            });
         }
 
         function toggleTheme() {
@@ -3735,6 +3734,42 @@
         document.addEventListener("DOMContentLoaded", () => {
             applyTheme(localStorage.getItem('brainlyn_theme') || 'dark');
             initProfile();
+
+            // Handoff from public Watch Dog AI landing page (?preview=<token>)
+            const previewToken = new URLSearchParams(window.location.search).get('preview');
+            if (previewToken) {
+                fetch(`/api/preview/${encodeURIComponent(previewToken)}`)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data || !data.success || !data.payload) return;
+                        const p = data.payload;
+                        if (p.search_type === 'cnr') {
+                            const cnrEl = document.getElementById('cnrInput');
+                            if (cnrEl) cnrEl.value = p.query || '';
+                        } else {
+                            const nameEl = document.getElementById('nameInput');
+                            if (nameEl) nameEl.value = p.query || p.cin || '';
+                        }
+                        if (p.state) {
+                            const stEl = document.getElementById('stateInput');
+                            if (stEl) stEl.value = p.state;
+                        }
+                        if (p.court_type) {
+                            const ctEl = document.getElementById('courtTypeInput');
+                            if (ctEl) ctEl.value = p.court_type;
+                        }
+                        if (p.year_filing) {
+                            const yrEl = document.getElementById('regDateInput');
+                            if (yrEl) yrEl.value = p.year_filing;
+                        }
+                        // Clean token from URL bar
+                        window.history.replaceState({}, document.title, '/index.html');
+                        if (typeof search === 'function') {
+                            search(1);
+                        }
+                    })
+                    .catch(() => {});
+            }
         });
 
         // Sidebar logout handler
@@ -4250,9 +4285,9 @@
                         .concat(_guidedState.districts.map(d => `<option value="${d.replace(/"/g, '&quot;')}" ${_guidedState.district === d ? 'selected' : ''}>${d}</option>`))
                         .join('');
                     aEl.innerHTML = `
-                        <select id="guidedQ1District" style="width: 100%; padding: 0.82rem 1rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(99,102,241,0.35); color: #f8fafc; font-size: 0.95rem; margin-bottom: 1rem;">${opts}</select>
+                        <select id="guidedQ1District" style="width: 100%; padding: 0.82rem 1rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(37,99,235,0.35); color: #f8fafc; font-size: 0.95rem; margin-bottom: 1rem;">${opts}</select>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                            <button type="button" onclick="guidedAnswerDistrict(true)" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 6px 18px rgba(99,102,241,0.3);">YES / CONFIRM</button>
+                            <button type="button" onclick="guidedAnswerDistrict(true)" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,235,0.3);">YES / CONFIRM</button>
                             <button type="button" onclick="guidedAnswerDistrict(false)" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.85); color: #cbd5e1; font-weight: 700; font-size: 0.92rem; cursor: pointer;">I DON'T KNOW</button>
                         </div>
                     `;
@@ -4260,9 +4295,9 @@
                     qEl.innerText = `Do you know which State ${subj} lives in?`;
                     const masterOpts = document.getElementById('stateInput')?.innerHTML || '<option value="">All States</option>';
                     aEl.innerHTML = `
-                        <select id="guidedQ1State" style="width: 100%; padding: 0.82rem 1rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(99,102,241,0.35); color: #f8fafc; font-size: 0.95rem; margin-bottom: 1rem;">${masterOpts}</select>
+                        <select id="guidedQ1State" style="width: 100%; padding: 0.82rem 1rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(37,99,235,0.35); color: #f8fafc; font-size: 0.95rem; margin-bottom: 1rem;">${masterOpts}</select>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                            <button type="button" onclick="guidedAnswerStateFallback(true)" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 6px 18px rgba(99,102,241,0.3);">CONFIRM STATE</button>
+                            <button type="button" onclick="guidedAnswerStateFallback(true)" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,235,0.3);">CONFIRM STATE</button>
                             <button type="button" onclick="guidedAnswerStateFallback(false)" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.85); color: #cbd5e1; font-weight: 700; font-size: 0.92rem; cursor: pointer;">I DON'T KNOW</button>
                         </div>
                     `;
@@ -4272,16 +4307,16 @@
                 qEl.innerText = `What is ${subj}'s approximate age?`;
                 aEl.innerHTML = `
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin-bottom: 0.95rem;">
-                        <button type="button" onclick="guidedAnswerAge(22, '18–25')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; cursor: pointer;">18 – 25</button>
-                        <button type="button" onclick="guidedAnswerAge(30, '26–35')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; cursor: pointer;">26 – 35</button>
-                        <button type="button" onclick="guidedAnswerAge(40, '36–45')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; cursor: pointer;">36 – 45</button>
-                        <button type="button" onclick="guidedAnswerAge(52, '46–60')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; cursor: pointer;">46 – 60</button>
-                        <button type="button" onclick="guidedAnswerAge(65, '60+')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; cursor: pointer;">60+</button>
+                        <button type="button" onclick="guidedAnswerAge(22, '18–25')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; cursor: pointer;">18 – 25</button>
+                        <button type="button" onclick="guidedAnswerAge(30, '26–35')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; cursor: pointer;">26 – 35</button>
+                        <button type="button" onclick="guidedAnswerAge(40, '36–45')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; cursor: pointer;">36 – 45</button>
+                        <button type="button" onclick="guidedAnswerAge(52, '46–60')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; cursor: pointer;">46 – 60</button>
+                        <button type="button" onclick="guidedAnswerAge(65, '60+')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; cursor: pointer;">60+</button>
                         <button type="button" onclick="guidedAnswerAge(null, '')" style="padding: 0.78rem; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.85); color: #cbd5e1; font-weight: 700; cursor: pointer;">I DON'T KNOW</button>
                     </div>
                     <div style="display: flex; gap: 0.6rem;">
-                        <input type="number" id="guidedExactAge" min="18" max="110" placeholder="Or enter exact age (e.g. 28)" value="${_guidedState.age || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerExactAge(); }" style="flex: 1; padding: 0.75rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(99,102,241,0.3); color: #fff;">
-                        <button type="button" onclick="guidedAnswerExactAge()" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; cursor: pointer;">Use Age →</button>
+                        <input type="number" id="guidedExactAge" min="18" max="110" placeholder="Or enter exact age (e.g. 28)" value="${_guidedState.age || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerExactAge(); }" style="flex: 1; padding: 0.75rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(37,99,235,0.3); color: #fff;">
+                        <button type="button" onclick="guidedAnswerExactAge()" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; cursor: pointer;">Use Age →</button>
                     </div>
                 `;
             } else if (stepNum === 3) {
@@ -4289,13 +4324,13 @@
                 qEl.innerText = `Do you know ${subj}'s Father's or Husband's name?`;
                 aEl.innerHTML = `
                     <div id="guidedQ3Buttons" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
-                        <button type="button" onclick="document.getElementById('guidedQ3InputWrap').style.display='flex'; document.getElementById('guidedQ3FatherInput').focus();" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer; box-shadow: 0 6px 18px rgba(99,102,241,0.3);">YES</button>
-                        <button type="button" onclick="guidedAnswerFather('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; font-size: 0.94rem; cursor: pointer;">NO</button>
+                        <button type="button" onclick="document.getElementById('guidedQ3InputWrap').style.display='flex'; document.getElementById('guidedQ3FatherInput').focus();" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,235,0.3);">YES</button>
+                        <button type="button" onclick="guidedAnswerFather('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; font-size: 0.94rem; cursor: pointer;">NO</button>
                         <button type="button" onclick="guidedAnswerFather('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.85); color: #cbd5e1; font-weight: 700; font-size: 0.94rem; cursor: pointer;">I DON'T KNOW</button>
                     </div>
                     <div id="guidedQ3InputWrap" style="display: ${_guidedState.father_name ? 'flex' : 'none'}; gap: 0.6rem; margin-top: 1rem;">
-                        <input type="text" id="guidedQ3FatherInput" placeholder="Enter Father's / Husband's Name" value="${_guidedState.father_name || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerFather(this.value); }" style="flex: 1; padding: 0.78rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(99,102,241,0.35); color: #fff;">
-                        <button type="button" onclick="guidedAnswerFather(document.getElementById('guidedQ3FatherInput').value)" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; cursor: pointer;">Continue →</button>
+                        <input type="text" id="guidedQ3FatherInput" placeholder="Enter Father's / Husband's Name" value="${_guidedState.father_name || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerFather(this.value); }" style="flex: 1; padding: 0.78rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(37,99,235,0.35); color: #fff;">
+                        <button type="button" onclick="guidedAnswerFather(document.getElementById('guidedQ3FatherInput').value)" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; cursor: pointer;">Continue →</button>
                     </div>
                 `;
             } else if (stepNum === 4) {
@@ -4303,13 +4338,13 @@
                 qEl.innerText = `Do you know ${subj}'s Pin Code or Locality?`;
                 aEl.innerHTML = `
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
-                        <button type="button" onclick="document.getElementById('guidedQ4InputWrap').style.display='flex'; document.getElementById('guidedQ4LocInput').focus();" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer; box-shadow: 0 6px 18px rgba(99,102,241,0.3);">YES</button>
-                        <button type="button" onclick="guidedAnswerLocation('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(99,102,241,0.35); background: rgba(99,102,241,0.16); color: #e0e7ff; font-weight: 700; font-size: 0.94rem; cursor: pointer;">NO</button>
+                        <button type="button" onclick="document.getElementById('guidedQ4InputWrap').style.display='flex'; document.getElementById('guidedQ4LocInput').focus();" style="padding: 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer; box-shadow: 0 6px 18px rgba(37,99,235,0.3);">YES</button>
+                        <button type="button" onclick="guidedAnswerLocation('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(37,99,235,0.35); background: rgba(37,99,235,0.16); color: #dbeafe; font-weight: 700; font-size: 0.94rem; cursor: pointer;">NO</button>
                         <button type="button" onclick="guidedAnswerLocation('')" style="padding: 0.85rem; border-radius: 10px; border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.85); color: #cbd5e1; font-weight: 700; font-size: 0.94rem; cursor: pointer;">I DON'T KNOW</button>
                     </div>
                     <div id="guidedQ4InputWrap" style="display: ${_guidedState.location_hint ? 'flex' : 'none'}; gap: 0.6rem; margin-top: 1rem;">
-                        <input type="text" id="guidedQ4LocInput" placeholder="Enter Pin Code or Locality (e.g. 110005)" value="${_guidedState.location_hint || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerLocation(this.value); }" style="flex: 1; padding: 0.78rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(99,102,241,0.35); color: #fff;">
-                        <button type="button" onclick="guidedAnswerLocation(document.getElementById('guidedQ4LocInput').value)" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; font-weight: 700; cursor: pointer;">View Results →</button>
+                        <input type="text" id="guidedQ4LocInput" placeholder="Enter Pin Code or Locality (e.g. 110005)" value="${_guidedState.location_hint || ''}" onkeypress="if(event.key==='Enter'){ guidedAnswerLocation(this.value); }" style="flex: 1; padding: 0.78rem 0.95rem; border-radius: 10px; background: rgba(11,17,32,0.92); border: 1px solid rgba(37,99,235,0.35); color: #fff;">
+                        <button type="button" onclick="guidedAnswerLocation(document.getElementById('guidedQ4LocInput').value)" style="padding: 0 1.25rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; font-weight: 700; cursor: pointer;">View Results →</button>
                     </div>
                 `;
             }
@@ -4607,7 +4642,7 @@
                                 `<span onclick="openUpgradeModal()" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 600; color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 8px; border-radius: 6px; cursor: pointer; vertical-align: middle;" title="Upgrade to unlock">${lockIconSm}<span>${text}</span></span>`;
 
                             return `
-                            <div class="card" style="animation-delay: 0s; border: 1px solid rgba(99, 102, 241, 0.35);">
+                            <div class="card" style="animation-delay: 0s; border: 1px solid rgba(37, 99, 235, 0.35);">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;">
                                     <div style="display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0;">
                                         <div style="flex: 1; min-width: 0;">
@@ -4655,7 +4690,7 @@
                         const courtType = item.source_index === 'supreme_court_records' ? 'Supreme Court' :
                             isHighCourt ? 'High Court' : 'District Court';
                         const courtColor = item.source_index === 'supreme_court_records' ? '#f59e0b' :
-                            isHighCourt ? '#8b5cf6' : '#10b981';
+                            isHighCourt ? '#3b82f6' : '#10b981';
 
                         const isChecked = selectedRecords.has(id) ? 'checked' : '';
                         const itemJson = encodeURIComponent(JSON.stringify(item));
@@ -4702,7 +4737,7 @@
                                 <div><span class="label">Case Type:</span> ${(() => {
                                 const ct = (item.case_type || '').toUpperCase();
                                 if (!ct) return '<span style="color: var(--text-muted)">N/A</span>';
-                                const ctColor = ct === 'CIVIL' ? '#3b82f6' : ct === 'CRIMINAL' ? '#ef4444' : '#a78bfa';
+                                const ctColor = ct === 'CIVIL' ? '#3b82f6' : ct === 'CRIMINAL' ? '#ef4444' : '#60a5fa';
                                 return `<span style="font-size:0.72rem;background:${ctColor}20;color:${ctColor};padding:2px 8px;border-radius:4px;font-weight:600;">${ct}</span>`;
                             })()}</div>
                                 <div><span class="label">Status:</span> ${(() => {
@@ -4744,7 +4779,7 @@
                                     </div>
                                     <div style="display: flex; gap: 10px; margin-top: 5px;">
                                         <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500;">Search Confidence: ██%</span>
-                                        <span style="font-size: 0.7rem; background: rgba(99,102,241,0.2); color: #a5b4fc; padding: 2px 8px; border-radius: 4px; font-weight: 600;">████ Court</span>
+                                        <span style="font-size: 0.7rem; background: rgba(37,99,235,0.2); color: #93c5fd; padding: 2px 8px; border-radius: 4px; font-weight: 600;">████ Court</span>
                                     </div>
                                     <div class="card-grid" style="margin-top: 15px;">
                                         <div><span class="label">Case No:</span> ████/████</div>
@@ -4761,7 +4796,7 @@
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                         <span>Record #${FREE_LIMIT + gIdx + 1} Locked • Upgrade to Inspect</span>
                                     </div>
-                                    <span style="font-size: 0.78rem; color: #a5b4fc; font-weight: 500;">Click anywhere on this card to unmask</span>
+                                    <span style="font-size: 0.78rem; color: #93c5fd; font-weight: 500;">Click anywhere on this card to unmask</span>
                                 </div>
                             </div>
                             `;
@@ -4780,10 +4815,10 @@
                                 </span>
                                 <h3 class="paywall-title">
                                     <span>Unlock All ${result.total} Court Record${result.total === 1 ? '' : 's'} &amp; Full Reports</span>
-                                    <span style="font-size: 0.78rem; background: rgba(99, 102, 241, 0.2); color: #a5b4fc; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(99, 102, 241, 0.4);">${lockedBadgeText}</span>
+                                    <span style="font-size: 0.78rem; background: rgba(37, 99, 235, 0.2); color: #93c5fd; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(37, 99, 235, 0.4);">${lockedBadgeText}</span>
                                 </h3>
                                 <p class="paywall-desc">
-                                    Free accounts can only preview the matched name on the first record. Upgrade to Watch Dog Pro or Enterprise to unmask full case details, CNR numbers, all ${result.total} matching records, and certified PDF case reports.
+                                    Free accounts can only preview the matched name on the first record. Upgrade to Watch Dog AI Pro or Enterprise to unmask full case details, CNR numbers, all ${result.total} matching records, and certified PDF case reports.
                                 </p>
                                 <div class="paywall-features">
                                     <span>
@@ -4895,11 +4930,11 @@
             if (keys.length === 0) {
                 wrapper.innerHTML = `
                     <div style="text-align: center; padding: 3rem 1.5rem;">
-                        <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(99, 102, 241, 0.12); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                        <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(37, 99, 235, 0.12); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; color: var(--primary);">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                         </div>
                         <h4 style="margin: 0 0 0.4rem; color: #f8fafc; font-size: 1.1rem;">No API Keys Generated Yet</h4>
-                        <p style="margin: 0 0 1.25rem; color: #94a3b8; font-size: 0.88rem;">Create your first secret partner key to connect your applications to Watch Dog.</p>
+                        <p style="margin: 0 0 1.25rem; color: #94a3b8; font-size: 0.88rem;">Create your first secret partner key to connect your applications to Watch Dog AI.</p>
                         <button onclick="openCreateKeyModal()" class="action-bar-btn" style="padding: 0.65rem 1.4rem;">+ Generate First API Key</button>
                     </div>
                 `;
@@ -5215,7 +5250,7 @@ searchCourtRecords();`;
             const dc = data.detected_columns || {};
             const colBadges = Object.entries(dc)
                 .filter(([k, v]) => v)
-                .map(([k, v]) => `<span style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:6px;padding:.2rem .6rem;font-size:.78rem"><b>${k}:</b> "${v}"</span>`)
+                .map(([k, v]) => `<span style="background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.3);border-radius:6px;padding:.2rem .6rem;font-size:.78rem"><b>${k}:</b> "${v}"</span>`)
                 .join(' ');
 
             let html = `
@@ -5328,7 +5363,7 @@ searchCourtRecords();`;
                                 Excel Report
                             </button>
                             <button class="dl-btn pdf" onclick="downloadPdfReport(${idx})" style="display:flex; align-items:center; gap:0.4rem;">
-                                <svg class="ui-icon" style="margin-right: 0; width: 0.95rem; height: 0.95rem; color: #a78bfa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="ui-icon" style="margin-right: 0; width: 0.95rem; height: 0.95rem; color: #60a5fa;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="7 10 12 15 17 10"></polyline>
                                     <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -5466,7 +5501,7 @@ searchCourtRecords();`;
             // Show loading placeholder
             document.getElementById('reportModalBody').innerHTML = `
                 <div style="text-align: center; padding: 4rem 1rem;">
-                    <div style="width: 42px; height: 42px; border: 3px solid rgba(99, 102, 241, 0.2); border-top-color: #818cf8; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1.5rem;"></div>
+                    <div style="width: 42px; height: 42px; border: 3px solid rgba(37, 99, 235, 0.2); border-top-color: #60a5fa; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1.5rem;"></div>
                     <h3 style="color: #ffffff; font-size: 1.1rem; margin-bottom: 0.5rem;">Connecting to Live Judicial Repository...</h3>
                     <p style="color: #94a3b8; font-size: 0.85rem; max-width: 460px; margin: 0 auto;">Retrieving complete hearing history, judge assignments, and official order documents for CNR <strong style="color: #cbd5e1; font-family: monospace;">${cnr}</strong>.</p>
                 </div>
@@ -5488,7 +5523,7 @@ searchCourtRecords();`;
                     document.getElementById('reportModalBody').innerHTML = `
                         <div style="text-align: center; padding: 3.5rem 1rem;">
                             <div style="display: flex; justify-content: center; margin-bottom: 1rem;">
-                                <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); display: flex; align-items: center; justify-content: center; color: #a5b4fc;">
+                                <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); display: flex; align-items: center; justify-content: center; color: #93c5fd;">
                                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>
                                 </div>
                             </div>
@@ -5893,7 +5928,7 @@ searchCourtRecords();`;
                                     ${acts.map(a => `
                                     <tr>
                                         <td style="font-weight: 600; color: #f8fafc;">${a.act || 'Act Reference'}</td>
-                                        <td><span style="background: rgba(99,102,241,0.15); color: #a5b4fc; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${a.section || 'N/A'}</span></td>
+                                        <td><span style="background: rgba(37,99,235,0.15); color: #93c5fd; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${a.section || 'N/A'}</span></td>
                                     </tr>
                                     `).join('')}
                                 </tbody>
@@ -5953,7 +5988,7 @@ searchCourtRecords();`;
                                     ${hearings.map(h => `
                                     <tr>
                                         <td style="font-family: monospace; font-weight: 600; color: #38bdf8;">${h.hearingDate || 'N/A'}</td>
-                                        <td><span style="background: rgba(99,102,241,0.15); color: #c7d2fe; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.75rem;">${h.purposeOfHearing || 'Proceedings'}</span></td>
+                                        <td><span style="background: rgba(37,99,235,0.15); color: #bfdbfe; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.75rem;">${h.purposeOfHearing || 'Proceedings'}</span></td>
                                         <td style="color: #94a3b8; font-size: 0.78rem;">${h.judge || '—'}</td>
                                         <td style="font-size: 0.8rem; color: #cbd5e1;">${h.business || 'Recorded in court docket'}</td>
                                     </tr>
@@ -6105,7 +6140,7 @@ searchCourtRecords();`;
                 <div style="display: flex; gap: 8px; align-items: center;">
                     <button class="btn-refresh-report" onclick="refreshCaseReport()"
                         title="Force refresh latest data from eCourts"
-                        style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); color: #c7d2fe; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s;">
+                        style="background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); color: #bfdbfe; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s;">
                         <svg id="reportRefreshSpinner" width="12" height="12" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2.2">
                             <path d="M23 4v6h-6"></path>
@@ -6157,7 +6192,7 @@ searchCourtRecords();`;
                         <line x1="3" y1="10" x2="21" y2="10"></line>
                     </svg>
                     Hearing History <span id="reportHearingsBadge"
-                        style="font-size: 0.68rem; background: rgba(99,102,241,0.25); color: #a5b4fc; padding: 1px 6px; border-radius: 10px; margin-left: 2px;">0</span>
+                        style="font-size: 0.68rem; background: rgba(37,99,235,0.25); color: #93c5fd; padding: 1px 6px; border-radius: 10px; margin-left: 2px;">0</span>
                 </button>
                 <button class="report-tab-btn" onclick="switchReportTab('tab-orders', this)">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -6205,7 +6240,7 @@ searchCourtRecords();`;
                             <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
                         </svg>ELEVATE YOUR LEGAL INTELLIGENCE</span>
                     <h2 style="font-size: 1.55rem; color: #fff; font-weight: 800; letter-spacing: -0.4px;">Upgrade
-                        Watch Dog</h2>
+                        Watch Dog AI</h2>
                     <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">Choose the tier that fits
                         your litigation research and compliance audit workflow.</p>
                 </div>
@@ -6267,36 +6302,36 @@ searchCourtRecords();`;
                 <div class="tier-card featured">
                     <span class="tier-badge">RECOMMENDED</span>
                     <div>
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #a5b4fc; text-transform: uppercase;">
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #93c5fd; text-transform: uppercase;">
                             Professional</div>
                         <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">$49 <span
-                                style="font-size: 0.78rem; color: #a5b4fc; font-weight: normal;">/ month</span></div>
+                                style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ month</span></div>
                         <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; margin-bottom: 16px;">For
                             individual lawyers, advocates, and investigators.</p>
                         <ul
                             style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #f8fafc; display: flex; flex-direction: column; gap: 8px;">
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"
+                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg><span><strong>100% Unrestricted search records</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"
+                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg><span><strong>Instant Risk Profiling (High/Med/Low)</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"
+                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg><span><strong>Unlimited certified PDF report downloads</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"
+                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg><span><strong>Fuzzy phonetics & alias matching</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"
+                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg><span><strong>Dedicated search audit ledger</strong></span></li>

@@ -108,9 +108,9 @@
 }
 
 .badge.super_admin {
-    background: rgba(168, 85, 247, 0.18);
-    color: #c084fc;
-    border: 1px solid rgba(168, 85, 247, 0.35);
+    background: rgba(37, 99, 235, 0.18);
+    color: #60a5fa;
+    border: 1px solid rgba(37, 99, 235, 0.35);
 }
 
 .badge.org_admin {
@@ -159,7 +159,7 @@
 
 .form-input:focus {
     border-color: var(--input-focus);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
     background: rgba(15, 23, 42, 0.85);
 }
 
@@ -186,8 +186,8 @@
 
 .metric-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(99, 102, 241, 0.4);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.15);
+    border-color: rgba(37, 99, 235, 0.4);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(37, 99, 235, 0.15);
 }
 
 .metric-header {
@@ -209,8 +209,8 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: rgba(99, 102, 241, 0.15);
-    color: #818cf8;
+    background: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -297,5 +297,5 @@
 }
 
 .metric-card:hover .metric-footer {
-    color: #a5b4fc;
+    color: #93c5fd;
 }

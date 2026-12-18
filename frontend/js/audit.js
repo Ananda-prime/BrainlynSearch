@@ -206,18 +206,18 @@ function renderAuditLogsTable() {
 
         // Month Separator Header
         const headerTr = document.createElement('tr');
-        headerTr.style.background = 'rgba(99, 102, 241, 0.08)';
-        headerTr.style.borderTop = '1px solid rgba(99, 102, 241, 0.25)';
-        headerTr.style.borderBottom = '1px solid rgba(99, 102, 241, 0.25)';
+        headerTr.style.background = 'rgba(30, 64, 175, 0.08)';
+        headerTr.style.borderTop = '1px solid rgba(30, 64, 175, 0.25)';
+        headerTr.style.borderBottom = '1px solid rgba(30, 64, 175, 0.25)';
         headerTr.style.cursor = 'pointer';
         headerTr.style.userSelect = 'none';
         headerTr.onclick = () => toggleMonthGroup(groupClass);
 
         headerTr.innerHTML = `
-            <td colspan="6" style="padding: 10px 14px; font-weight: 700; font-size: 0.85rem; color: #a5b4fc;">
+            <td colspan="6" style="padding: 10px 14px; font-weight: 700; font-size: 0.85rem; color: #60a5fa;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #818cf8;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #3b82f6;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                         <span>${group.label}</span>
                         <span style="font-size: 0.75rem; color: var(--text-sub); font-weight: normal;">• ${group.items.length} Events</span>
                     </div>
@@ -409,7 +409,7 @@ function exportAuditLogsCSV() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Brainlyn_Audit_Trail_${activeAuditMetric}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `WatchDogAI_Audit_Trail_${activeAuditMetric}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

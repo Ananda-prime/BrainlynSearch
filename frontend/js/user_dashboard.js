@@ -369,9 +369,9 @@ function renderVolumeChart(data, days = 7) {
             datasets: [{
                 label: 'Searches',
                 data: counts,
-                borderColor: '#6366f1',
+                borderColor: '#1e40af',
                 borderWidth: 2.8,
-                pointBackgroundColor: '#6366f1',
+                pointBackgroundColor: '#1e40af',
                 pointBorderColor: '#ffffff',
                 pointBorderWidth: 1.5,
                 pointRadius: days <= 14 ? 3.5 : 2.5,
@@ -381,8 +381,8 @@ function renderVolumeChart(data, days = 7) {
                 backgroundColor: (context) => {
                     const ctx = context.chart.ctx;
                     const gradient = ctx.createLinearGradient(0, 0, 0, 230);
-                    gradient.addColorStop(0, 'rgba(99, 102, 241, 0.32)');
-                    gradient.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+                    gradient.addColorStop(0, 'rgba(30, 64, 175, 0.32)');
+                    gradient.addColorStop(1, 'rgba(30, 64, 175, 0.01)');
                     return gradient;
                 }
             }]
@@ -572,7 +572,7 @@ function initDashboardCharts(data) {
 
         let chartData = [interactiveCount, batchCount];
         let chartLabels = ['Interactive Search', 'Batch Screener'];
-        let chartColors = ['#6366f1', '#a855f7'];
+        let chartColors = ['#1e40af', '#f59e0b'];
 
         if (totalQueries === 0) {
             chartData = [1];
@@ -701,8 +701,8 @@ function initDashboardCharts(data) {
                     backgroundColor: (context) => {
                         const ctx = context.chart.ctx;
                         const gradient = ctx.createLinearGradient(0, 0, 300, 0);
-                        gradient.addColorStop(0, '#6366f1');
-                        gradient.addColorStop(1, '#a855f7');
+                        gradient.addColorStop(0, '#1e40af');
+                        gradient.addColorStop(1, '#f59e0b');
                         return gradient;
                     },
                     borderRadius: 6,

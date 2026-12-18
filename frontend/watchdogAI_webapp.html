@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Dog AI - Legal &amp; Case Search Verification Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#1e40af', 700: '#1e3a8a', 800: '#1e2f6b', 900: '#172554' },
+                        accent: { 500: '#f59e0b', 600: '#d97706' },
+                        risk: { low: '#10b981', medium: '#f59e0b', high: '#ef4444', critical: '#7c2d12' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
+        .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 40%, #2563eb 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .slide-up { animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .progress-bar { transition: width 1.5s ease-in-out; }
+        .modal-overlay { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+        .search-tab.active { background: #1e40af; color: white; }
+        .risk-badge { font-weight: 600; padding: 4px 12px; border-radius: 20px; font-size: 12px; text-transform: uppercase; }
+        .risk-low { background: #d1fae5; color: #065f46; }
+        .risk-medium { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fee2e2; color: #991b1b; }
+        .risk-critical { background: #fecaca; color: #7c2d12; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #f59e0b; transition: width 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+        .typing-indicator span { animation: blink 1.4s infinite both; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#home" class="flex items-center space-x-3 group">
+                    <img src="/assets/watchdog-icon-sm.png" alt="Watch Dog AI" width="44" height="48" class="w-11 h-12 object-contain flex-shrink-0">
+                    <div class="leading-none">
+                        <div class="font-display font-extrabold text-[21px] tracking-tight text-slate-900">WATCH DOG <span class="text-primary-600">AI</span></div>
+                        <span class="text-[10px] font-bold tracking-[0.14em] text-slate-600 uppercase block mt-1">Person Check &amp; Verification</span>
+                    </div>
+                </a>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">Home</a>
+                    <a href="#search" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">Search</a>
+                    <a href="#pricing" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">Pricing</a>
+                    <a href="#reports" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">My Reports</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">About</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="showLoginModal()" class="text-sm font-medium text-primary-700 hover:text-primary-600 px-4 py-2 rounded-lg border border-primary-200 hover:border-primary-300 transition">Login</button>
+                    <button onclick="showSignupModal()" class="text-sm font-medium text-white bg-primary-700 hover:bg-primary-600 px-4 py-2 rounded-lg transition shadow-sm">Sign Up</button>
+                </div>
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-3 space-y-2">
+                <a href="#home" class="block py-2 text-gray-700 hover:text-primary-700 font-medium text-sm">Home</a>
+                <a href="#search" class="block py-2 text-gray-700 hover:text-primary-700 font-medium text-sm">Search</a>
+                <a href="#pricing" class="block py-2 text-gray-700 hover:text-primary-700 font-medium text-sm">Pricing</a>
+                <a href="#reports" class="block py-2 text-gray-700 hover:text-primary-700 font-medium text-sm">My Reports</a>
+                <a href="#about" class="block py-2 text-gray-700 hover:text-primary-700 font-medium text-sm">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-white slide-up">
+                    <div class="inline-flex items-center space-x-2 bg-white/10 rounded-full px-4 py-1.5 mb-6">
+                        <span class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></span>
+                        <span class="text-sm text-blue-100">Live • Connected to 15,000+ Courts</span>
+                    </div>
+                    <h1 class="font-display text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-6">
+                        Legal & Case Search <span class="text-accent-500">Verification</span> Portal
+                    </h1>
+                    <p class="text-blue-100 text-lg mb-8 leading-relaxed max-w-lg">
+                        Run automated litigation background checks across District Courts, High Courts, Supreme Court &amp; Tribunals via Watch Dog AI. Get verified reports in seconds.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#search" class="inline-flex items-center justify-center px-8 py-3.5 bg-accent-500 hover:bg-accent-600 text-white font-semibold rounded-xl transition shadow-lg shadow-amber-500/30">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            Start Search Now
+                        </a>
+                        <a href="#pricing" class="inline-flex items-center justify-center px-8 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition border border-white/20">
+                            View Pricing
+                        </a>
+                    </div>
+                    <div class="mt-10 flex items-center space-x-8 text-sm text-blue-200">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>RBI Compliant</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>256-bit SSL</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>ISO 27001</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden lg:block">
+                    <div class="glass rounded-2xl p-6 shadow-2xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-gray-800">Quick Search</h3>
+                            <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Live</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs text-gray-500 font-medium">Search Type</label>
+                                <div class="mt-1 bg-gray-50 rounded-lg p-3 text-sm text-gray-700">Party Name Search</div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 font-medium">Party Name</label>
+                                <div class="mt-1 bg-gray-50 rounded-lg p-3 text-sm text-gray-700">Rajesh Kumar Sharma</div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 font-medium">State</label>
+                                <div class="mt-1 bg-gray-50 rounded-lg p-3 text-sm text-gray-700">Delhi</div>
+                            </div>
+                            <div class="bg-primary-50 rounded-lg p-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-primary-600 font-medium">Results Found</span>
+                                    <span class="text-lg font-bold text-primary-700">3 Cases</span>
+                                </div>
+                                <div class="mt-2 flex space-x-2">
+                                    <span class="risk-badge risk-medium">Medium Risk</span>
+                                </div>
+                            </div>
+                            <button class="w-full bg-primary-700 text-white py-3 rounded-lg font-medium text-sm hover:bg-primary-600 transition">View Full Report →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Stats Bar -->
+        <div class="bg-white/10 backdrop-blur-sm border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center text-white">
+                    <div>
+                        <div class="text-2xl lg:text-3xl font-bold font-display">15,000+</div>
+                        <div class="text-sm text-blue-200">Courts Connected</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl lg:text-3xl font-bold font-display">2.5M+</div>
+                        <div class="text-sm text-blue-200">Cases Searched</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl lg:text-3xl font-bold font-display">50K+</div>
+                        <div class="text-sm text-blue-200">Active Users</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl lg:text-3xl font-bold font-display">99.9%</div>
+                        <div class="text-sm text-blue-200">Uptime SLA</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section id="search" class="py-16 lg:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Litigation Search Portal</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Search across District Courts, High Courts, Supreme Court, Global Sanctions / AML-PEP Watchlists, and MCA Corporate Registries. Enter details below to begin your verification.</p>
+            </div>
+
+            <!-- Search Tabs -->
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-wrap gap-2 mb-6 bg-gray-100 p-1.5 rounded-xl">
+                    <button onclick="switchSearchTab('party')" class="search-tab active flex-1 min-w-[120px] px-4 py-2.5 rounded-lg text-sm font-medium transition" data-tab="party">Party Name</button>
+                    <button onclick="switchSearchTab('case')" class="search-tab flex-1 min-w-[120px] px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800 transition" data-tab="case">Case Number</button>
+                    <button onclick="switchSearchTab('cnr')" class="search-tab flex-1 min-w-[120px] px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800 transition" data-tab="cnr">CNR Number</button>
+                    <button onclick="switchSearchTab('company')" class="search-tab flex-1 min-w-[120px] px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800 transition" data-tab="company">Company Name</button>
+                </div>
+
+                <!-- Search Forms -->
+                <div class="bg-white border border-gray-200 rounded-2xl shadow-lg p-6 lg:p-8">
+                    <!-- Party Name Search -->
+                    <div id="form-party" class="search-form">
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Petitioner / Respondent Name *</label>
+                                <input type="text" id="partyName" placeholder="Enter full name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Party Type</label>
+                                <select id="partyType" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">Both (Petitioner &amp; Respondent)</option>
+                                    <option value="petitioner">Petitioner</option>
+                                    <option value="respondent">Respondent / Accused</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">State</label>
+                                <select id="state" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">All India (All States)</option>
+                                    <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                    <option value="Assam">Assam</option>
+                                    <option value="Bihar">Bihar</option>
+                                    <option value="Chandigarh">Chandigarh</option>
+                                    <option value="Chhattisgarh">Chhattisgarh</option>
+                                    <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Goa">Goa</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                    <option value="Jharkhand">Jharkhand</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Ladakh">Ladakh</option>
+                                    <option value="Lakshadweep">Lakshadweep</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Manipur">Manipur</option>
+                                    <option value="Meghalaya">Meghalaya</option>
+                                    <option value="Mizoram">Mizoram</option>
+                                    <option value="Nagaland">Nagaland</option>
+                                    <option value="Odisha">Odisha</option>
+                                    <option value="Puducherry">Puducherry</option>
+                                    <option value="Punjab">Punjab</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Sikkim">Sikkim</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tripura">Tripura</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Uttarakhand">Uttarakhand</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Court Type</label>
+                                <select id="courtType" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="all">All Courts</option>
+                                    <option value="district">District Courts</option>
+                                    <option value="high">High Courts</option>
+                                    <option value="supreme">Supreme Court</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Case Category</label>
+                                <select id="caseCategory" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">All Categories</option>
+                                    <option value="criminal">Criminal</option>
+                                    <option value="civil">Civil / Non-Criminal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Year of Filing</label>
+                                <input type="text" id="yearFiling" placeholder="e.g., 2020-2024" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Case Number Search -->
+                    <div id="form-case" class="search-form hidden">
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Case Number *</label>
+                                <input type="text" id="caseNumber" placeholder="e.g., 1234/2023" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Case Type</label>
+                                <select id="caseType" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">All Case Types</option>
+                                    <option value="CC">CC — Criminal / Calendar Case</option>
+                                    <option value="CRL_MA">CRL_MA — Criminal Misc. Application</option>
+                                    <option value="CR_MISC">CR_MISC — Criminal Miscellaneous</option>
+                                    <option value="BA">BA — Bail Application</option>
+                                    <option value="CS">CS — Civil Suit</option>
+                                    <option value="OS">OS — Original Suit</option>
+                                    <option value="WP_C">WP_C — Writ Petition (Civil)</option>
+                                    <option value="SLP_C">SLP_C — Special Leave Petition (Civil)</option>
+                                    <option value="SLP_CRL">SLP_CRL — Special Leave Petition (Criminal)</option>
+                                    <option value="CA">CA — Civil Appeal</option>
+                                    <option value="FA">FA — First Appeal</option>
+                                    <option value="CMAPPL">CMAPPL — Civil Misc. Application</option>
+                                    <option value="COP">COP — Company / Original Petition</option>
+                                    <option value="OMP">OMP — Arbitration / Original Misc. Petition</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Court Name *</label>
+                                <input type="text" id="caseCourtName" placeholder="Enter court name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Year *</label>
+                                <input type="text" id="caseYear" placeholder="e.g., 2023" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CNR Number Search -->
+                    <div id="form-cnr" class="search-form hidden">
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">CNR Number *</label>
+                                <input type="text" id="cnrNumber" placeholder="Enter 16-character CNR Number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm font-mono">
+                                <p class="text-xs text-gray-500 mt-1">CNR (Court Case Number) is a unique identification number assigned to each case</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">State</label>
+                                <select id="cnrState" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">All India (All States)</option>
+                                    <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                    <option value="Assam">Assam</option>
+                                    <option value="Bihar">Bihar</option>
+                                    <option value="Chandigarh">Chandigarh</option>
+                                    <option value="Chhattisgarh">Chhattisgarh</option>
+                                    <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Goa">Goa</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                    <option value="Jharkhand">Jharkhand</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Ladakh">Ladakh</option>
+                                    <option value="Lakshadweep">Lakshadweep</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Manipur">Manipur</option>
+                                    <option value="Meghalaya">Meghalaya</option>
+                                    <option value="Mizoram">Mizoram</option>
+                                    <option value="Nagaland">Nagaland</option>
+                                    <option value="Odisha">Odisha</option>
+                                    <option value="Puducherry">Puducherry</option>
+                                    <option value="Punjab">Punjab</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Sikkim">Sikkim</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tripura">Tripura</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Uttarakhand">Uttarakhand</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">District</label>
+                                <input type="text" id="cnrDistrict" placeholder="Enter district name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Company Name Search -->
+                    <div id="form-company" class="search-form hidden">
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Company / Entity Name *</label>
+                                <input type="text" id="companyName" placeholder="Enter company name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">CIN / Registration Number</label>
+                                <input type="text" id="companyCin" placeholder="Enter CIN number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">State of Registration</label>
+                                <select id="companyState" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="">All India (All States)</option>
+                                    <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                    <option value="Assam">Assam</option>
+                                    <option value="Bihar">Bihar</option>
+                                    <option value="Chandigarh">Chandigarh</option>
+                                    <option value="Chhattisgarh">Chhattisgarh</option>
+                                    <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Goa">Goa</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                    <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                    <option value="Jharkhand">Jharkhand</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Ladakh">Ladakh</option>
+                                    <option value="Lakshadweep">Lakshadweep</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Manipur">Manipur</option>
+                                    <option value="Meghalaya">Meghalaya</option>
+                                    <option value="Mizoram">Mizoram</option>
+                                    <option value="Nagaland">Nagaland</option>
+                                    <option value="Odisha">Odisha</option>
+                                    <option value="Puducherry">Puducherry</option>
+                                    <option value="Punjab">Punjab</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Sikkim">Sikkim</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tripura">Tripura</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Uttarakhand">Uttarakhand</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Search Scope</label>
+                                <select id="companyScope" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm bg-white">
+                                    <option value="all">All Sources (Courts + MCA + Global AML)</option>
+                                    <option value="courts">Indian Courts Litigation Only</option>
+                                    <option value="mca">MCA — All Corporate &amp; Director Registries</option>
+                                    <option value="mca:disqualified">MCA — Disqualified Directors</option>
+                                    <option value="mca:defaulter">MCA — Defaulter Companies &amp; Directors</option>
+                                    <option value="mca:strikeoff">MCA — Strike-Off, Dormant &amp; Vanishing</option>
+                                    <option value="aml">Global Sanctions, PEPs &amp; Debarments Only</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Actions -->
+                    <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-100 pt-6">
+                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                            <div class="flex items-center space-x-1">
+                                <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                                <span>Secure & Encrypted</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+                                <span>Results in ~30 seconds</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="resetForm()" class="px-6 py-3 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition">Reset</button>
+                            <button onclick="initiateSearch()" class="px-8 py-3 text-sm font-medium text-white bg-primary-700 hover:bg-primary-600 rounded-xl transition shadow-lg shadow-primary-700/30 flex items-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                Search & Verify — ₹299
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processing / Payment Modal -->
+    <div id="processingModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up">
+            <div id="processingContent">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-primary-700 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-gray-900 mb-2">Processing Your Search</h3>
+                    <p class="text-gray-600 text-sm mb-6">Connecting to court databases and verifying records...</p>
+                    <div class="space-y-3 text-left">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center"><svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div>
+                            <span class="text-sm text-gray-700">Validating search parameters</span>
+                        </div>
+                        <div id="step2" class="flex items-center space-x-3">
+                            <div class="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center typing-indicator"><span class="w-1 h-1 bg-gray-400 rounded-full"></span><span class="w-1 h-1 bg-gray-400 rounded-full"></span><span class="w-1 h-1 bg-gray-400 rounded-full"></span></div>
+                            <span class="text-sm text-gray-500">Connecting to judicial API...</span>
+                        </div>
+                        <div id="step3" class="flex items-center space-x-3">
+                            <div class="w-5 h-5 rounded-full bg-gray-100"></div>
+                            <span class="text-sm text-gray-400">Fetching case records</span>
+                        </div>
+                        <div id="step4" class="flex items-center space-x-3">
+                            <div class="w-5 h-5 rounded-full bg-gray-100"></div>
+                            <span class="text-sm text-gray-400">Generating risk assessment</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Section (shown after real backend preview completes — ZERO data exposed before purchase) -->
+            <div id="paymentContent" class="hidden">
+                <div class="text-center mb-5">
+                    <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-gray-900 mb-1">Report Ready — Unlock Required</h3>
+                    <p id="payUnlockNotice" class="text-gray-600 text-sm">Record details are encrypted &amp; locked. Sign in and complete payment to unlock the full verified report.</p>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-4 mb-5 border border-gray-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Search Type</span>
+                        <span id="paySearchType" class="text-sm font-semibold text-gray-800">Party Name Verification</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Indian Court Records</span>
+                        <span id="payCourtCount" class="text-sm font-semibold text-primary-700">0 Locked</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Global Sanctions &amp; AML/PEP</span>
+                        <span id="payAmlCount" class="text-sm font-semibold text-primary-700">0 Locked</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">MCA Corporate / DIN</span>
+                        <span id="payMcaCount" class="text-sm font-semibold text-primary-700">0 Locked</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Preliminary Risk Band</span>
+                        <span id="payRiskBadge" class="risk-badge risk-low">Low</span>
+                    </div>
+                    <div class="border-t border-gray-200 mt-3 pt-3 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-gray-800">Full Certified Report</span>
+                        <span class="text-xl font-bold text-primary-700">₹299</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="email" id="payBuyerEmail" placeholder="Email for PDF receipt *" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        <input type="tel" id="payBuyerPhone" placeholder="Mobile (optional for UPI)" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    </div>
+                    <div id="payStatusBanner" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800"></div>
+                    <button id="payRazorpayBtn" onclick="startRazorpayPayment()" class="w-full flex items-center justify-center px-6 py-3 bg-primary-700 hover:bg-primary-600 text-white font-semibold rounded-xl transition text-sm shadow-lg shadow-primary-700/25">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                        Pay ₹299 via UPI / Card / Razorpay
+                    </button>
+                    <button onclick="proceedToUnlock('login')" class="w-full flex items-center justify-center px-6 py-2.5 bg-white hover:bg-gray-50 text-primary-700 border border-primary-200 font-semibold rounded-xl transition text-sm">
+                        Already have a Pro account? Log In to Unlock
+                    </button>
+                </div>
+
+                <button onclick="closeModal()" class="w-full mt-3 text-sm text-gray-500 hover:text-gray-700 py-2">Cancel</button>
+
+                <div class="mt-3 flex items-center justify-center space-x-4 text-xs text-gray-400">
+                    <span>🔒 Zero Data Exposed Pre-Payment</span>
+                    <span>•</span>
+                    <span>256-bit Encryption</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <section id="results" class="hidden py-16 lg:py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Results Header -->
+            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8">
+                <div>
+                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Search Results</h2>
+                    <p class="text-gray-600">Showing litigation records for <span id="resultName" class="font-semibold text-gray-800">Rajesh Kumar Sharma</span></p>
+                </div>
+                <div class="flex items-center space-x-3 mt-4 lg:mt-0">
+                    <button onclick="downloadReport()" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Download PDF
+                    </button>
+                    <button onclick="printReport()" class="px-4 py-2.5 bg-primary-700 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Print Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Risk Summary Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center p-4 bg-red-50 rounded-xl">
+                        <div class="text-3xl font-bold text-red-600 font-display">3</div>
+                        <div class="text-sm text-gray-600 mt-1">Total Cases Found</div>
+                    </div>
+                    <div class="text-center p-4 bg-amber-50 rounded-xl">
+                        <div class="text-3xl font-bold text-amber-600 font-display">2</div>
+                        <div class="text-sm text-gray-600 mt-1">Active / Pending</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-xl">
+                        <div class="text-3xl font-bold text-green-600 font-display">1</div>
+                        <div class="text-sm text-gray-600 mt-1">Disposed / Closed</div>
+                    </div>
+                    <div class="text-center p-4 rounded-xl" style="background: #fef3c7;">
+                        <div class="risk-badge risk-medium text-base">Medium Risk</div>
+                        <div class="text-sm text-gray-600 mt-2">Overall Risk Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case Cards -->
+            <div class="space-y-4">
+                <!-- Case 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+                    <div class="p-6">
+                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Criminal Case — Cheque Bounce (Sec 138 NI Act)</h4>
+                                    <p class="text-sm text-gray-500">Case No: CC/2023/004521 • Delhi District Court, Tis Hazari</p>
+                                </div>
+                            </div>
+                            <span class="risk-badge risk-high mt-2 lg:mt-0">High Risk</span>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">Filing Date:</span>
+                                <span class="ml-2 font-medium text-gray-800">15 Mar 2023</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Status:</span>
+                                <span class="ml-2 font-medium text-amber-600">⬤ Pending (Hearing)</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Next Hearing:</span>
+                                <span class="ml-2 font-medium text-gray-800">22 Oct 2026</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Court:</span>
+                                <span class="ml-2 font-medium text-gray-800">MM-05, Tis Hazari Court</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Opposite Party:</span>
+                                <span class="ml-2 font-medium text-gray-800">ABC Finance Ltd.</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Act/Section:</span>
+                                <span class="ml-2 font-medium text-gray-800">Sec 138, Negotiable Instruments Act</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 2 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+                    <div class="p-6">
+                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Civil Suit — Recovery of Money</h4>
+                                    <p class="text-sm text-gray-500">Case No: CS(OS)/2022/001876 • Delhi High Court</p>
+                                </div>
+                            </div>
+                            <span class="risk-badge risk-medium mt-2 lg:mt-0">Medium Risk</span>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">Filing Date:</span>
+                                <span class="ml-2 font-medium text-gray-800">08 Jul 2022</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Status:</span>
+                                <span class="ml-2 font-medium text-amber-600"> Pending (Arguments)</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Next Hearing:</span>
+                                <span class="ml-2 font-medium text-gray-800">15 Nov 2026</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Court:</span>
+                                <span class="ml-2 font-medium text-gray-800">Delhi High Court, Bench 3</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Opposite Party:</span>
+                                <span class="ml-2 font-medium text-gray-800">XYZ Traders Pvt. Ltd.</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Act/Section:</span>
+                                <span class="ml-2 font-medium text-gray-800">Order 37, CPC (Summary Suit)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 3 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+                    <div class="p-6">
+                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Consumer Complaint — Deficiency in Service</h4>
+                                    <p class="text-sm text-gray-500">Case No: CC/2021/003290 • District Consumer Forum, Delhi</p>
+                                </div>
+                            </div>
+                            <span class="risk-badge risk-low mt-2 lg:mt-0">Low Risk</span>
+                        </div>
+                        <div class="grid md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">Filing Date:</span>
+                                <span class="ml-2 font-medium text-gray-800">22 Nov 2021</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Status:</span>
+                                <span class="ml-2 font-medium text-green-600">⬤ Disposed</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Disposal Date:</span>
+                                <span class="ml-2 font-medium text-gray-800">10 Jun 2022</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Court:</span>
+                                <span class="ml-2 font-medium text-gray-800">District Consumer Forum-2</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Result:</span>
+                                <span class="ml-2 font-medium text-green-600">Complaint Dismissed</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Act/Section:</span>
+                                <span class="ml-2 font-medium text-gray-800">Consumer Protection Act, 2019</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Footer -->
+            <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+                    <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                        <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Verified Report</h4>
+                            <p class="text-sm text-gray-500">Report ID: RPT-2026-1008-4521 • Generated on 08 Oct 2026</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs text-gray-400">Data sourced from eCourts API, NCLT & Consumer Forums</span>
+                        <button onclick="newSearch()" class="px-5 py-2.5 bg-primary-700 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition">New Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-16 lg:py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Simple, Transparent Pricing</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Choose the plan that fits your needs. From one-time searches to enterprise bulk verification.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Pay Per Search -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 card-hover">
+                    <div class="text-center">
+                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Pay Per Search</h3>
+                        <p class="text-sm text-gray-500 mb-6">For occasional verification needs</p>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-gray-900 font-display">₹299</span>
+                            <span class="text-gray-500 text-sm">/search</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Single party/company search</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>PDF report download</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Risk assessment included</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>All court types covered</li>
+                    </ul>
+                    <a href="#search" class="block text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Get Started</a>
+                </div>
+
+                <!-- Professional -->
+                <div class="bg-white rounded-2xl shadow-xl border-2 border-primary-700 p-8 card-hover relative">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-700 text-white text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</div>
+                    <div class="text-center">
+                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Professional</h3>
+                        <p class="text-sm text-gray-500 mb-6">For HR teams & law firms</p>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-gray-900 font-display">₹4,999</span>
+                            <span class="text-gray-500 text-sm">/month</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong>50 searches</strong> per month</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Priority processing</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>API access for integration</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Branded PDF reports</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Email & chat support</li>
+                    </ul>
+                    <button onclick="showSignupModal()" class="block w-full text-center px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Start Free Trial</button>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 card-hover">
+                    <div class="text-center">
+                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Enterprise</h3>
+                        <p class="text-sm text-gray-500 mb-6">For banks & NBFCs</p>
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-gray-900 font-display">Custom</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong>Unlimited</strong> searches</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Dedicated account manager</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Custom SLA & compliance</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Webhook & bulk API</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>On-premise deployment option</li>
+                    </ul>
+                    <button class="block w-full text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reports Section -->
+    <section id="reports" class="py-16 lg:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">My Reports</h2>
+                <p class="text-gray-600">Access your previously generated verification reports</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Report ID</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Search Entity</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Cases</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Risk</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1008-4521</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Rajesh Kumar Sharma</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">08 Oct 2026</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">3 Cases</td>
+                                <td class="px-6 py-4"><span class="risk-badge risk-medium">Medium</span></td>
+                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1005-3892</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">ABC Technologies Pvt. Ltd.</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">05 Oct 2026</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">7 Cases</td>
+                                <td class="px-6 py-4"><span class="risk-badge risk-high">High</span></td>
+                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1001-2156</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Priya Venkatesh</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">01 Oct 2026</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">0 Cases</td>
+                                <td class="px-6 py-4"><span class="risk-badge risk-low">Low</span></td>
+                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-0928-1847</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Sunil Enterprises</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">28 Sep 2026</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">12 Cases</td>
+                                <td class="px-6 py-4"><span class="risk-badge risk-critical">Critical</span></td>
+                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-0925-0934</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Amit Patel</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">25 Sep 2026</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">1 Case</td>
+                                <td class="px-6 py-4"><span class="risk-badge risk-low">Low</span></td>
+                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                    <span class="text-sm text-gray-500">Showing 5 of 23 reports</span>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Previous</button>
+                        <button class="px-3 py-1.5 text-sm bg-primary-700 text-white rounded-lg">1</button>
+                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">2</button>
+                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">3</button>
+                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Features Section -->
+    <section id="about" class="py-16 lg:py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Why Choose Watch Dog AI?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Trusted by 50,000+ professionals for accurate, fast, and compliant litigation verification.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">15,000+ Courts</h3>
+                    <p class="text-sm text-gray-600">Connected to District Courts, High Courts, Supreme Court, NCLT, SEBI, and Revenue Courts across India.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">Instant Results</h3>
+                    <p class="text-sm text-gray-600">Get comprehensive litigation reports in under 30 seconds with our optimized API infrastructure.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">RBI & DPDP Compliant</h3>
+                    <p class="text-sm text-gray-600">Fully compliant with RBI guidelines, DPDP Act 2023, and ISO 27001 certified for data security.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">Risk Scoring</h3>
+                    <p class="text-sm text-gray-600">AI-powered risk categorization (Low/Medium/High/Critical) based on case severity, status, and legal provisions.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">Certified PDF Reports</h3>
+                    <p class="text-sm text-gray-600">Download digitally signed, court-admissible PDF reports with complete case metadata and history.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+                    <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-900 mb-2">API Integration</h3>
+                    <p class="text-sm text-gray-600">RESTful API with webhooks for seamless integration into your existing HR, CRM, or loan origination systems.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <img src="/assets/watchdog-icon-dark.png" alt="Watch Dog AI" class="w-9 h-9 object-contain flex-shrink-0">
+                        <span class="font-display font-extrabold text-lg tracking-wide">WATCH DOG <span class="text-primary-400">AI</span></span>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed">India's most trusted legal verification platform. Powered by real-time court data APIs.</p>
+                    <p class="text-xs text-gray-500 mt-2">watchdogai.in</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-gray-300 mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Litigation Search</a></li>
+                        <li><a href="#" class="hover:text-white transition">Company Verification</a></li>
+                        <li><a href="#" class="hover:text-white transition">API Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition">Bulk Search</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-gray-300 mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-sm uppercase tracking-wider text-gray-300 mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="/privacy.html" target="_blank" rel="noopener" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="/terms.html" target="_blank" rel="noopener" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition">DPDP Compliance</a></li>
+                        <li><a href="#" class="hover:text-white transition">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between">
+                <p class="text-sm text-gray-500">© 2026 Watch Dog AI. All rights reserved. watchdogai.in</p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">🔒 ISO 27001</span>
+                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">✓ RBI Compliant</span>
+                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">️ DPDP Act 2023</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-display text-xl font-bold text-gray-900">Welcome Back</h3>
+                <button onclick="closeLoginModal()" class="p-2 hover:bg-gray-100 rounded-lg transition">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" placeholder="you@company.com" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" placeholder="••••••••" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" class="w-4 h-4 text-primary-700 border-gray-300 rounded focus:ring-primary-500">
+                        <span class="text-sm text-gray-600">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-primary-700 hover:text-primary-600 font-medium">Forgot password?</a>
+                </div>
+                <button onclick="handleLogin()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Sign In</button>
+                <p class="text-center text-sm text-gray-500">Don't have an account? <button onclick="closeLoginModal(); showSignupModal()" class="text-primary-700 font-medium hover:text-primary-600">Sign up</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-display text-xl font-bold text-gray-900">Create Account</h3>
+                <button onclick="closeSignupModal()" class="p-2 hover:bg-gray-100 rounded-lg transition">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" placeholder="John Doe" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" placeholder="you@company.com" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Organization</label>
+                    <input type="text" placeholder="Company name (optional)" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" placeholder="Min. 8 characters" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                </div>
+                <label class="flex items-start space-x-2">
+                    <input type="checkbox" class="w-4 h-4 text-primary-700 border-gray-300 rounded focus:ring-primary-500 mt-0.5">
+                    <span class="text-xs text-gray-600">I agree to the <a href="/terms.html" target="_blank" rel="noopener" class="text-primary-700 font-medium">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener" class="text-primary-700 font-medium">Privacy Policy</a></span>
+                </label>
+                <button onclick="handleSignup()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Create Account</button>
+                <p class="text-center text-sm text-gray-500">Already have an account? <button onclick="closeSignupModal(); showLoginModal()" class="text-primary-700 font-medium hover:text-primary-600">Sign in</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-xl shadow-lg flex items-center space-x-3 slide-up">
+            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            <span id="toastMessage" class="text-sm font-medium">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        // Toggle Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        let _activeSearchTab = 'party';
+        let _latestPreviewToken = null;
+
+        // Search Tab Switching
+        function switchSearchTab(tab) {
+            _activeSearchTab = tab;
+            document.querySelectorAll('.search-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('text-gray-600');
+            });
+            document.querySelectorAll('.search-form').forEach(f => f.classList.add('hidden'));
+           
+            const activeTab = document.querySelector(`[data-tab="${tab}"]`);
+            activeTab.classList.add('active');
+            activeTab.classList.remove('text-gray-600');
+            document.getElementById(`form-${tab}`).classList.remove('hidden');
+        }
+
+        // Reset Form
+        function resetForm() {
+            document.querySelectorAll('input, select').forEach(el => el.value = '');
+        }
+
+        function _stepDoneHtml(text) {
+            return `<div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center"><svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-sm text-gray-700">${text}</span>`;
+        }
+
+        function _stepSpinHtml(text) {
+            return `<div class="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center typing-indicator"><span class="w-1 h-1 bg-gray-400 rounded-full"></span><span class="w-1 h-1 bg-gray-400 rounded-full"></span><span class="w-1 h-1 bg-gray-400 rounded-full"></span></div><span class="text-sm text-gray-500">${text}</span>`;
+        }
+
+        function _buildPreviewPayload() {
+            if (_activeSearchTab === 'party') {
+                return {
+                    search_type: 'party',
+                    query: (document.getElementById('partyName')?.value || '').trim(),
+                    party_type: document.getElementById('partyType')?.value || '',
+                    state: document.getElementById('state')?.value || '',
+                    court_type: document.getElementById('courtType')?.value || 'all',
+                    case_category: document.getElementById('caseCategory')?.value || '',
+                    year_filing: (document.getElementById('yearFiling')?.value || '').trim()
+                };
+            }
+            if (_activeSearchTab === 'case') {
+                return {
+                    search_type: 'case',
+                    query: (document.getElementById('caseNumber')?.value || '').trim(),
+                    case_type: document.getElementById('caseType')?.value || '',
+                    court_name: (document.getElementById('caseCourtName')?.value || '').trim(),
+                    year_filing: (document.getElementById('caseYear')?.value || '').trim()
+                };
+            }
+            if (_activeSearchTab === 'cnr') {
+                return {
+                    search_type: 'cnr',
+                    query: (document.getElementById('cnrNumber')?.value || '').trim(),
+                    state: document.getElementById('cnrState')?.value || '',
+                    district: (document.getElementById('cnrDistrict')?.value || '').trim()
+                };
+            }
+            return {
+                search_type: 'company',
+                query: (document.getElementById('companyName')?.value || '').trim(),
+                cin: (document.getElementById('companyCin')?.value || '').trim(),
+                state: document.getElementById('companyState')?.value || '',
+                scope: document.getElementById('companyScope')?.value || 'all'
+            };
+        }
+
+        // Initiate Real Backend Preview Search (Zero-Data-Leak Paywall Gate)
+        async function initiateSearch() {
+            const payload = _buildPreviewPayload();
+            if ((!payload.query || payload.query.length < 2) && (!payload.cin || payload.cin.length < 5)) {
+                showToast('Please enter a valid name, case number, CNR, or company/CIN to verify.');
+                return;
+            }
+
+            const modal = document.getElementById('processingModal');
+            const processingContent = document.getElementById('processingContent');
+            const paymentContent = document.getElementById('paymentContent');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            processingContent.classList.remove('hidden');
+            paymentContent.classList.add('hidden');
+
+            // Reset progress indicators
+            document.getElementById('step2').innerHTML = _stepSpinHtml('Querying Indian Courts, AML/PEP & MCA registries...');
+            document.getElementById('step3').innerHTML = `<div class="w-5 h-5 rounded-full bg-gray-100"></div><span class="text-sm text-gray-400">Aggregating encrypted match counts</span>`;
+            document.getElementById('step4').innerHTML = `<div class="w-5 h-5 rounded-full bg-gray-100"></div><span class="text-sm text-gray-400">Computing preliminary risk band</span>`;
+
+            try {
+                const res = await fetch('/api/public/preview-search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    closeModal();
+                    showToast(data.detail || 'Verification request could not be completed.');
+                    return;
+                }
+
+                _latestPreviewToken = data.preview_token;
+                const c = data.counts || { courts: 0, aml_pep: 0, mca: 0, total: 0 };
+
+                document.getElementById('step2').innerHTML = _stepDoneHtml('Connected to judicial, AML & MCA registries');
+                document.getElementById('step3').innerHTML = _stepDoneHtml(`Identified ${c.total} locked record${c.total !== 1 ? 's' : ''}`);
+                document.getElementById('step4').innerHTML = _stepDoneHtml('Preliminary risk assessment complete');
+
+                // Populate Locked Paywall Modal (aggregate counts ONLY — zero PII/details shown)
+                document.getElementById('paySearchType').textContent = data.search_type_label || 'Verification';
+                document.getElementById('payCourtCount').textContent = c.courts > 0 ? `${c.courts} Found (Locked)` : '0 Found';
+                document.getElementById('payAmlCount').textContent = c.aml_pep > 0 ? `${c.aml_pep} Found (Locked)` : '0 Found';
+                document.getElementById('payMcaCount').textContent = c.mca > 0 ? `${c.mca} Found (Locked)` : '0 Found';
+
+                const badge = document.getElementById('payRiskBadge');
+                const rl = (data.risk_level || 'LOW').toUpperCase();
+                badge.className = 'risk-badge ' + (rl === 'HIGH' ? 'risk-high' : rl === 'MODERATE' ? 'risk-medium' : 'risk-low');
+                badge.textContent = rl === 'HIGH' ? 'High Risk' : rl === 'MODERATE' ? 'Moderate Risk' : 'Low / Clear';
+
+                document.getElementById('payUnlockNotice').textContent = c.total > 0
+                    ? `${c.total} verified record${c.total !== 1 ? 's' : ''} matched and encrypted. Sign in and complete payment to unlock full details.`
+                    : 'No adverse hits detected across screened registries. Unlock your certified clean verification report.';
+
+                setTimeout(() => {
+                    processingContent.classList.add('hidden');
+                    paymentContent.classList.remove('hidden');
+                }, 600);
+            } catch (err) {
+                console.error('Preview search error:', err);
+                closeModal();
+                showToast('Unable to reach verification server. Please try again.');
+            }
+        }
+
+        // Server-Verified Razorpay Checkout Flow (UPI / Card / NetBanking)
+        async function startRazorpayPayment() {
+            const emailEl = document.getElementById('payBuyerEmail');
+            const phoneEl = document.getElementById('payBuyerPhone');
+            const banner = document.getElementById('payStatusBanner');
+            const payBtn = document.getElementById('payRazorpayBtn');
+
+            const email = (emailEl?.value || '').trim();
+            const phone = (phoneEl?.value || '').trim();
+            if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                banner.textContent = 'Please enter a valid email address so we can send your verification report & receipt.';
+                banner.classList.remove('hidden');
+                if (emailEl) emailEl.focus();
+                return;
+            }
+            if (!_latestPreviewToken) {
+                banner.textContent = 'Verification session expired. Please run your search again.';
+                banner.classList.remove('hidden');
+                return;
+            }
+
+            banner.classList.add('hidden');
+            const origText = payBtn.innerHTML;
+            payBtn.disabled = true;
+            payBtn.innerHTML = 'Connecting to Razorpay...';
+
+            try {
+                const res = await fetch('/api/payments/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        preview_token: _latestPreviewToken,
+                        email,
+                        phone
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    const detailObj = data.detail || {};
+                    const msg = typeof detailObj === 'string'
+                        ? detailObj
+                        : (detailObj.message || 'Payment gateway could not be initialized.');
+                    banner.textContent = msg;
+                    banner.classList.remove('hidden');
+                    return;
+                }
+
+                if (typeof window.Razorpay !== 'function') {
+                    banner.textContent = 'Razorpay Checkout script failed to load. Please check your internet connection.';
+                    banner.classList.remove('hidden');
+                    return;
+                }
+
+                const rzp = new window.Razorpay({
+                    key: data.key_id,
+                    amount: data.amount,
+                    currency: data.currency || 'INR',
+                    name: 'Watch Dog AI',
+                    description: 'Certified Legal, AML/PEP & MCA Verification Report',
+                    image: window.location.origin + '/assets/watchdog-icon.png',
+                    order_id: data.order_id,
+                    prefill: {
+                        email: data.buyer_email,
+                        contact: data.buyer_phone || ''
+                    },
+                    theme: { color: '#1e3a8a' },
+                    handler: async function (response) {
+                        banner.textContent = 'Verifying payment signature securely...';
+                        banner.classList.remove('hidden');
+                        try {
+                            const vRes = await fetch('/api/payments/verify', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    preview_token: _latestPreviewToken,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                })
+                            });
+                            const vData = await vRes.json();
+                            if (!vRes.ok || !vData.verified) {
+                                banner.textContent = vData.detail || 'Payment verification failed. Please contact support.';
+                                return;
+                            }
+                            // Unlock & open the full Watch Dog AI report
+                            sessionStorage.setItem('brainlynsearch_report_data', JSON.stringify(vData.records || []));
+                            sessionStorage.setItem('brainlynsearch_screener_meta', JSON.stringify({
+                                query_name: vData.query_name,
+                                match_count: (vData.records || []).length,
+                                payment_id: vData.payment_id
+                            }));
+                            closeModal();
+                            window.location.href = '/dashboard.html';
+                        } catch (ve) {
+                            banner.textContent = 'Error verifying payment. Please contact support with Payment ID: ' + response.razorpay_payment_id;
+                        }
+                    }
+                });
+                rzp.on('payment.failed', function (resp) {
+                    banner.textContent = (resp.error && resp.error.description) ? `Payment failed: ${resp.error.description}` : 'Payment was not completed.';
+                    banner.classList.remove('hidden');
+                });
+                rzp.open();
+            } catch (err) {
+                banner.textContent = 'Unable to connect to payment server. Please try again.';
+                banner.classList.remove('hidden');
+            } finally {
+                payBtn.disabled = false;
+                payBtn.innerHTML = origText;
+            }
+        }
+
+        // Standard Auth-Before-Payment Handoff (Zero Data Unlocked Client-Side)
+        function proceedToUnlock(mode) {
+            const tokenParam = _latestPreviewToken ? encodeURIComponent(_latestPreviewToken) : '';
+            const existingJwt = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token');
+            if (existingJwt && tokenParam) {
+                window.location.href = `/index.html?preview=${tokenParam}`;
+                return;
+            }
+            if (mode === 'login') {
+                window.location.href = tokenParam ? `/login?preview=${tokenParam}` : '/login';
+            } else {
+                window.location.href = tokenParam ? `/login?mode=signup&preview=${tokenParam}` : '/login?mode=signup';
+            }
+        }
+
+        // Close Modal (without exposing any results)
+        function closeModal() {
+            const modal = document.getElementById('processingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // View Report -> requires login
+        function viewReport() {
+            window.location.href = '/login';
+        }
+
+        // New Search
+        function newSearch() {
+            document.getElementById('search').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Download / Print Report -> requires login
+        function downloadReport() {
+            window.location.href = '/login';
+        }
+
+        function printReport() {
+            window.location.href = '/login';
+        }
+
+        // Redirect Login & Sign Up directly to Watch Dog AI authentication page
+        function showLoginModal() {
+            window.location.href = '/login';
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLogin() {
+            window.location.href = '/login';
+        }
+
+        function showSignupModal() {
+            window.location.href = '/login?mode=signup';
+        }
+
+        function closeSignupModal() {
+            const modal = document.getElementById('signupModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSignup() {
+            closeSignupModal();
+            showToast('Account created successfully! Welcome aboard.');
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        // Close modals on overlay click
+        document.getElementById('loginModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('loginModal')) closeLoginModal();
+        });
+        document.getElementById('signupModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('signupModal')) closeSignupModal();
+        });
+        document.getElementById('processingModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('processingModal')) closeModal();
+        });
+    </script>
+</body>
+</html>

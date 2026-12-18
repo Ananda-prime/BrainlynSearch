@@ -192,10 +192,10 @@ function renderBillingInvoiceModal(data) {
     safeSetText('inv-billed-admin', billedTo.admin_email ? `Contact: ${billedTo.admin_email}` : '');
     
     const issuer = data.issuer || {};
-    safeSetText('inv-issuer-company', issuer.company || 'Brainlyn AI Search Platform');
+    safeSetText('inv-issuer-company', issuer.company || 'Watch Dog AI — Person Check & Verification');
     safeSetText('inv-issuer-dept', issuer.department || 'Enterprise Billing Operations');
-    safeSetText('inv-issuer-email', issuer.email || 'billing@brainlyn.com');
-    safeSetText('inv-issuer-website', issuer.website || 'https://brainlyn.com');
+    safeSetText('inv-issuer-email', issuer.email || 'billing@watchdog.ai');
+    safeSetText('inv-issuer-website', issuer.website || 'https://watchdog.ai');
     
     // Line Items with Interactive Admin Editable Rates
     const lineItemsConfig = [
@@ -222,7 +222,7 @@ function renderBillingInvoiceModal(data) {
                 <td style="padding: 12px 16px; font-weight: 500; color: var(--text-main);">
                     ${item.description}
                 </td>
-                <td style="padding: 12px 16px; text-align: center; font-weight: 700; color: #a5b4fc;">
+                <td style="padding: 12px 16px; text-align: center; font-weight: 700; color: #60a5fa;">
                     ${Number(item.volume).toLocaleString()}
                 </td>
                 <td style="padding: 8px 16px; text-align: right;">
@@ -310,7 +310,7 @@ function renderBillingAuditLogsTable(logs) {
             <td style="padding: 8px 12px; color: var(--text-sub); white-space: nowrap;">
                 ${log.created_at || 'N/A'}
             </td>
-            <td style="padding: 8px 12px; font-weight: 500; color: #a5b4fc;">
+            <td style="padding: 8px 12px; font-weight: 500; color: #60a5fa;">
                 ${log.user_email || 'N/A'}
             </td>
             <td style="padding: 8px 12px; color: var(--text-sub);">
@@ -351,7 +351,7 @@ function exportInvoiceCSV() {
     let csvContent = "data:text/csv;charset=utf-8,";
     
     // Header information
-    csvContent += "=== BRAINLYN ENTERPRISE SAAS BILLING INVOICE ===\n";
+    csvContent += "=== WATCH DOG AI ENTERPRISE SAAS BILLING INVOICE ===\n";
     csvContent += `Invoice Number,${data.invoice_no}\n`;
     csvContent += `Date Generated,${data.date_generated}\n`;
     csvContent += `Billing Period,${data.billing_month === 'all' ? 'All Time' : data.billing_month}\n`;
@@ -394,7 +394,7 @@ function exportInvoiceCSV() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Brainlyn_Billing_Invoice_${data.invoice_no}.csv`);
+    link.setAttribute("download", `WatchDogAI_Billing_Invoice_${data.invoice_no}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

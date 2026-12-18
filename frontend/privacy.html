@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Dog AI | Privacy Policy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>
+        const _savedTheme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', _savedTheme);
+    </script>
+    <link rel="stylesheet" href="/css/theme.css?v=17">
+    <script src="/js/theme.js?v=2"></script>
+    <style>
+        :root {
+            --tos-bg: #070b14;
+            --tos-card: rgba(15, 23, 42, 0.86);
+            --tos-surface: rgba(30, 41, 59, 0.55);
+            --tos-border: rgba(148, 163, 184, 0.2);
+            --tos-text: #f1f5f9;
+            --tos-muted: #94a3b8;
+            --tos-accent: #60a5fa;
+            --tos-accent-bg: rgba(37, 99, 235, 0.14);
+            --tos-warn-bg: rgba(245, 158, 11, 0.1);
+            --tos-warn-border: rgba(245, 158, 11, 0.4);
+        }
+
+        [data-theme="light"] {
+            --tos-bg: #f8fafc;
+            --tos-card: #ffffff;
+            --tos-surface: #f1f5f9;
+            --tos-border: #e2e8f0;
+            --tos-text: #0f172a;
+            --tos-muted: #475569;
+            --tos-accent: #1e40af;
+            --tos-accent-bg: #eff6ff;
+            --tos-warn-bg: #fffbeb;
+            --tos-warn-border: #fcd34d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background: var(--tos-bg);
+            color: var(--tos-text);
+            line-height: 1.72;
+        }
+
+        .tos-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 32px;
+            background: var(--tos-card);
+            border-bottom: 1px solid var(--tos-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .tos-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--tos-text);
+        }
+
+        .tos-brand img {
+            width: 34px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .tos-brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+        }
+
+        .tos-brand-title span {
+            color: var(--tos-accent);
+        }
+
+        .tos-brand-sub {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--tos-muted);
+            text-transform: uppercase;
+        }
+
+        .tos-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tos-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--tos-border);
+            background: var(--tos-surface);
+            color: var(--tos-text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tos-back-btn:hover {
+            border-color: var(--tos-accent);
+            color: var(--tos-accent);
+        }
+
+        .tos-layout {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 36px 24px 64px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .tos-toc {
+            position: sticky;
+            top: 84px;
+            max-height: calc(100vh - 108px);
+            overflow-y: auto;
+            background: var(--tos-card);
+            border: 1px solid var(--tos-border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .tos-toc-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--tos-accent);
+            margin-bottom: 12px;
+        }
+
+        .tos-toc ol {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .tos-toc a {
+            display: block;
+            padding: 6px 8px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            color: var(--tos-muted);
+            transition: all 0.15s ease;
+        }
+
+        .tos-toc a:hover {
+            background: var(--tos-accent-bg);
+            color: var(--tos-accent);
+        }
+
+        .tos-content {
+            background: var(--tos-card);
+            border: 1px solid var(--tos-border);
+            border-radius: 16px;
+            padding: 40px 44px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .tos-hero {
+            border-bottom: 1px solid var(--tos-border);
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+        }
+
+        .tos-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--tos-accent-bg);
+            color: var(--tos-accent);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .tos-hero h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .tos-effective {
+            font-size: 0.88rem;
+            color: var(--tos-muted);
+            font-weight: 500;
+        }
+
+        .tos-notice {
+            background: var(--tos-warn-bg);
+            border: 1px solid var(--tos-warn-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 18px 0;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .tos-section {
+            padding-top: 24px;
+            margin-top: 24px;
+            border-top: 1px solid var(--tos-border);
+            scroll-margin-top: 86px;
+        }
+
+        .tos-section h2 {
+            margin: 0 0 12px;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--tos-accent);
+            letter-spacing: 0.2px;
+        }
+
+        .tos-section h3 {
+            margin: 16px 0 6px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--tos-text);
+        }
+
+        .tos-section p {
+            margin: 0 0 12px;
+            font-size: 0.93rem;
+            color: var(--tos-text);
+        }
+
+        .tos-section ul {
+            margin: 8px 0 14px;
+            padding-left: 22px;
+        }
+
+        .tos-section li {
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: var(--tos-text);
+        }
+
+        .tos-contact-card {
+            background: var(--tos-surface);
+            border: 1px solid var(--tos-border);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-top: 12px;
+        }
+
+        .tos-contact-card p {
+            margin: 6px 0;
+        }
+
+        .tos-footer {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px 24px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.84rem;
+            color: var(--tos-muted);
+            border-top: 1px solid var(--tos-border);
+        }
+
+        .tos-footer a {
+            color: var(--tos-muted);
+            text-decoration: none;
+            margin-left: 14px;
+        }
+
+        .tos-footer a:hover {
+            color: var(--tos-accent);
+        }
+
+        @media (max-width: 920px) {
+            .tos-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .tos-toc {
+                position: static;
+                max-height: 280px;
+            }
+
+            .tos-content {
+                padding: 26px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="tos-navbar">
+        <a class="tos-brand" href="/">
+            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI">
+            <div>
+                <div class="tos-brand-title">WATCH DOG <span>AI</span></div>
+                <div class="tos-brand-sub">Person Check &amp; Verification</div>
+            </div>
+        </a>
+        <div class="tos-nav-right top-nav-actions">
+            <a class="tos-back-btn" href="/">← Back to Watch Dog AI</a>
+        </div>
+    </header>
+
+    <main class="tos-layout">
+        <aside class="tos-toc" aria-label="Table of Contents">
+            <div class="tos-toc-title">Contents</div>
+            <ol>
+                <li><a href="#sec-1">1. Collection and Use of Your Information</a></li>
+                <li><a href="#sec-2">2. Sharing Your Information</a></li>
+                <li><a href="#sec-3">3. Updating or Removing Your Information</a></li>
+                <li><a href="#sec-4">4. Communications From Us</a></li>
+                <li><a href="#sec-5">5. The Security of Your Information</a></li>
+                <li><a href="#sec-6">6. A Note About International Users</a></li>
+                <li><a href="#sec-7">7. A Special Note About the Privacy of Minors</a></li>
+                <li><a href="#sec-8">8. Notice of California Privacy Rights</a></li>
+                <li><a href="#sec-9">9. Changes to Our Privacy Policy</a></li>
+                <li><a href="#sec-disclaimer">Disclaimer &amp; Compliance Notice</a></li>
+            </ol>
+        </aside>
+
+        <article class="tos-content">
+            <div class="tos-hero">
+                <div class="tos-badge">Privacy &amp; Data Protection</div>
+                <h1>Watch Dog AI Privacy Policy and Disclaimer</h1>
+                <div class="tos-effective">Update Effective: September 22, 2026</div>
+            </div>
+
+            <p>Welcome to <strong>Watch Dog AI</strong> and thank you for using our services. Our websites include the
+                Watch Dog AI platform as well as other websites owned and operated by us (collectively, the "Websites"),
+                along with various applications and tools that we operate on third-party websites and devices, such as
+                smartphones or tablets (such services offered through the Websites, applications, or tools collectively,
+                the "Services").</p>
+
+            <p>We are committed to protecting the privacy of our users' personal information as described in this
+                Privacy Policy. The purpose of this Privacy Policy is to inform you of our information practices related
+                to the information that you provide when using our Services, including collection and use, sharing,
+                updating or removal, communications, security, international transfers, minors' privacy, California
+                privacy rights, and policy updates.</p>
+
+            <p>Please remember that this Privacy Policy does not apply to the practices of companies that we don't own
+                or control or to people that we don't employ or manage. We encourage you to read the privacy policies of
+                each and every website and service that collects personal information about you. This Privacy Policy
+                applies solely to information that we collect from you as a user of the Services or about you from
+                various third-party sources. This Privacy Policy is incorporated into and subject to our <a
+                    href="/terms.html" style="color: var(--tos-accent); font-weight: 600;">Terms of Service</a>. Each
+                time you use the Services, you signify that you have read, understood, and agree to be bound by this
+                Privacy Policy and the Terms of Service. If you do not agree to the terms of this Privacy Policy, you
+                must discontinue using the Services and terminate your membership or account.</p>
+
+            <section class="tos-section" id="sec-1">
+                <h2>1. Collection and Use of Your Information</h2>
+
+                <h3>a. When You Register</h3>
+                <p>When you register for the Services, you may be required to provide certain information, such as your
+                    name, mailing address and/or zip code, email address, phone number, birth date or year, password,
+                    and community affiliations (such as a school or organization). You may also be presented with the
+                    option to register for the Services using third-party login credentials or similar login processes
+                    or co-registration forms from or on other third-party websites, in which case you will be
+                    authorizing us to access certain information from your current profile on those third-party websites
+                    for purposes of completing your registration.</p>
+
+                <h3>b. When You Accept an Application</h3>
+                <p>Some third-party websites provide their users with access to applications or other tools, such as
+                    "social login," which allow that website's users to share certain personal information with us. When
+                    you accept or allow one of our applications or use another tool to create a connection, you
+                    authorize us to collect, store, and use (in accordance with this Privacy Policy) all information
+                    that you agreed the third-party website could provide to us, which may include your email address,
+                    birthday, profile photos, affiliations, location, and interests.</p>
+
+                <h3>c. When You Provide a Testimonial</h3>
+                <p>We display personal testimonials of satisfied customers on our Websites, marketing materials, and in
+                    other places. We may post your testimonial along with your name and geographical information. If you
+                    wish to update or delete your testimonial, please contact Customer Support through the applicable
+                    Website.</p>
+
+                <h3>d. When You Use the Services</h3>
+                <ul>
+                    <li><strong>Log Files:</strong> As is the case with most standard website servers, we use and
+                        maintain information obtained from your browser on our server logs, including Internet protocol
+                        (IP) addresses, browser type, and Internet service provider ("ISP"). We may use this information
+                        to analyze trends, administer the Services, track user movement, detect fraud, and gather broad
+                        demographic information.</li>
+                    <li><strong>Cookies:</strong> A cookie is a small piece of data sent to your browser from a website
+                        and stored on your device. We use cookies to enhance and personalize your experience,
+                        authenticate you, remember your preferences, and customize content and advertisements. You can
+                        modify your browser settings to reject cookies, though doing so may limit your ability to use
+                        certain portions of the Services. We do not respond to or honor Do Not Track (DNT) signals.</li>
+                    <li><strong>Web Beacons:</strong> A web beacon is a tiny graphic placed on a web page or within an
+                        email used to compile aggregate statistics about advertisements, promotions, and email open
+                        rates.</li>
+                    <li><strong>Local Shared Objects:</strong> We use Local Shared Objects (such as HTML5) to store
+                        content information and preferences.</li>
+                </ul>
+
+                <h3>e. When You Purchase a Product or Paid Services from Us</h3>
+                <p>If you choose to purchase a product or paid Services from us, you may be required to provide personal
+                    contact information, such as your name, email address, billing address, and payment details (such as
+                    credit or debit card numbers, security codes, and expiration dates). We use this information to
+                    process transactions and deliver products or services.</p>
+
+                <h3>f. When You Use Member-to-Member Communications</h3>
+                <p>When using member-to-member communications, you choose when to disclose your email address or
+                    personal contact information. We respect the privacy of these communications and do not read or
+                    disclose them unless necessary to investigate, prevent, or take action regarding illegal activities,
+                    suspected fraud, safety threats, or violations of our Terms of Service.</p>
+
+                <h3>g. When You Use Comment Fields, Message Boards, or Other Public Forums</h3>
+                <p>Information and content submitted to public forums on the Services are displayed publicly, so please
+                    exercise care. We do not allow the public posting of personal contact information and reserve the
+                    right to monitor activity in these areas.</p>
+
+                <h3>h. When You Use Email Referral Services</h3>
+                <p>If you elect to use any of our referral services to inform friends about Watch Dog AI, we will ask for
+                    your friends' names and email addresses to send a one-time invitation email.</p>
+
+                <h3>i. When You Build a Personal Profile</h3>
+                <p>Tools are provided to build a personal profile to share information about yourself. Unless otherwise
+                    noted, information added to your profile is publicly viewable and may appear in search tools.</p>
+
+                <h3>j. When You View Other Members' Profiles</h3>
+                <p>If you view another member's profile, your name and the date of your visit may be accessible by that
+                    member unless you opt out by changing your account preferences.</p>
+
+                <h3>k. When You Participate in Surveys</h3>
+                <p>From time to time, we may request information via surveys to better understand members' needs.
+                    Participation is voluntary, and personal information collected will not be shared without your prior
+                    consent.</p>
+
+                <h3>l. When You or Third Parties Contact Us</h3>
+                <p>If you contact us by phone, email, or letter, we may keep a record of such correspondence to resolve
+                    issues and improve our Services.</p>
+
+                <h3>m. How We May Supplement Your Information</h3>
+                <p>We may supplement the information we receive through your use of the Services with information from
+                    our affiliates, brands, or third-party resources to update or improve your profile and our
+                    offerings.</p>
+            </section>
+
+            <section class="tos-section" id="sec-2">
+                <h2>2. Sharing Your Information</h2>
+
+                <h3>a. Confidentiality</h3>
+                <p>We only share your personal information with others when we have your permission or under the
+                    circumstances described in this Privacy Policy. Access is limited to employees who reasonably need
+                    it to provide products or services.</p>
+
+                <h3>b. Affiliates and Brands</h3>
+                <p>We may share your information within our family of affiliated companies and brands to combine and
+                    supplement information across different Services and for direct marketing purposes.</p>
+
+                <h3>c. Third-Party Advertising and Ad Servers/Networks</h3>
+                <p>You may be presented with advertisements or offers from unaffiliated third parties while using our
+                    Services. We may share aggregate or non-identifiable information with third-party ad networks to
+                    help deliver more relevant advertisements. We do not control the privacy policies of these
+                    third-party advertisers.</p>
+
+                <h3>d. Contests and Sweepstakes</h3>
+                <p>When you enter contests or sweepstakes, we collect information to verify identity and age. We do not
+                    share entrant personal information with third parties except as necessary for service providers,
+                    prize fulfillment, or as required by law.</p>
+
+                <h3>e. Service Providers</h3>
+                <p>We may use trusted third parties to provide specific services on our behalf, such as sending emails,
+                    processing transactions, or conducting statistical analysis. These providers are strictly prohibited
+                    from using your personal information for any other purpose.</p>
+
+                <h3>f. Business Transitions</h3>
+                <p>In the event of a business transition (such as a merger, acquisition, or sale of assets), personal
+                    information may be part of the transferred assets. Users will be notified via email or prominent
+                    notice on the Websites.</p>
+
+                <h3>g. Legal Matters; Protection of Rights and Safety</h3>
+                <p>We may disclose your personal information without your consent if permitted or required by law, court
+                    order, or governmental request, or to protect the rights, property, safety, and security of Watch
+                    Dog, our users, or the public.</p>
+
+                <h3>h. Display of Information on Search Engines and Third-Party Websites</h3>
+                <p>Any personal information publicly displayed on the Services may appear in Internet search engine
+                    results or third-party tools. You can opt out by removing your account or updating your visibility
+                    settings.</p>
+            </section>
+
+            <section class="tos-section" id="sec-3">
+                <h2>3. Updating or Removing Your Information</h2>
+
+                <h3>a. As a Customer</h3>
+                <p>You can update your personal information by logging into your account and visiting the "Account"
+                    section. If you wish to close your account, please contact Customer Support. Upon account
+                    cancellation, we retain and use personal information only as necessary to comply with legal
+                    obligations, resolve disputes, and enforce agreements.</p>
+
+                <h3>b. Opt-Out Requests</h3>
+                <p>If applicable, you may request to suppress or opt out your personal information from specific public
+                    listings or directories by following the online opt-out process provided on our Websites.</p>
+            </section>
+
+            <section class="tos-section" id="sec-4">
+                <h2>4. Communications From Us</h2>
+                <p>As a user of the Services, you will receive customary business communications (such as transactional
+                    emails, registration confirmations, password resets, and administrative notices). You may also
+                    receive promotional offers and newsletters, from which you can opt out at any time by following the
+                    unsubscribe instructions contained within each email or by updating your account email preferences.
+                    Please allow up to ten (10) business days for processing opt-out requests.</p>
+            </section>
+
+            <section class="tos-section" id="sec-5">
+                <h2>5. The Security of Your Information</h2>
+                <p>We implement robust physical, electronic, and procedural safeguards—including data encryption for
+                    sensitive financial details—to protect your personal information. However, no security system is
+                    impenetrable, and we cannot guarantee absolute security under all circumstances. You are responsible
+                    for maintaining the confidentiality of your password and account credentials.</p>
+            </section>
+
+            <section class="tos-section" id="sec-6">
+                <h2>6. A Note About International Users</h2>
+                <p>We collect, process, and maintain your personal information in the United States. If you access our
+                    Services from outside the United States, you consent to the transfer, storage, and processing of
+                    your information in the U.S. in accordance with this Privacy Policy.</p>
+            </section>
+
+            <section class="tos-section" id="sec-7">
+                <h2>7. A Special Note About the Privacy of Minors</h2>
+                <p>Our Services are not intended for individuals under the age of 18. We do not knowingly collect
+                    personal information from minors. If we discover that a minor has provided personal information, we
+                    will promptly terminate the account and delete the data.</p>
+            </section>
+
+            <section class="tos-section" id="sec-8">
+                <h2>8. Notice of California Privacy Rights</h2>
+                <p>If you are a California resident, you have specific rights under the California Consumer Privacy Act
+                    (CCPA), including:</p>
+                <ul>
+                    <li><strong>Right to Know:</strong> Request disclosure of the categories and specific pieces of
+                        personal information collected, used, or disclosed.</li>
+                    <li><strong>Right to Deletion:</strong> Request the deletion of personal information collected
+                        directly from you.</li>
+                    <li><strong>Right to Opt-Out:</strong> Opt-out of the sale or sharing of personal information.</li>
+                    <li><strong>Right to Non-Discrimination:</strong> Receive equal service and pricing without
+                        discrimination for exercising your privacy rights.</li>
+                </ul>
+                <p>To exercise these rights, please submit a request through our designated privacy portal or contact us
+                    via email.</p>
+            </section>
+
+            <section class="tos-section" id="sec-9">
+                <h2>9. Changes to Our Privacy Policy</h2>
+                <p>We may update this Privacy Policy periodically to reflect changes in our information practices.
+                    Material changes will be communicated via email or through a notice posted on our Websites.</p>
+                <div class="tos-contact-card">
+                    <p><strong>Contact Us:</strong></p>
+                    <p><strong>Company:</strong> Watch Dog AI</p>
+                    <p><strong>Attention:</strong> Policy Compliance</p>
+                    <p><strong>Email:</strong> privacy@watchdog.ai</p>
+                </div>
+            </section>
+
+            <section class="tos-section" id="sec-disclaimer">
+                <h2>Disclaimer &amp; Compliance Notice</h2>
+                <div class="tos-notice">
+                    <strong>DISCLAIMER:</strong> Watch Dog AI does not provide consumer reports and is not a consumer
+                    reporting agency as defined by the Fair Credit Reporting Act (FCRA). This site must not be used to
+                    determine an individual's eligibility for credit, insurance, employment, housing, or any other
+                    purpose covered by the FCRA.
+                </div>
+                <p><strong>California Privacy Notice:</strong> If you are a California resident, you have the right to
+                    know what personal information we collect, the purpose for which we use it, and your options to opt
+                    out.</p>
+            </section>
+        </article>
+    </main>
+
+    <footer class="tos-footer">
+        <span>&copy; 2026 Watch Dog AI. All rights reserved.</span>
+        <div>
+            <a href="/">Home</a>
+            <a href="/privacy.html">Privacy Policy</a>
+            <a href="/terms.html">Terms of Service</a>
+        </div>
+    </footer>
+</body>
+
+</html>

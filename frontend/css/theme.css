@@ -5,8 +5,8 @@
    ========================================================================== */
 
 :root {
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
+    --primary: #2563eb;
+    --primary-hover: #1e40af;
     --bg: #0f172a;
     --card-bg: rgba(30, 41, 59, 0.7);
     --text: #f1f5f9;
@@ -16,10 +16,10 @@
 
 /* ── LIGHT INSTITUTIONAL LEGAL THEME ── */
 [data-theme="light"] {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --bg: #f4f6fb;
-    --bg-dark: #f4f6fb;
+    --primary: #1e40af;
+    --primary-hover: #1e3a8a;
+    --bg: #f9fafb;
+    --bg-dark: #f9fafb;
     --bg-glass: #ffffff;
     --border-glass: #e2e8f0;
     --card-bg: #ffffff;
@@ -33,15 +33,15 @@
 
 html[data-theme="light"],
 [data-theme="light"] body {
-    background-color: #f4f6fb !important;
+    background-color: #f9fafb !important;
     color: #0f172a !important;
 }
 
 [data-theme="light"] body::before {
     background-image:
         radial-gradient(ellipse at 50% 25%, rgba(244, 246, 251, 0.94) 0%, rgba(241, 245, 249, 0.96) 60%, rgba(226, 232, 240, 0.94) 100%),
-        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(124, 58, 237, 0.05) 0px, transparent 50%) !important;
+        radial-gradient(at 0% 0%, rgba(30, 64, 175, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.05) 0px, transparent 50%) !important;
 }
 
 /* ── TOP NAVBAR & BRAND LOGO ── */
@@ -111,16 +111,16 @@ html[data-theme="light"],
 
 [data-theme="light"] .sidebar-menu-item.active a,
 [data-theme="light"] .nav-item.active {
-    background: #eef2ff !important;
-    color: #3730a3 !important;
-    border: 1px solid #c7d2fe !important;
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
     font-weight: 700 !important;
     box-shadow: none !important;
 }
 
 [data-theme="light"] .sidebar-menu-item.active svg,
 [data-theme="light"] .nav-item.active svg {
-    stroke: #4f46e5 !important;
+    stroke: #1e40af !important;
 }
 
 [data-theme="light"] .btn-logout,
@@ -142,7 +142,7 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] .section-label {
-    color: #4f46e5 !important;
+    color: #1e40af !important;
 }
 
 [data-theme="light"] .section-label.optional {
@@ -180,8 +180,8 @@ html[data-theme="light"],
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #0f172a !important;
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+    border-color: #1e40af !important;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14) !important;
 }
 
 /* Keep Interactive Search & Batch Screener similarity sliders crisp and visible in Light Theme */
@@ -215,7 +215,7 @@ html[data-theme="light"],
 
 /* ── COURT RECORD CARDS & BADGES ── */
 [data-theme="light"] .card:hover {
-    border-color: #4f46e5 !important;
+    border-color: #1e40af !important;
 }
 
 [data-theme="light"] .card-party-title,
@@ -235,19 +235,19 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] .cnr-badge {
-    background: #eef2ff !important;
-    border: 1px solid #c7d2fe !important;
-    color: #3730a3 !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
 }
 
 [data-theme="light"] .btn-get-report {
-    background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important;
-    border: 1px solid #c7d2fe !important;
-    color: #4338ca !important;
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff) !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
 }
 
 [data-theme="light"] .btn-get-report:hover {
-    background: #4f46e5 !important;
+    background: #1e40af !important;
     color: #ffffff !important;
 }
 
@@ -273,14 +273,14 @@ html[data-theme="light"],
 
 [data-theme="light"] .drop-zone {
     background: #f8fafc !important;
-    border: 2px dashed #a5b4fc !important;
+    border: 2px dashed #93c5fd !important;
     color: #334155 !important;
 }
 
 [data-theme="light"] .drop-zone:hover,
 [data-theme="light"] .drop-zone.dragover {
-    background: #eef2ff !important;
-    border-color: #4f46e5 !important;
+    background: #eff6ff !important;
+    border-color: #1e40af !important;
 }
 
 [data-theme="light"] .drop-zone h4,
@@ -330,9 +330,9 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] .dev-badge-indigo {
-    background: #eef2ff !important;
-    color: #3730a3 !important;
-    border: 1px solid #c7d2fe !important;
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
 }
 
 [data-theme="light"] .dev-badge-amber {
@@ -409,53 +409,109 @@ html[data-theme="light"],
     color: #0f172a !important;
 }
 
-/* ── LIGHT INSTITUTIONAL HERO BANNER (index.html) ── */
+/* ── WATCH DOG AI SIGNATURE HERO BANNER (Matches watchdogAI_webapp.html Royal Navy + Amber) ── */
+.hero-section,
 [data-theme="light"] .hero-section {
-    background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
-    border: 1px solid #c7d2fe !important;
-    box-shadow: 0 10px 28px -8px rgba(79, 70, 229, 0.14) !important;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 45%, #2563eb 100%) !important;
+    border: 1px solid rgba(191, 219, 254, 0.35) !important;
+    box-shadow: 0 14px 34px -8px rgba(30, 58, 138, 0.32) !important;
 }
 
+.hero-section::before,
 [data-theme="light"] .hero-section::before {
-    opacity: 0.28 !important;
-    filter: brightness(1.3) contrast(0.95) saturate(0.8) !important;
+    opacity: 0.22 !important;
+    filter: brightness(1.1) contrast(1.05) saturate(0.4) !important;
 }
 
+.hero-section::after,
 [data-theme="light"] .hero-section::after {
-    background: linear-gradient(to right,
-        rgba(255, 255, 255, 0.96) 0%,
-        rgba(238, 242, 255, 0.9) 38%,
-        rgba(224, 231, 255, 0.42) 70%,
-        rgba(224, 231, 255, 0.1) 100%) !important;
+    background: linear-gradient(135deg,
+        rgba(30, 58, 138, 0.94) 0%,
+        rgba(30, 64, 175, 0.88) 45%,
+        rgba(37, 99, 235, 0.72) 100%) !important;
 }
 
+.hero-ai-gradient,
+[data-theme="light"] .hero-ai-gradient {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: #f59e0b !important;
+    color: #f59e0b !important;
+}
+
+[data-theme="light"] .brand-ai-gradient {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: #1e40af !important;
+    color: #1e40af !important;
+}
+
+.hero-tagline,
 [data-theme="light"] .hero-tagline {
-    color: #4f46e5 !important;
+    color: #bfdbfe !important;
 }
 
+.hero-title,
 [data-theme="light"] .hero-title {
-    color: #0f172a !important;
+    color: #ffffff !important;
 }
 
+.hero-subtitle,
 [data-theme="light"] .hero-subtitle {
-    color: #1e293b !important;
+    color: #eff6ff !important;
 }
 
+.hero-desc,
 [data-theme="light"] .hero-desc {
-    color: #475569 !important;
+    color: #dbeafe !important;
 }
 
+.pillars-quote-card,
 [data-theme="light"] .pillars-quote-card {
-    background: rgba(255, 255, 255, 0.88) !important;
-    border: 1px solid #c7d2fe !important;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22) !important;
 }
 
+.pillars-quote-text,
 [data-theme="light"] .pillars-quote-text {
-    color: #1e293b !important;
+    color: #ffffff !important;
 }
 
-/* Preserve crisp white text inside primary indigo buttons */
+/* Watch Dog AI Primary Navy CTA Buttons (#1e3a8a -> #1e40af) */
+[data-theme="light"] .btn-search-now,
+[data-theme="light"] .print-btn,
+[data-theme="light"] .action-bar-btn.primary {
+    background: #1e3a8a !important;
+    border-color: #1e3a8a !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px -4px rgba(30, 58, 138, 0.35) !important;
+}
+
+[data-theme="light"] .btn-search-now:hover,
+[data-theme="light"] .print-btn:hover,
+[data-theme="light"] .action-bar-btn.primary:hover {
+    background: #1e40af !important;
+    border-color: #1e40af !important;
+}
+
+/* Active Sidebar Item matching watchdogAI_webapp.html (.search-tab.active) */
+[data-theme="light"] .sidebar-menu-item.active a,
+[data-theme="light"] .nav-item.active {
+    background: #1e40af !important;
+    color: #ffffff !important;
+    border: 1px solid #1e3a8a !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.22) !important;
+}
+
+[data-theme="light"] .sidebar-menu-item.active svg,
+[data-theme="light"] .nav-item.active svg {
+    stroke: #ffffff !important;
+}
+
+/* Preserve crisp white text inside primary navy buttons */
 [data-theme="light"] .btn-search-now *,
 [data-theme="light"] .action-bar-btn * {
     color: #ffffff !important;
@@ -479,7 +535,7 @@ html[data-theme="light"],
 [data-theme="light"] .scope-tab.active,
 [data-theme="light"] .view-tab.active,
 [data-theme="light"] .tab-btn.active {
-    background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
 }
@@ -495,7 +551,7 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] .range-pill.active {
-    background: #4f46e5 !important;
+    background: #1e40af !important;
     color: #ffffff !important;
 }
 
@@ -543,13 +599,13 @@ html[data-theme="light"],
 
 /* Organization Group Header Row (Light Mode) */
 [data-theme="light"] .org-group-header-row {
-    background: #eef2ff !important;
-    border-top: 1px solid #c7d2fe !important;
-    border-bottom: 1px solid #c7d2fe !important;
+    background: #eff6ff !important;
+    border-top: 1px solid #bfdbfe !important;
+    border-bottom: 1px solid #bfdbfe !important;
 }
 
 [data-theme="light"] .org-group-header-row:hover {
-    background: #e0e7ff !important;
+    background: #dbeafe !important;
 }
 
 [data-theme="light"] .org-group-header-cell {
@@ -562,14 +618,14 @@ html[data-theme="light"],
 
 [data-theme="light"] .org-group-stats-pill {
     background: #ffffff !important;
-    color: #3730a3 !important;
-    border: 1px solid #c7d2fe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
 }
 
 /* Semantic Badges (High-Contrast Institutional Light Mode) */
 [data-theme="light"] .badge.super_admin {
     background: #f5f3ff !important;
-    color: #6d28d9 !important;
+    color: #1e40af !important;
     border: 1px solid #ddd6fe !important;
 }
 
@@ -626,9 +682,9 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] .action-btn:hover {
-    background: #eef2ff !important;
-    border-color: #a5b4fc !important;
-    color: #3730a3 !important;
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+    color: #1e3a8a !important;
 }
 
 [data-theme="light"] .action-btn.success {
@@ -672,7 +728,7 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] #guidedStageQuestions > div:first-child {
-    background: linear-gradient(90deg, #f8fafc, #eef2ff) !important;
+    background: linear-gradient(90deg, #f8fafc, #eff6ff) !important;
     border-bottom: 1px solid #e2e8f0 !important;
 }
 
@@ -698,43 +754,52 @@ html[data-theme="light"],
     color: #475569 !important;
 }
 
-/* ── SHARED THEME TOGGLE PILL ── */
+/* ── SHARED ICON-ONLY THEME TOGGLE BUTTON ── */
 .brainlyn-theme-pill,
 .theme-toggle-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(30, 41, 59, 0.72);
-    color: #e2e8f0;
-    font-size: 0.78rem;
-    font-weight: 600;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.78);
+    color: #fbbf24;
     cursor: pointer;
     transition: all 0.2s ease;
-    font-family: 'Outfit', sans-serif;
-    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.brainlyn-theme-pill svg,
+.theme-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block;
 }
 
 .brainlyn-theme-pill:hover,
 .theme-toggle-btn:hover {
-    border-color: #6366f1;
-    color: #ffffff;
+    border-color: #60a5fa;
+    background: rgba(37, 99, 235, 0.18);
+    color: #fde68a;
+    transform: translateY(-1px);
 }
 
 [data-theme="light"] .brainlyn-theme-pill,
 [data-theme="light"] .theme-toggle-btn {
-    background: #f1f5f9 !important;
+    background: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
-    color: #334155 !important;
+    color: #1e40af !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme="light"] .brainlyn-theme-pill:hover,
 [data-theme="light"] .theme-toggle-btn:hover {
-    border-color: #4f46e5 !important;
-    color: #4f46e5 !important;
-    background: #eef2ff !important;
+    border-color: #1e40af !important;
+    color: #1e3a8a !important;
+    background: #eff6ff !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -806,14 +871,14 @@ html[data-theme="light"],
     border: 1px solid #e2e8f0 !important;
 }
 
-[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] {
-    background: #eef2ff !important;
-    border-top: 1px solid #c7d2fe !important;
-    border-bottom: 1px solid #c7d2fe !important;
+[data-theme="light"] .modal-body tr[style*="rgba(37, 99, 235, 0.08)"] {
+    background: #eff6ff !important;
+    border-top: 1px solid #bfdbfe !important;
+    border-bottom: 1px solid #bfdbfe !important;
 }
 
-[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] td,
-[data-theme="light"] .modal-body tr[style*="rgba(99, 102, 241, 0.08)"] span {
+[data-theme="light"] .modal-body tr[style*="rgba(37, 99, 235, 0.08)"] td,
+[data-theme="light"] .modal-body tr[style*="rgba(37, 99, 235, 0.08)"] span {
     color: #1e1b4b !important;
 }
 
@@ -838,11 +903,11 @@ html[data-theme="light"],
     color: #ffffff !important;
 }
 
-[data-theme="light"] .modal-box [style*="color: #a5b4fc"],
-[data-theme="light"] .modal-box [style*="color:#a5b4fc"],
-[data-theme="light"] .modal-box [style*="color: #818cf8"],
-[data-theme="light"] .modal-box [style*="color:#818cf8"] {
-    color: #4338ca !important;
+[data-theme="light"] .modal-box [style*="color: #93c5fd"],
+[data-theme="light"] .modal-box [style*="color:#93c5fd"],
+[data-theme="light"] .modal-box [style*="color: #60a5fa"],
+[data-theme="light"] .modal-box [style*="color:#60a5fa"] {
+    color: #1e3a8a !important;
 }
 
 [data-theme="light"] .modal-box [style*="color: #34d399"],
@@ -866,8 +931,8 @@ html[data-theme="light"],
 [data-theme="light"] .modal-box .rate-input:focus,
 [data-theme="light"] .modal-box select.form-input:focus,
 [data-theme="light"] .modal-box input.form-input:focus {
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+    border-color: #1e40af !important;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14) !important;
 }
 
 /* 2. Case Report Dossier Modal (index.html) */
@@ -892,9 +957,9 @@ html[data-theme="light"],
 }
 
 [data-theme="light"] #reportModalCnrBadge {
-    background: #eef2ff !important;
-    color: #3730a3 !important;
-    border: 1px solid #c7d2fe !important;
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
 }
 
 [data-theme="light"] .report-modal-tabs {
@@ -913,8 +978,8 @@ html[data-theme="light"],
 
 [data-theme="light"] .report-tab-btn.active {
     background: #ffffff !important;
-    color: #4338ca !important;
-    border-bottom-color: #4f46e5 !important;
+    color: #1e3a8a !important;
+    border-bottom-color: #1e40af !important;
 }
 
 [data-theme="light"] .report-modal-body {
@@ -924,10 +989,146 @@ html[data-theme="light"],
 
 [data-theme="light"] .report-modal-body .detail-card,
 [data-theme="light"] .report-modal-body .info-box,
-[data-theme="light"] .report-modal-body .report-section-card {
+[data-theme="light"] .report-modal-body .report-section-card,
+[data-theme="light"] .report-modal-body .report-info-card {
     background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
     color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-body .report-info-label {
+    color: #475569 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-info-value {
+    color: #0f172a !important;
+    font-weight: 600 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-info-value[style*="color: #38bdf8"],
+[data-theme="light"] .report-modal-body .report-info-value[style*="color:#38bdf8"],
+[data-theme="light"] .report-modal-body .report-info-value[style*="color: #60a5fa"] {
+    color: #0369a1 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-info-value[style*="color: #10b981"],
+[data-theme="light"] .report-modal-body .report-info-value[style*="color: #34d399"] {
+    color: #047857 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-section-title {
+    color: #334155 !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-table th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-table td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .report-modal-body .report-markdown-view,
+[data-theme="light"] .report-modal-body pre {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-header .btn-refresh-report {
+    background: #eff6ff !important;
+    border: 1px solid #93c5fd !important;
+    color: #1e3a8a !important;
+}
+
+[data-theme="light"] .report-modal-header button[onclick="printCaseReport()"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] .report-modal-header button[onclick="closeCaseReportModal()"] {
+    color: #475569 !important;
+}
+
+[data-theme="light"] #reportHearingsBadge {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+}
+
+[data-theme="light"] #reportOrdersBadge {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+}
+
+/* Complete Light Theme coverage for ALL 5 tabs inside Case Report Modal (inline styles) */
+[data-theme="light"] .report-modal-body div[style*="rgba(30, 41, 59"],
+[data-theme="light"] .report-modal-body div[style*="rgba(30,41,59"],
+[data-theme="light"] .report-modal-body div[style*="rgba(15, 23, 42"],
+[data-theme="light"] .report-modal-body div[style*="rgba(15,23,42"] {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-body [style*="color: #ffffff"],
+[data-theme="light"] .report-modal-body [style*="color:#ffffff"],
+[data-theme="light"] .report-modal-body [style*="color: #f8fafc"],
+[data-theme="light"] .report-modal-body [style*="color:#f8fafc"],
+[data-theme="light"] .report-modal-body [style*="color: #f1f5f9"],
+[data-theme="light"] .report-modal-body [style*="color: #e2e8f0"] {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .report-modal-body [style*="color: #cbd5e1"],
+[data-theme="light"] .report-modal-body [style*="color:#cbd5e1"] {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .report-modal-body [style*="color: #94a3b8"],
+[data-theme="light"] .report-modal-body [style*="color:#94a3b8"] {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .report-modal-body [style*="color: #38bdf8"],
+[data-theme="light"] .report-modal-body [style*="color:#38bdf8"] {
+    color: #0369a1 !important;
+}
+
+[data-theme="light"] .report-modal-body span[style*="color: #60a5fa"],
+[data-theme="light"] .report-modal-body a[style*="color: #60a5fa"] {
+    color: #1d4ed8 !important;
+}
+
+[data-theme="light"] .report-modal-body span[style*="rgba(59, 130, 246"] {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+}
+
+[data-theme="light"] .report-modal-body span[style*="rgba(239, 68, 68"] {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fca5a5 !important;
+}
+
+[data-theme="light"] .report-modal-body span[style*="rgba(99,102,241"],
+[data-theme="light"] .report-modal-body span[style*="rgba(99, 102, 241"] {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #bfdbfe !important;
+}
+
+[data-theme="light"] .report-modal-body span[style*="rgba(16, 185, 129"],
+[data-theme="light"] .report-modal-body span[style*="rgba(16,185,129"] {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+    border: 1px solid #6ee7b7 !important;
 }
 
 /* 3. Create API Key & Key Created Modals (index.html) */
@@ -1098,4 +1299,287 @@ html[data-theme="light"],
     font-weight: 800 !important;
     letter-spacing: -0.4px !important;
     line-height: 1.15 !important;
+}
+
+
+/* ==========================================================================
+   UNIVERSAL LIGHT THEME HARDENING — COMPLETE SWEEP ACROSS ALL PAGES & MODALS
+   Covers: Guided Wizard, Upgrade Paywall, Create/Created API Key Modals,
+   Autocomplete Dropdown, Floating Action Bar, Batch Screener, User Dashboard
+   Modals (Audit, Billing, Org Users), Sidebar Toggle, and Login Toggles
+   ========================================================================== */
+
+/* ── 1. Guided Search Wizard (index.html) ── */
+[data-theme="light"] #guidedUserWizard,
+[data-theme="light"] #guidedStageStart,
+[data-theme="light"] #guidedStageQuestions,
+[data-theme="light"] #guidedStageSummary {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] #guidedStageQuestions div[style*="rgba(15,23,42"],
+[data-theme="light"] #guidedStageQuestions div[style*="rgba(30,41,59"],
+[data-theme="light"] #guidedStageQuestions div[style*="rgba(255,255,255,0.07)"] {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #guidedUserWizard input,
+[data-theme="light"] #guidedUserWizard select {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #guidedUserWizard button[style*="rgba(30,41,59"],
+[data-theme="light"] #guidedUserWizard button[style*="rgba(30, 41, 59"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] #guidedUserWizard [style*="color: #e2e8f0"],
+[data-theme="light"] #guidedUserWizard [style*="color: #f8fafc"],
+[data-theme="light"] #guidedUserWizard [style*="color: #cbd5e1"] {
+    color: #1e293b !important;
+}
+
+/* ── 2. Upgrade Subscription Paywall Modal (index.html) ── */
+[data-theme="light"] #upgradeModal .modal-content,
+[data-theme="light"] #upgradeModal > div {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #upgradeModal div[style*="rgba(30, 41, 59"],
+[data-theme="light"] #upgradeModal div[style*="rgba(15, 23, 42"],
+[data-theme="light"] #upgradeModal div[style*="rgba(255,255,255,0.0"] {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #upgradeModal [style*="color: #f8fafc"],
+[data-theme="light"] #upgradeModal [style*="color: #e2e8f0"],
+[data-theme="light"] #upgradeModal [style*="color: #cbd5e1"],
+[data-theme="light"] #upgradeModal [style*="color: #ffffff"] {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] #upgradeModal button[style*="linear-gradient"] {
+    color: #ffffff !important;
+}
+
+/* ── 3. Create API Key & Key Created Modals (index.html) ── */
+[data-theme="light"] #createKeyModal input,
+[data-theme="light"] #keyCreatedModal input,
+[data-theme="light"] #keyCreatedModal code,
+[data-theme="light"] #keyCreatedModal div[style*="#0f172a"] {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* ── 4. Search Autocomplete Dropdown & Floating Action Bar (index.html) ── */
+[data-theme="light"] .suggestions-dropdown {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .suggestion-item {
+    color: #0f172a !important;
+    border-bottom-color: #f1f5f9 !important;
+}
+
+[data-theme="light"] .suggestion-item:hover {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+}
+
+[data-theme="light"] .action-bar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .action-bar span {
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .action-bar .btn-generate-report,
+[data-theme="light"] .action-bar .btn-generate-report * {
+    color: #ffffff !important;
+}
+
+/* ── 5. Batch Screener Results, Match Table & Badges (index.html) ── */
+[data-theme="light"] .result-card,
+[data-theme="light"] .drop-zone,
+[data-theme="light"] .summ-chip {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .match-table th {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] .match-table td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .sim-badge.sim-high {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+}
+
+[data-theme="light"] .sim-badge.sim-mid {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+}
+
+/* ── 6. User Dashboard Modals & Controls (user_dashboard.html) ── */
+[data-theme="light"] .modal-box,
+[data-theme="light"] #audit-log-modal .modal-box,
+[data-theme="light"] #billing-report-modal .modal-box,
+[data-theme="light"] #org-users-modal .modal-box,
+[data-theme="light"] .modal-box > div[style*="#0f172a"],
+[data-theme="light"] .modal-box div[style*="rgba(15, 23, 42"] {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box div[style*="rgba(255,255,255,0.0"],
+[data-theme="light"] .modal-box div[style*="rgba(255, 255, 255, 0.0"],
+[data-theme="light"] .modal-box tr[style*="rgba(255,255,255,0.0"],
+[data-theme="light"] .modal-box tr[style*="rgba(255, 255, 255, 0.0"] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box select[style*="rgba(30, 41, 59"],
+[data-theme="light"] .modal-box input[style*="rgba(30,41,59"],
+[data-theme="light"] .modal-box input[style*="rgba(30, 41, 59"] {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box button[style*="rgba(255, 255, 255, 0.08)"],
+[data-theme="light"] .modal-box button[style*="rgba(255,255,255,0.08)"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+[data-theme="light"] button[style*="background:#1a2540"],
+[data-theme="light"] button[style*="background: #1a2540"] {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="light"] span[style*="background: rgba(255, 255, 255, 0.05)"],
+[data-theme="light"] span[style*="background:rgba(255,255,255,0.05)"] {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #475569 !important;
+}
+
+/* ── 7. Login Page Role/Org Toggle Buttons (login.html) ── */
+[data-theme="light"] #type-org,
+[data-theme="light"] #flow-join {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* ── 8. Billing Invoice & Modal Translucent Dark Boxes (user_dashboard.html) ── */
+[data-theme="light"] .modal-box div[style*="rgba(0,0,0,0.35)"],
+[data-theme="light"] .modal-box div[style*="rgba(0,0,0,0.3)"],
+[data-theme="light"] .modal-box div[style*="rgba(0,0,0,0.2)"],
+[data-theme="light"] .modal-box div[style*="rgba(0,0,0,0.15)"],
+[data-theme="light"] .modal-box div[style*="rgba(0, 0, 0, 0.35)"],
+[data-theme="light"] .modal-box div[style*="rgba(0, 0, 0, 0.3)"],
+[data-theme="light"] .modal-box div[style*="rgba(0, 0, 0, 0.2)"],
+[data-theme="light"] .modal-box div[style*="rgba(0, 0, 0, 0.15)"] {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .modal-box div[style*="border-bottom: 1px dashed rgba(255,255,255"] {
+    border-bottom: 1px dashed #cbd5e1 !important;
+}
+
+[data-theme="light"] .modal-box div[style*="color: #34d399"] {
+    color: #047857 !important;
+}
+
+/* ── 9. High Court & Multi-Party Search Result Cards (index.html) ── */
+[data-theme="light"] .card-party-title,
+[data-theme="light"] .card-party-title .party-lead,
+[data-theme="light"] .party-lead,
+[data-theme="light"] .party-name {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .party-vs {
+    color: #1e40af !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .ors-badge {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .btn-toggle-parties {
+    color: #1e40af !important;
+    background: transparent !important;
+}
+
+[data-theme="light"] .btn-toggle-parties:hover {
+    color: #1e3a8a !important;
+}
+
+[data-theme="light"] .parties-drawer,
+[data-theme="light"] .parties-drawer-inner {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+[data-theme="light"] .drawer-section-title {
+    color: #1e3a8a !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .party-chip {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+}
+
+[data-theme="light"] .party-chip.match-highlight {
+    background: #dbeafe !important;
+    border: 1px solid #3b82f6 !important;
+    color: #1e3a8a !important;
+    font-weight: 700 !important;
 }

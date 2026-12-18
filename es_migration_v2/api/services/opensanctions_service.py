@@ -8,7 +8,9 @@ AML, PEP, Sanctions, Debarment, and Warrant matches for the Watch Dog report.
 """
 
 import os
+import time
 import difflib
+import threading
 from typing import Dict, Any, List, Optional
 from urllib.parse import urlparse
 
@@ -29,12 +31,16 @@ ES_INDEX = "opensanctions_records"
 PG_URL = os.getenv("DATABASE_URL")
 
 _es_client: Optional[Elasticsearch] = None
+_es_down_until: float = 0.0
+_CACHE_LOCK = threading.Lock()
+_RESULT_CACHE: Dict[str, tuple] = {}
+_CACHE_TTL = 900  # 15 minutes
 
 
 def _get_es() -> Elasticsearch:
     global _es_client
     if _es_client is None:
-        _es_client = Elasticsearch(ES_URL, request_timeout=10, retry_on_timeout=False, max_retries=1)
+        _es_client = Elasticsearch(ES_URL, request_timeout=0.2, retry_on_timeout=False, max_retries=0)
     return _es_client
 
 
@@ -67,9 +73,13 @@ def _search_es(
     identifier: Optional[str] = None,
     size: int = 25,
 ) -> Optional[List[Dict[str, Any]]]:
+    global _es_down_until
+    if time.time() < _es_down_until:
+        return None
     try:
         es = _get_es()
         if not es.indices.exists(index=ES_INDEX):
+            _es_down_until = time.time() + 600.0
             return None
 
         should_clauses: List[Dict[str, Any]] = [
@@ -106,39 +116,39 @@ def _search_es(
             out.append(src)
         return out
     except Exception as e:
-        print(f"[OpenSanctionsService] ES search unavailable, falling back to PG: {e}")
+        _es_down_until = time.time() + 600.0
+        print(f"[OpenSanctionsService] ES unavailable (circuit-breaker 600s), falling back to PG: {e}")
         return None
 
 
-def _search_pg(name: str, size: int = 25) -> List[Dict[str, Any]]:
+def _search_pg(name: str, identifier: Optional[str] = None, size: int = 25) -> List[Dict[str, Any]]:
     if not PG_URL:
         return []
     try:
-        url = urlparse(PG_URL)
-        conn = psycopg2.connect(
-            user=url.username,
-            password=url.password,
-            host=url.hostname,
-            port=url.port or 5432,
-            database=url.path.lstrip("/"),
-            sslmode="require",
-            connect_timeout=5,
-        )
+        try:
+            from api.services.pg_pool import get_pg_conn
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+
         term = f"%{name.strip()}%"
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(
-                """
-                SELECT entity_id, schema_type, name, aliases, birth_date, countries,
-                       addresses, identifiers, sanctions_info, program_ids, datasets,
-                       categories, first_seen, last_seen, last_change
-                FROM lexisearch.opensanctions_records
-                WHERE name ILIKE %s OR aliases ILIKE %s
-                LIMIT %s
-                """,
-                (term, term, size),
-            )
-            rows = cur.fetchall()
-        conn.close()
+        rows: List[Dict[str, Any]] = []
+        with get_pg_conn() as conn:
+            if conn is None:
+                return []
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # Single round-trip GIN trigram lookup (uses idx_os_name_trgm in ~2ms)
+                cur.execute(
+                    """
+                    SELECT entity_id, schema_type, name, aliases, birth_date, countries,
+                           addresses, identifiers, sanctions_info, program_ids, datasets,
+                           categories, first_seen, last_seen, last_change
+                    FROM lexisearch.opensanctions_records
+                    WHERE name ILIKE %s
+                    LIMIT %s
+                    """,
+                    (term, size),
+                )
+                rows.extend(cur.fetchall())
 
         results: List[Dict[str, Any]] = []
         for r in rows:
@@ -193,10 +203,16 @@ def screen_subject(
             "matches": [],
         }
 
+    cache_key = f"{clean_name.lower()}|{dob or ''}|{country or ''}|{identifier or ''}|{min_score}|{size}"
+    with _CACHE_LOCK:
+        cached = _RESULT_CACHE.get(cache_key)
+        if cached and (time.time() - cached[0] < _CACHE_TTL):
+            return cached[1]
+
     raw_hits = _search_es(clean_name, dob=dob, country=country, identifier=identifier, size=size)
     source_used = "elasticsearch"
     if raw_hits is None:
-        raw_hits = _search_pg(clean_name, size=size)
+        raw_hits = _search_pg(clean_name, identifier=identifier, size=size)
         source_used = "postgresql"
 
     filtered: List[Dict[str, Any]] = []
@@ -248,7 +264,7 @@ def screen_subject(
     else:
         aml_status = "No Adverse Match Found (Screened Clear)"
 
-    return {
+    result = {
         "success": True,
         "source": source_used,
         "query_name": clean_name,
@@ -257,4 +273,9 @@ def screen_subject(
         "category_counts": category_counts,
         "matches": filtered,
     }
+    with _CACHE_LOCK:
+        if len(_RESULT_CACHE) > 2000:
+            _RESULT_CACHE.clear()
+        _RESULT_CACHE[cache_key] = (time.time(), result)
+    return result
 

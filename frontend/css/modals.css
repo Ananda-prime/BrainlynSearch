@@ -95,7 +95,7 @@
     font-size: 0.85rem;
     border-radius: 6px;
     background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(99, 102, 241, 0.45);
+    border: 1px solid rgba(37, 99, 235, 0.45);
     color: #ffffff;
     text-align: right;
     font-weight: 700;
@@ -104,63 +104,125 @@
 }
 
 .rate-input:focus {
-    border-color: #818cf8;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
 }
 
 /* Print Stylesheet for Clean Corporate Executive Invoices */
 @media print {
-    body * {
-        visibility: hidden !important;
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
     }
-    #billing-report-modal, #billing-report-modal * {
-        visibility: visible !important;
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    body > *:not(#billing-report-modal) {
+        display: none !important;
     }
     #billing-report-modal {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
         width: 100% !important;
         height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
         background: #ffffff !important;
-        color: #000000 !important;
+        color: #0f172a !important;
         backdrop-filter: none !important;
+        overflow: visible !important;
     }
     #billing-report-modal .modal-box {
+        display: block !important;
         max-width: 100% !important;
         width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
+        color: #0f172a !important;
+        overflow: visible !important;
     }
     #billing-report-modal .modal-header,
     #billing-report-modal .modal-footer,
-    #billing-report-modal button {
+    #billing-report-modal button,
+    #billing-report-modal [onclick*="toggleBillingLogs"] {
         display: none !important;
     }
     #billing-invoice-printable-area {
         background: #ffffff !important;
-        color: #000000 !important;
+        color: #0f172a !important;
         border: none !important;
         padding: 0 !important;
+        margin: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
-    #billing-invoice-printable-area * {
-        color: #000000 !important;
-        border-color: #e2e8f0 !important;
+    #billing-invoice-printable-area > div {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+    #billing-invoice-printable-area div[style*="overflow-x"] {
+        overflow: visible !important;
+        max-height: none !important;
+    }
+    #billing-invoice-printable-area table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+    }
+    #billing-invoice-printable-area th,
+    #billing-invoice-printable-area td {
+        padding: 8px 10px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    #billing-invoice-printable-area th:nth-child(1),
+    #billing-invoice-printable-area td:nth-child(1) { width: 42% !important; }
+    #billing-invoice-printable-area th:nth-child(2),
+    #billing-invoice-printable-area td:nth-child(2) { width: 15% !important; }
+    #billing-invoice-printable-area th:nth-child(3),
+    #billing-invoice-printable-area td:nth-child(3) { width: 25% !important; }
+    #billing-invoice-printable-area th:nth-child(4),
+    #billing-invoice-printable-area td:nth-child(4) { width: 18% !important; }
+    #billing-invoice-printable-area input.rate-input {
+        border: none !important;
         background: transparent !important;
-        -webkit-text-fill-color: #000000 !important;
-        box-shadow: none !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        width: 42px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        text-align: right !important;
+        -moz-appearance: textfield !important;
     }
-    #billing-invoice-printable-area input.rate-input,
     #billing-invoice-printable-area #inv-tax-rate-input {
         border: none !important;
         background: transparent !important;
-        color: #000000 !important;
+        color: #0f172a !important;
         padding: 0 !important;
-        width: auto !important;
+        width: 22px !important;
+        font-size: 11px !important;
         font-weight: 700 !important;
+        text-align: center !important;
         -moz-appearance: textfield !important;
     }
     #billing-invoice-printable-area input::-webkit-outer-spin-button,

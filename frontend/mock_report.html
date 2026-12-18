@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subrata_Roy_WatchDog (Live Courts + OpenSanctions + MCA)</title>
+    <title>Subrata_Roy_WatchDogAI (Live Courts + OpenSanctions + MCA)</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -20,24 +20,24 @@
             --card-bg: rgba(22, 28, 45, 0.7);
             --card-border: rgba(255, 255, 255, 0.28);
             --green: #00ff9d;
-            --purple: #b057ff;
+            --purple: #3b82f6;
             --purple-dark: #6a35ff;
             --orange: #ff8c00;
             --red: #ef4444;
             --amber: #f59e0b;
             --cyan: #38bdf8;
-            --pink: #f472b6;
+            --pink: #f59e0b;
             --text-main: #ffffff;
             --text-muted: #94a3b8;
             --grid-color: rgba(255, 255, 255, 0.02);
-            --radial-glow-1: rgba(139, 92, 246, 0.15);
+            --radial-glow-1: rgba(37, 99, 235, 0.15);
             --radial-glow-2: rgba(16, 185, 129, 0.1);
             --stat-card-bg: rgba(15, 20, 30, 0.6);
-            --logo-shadow: rgba(168, 85, 247, 0.5);
+            --logo-shadow: rgba(245, 158, 11, 0.5);
             --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             --meta-label-bg: rgba(0, 0, 0, 0.2);
             --table-header-bg: #241442;
-            --table-header-border: #4c1d95;
+            --table-header-border: #1e3a8a;
             --blue: #60a5fa;
             --purple-light: rgba(176, 87, 255, 0.08);
             --orange-light: rgba(255, 140, 0, 0.08);
@@ -45,7 +45,7 @@
             --blue-light: rgba(96, 165, 250, 0.08);
             --timeline-line-color: var(--card-border);
             --journey-circle-bg: rgba(15, 20, 30, 0.4);
-            --journey-purple: #c084fc;
+            --journey-purple: #60a5fa;
             --journey-blue: #60a5fa;
             --journey-green: #34d399;
             --journey-orange: #fb923c;
@@ -53,7 +53,7 @@
             --orange-border: rgba(255, 140, 0, 0.65);
             --green-border: rgba(0, 255, 157, 0.65);
             --blue-border: rgba(96, 165, 250, 0.65);
-            --section-sub-bg: rgba(99, 102, 241, 0.12);
+            --section-sub-bg: rgba(30, 64, 175, 0.12);
         }
 
         [data-theme="light"] {
@@ -61,39 +61,39 @@
             --card-bg: #ffffff;
             --card-border: #94a3b8;
             --green: #10b981;
-            --purple: #6366f1;
-            --purple-dark: #4f46e5;
+            --purple: #1e40af;
+            --purple-dark: #1e40af;
             --orange: #f97316;
             --red: #dc2626;
             --amber: #d97706;
             --cyan: #0284c7;
-            --pink: #db2777;
+            --pink: #d97706;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --grid-color: rgba(99, 102, 241, 0.04);
-            --radial-glow-1: rgba(99, 102, 241, 0.06);
+            --grid-color: rgba(30, 64, 175, 0.04);
+            --radial-glow-1: rgba(30, 64, 175, 0.06);
             --radial-glow-2: rgba(16, 185, 129, 0.04);
             --stat-card-bg: #ffffff;
             --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-            --meta-label-bg: rgba(99, 102, 241, 0.05);
-            --table-header-bg: #4f46e5;
-            --table-header-border: #3730a3;
+            --meta-label-bg: rgba(30, 64, 175, 0.05);
+            --table-header-bg: #1e40af;
+            --table-header-border: #1e3a8a;
             --blue: #3b82f6;
-            --purple-light: rgba(99, 102, 241, 0.08);
+            --purple-light: rgba(30, 64, 175, 0.08);
             --orange-light: rgba(249, 115, 22, 0.08);
             --green-light: rgba(16, 185, 129, 0.08);
             --blue-light: rgba(59, 130, 246, 0.08);
             --timeline-line-color: #cbd5e1;
             --journey-circle-bg: #f8fafc;
-            --journey-purple: #4f46e5;
+            --journey-purple: #1e40af;
             --journey-blue: #2563eb;
             --journey-green: #059669;
             --journey-orange: #ea580c;
-            --purple-border: rgba(99, 102, 241, 0.6);
+            --purple-border: rgba(30, 64, 175, 0.6);
             --orange-border: rgba(249, 115, 22, 0.6);
             --green-border: rgba(16, 185, 129, 0.6);
             --blue-border: rgba(59, 130, 246, 0.6);
-            --section-sub-bg: rgba(99, 102, 241, 0.08);
+            --section-sub-bg: rgba(30, 64, 175, 0.08);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -125,7 +125,7 @@
 
         .top-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
         .logo { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 500; }
-        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #a855f7, #3b82f6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: #ffffff; box-shadow: 0 0 15px var(--logo-shadow); }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #f59e0b, #3b82f6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: #ffffff; box-shadow: 0 0 15px var(--logo-shadow); }
         .main-title-wrap { text-align: center; flex: 1; }
         .main-title { font-size: 1.7rem; font-weight: 700; letter-spacing: 0.4px; }
         .main-subtitle { font-size: 0.82rem; color: var(--text-muted); letter-spacing: 1.3px; text-transform: uppercase; margin-top: 4px; }
@@ -136,7 +136,7 @@
         .report-date-meta strong { color: var(--text-main); }
 
         .user-profile { display: flex; align-items: center; justify-content: flex-end; gap: 15px; font-size: 0.95rem; color: var(--text-main); }
-        .avatar { width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #3b82f6); display: flex; align-items: center; justify-content: center; font-weight: 600; color: white; }
+        .avatar { width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #1e40af, #3b82f6); display: flex; align-items: center; justify-content: center; font-weight: 600; color: white; }
         .print-btn { background: linear-gradient(135deg, var(--purple-dark), var(--purple)); color: #ffffff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; width: 150px; box-shadow: 0 4px 14px rgba(106, 53, 255, 0.4); }
 
         /* --- 4-Card Live vs Gap Coverage Banner --- */
@@ -144,7 +144,7 @@
         .gap-pill-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .gap-pill-card.live-court { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
         .gap-pill-card.live-os { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.08); }
-        .gap-pill-card.live-mca { border-color: rgba(244, 114, 182, 0.55); background: rgba(244, 114, 182, 0.08); }
+        .gap-pill-card.live-mca { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
         .gap-pill-card.gap-missing { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
         .gap-pill-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-muted); }
         .gap-pill-sub { font-size: 0.78rem; color: var(--text-main); margin-top: 3px; }
@@ -153,7 +153,7 @@
         .src-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
         .src-pill.court { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
         .src-pill.opensanctions { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
-        .src-pill.mca { background: rgba(244, 114, 182, 0.16); color: var(--pink); border: 1px solid rgba(244, 114, 182, 0.45); }
+        .src-pill.mca { background: rgba(245, 158, 11, 0.16); color: var(--pink); border: 1px solid rgba(245, 158, 11, 0.45); }
         .src-pill.gap { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px dashed rgba(245, 158, 11, 0.5); }
 
         .risk-overview-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 25px; }
@@ -180,7 +180,7 @@
         .stat-card.orange { border-color: var(--orange-border); }
         .stat-card.green { border-color: var(--green-border); }
         .stat-card.blue { border-color: rgba(56, 189, 248, 0.55); }
-        .stat-card.pink { border-color: rgba(244, 114, 182, 0.55); }
+        .stat-card.pink { border-color: rgba(245, 158, 11, 0.55); }
         .stat-card.risk-high { border-color: rgba(239, 68, 68, 0.5); }
 
         .stat-title { color: var(--text-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; margin-bottom: 4px; }
@@ -195,7 +195,7 @@
         .custom-legend { display: flex; flex-direction: column; gap: 14px; width: 48%; padding-left: 10px; }
         .legend-row { display: flex; align-items: center; gap: 12px; }
         .legend-icon-box { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1.5px solid; flex-shrink: 0; font-size: 0.75rem; font-weight: 700; }
-        .legend-icon-box.purple { border-color: #6d28d9; color: #a78bfa; background: rgba(109, 40, 217, 0.2); }
+        .legend-icon-box.purple { border-color: #1e40af; color: #f59e0b; background: rgba(30, 64, 175, 0.2); }
         .legend-icon-box.green { border-color: #047857; color: #34d399; background: rgba(4, 120, 87, 0.2); }
         .legend-icon-box.orange { border-color: #c2410c; color: #fb923c; background: rgba(194, 65, 12, 0.2); }
         .legend-court-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
@@ -241,7 +241,7 @@
         .sno-badge.purple { background: var(--purple); }
         .sno-badge.green { background: var(--green); }
         .sno-badge.blue { background: #3b82f6; }
-        .sno-badge.pink { background: #ec4899; }
+        .sno-badge.pink { background: #f59e0b; }
         .sno-badge.orange { background: var(--orange); }
         .sno-badge.red { background: #ef4444; }
 
@@ -295,7 +295,7 @@
                     <path d="M62 88 L77 104 L117 60 L108 52 L77 86 L70 79 Z" fill="url(#wdCheck)"/>
                 </svg>
                 <div style="display: flex; flex-direction: column; line-height: 1.15;">
-                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH <span style="color: var(--purple);">DOG</span></span>
+                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH DOG <span style="color: var(--purple);">AI</span></span>
                     <span style="font-size: 0.62rem; font-weight: 600; letter-spacing: 1.1px; color: var(--text-muted); text-transform: uppercase;">Person Check &amp; Verification</span>
                 </div>
             </div>
@@ -426,7 +426,7 @@
         </div>
 
         <!-- LIVE MCA Disqualified Directors & Corporate Compliance Table -->
-        <div class="table-card" style="border-color: rgba(244, 114, 182, 0.45);">
+        <div class="table-card" style="border-color: rgba(245, 158, 11, 0.45);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
                 <div class="chart-title" style="margin-bottom: 0;">MCA Disqualified Directors &amp; Corporate Defaults <span class="src-pill mca" style="margin-left: 8px;">Live · MCA PG (2.01M)</span></div>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">Fetched directly from <code>lexisearch.mca_records</code> (241/241 files ingested)</div>
@@ -543,12 +543,12 @@
         <div class="disclaimer-card">
             <div class="disclaimer-text">
                 <strong style="font-style: normal; color: var(--text-main);">Disclaimer &amp; Coverage Notice:</strong>
-                This report combines three live production data pipelines in Brainlynsearch / Watch Dog: <strong>Indian Courts</strong> (eCourts Live API + Court DB), <strong>OpenSanctions</strong> (1,260,502 Sanctions, PEPs, Crime &amp; Debarment records), and <strong>MCA Corporate Compliance</strong> (2,009,961 Disqualified Director, Defaulter Company, Strike-Off, Dormant &amp; Vanishing Company records). Remaining unintegrated sources (Tribunals, CIBIL/CRIF/Equifax/EPF credit bureaus, CCTNS, Open Ownership, offline FIR vetting) are explicitly tagged <em>Not Available (Gap)</em>.
+                This report combines three live production data pipelines in Watch Dog AI: <strong>Indian Courts</strong> (eCourts Live API + Court DB), <strong>OpenSanctions</strong> (1,260,502 Sanctions, PEPs, Crime &amp; Debarment records), and <strong>MCA Corporate Compliance</strong> (2,009,961 Disqualified Director, Defaulter Company, Strike-Off, Dormant &amp; Vanishing Company records). Remaining unintegrated sources (Tribunals, CIBIL/CRIF/Equifax/EPF credit bureaus, CCTNS, Open Ownership, offline FIR vetting) are explicitly tagged <em>Not Available (Gap)</em>.
             </div>
             <div class="signatory-box">
-                <div class="signatory-stamp">Watch Dog Verified</div>
+                <div class="signatory-stamp">Watch Dog AI Verified</div>
                 <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Verification &amp; Compliance Desk</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Brainlynsearch AI — Legal, AML &amp; MCA Intelligence</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Watch Dog AI — Legal, AML &amp; MCA Intelligence</div>
             </div>
         </div>
     </div>
@@ -763,7 +763,7 @@
                 type: 'doughnut',
                 data: {
                     labels: ['Supreme Court', 'High Court', 'District Court'],
-                    datasets: [{ data: [sc, hc, dc], backgroundColor: [isLight ? '#6366f1' : '#b057ff', isLight ? '#10b981' : '#00ff9d', isLight ? '#f97316' : '#ff8c00'], borderWidth: 0 }]
+                    datasets: [{ data: [sc, hc, dc], backgroundColor: [isLight ? '#1e40af' : '#3b82f6', isLight ? '#10b981' : '#00ff9d', isLight ? '#f97316' : '#ff8c00'], borderWidth: 0 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { datalabels: { display: false }, legend: { display: false } } },
                 plugins: [{
@@ -793,7 +793,7 @@
                 type: 'bar',
                 data: {
                     labels: ['0-2 Yrs', '2-5 Yrs', '5-10 Yrs', '10+ Yrs'],
-                    datasets: [{ data: [b0, b1, b2, b3], backgroundColor: ['#60a5fa', '#b057ff', '#3b82f6', '#ff8c00'], borderRadius: 6, barThickness: 36 }]
+                    datasets: [{ data: [b0, b1, b2, b3], backgroundColor: ['#60a5fa', '#3b82f6', '#3b82f6', '#ff8c00'], borderRadius: 6, barThickness: 36 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false, layout: { padding: { top: 22 } },
@@ -889,7 +889,7 @@
             document.getElementById('dash-aml-hits').innerText = osHits.length;
             document.getElementById('dash-mca-hits').innerText = mcaHits.length;
 
-            document.getElementById('summary-text').innerHTML = `This live triple-source report screens <strong>${meta.query_name}</strong> across all three active production data pipelines in Watch Dog: <strong>Indian Courts (eCourts Live API)</strong> returned <strong>20 court records</strong> (${criminalCount} criminal proceedings among the 8 displayed), <strong>OpenSanctions (1.26M records)</strong> returned <strong>1 exact NSE Debarment hit</strong> (PAN <code>${meta.pan}</code>), and your newly ingested <strong>MCA Corporate Compliance database (2,009,961 records)</strong> returned <strong>${mcaHits.length} Disqualified Director hits</strong> across ROC Delhi, ROC Shillong, and ROC Kolkata under Section 164(2)(a).`;
+            document.getElementById('summary-text').innerHTML = `This live triple-source report screens <strong>${meta.query_name}</strong> across all three active production data pipelines in Watch Dog AI: <strong>Indian Courts (eCourts Live API)</strong> returned <strong>20 court records</strong> (${criminalCount} criminal proceedings among the 8 displayed), <strong>OpenSanctions (1.26M records)</strong> returned <strong>1 exact NSE Debarment hit</strong> (PAN <code>${meta.pan}</code>), and your newly ingested <strong>MCA Corporate Compliance database (2,009,961 records)</strong> returned <strong>${mcaHits.length} Disqualified Director hits</strong> across ROC Delhi, ROC Shillong, and ROC Kolkata under Section 164(2)(a).`;
 
             document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${meta.report_date}</strong>, triple-source verification for <strong>${meta.query_name}</strong> yields <strong>HIGH RISK (${riskScore}/100)</strong> with adverse matches across <strong>all three live pillars</strong>: (1) <strong>${criminalCount} criminal court proceedings</strong> (${pending} active/pending), (2) <strong>India NSE Debarred Entity</strong> in OpenSanctions, and (3) <strong>${mcaHits.length} MCA Disqualified Director records</strong> u/s 164(2)(a). 21 of 40 benchmark sources are now <strong>LIVE</strong>; 19 remain as planned integrations (Tribunals, CIBIL/CRIF/Equifax/EPF, CCTNS, Open Ownership, offline FIR vetting).`;
 
@@ -1057,11 +1057,11 @@
                 const fStart = topM + (s.end - s.start) * pxToMm;
                 pdf.rect(0, fStart, pageW, pageH - fStart, 'F');
                 pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(120, 110, 240);
-                pdf.text('WATCH DOG — Triple-Source Verification Report (Subrata Roy)', margin, topM - 7);
+                pdf.text('WATCH DOG AI — Triple-Source Verification Report (Subrata Roy)', margin, topM - 7);
                 pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(148, 163, 184);
                 pdf.text(`Page ${i + 1} of ${slices.length}`, pageW - margin, pageH - botM + 9, { align: 'right' });
             });
-            pdf.save('Subrata_Roy_WatchDog_TripleSource_Report.pdf');
+            pdf.save('Subrata_Roy_WatchDogAI_TripleSource_Report.pdf');
         }
     </script>
 </body>

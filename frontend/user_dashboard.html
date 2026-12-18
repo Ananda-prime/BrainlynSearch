@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch Dog | Analytics &amp; Console</title>
+    <title>Watch Dog AI | Analytics &amp; Console</title>
 
     <!-- Typography & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
@@ -14,10 +14,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- Modular CSS Stylesheets -->
-    <link rel="stylesheet" href="css/base.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=4">
-    <link rel="stylesheet" href="css/modals.css?v=4">
-    <link rel="stylesheet" href="css/user_dashboard.css?v=5">
+    <link rel="stylesheet" href="css/base.css?v=5">
+    <link rel="stylesheet" href="css/components.css?v=5">
+    <link rel="stylesheet" href="css/modals.css?v=6">
+    <link rel="stylesheet" href="css/user_dashboard.css?v=6">
     <script src="/js/theme.js?v=5"></script>
     <style>
         /* ── Unified Legal Pillars Backdrop Across All Views ── */
@@ -41,8 +41,8 @@
             z-index: -1 !important;
             background-image:
                 radial-gradient(ellipse at 85% 25%, rgba(7, 11, 20, 0.32) 0%, rgba(9, 13, 22, 0.72) 55%, rgba(7, 11, 20, 0.95) 100%),
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.14) 0px, transparent 50%),
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.14) 0px, transparent 50%),
                 url('/legal_bg.png') !important;
             background-size: cover !important;
             background-position: top right !important;
@@ -77,8 +77,8 @@
 
         .sidebar-menu-item.active a {
             background: #18223c !important;
-            border: 1px solid rgba(99, 102, 241, 0.35) !important;
-            color: #a5b4fc !important;
+            border: 1px solid rgba(37, 99, 235, 0.35) !important;
+            color: #93c5fd !important;
             font-weight: 600 !important;
         }
 
@@ -152,7 +152,7 @@
         }
 
         .brand-ai-gradient {
-            background: linear-gradient(135deg, #818cf8, #a855f7) !important;
+            background: linear-gradient(135deg, #60a5fa, #2563eb) !important;
             -webkit-background-clip: text !important;
             -webkit-text-fill-color: transparent !important;
             font-weight: 800 !important;
@@ -171,10 +171,10 @@
 
         /* Sidebar toggle hover */
         .sidebar-toggle-btn:hover {
-            background: #6366f1 !important;
+            background: #2563eb !important;
             color: #ffffff !important;
-            border-color: #818cf8 !important;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.6) !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.6) !important;
             transform: scale(1.12) !important;
         }
 
@@ -201,7 +201,7 @@
             margin-left: 68px !important;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=6">
+    <link rel="stylesheet" href="/css/theme.css?v=17">
 </head>
 
 <body>
@@ -209,18 +209,18 @@
          FIXED TOP GLOBAL NAVIGATION BAR (matches index.html)
          ═══════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/" title="Watch Dog — Person Check &amp; Verification">
-            <img src="/assets/watchdog-logo.svg" alt="Watch Dog"
+        <a class="top-nav-brand" href="/index.html" title="Watch Dog AI — Person Check &amp; Verification">
+            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
                 style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
-                <div class="brand-title">WATCH <span class="brand-ai-gradient">DOG</span></div>
+                <div class="brand-title">WATCH DOG <span class="brand-ai-gradient">AI</span></div>
                 <div class="brand-sub">PERSON CHECK &amp; VERIFICATION</div>
             </div>
         </a>
 
         <!-- Page Title Center -->
         <div style="position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="20" x2="18" y2="10"></line>
                 <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -243,7 +243,7 @@
             </button>
             <div style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 8px;border-radius:10px;">
                 <div id="topUserAvatar"
-                    style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#2563eb);color:#fff;font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                     -</div>
                 <div style="display:flex;flex-direction:column;text-align:left;">
                     <span id="topUserName"
@@ -265,7 +265,7 @@
         <aside class="sidebar" style="top: 64px; height: calc(100vh - 64px); padding: 16px 12px 14px; width: 240px;">
             <!-- Floating Sidebar Toggle Button -->
             <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Sidebar (Ctrl+B)"
-                style="position:absolute;top:6px;right:-13px;width:26px;height:26px;border-radius:50%;background:#1a2540;border:1px solid rgba(99,102,241,0.3);color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:105;box-shadow:0 2px 8px rgba(0,0,0,0.5);transition:all 0.25s;padding:0;">
+                style="position:absolute;top:6px;right:-13px;width:26px;height:26px;border-radius:50%;background:#1a2540;border:1px solid rgba(37,99,235,0.3);color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:105;box-shadow:0 2px 8px rgba(0,0,0,0.5);transition:all 0.25s;padding:0;">
                 <svg class="toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6"></polyline>
@@ -539,7 +539,7 @@
                             <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
                             <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
                         </svg>QUICK START ONBOARDING</span>
-                    <h2 class="onboarding-title">Welcome to Watch Dog Platform</h2>
+                    <h2 class="onboarding-title">Welcome to Watch Dog AI Platform</h2>
                     <p class="onboarding-desc">
                         Get started by searching Indian judicial records, tribunal litigation, and company compliance
                         histories with high-precision AI semantic search.
@@ -608,7 +608,7 @@
                         <div class="chart-card-header">
                             <div class="chart-title-wrap">
                                 <div class="chart-title">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#818cf8"
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                                     </svg>
@@ -674,7 +674,7 @@
                         <div class="chart-card-header">
                             <div class="chart-title-wrap">
                                 <div class="chart-title">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a78bfa"
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="12" cy="12" r="10"></circle>
                                         <path d="M12 2a10 10 0 0 1 10 10h-10z"></path>
@@ -695,12 +695,12 @@
                         </div>
                         <div class="chart-legend-row" id="cases-legend-row">
                             <div class="chart-legend-item">
-                                <span class="chart-legend-dot" style="background: #6366f1;"></span>
+                                <span class="chart-legend-dot" style="background: #2563eb;"></span>
                                 <span>Interactive Search:</span>
                                 <span class="chart-legend-val" id="legend-val-interactive">0</span>
                             </div>
                             <div class="chart-legend-item">
-                                <span class="chart-legend-dot" style="background: #a78bfa;"></span>
+                                <span class="chart-legend-dot" style="background: #60a5fa;"></span>
                                 <span>Batch Screener:</span>
                                 <span class="chart-legend-val" id="legend-val-batch">0</span>
                             </div>
@@ -728,7 +728,7 @@
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px;" id="states-header-badges">
                                 <span
-                                    style="font-size: 0.72rem; color: #a78bfa; background: rgba(167, 139, 250, 0.12); padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(167, 139, 250, 0.25); font-weight: 600;"
+                                    style="font-size: 0.72rem; color: #60a5fa; background: rgba(167, 139, 250, 0.12); padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(167, 139, 250, 0.25); font-weight: 600;"
                                     id="states-total-count">0 States</span>
                                 <span
                                     style="font-size: 0.72rem; color: #94a3b8; background: rgba(255,255,255,0.05); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);"
@@ -978,7 +978,7 @@
                 style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                     <div id="u-modal-avatar"
-                        style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem;">
+                        style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #2563eb); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem;">
                         U
                     </div>
                     <div>
@@ -996,7 +996,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <button class="action-btn" onclick="openUserAuditLogsFromAnalytics()"
-                        style="background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.3); color: #a5b4fc; font-weight: 600; padding: 6px 12px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+                        style="background: rgba(37, 99, 235, 0.15); border-color: rgba(37, 99, 235, 0.3); color: #93c5fd; font-weight: 600; padding: 6px 12px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
@@ -1226,7 +1226,7 @@
                 style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="modal-title"
-                        style="color: #818cf8; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                        style="color: #60a5fa; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
                         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -1261,20 +1261,20 @@
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                             <span
-                                style="font-size: 1.4rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px;">WATCH DOG</span>
+                                style="font-size: 1.4rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px;">WATCH DOG AI</span>
                             <span
-                                style="font-size: 0.85rem; font-weight: 700; color: #818cf8; background: rgba(99,102,241,0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(99,102,241,0.3);">ENTERPRISE
+                                style="font-size: 0.85rem; font-weight: 700; color: #60a5fa; background: rgba(37,99,235,0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(37,99,235,0.3);">ENTERPRISE
                                 SAAS</span>
                         </div>
-                        <div style="font-size: 0.8rem; color: var(--text-sub);" id="inv-issuer-company">Watch Dog
+                        <div style="font-size: 0.8rem; color: var(--text-sub);" id="inv-issuer-company">Watch Dog AI
                             Person Check &amp; Verification</div>
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-dept">Enterprise
                             Billing Operations</div>
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-email">
-                            billing@brainlyn.com</div>
+                            billing@watchdog.ai</div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 1.15rem; font-weight: 800; color: #818cf8; letter-spacing: 0.5px;"
+                        <div style="font-size: 1.15rem; font-weight: 800; color: #60a5fa; letter-spacing: 0.5px;"
                             id="inv-number">INV-202608-0001</div>
                         <div style="font-size: 0.8rem; color: var(--text-sub);" id="inv-date-gen">Date: 2026-08-31</div>
                         <div style="font-size: 0.8rem; color: #34d399; font-weight: 600;" id="inv-month-lbl">Billed
@@ -1302,7 +1302,7 @@
                         <div
                             style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">
                             ACCOUNT / TENANT METRICS</div>
-                        <div style="font-size: 0.85rem; font-weight: 600; color: #a5b4fc;" id="inv-billed-tenant">Tenant
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #93c5fd;" id="inv-billed-tenant">Tenant
                             ID: TNT-XXXX</div>
                         <div style="font-size: 0.8rem; color: var(--text-sub);">Payment Term: Net 30 (Enterprise
                             Invoicing)</div>
@@ -1318,7 +1318,7 @@
                             style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span>USAGE RATE CARD & CHARGES BREAKDOWN</span>
                             <span
-                                style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35); color: #a5b4fc; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                style="background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.35); color: #93c5fd; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 20h9"></path>
@@ -1389,7 +1389,7 @@
                             <span style="display: flex; align-items: center; gap: 4px;">
                                 TAX (<input type="number" step="0.5" min="0" max="100" id="inv-tax-rate-input" value="8"
                                     oninput="updateTaxRate(this.value)"
-                                    style="width: 48px; padding: 2px 4px; font-size: 0.8rem; border-radius: 4px; background: rgba(30,41,59,0.9); border: 1px solid rgba(99,102,241,0.4); color: #34d399; text-align: center; font-weight: 700;">%):
+                                    style="width: 48px; padding: 2px 4px; font-size: 0.8rem; border-radius: 4px; background: rgba(30,41,59,0.9); border: 1px solid rgba(37,99,235,0.4); color: #34d399; text-align: center; font-weight: 700;">%):
                             </span>
                             <strong style="color: var(--text-main);" id="inv-tax">$0.00</strong>
                         </div>
@@ -1406,7 +1406,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;"
                         onclick="toggleBillingAuditLogsView()">
                         <div
-                            style="font-size: 0.85rem; font-weight: 700; color: #818cf8; display: flex; align-items: center; gap: 8px;">
+                            style="font-size: 0.85rem; font-weight: 700; color: #60a5fa; display: flex; align-items: center; gap: 8px;">
                             <span id="billing-audit-chevron">▶</span>
                             <span>Itemized Audited Query Logs (<span id="billing-audit-log-count">0</span>
                                 records)</span>
@@ -1453,7 +1453,7 @@
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <button class="action-btn" onclick="exportInvoiceCSV()"
-                        style="background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.3); color: #a5b4fc; font-weight: 600; padding: 7px 14px;">
+                        style="background: rgba(37, 99, 235, 0.15); border-color: rgba(37, 99, 235, 0.3); color: #93c5fd; font-weight: 600; padding: 7px 14px;">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1574,10 +1574,10 @@
     <!-- Modular JavaScript Scripts -->
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/user_analytics.js"></script>
-    <script src="js/billing.js"></script>
-    <script src="js/audit.js?v=2"></script>
-    <script src="js/user_dashboard.js?v=6"></script>
+    <script src="js/user_analytics.js?v=2"></script>
+    <script src="js/billing.js?v=2"></script>
+    <script src="js/audit.js?v=3"></script>
+    <script src="js/user_dashboard.js?v=7"></script>
 
     <!-- Page Lifecycle Listener -->
     <script>

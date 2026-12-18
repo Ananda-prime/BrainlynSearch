@@ -78,7 +78,7 @@ def _prefetch_next_page(params: dict, user: str):
     except Exception as e:
         pass
 
-app = FastAPI(title="Watch Dog Verification API")
+app = FastAPI(title="Watch Dog AI Verification API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -629,6 +629,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_DIR = os.path.dirname(BASE_DIR)
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 
+LANDING_PATH = os.path.join(FRONTEND_DIR, "watchdogAI_webapp.html")
 INDEX_PATH = os.path.join(FRONTEND_DIR, "index.html")
 DASHBOARD_PATH = os.path.join(FRONTEND_DIR, "dashboard.html")
 USER_DASHBOARD_PATH = os.path.join(FRONTEND_DIR, "user_dashboard.html")
@@ -668,7 +669,22 @@ window.fetch = async function(...args) {
 """
 
 @app.get("/")
-def read_root():
+def read_landing_page():
+    """Serve the public Watch Dog AI landing webpage at root (/)."""
+    if not os.path.exists(LANDING_PATH):
+        raise HTTPException(status_code=404, detail="watchdogAI_webapp.html not found")
+    return FileResponse(
+        LANDING_PATH,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
+    )
+
+@app.get("/app")
+@app.get("/index.html")
+def read_index_page():
     # Read index.html dynamically to inject authentication & interceptor scripts
     if not os.path.exists(INDEX_PATH):
         raise HTTPException(status_code=404, detail="index.html not found")
@@ -724,10 +740,6 @@ def read_root():
         "Expires": "0"
     }
     return HTMLResponse(content=html_content, status_code=200, headers=headers)
-
-@app.get("/index.html")
-def read_index_page():
-    return read_root()
 
 @app.get("/dashboard.html")
 def read_dashboard():
@@ -869,6 +881,23 @@ def read_login_html_page():
             "Expires": "0"
         }
     )
+
+TERMS_PATH = os.path.join(FRONTEND_DIR, "terms.html")
+PRIVACY_PATH = os.path.join(FRONTEND_DIR, "privacy.html")
+
+@app.get("/terms")
+@app.get("/terms.html")
+def read_terms_page():
+    if not os.path.exists(TERMS_PATH):
+        raise HTTPException(status_code=404, detail="terms.html not found")
+    return FileResponse(TERMS_PATH)
+
+@app.get("/privacy")
+@app.get("/privacy.html")
+def read_privacy_page():
+    if not os.path.exists(PRIVACY_PATH):
+        raise HTTPException(status_code=404, detail="privacy.html not found")
+    return FileResponse(PRIVACY_PATH)
 
 @app.get("/{filename}.pdf")
 @app.get("/orders/{filename}.pdf")
@@ -1050,7 +1079,7 @@ def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] =
             }
         )
         print(f"[DEV FALLBACK] Local ES unreachable. Forwarding {endpoint} to live server ({url})...")
-        with urllib.request.urlopen(req_obj, timeout=4.0) as resp:
+        with urllib.request.urlopen(req_obj, timeout=2.2) as resp:
             if resp.status == 200:
                 return json.loads(resp.read().decode("utf-8"))
     except Exception as proxy_err:
@@ -1313,7 +1342,7 @@ def search_records(
             )
 
         _bg_identity_future = None
-        if req.page == 1 and req.name and len(req.name.strip()) >= 2:
+        if req.page == 1 and req.name and len(req.name.strip()) >= 2 and current_user != "public_preview@watchdog.ai":
             _bg_identity_future = _ecourts_executor.submit(
                 search_voter_profiles,
                 req.name,
@@ -1347,8 +1376,8 @@ def search_records(
                 all_hits = es_response["hits"]["hits"]
                 total_hits = es_response["hits"]["total"]["value"]
             except Exception as es_search_err:
-                _LOCAL_ES_OFFLINE_UNTIL = time.time() + 60.0
-                print(f"[Local ES Note] Local ES offline (circuit breaker 60s): {es_search_err}")
+                _LOCAL_ES_OFFLINE_UNTIL = time.time() + 600.0
+                print(f"[Local ES Note] Local ES offline (circuit breaker 600s): {es_search_err}")
                 es_is_available = False
 
         if not es_is_available or not all_hits:
@@ -2246,6 +2275,499 @@ def mca_screen_subject(
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Public Landing Page Teaser Preview (Zero-Data-Leak Paywall Gate)
+# ──────────────────────────────────────────────────────────────────────────────
+import secrets as _secrets
+import threading as _threading
+
+_PREVIEW_LOCK = _threading.Lock()
+_PREVIEW_STORE: Dict[str, dict] = {}          # token -> {created_at, payload, counts, risk_level}
+_PREVIEW_IP_HITS: Dict[str, List[float]] = {} # ip -> [timestamps]
+_PREVIEW_TTL = 1800.0                         # 30 minutes
+_PREVIEW_RATE_LIMIT = 15                      # max 15 preview searches / 60s per IP
+_PREVIEW_RATE_WINDOW = 60.0
+
+_PUBLIC_STATE_MAP = {
+    "delhi": "Delhi",
+    "maharashtra": "Maharashtra",
+    "karnataka": "Karnataka",
+    "tamilnadu": "Tamil Nadu",
+    "up": "Uttar Pradesh",
+    "gujarat": "Gujarat",
+    "rajasthan": "Rajasthan",
+    "westbengal": "West Bengal",
+    "all": None,
+    "": None,
+}
+
+_PUBLIC_COURT_MAP = {
+    "district": "district",
+    "high": "high",
+    "highcourt": "high",
+    "supreme": "supreme",
+    "all": "all",
+    "": "all",
+}
+
+
+class PublicPreviewRequest(BaseModel):
+    search_type: str = "party"  # "party" | "case" | "cnr" | "company"
+    query: str = ""
+    party_type: Optional[str] = None
+    state: Optional[str] = None
+    district: Optional[str] = None
+    court_type: Optional[str] = "all"
+    case_category: Optional[str] = None
+    year_filing: Optional[str] = None
+    case_type: Optional[str] = None
+    court_name: Optional[str] = None
+    cin: Optional[str] = None
+    scope: Optional[str] = None
+
+
+def _check_public_preview_rate_limit(client_ip: str):
+    now = time.time()
+    with _PREVIEW_LOCK:
+        hits = [t for t in _PREVIEW_IP_HITS.get(client_ip, []) if now - t < _PREVIEW_RATE_WINDOW]
+        if len(hits) >= _PREVIEW_RATE_LIMIT:
+            raise HTTPException(status_code=429, detail="Too many verification requests. Please wait a minute and try again.")
+        hits.append(now)
+        _PREVIEW_IP_HITS[client_ip] = hits
+
+
+@app.post("/api/public/preview-search")
+def public_preview_search(req: PublicPreviewRequest, request: Request):
+    """
+    Public paywall teaser endpoint for Watch Dog AI landing page (all 4 tabs).
+    Executes REAL backend queries across Indian Courts, OpenSanctions AML/PEP, and MCA,
+    but strictly strips ALL PII and case details—returning ONLY aggregate counts,
+    a high-level risk band, and an opaque preview_token for post-login unlock.
+    """
+    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    _check_public_preview_rate_limit(client_ip)
+
+    stype = (req.search_type or "party").strip().lower()
+    if stype not in ("party", "case", "cnr", "company"):
+        raise HTTPException(status_code=400, detail="Invalid search_type.")
+
+    clean_q = re.sub(r"\s+", " ", (req.query or "")).strip()[:120]
+    clean_cin = re.sub(r"[^A-Za-z0-9]", "", (req.cin or "")).upper()[:30]
+
+    if len(clean_q) < 2 and len(clean_cin) < 5:
+        raise HTTPException(status_code=400, detail="Please enter at least 2 characters to search.")
+
+    norm_state = _PUBLIC_STATE_MAP.get((req.state or "").strip().lower(), (req.state or "").strip() or None)
+    norm_court = _PUBLIC_COURT_MAP.get((req.court_type or "all").strip().lower(), "all")
+    norm_dist = (req.district or "").strip()[:80] or None
+    norm_year = (req.year_filing or "").strip()[:30] or None
+
+    # Build SearchRequest for Indian Courts
+    court_req = SearchRequest(
+        name=clean_q if stype in ("party", "company", "case") else "",
+        cnr=clean_q.upper() if stype == "cnr" else None,
+        state=norm_state,
+        district=norm_dist,
+        registration_date=norm_year,
+        court_type=norm_court,
+        page=1,
+        size=20,
+        petitioner=(req.party_type == "petitioner"),
+        respondent=(req.party_type == "respondent"),
+    )
+
+    norm_scope = (req.scope or "all").strip().lower()
+    norm_category = (req.case_category or "").strip().lower()
+    norm_case_type = (req.case_type or "").strip().upper()
+    norm_court_name = (req.court_name or "").strip().lower()
+
+    def _run_courts():
+        if stype == "company" and (norm_scope.startswith("mca") or norm_scope == "aml"):
+            return 0, 0
+        try:
+            res = search_records(
+                req=court_req,
+                background_tasks=BackgroundTasks(),
+                current_user="public_preview@watchdog.ai",
+                log_query_type=None,
+            )
+            if isinstance(res, dict):
+                rows = res.get("results") or []
+                if stype == "case" and norm_case_type:
+                    rows = [r for r in rows if norm_case_type in str(r.get("case_type") or "").upper()]
+                if stype == "case" and norm_court_name:
+                    rows = [r for r in rows if norm_court_name in str(r.get("court_name") or r.get("establishment") or "").lower()]
+                total = len(rows) if (stype == "case" and (norm_case_type or norm_court_name)) else int(res.get("total", len(rows)) or 0)
+                crim = 0
+                civil = 0
+                for r in rows:
+                    ct = str(r.get("case_type") or "").upper()
+                    is_c = "CRIMINAL" in ct or bool(re.search(r"(?:^|[\s._/-])(CRL|CR\.?M|CRLP|CRLA|CRMP|CRMC|CC|CRA|BA|BAIL|SESSIONS|FIR|IPC|CRPC|NDPS|POCSO|SLP_CRL)(?:$|[\s._/-])", ct))
+                    if is_c:
+                        crim += 1
+                    else:
+                        civil += 1
+                if norm_category == "criminal":
+                    return crim, crim
+                if norm_category == "civil":
+                    return civil, 0
+                return total, crim
+        except Exception as e:
+            print(f"[PublicPreview] Courts search warning: {e}")
+        return 0, 0
+
+    def _run_aml():
+        if stype not in ("party", "company") or len(clean_q) < 2:
+            return 0, False
+        if stype == "company" and (norm_scope.startswith("mca") or norm_scope == "courts"):
+            return 0, False
+        try:
+            try:
+                from api.services.opensanctions_service import screen_subject
+            except ImportError:
+                from services.opensanctions_service import screen_subject
+            res = screen_subject(name=clean_q, country="in", min_score=0.80, size=10)
+            total = int(res.get("total_matches", 0) or 0)
+            cats = res.get("category_counts") or {}
+            high_flag = (cats.get("sanctions", 0) > 0) or (cats.get("crime", 0) > 0) or (cats.get("debarment", 0) > 0)
+            return total, high_flag
+        except Exception as e:
+            print(f"[PublicPreview] AML search warning: {e}")
+        return 0, False
+
+    def _run_mca():
+        if stype not in ("party", "company") or (len(clean_q) < 2 and len(clean_cin) < 5):
+            return 0
+        if stype == "company" and norm_scope in ("courts", "aml"):
+            return 0
+        try:
+            try:
+                from api.services.mca_service import screen_mca
+            except ImportError:
+                from services.mca_service import screen_mca
+            res = screen_mca(name=clean_q or None, cin=clean_cin or None, min_score=0.80, size=15)
+            if stype == "company" and norm_scope.startswith("mca:"):
+                sub = norm_scope.split(":", 1)[1]
+                cats = res.get("category_counts") or {}
+                if sub == "disqualified":
+                    return int(cats.get("Disqualified Directors", 0))
+                if sub == "defaulter":
+                    return int(cats.get("Defaulter Companies", 0)) + int(cats.get("Defaulter Directors", 0)) + int(cats.get("Defaulter Secretaries", 0))
+                if sub == "strikeoff":
+                    return int(cats.get("Companies under strike off", 0)) + int(cats.get("LLPs under strike off", 0)) + int(cats.get("Dormant Companies", 0)) + int(cats.get("Vanishing Companies", 0))
+            return int(res.get("total_matches", 0) or 0)
+        except Exception as e:
+            print(f"[PublicPreview] MCA search warning: {e}")
+        return 0
+
+    # Fast 10-min cache for aggregate preview counts (zero PII cached)
+    preview_cache_key = generate_cache_key("pub_preview", {
+        "t": stype, "q": clean_q.lower(), "cin": clean_cin,
+        "st": norm_state or "", "ct": norm_court, "sc": norm_scope,
+        "cat": norm_category, "case_t": norm_case_type, "cn": norm_court_name,
+        "yr": norm_year or "", "pt": req.party_type or "",
+    })
+    cached_counts = get_cached_result(preview_cache_key)
+    if cached_counts and isinstance(cached_counts, dict):
+        court_total = cached_counts["courts"]
+        aml_total = cached_counts["aml_pep"]
+        mca_total = cached_counts["mca"]
+        grand_total = cached_counts["total"]
+        risk_level = cached_counts["risk_level"]
+    else:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            f_courts = pool.submit(_run_courts)
+            f_aml = pool.submit(_run_aml)
+            f_mca = pool.submit(_run_mca)
+            court_total, court_crim = f_courts.result()
+            aml_total, aml_high = f_aml.result()
+            mca_total = f_mca.result()
+
+        grand_total = court_total + aml_total + mca_total
+        if court_crim > 0 or aml_high:
+            risk_level = "HIGH"
+        elif grand_total > 0:
+            risk_level = "MODERATE"
+        else:
+            risk_level = "LOW"
+        set_cached_result(preview_cache_key, {
+            "courts": court_total, "aml_pep": aml_total, "mca": mca_total,
+            "total": grand_total, "risk_level": risk_level,
+        }, ttl_seconds=600)
+
+    type_labels = {
+        "party": "Party Name Verification",
+        "case": "Case Number Verification",
+        "cnr": "CNR Number Verification",
+        "company": "Company / Entity Verification",
+    }
+
+    preview_token = _secrets.token_urlsafe(24)
+    now = time.time()
+    with _PREVIEW_LOCK:
+        # Evict expired entries
+        if len(_PREVIEW_STORE) > 800:
+            expired = [k for k, v in _PREVIEW_STORE.items() if now - v["created_at"] > _PREVIEW_TTL]
+            for k in expired:
+                _PREVIEW_STORE.pop(k, None)
+        _PREVIEW_STORE[preview_token] = {
+            "created_at": now,
+            "payload": {
+                "search_type": stype,
+                "query": clean_q,
+                "party_type": req.party_type or "",
+                "state": norm_state or "",
+                "district": norm_dist or "",
+                "court_type": norm_court,
+                "year_filing": norm_year or "",
+                "cin": clean_cin,
+            },
+            "counts": {
+                "courts": court_total,
+                "aml_pep": aml_total,
+                "mca": mca_total,
+                "total": grand_total,
+            },
+            "risk_level": risk_level,
+        }
+
+    # STRICT ZERO-DATA-LEAK RESPONSE: aggregate counts + risk band + opaque token ONLY
+    return {
+        "success": True,
+        "locked": True,
+        "preview_token": preview_token,
+        "search_type": stype,
+        "search_type_label": type_labels[stype],
+        "counts": {
+            "courts": court_total,
+            "aml_pep": aml_total,
+            "mca": mca_total,
+            "total": grand_total,
+        },
+        "risk_level": risk_level,
+        "price_inr": 299,
+    }
+
+
+@app.get("/api/preview/{preview_token}")
+def get_authenticated_preview(
+    preview_token: str,
+    current_user: str = Depends(get_current_user),
+):
+    """
+    Authenticated handoff endpoint: once the user logs in or signs up,
+    retrieves their queued landing-page search parameters so /index.html
+    can pre-fill and execute their real search inside the workspace.
+    """
+    now = time.time()
+    with _PREVIEW_LOCK:
+        entry = _PREVIEW_STORE.get(preview_token)
+    if not entry or (now - entry["created_at"] > _PREVIEW_TTL):
+        raise HTTPException(status_code=404, detail="Preview session expired or not found.")
+    return {
+        "success": True,
+        "payload": entry["payload"],
+        "counts": entry["counts"],
+        "risk_level": entry["risk_level"],
+    }
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Razorpay Payment Gateway (Server-Side Order Creation + HMAC-SHA256 Verification)
+# Configure RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET in .env
+# ──────────────────────────────────────────────────────────────────────────────
+import hmac as _hmac
+import hashlib as _hashlib
+
+_PAYMENT_ORDERS: Dict[str, dict] = {}  # order_id -> {preview_token, email, phone, amount_paise, status, created_at}
+
+
+class CreatePaymentOrderRequest(BaseModel):
+    preview_token: str
+    email: str
+    phone: Optional[str] = ""
+
+
+class VerifyPaymentRequest(BaseModel):
+    preview_token: str
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+@app.post("/api/payments/create-order")
+def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
+    """
+    Creates a server-side Razorpay Order (amount strictly enforced server-side from REPORT_PRICE_INR).
+    Returns 503 with code PAYMENT_GATEWAY_NOT_CONFIGURED if keys are not yet populated in .env.
+    """
+    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    _check_public_preview_rate_limit(client_ip)
+
+    email_clean = (req.email or "").strip().lower()
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email_clean):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address for your report receipt.")
+
+    now = time.time()
+    with _PREVIEW_LOCK:
+        entry = _PREVIEW_STORE.get(req.preview_token)
+    if not entry or (now - entry["created_at"] > _PREVIEW_TTL):
+        raise HTTPException(status_code=404, detail="Verification preview expired. Please run the search again.")
+
+    rzp_key = (os.getenv("RAZORPAY_KEY_ID") or "").strip()
+    rzp_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+    price_inr = int(os.getenv("REPORT_PRICE_INR", "299") or "299")
+    amount_paise = max(100, price_inr * 100)
+
+    if not rzp_key or not rzp_secret:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "PAYMENT_GATEWAY_NOT_CONFIGURED",
+                "message": "Razorpay checkout is ready — add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env and restart the server to accept payments."
+            }
+        )
+
+    import requests as _requests
+    receipt_id = f"wdai_{_secrets.token_hex(6)}"
+    try:
+        r = _requests.post(
+            "https://api.razorpay.com/v1/orders",
+            auth=(rzp_key, rzp_secret),
+            json={
+                "amount": amount_paise,
+                "currency": "INR",
+                "receipt": receipt_id,
+                "notes": {
+                    "preview_token": req.preview_token,
+                    "buyer_email": email_clean,
+                    "search_type": entry["payload"].get("search_type", "party"),
+                },
+            },
+            timeout=12,
+        )
+        if r.status_code not in (200, 201):
+            raise HTTPException(status_code=502, detail=f"Payment gateway error: {r.text[:200]}")
+        order_data = r.json()
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Unable to reach Razorpay API: {e}")
+
+    order_id = order_data.get("id")
+    with _PREVIEW_LOCK:
+        _PAYMENT_ORDERS[order_id] = {
+            "preview_token": req.preview_token,
+            "email": email_clean,
+            "phone": (req.phone or "").strip()[:20],
+            "amount_paise": amount_paise,
+            "status": "created",
+            "created_at": now,
+        }
+
+    return {
+        "success": True,
+        "key_id": rzp_key,
+        "order_id": order_id,
+        "amount": amount_paise,
+        "currency": "INR",
+        "buyer_email": email_clean,
+        "buyer_phone": (req.phone or "").strip()[:20],
+    }
+
+
+@app.post("/api/payments/verify")
+def verify_razorpay_payment(req: VerifyPaymentRequest):
+    """
+    Cryptographically verifies Razorpay HMAC-SHA256 payment signature server-side.
+    Only after verification succeeds are the full report records fetched and returned.
+    """
+    rzp_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+    if not rzp_secret:
+        raise HTTPException(status_code=503, detail="Payment gateway secret not configured.")
+
+    expected_sig = _hmac.new(
+        rzp_secret.encode("utf-8"),
+        f"{req.razorpay_order_id}|{req.razorpay_payment_id}".encode("utf-8"),
+        _hashlib.sha256,
+    ).hexdigest()
+
+    if not _hmac.compare_digest(expected_sig, (req.razorpay_signature or "").strip()):
+        raise HTTPException(status_code=400, detail="Payment signature verification failed.")
+
+    with _PREVIEW_LOCK:
+        order = _PAYMENT_ORDERS.get(req.razorpay_order_id)
+        entry = _PREVIEW_STORE.get(req.preview_token)
+        if not order or order.get("preview_token") != req.preview_token or not entry:
+            raise HTTPException(status_code=404, detail="Order or preview session not found.")
+        order["status"] = "paid"
+        order["payment_id"] = req.razorpay_payment_id
+        order["paid_at"] = time.time()
+
+    # Fetch full unlocked court records for the verified paid search
+    p = entry["payload"]
+    court_req = SearchRequest(
+        name=p.get("query") or "" if p.get("search_type") != "cnr" else "",
+        cnr=(p.get("query") or "").upper() if p.get("search_type") == "cnr" else None,
+        state=p.get("state") or None,
+        district=p.get("district") or None,
+        registration_date=p.get("year_filing") or None,
+        court_type=p.get("court_type") or "all",
+        page=1,
+        size=50,
+        petitioner=(p.get("party_type") == "petitioner"),
+        respondent=(p.get("party_type") == "respondent"),
+    )
+    records = []
+    try:
+        res = search_records(
+            req=court_req,
+            background_tasks=BackgroundTasks(),
+            current_user=order["email"],
+            log_query_type="paid_report_unlock",
+        )
+        if isinstance(res, dict):
+            records = res.get("results") or []
+    except Exception as e:
+        print(f"[PaymentVerify] Court fetch warning: {e}")
+
+    return {
+        "success": True,
+        "verified": True,
+        "payment_id": req.razorpay_payment_id,
+        "order_id": req.razorpay_order_id,
+        "query_name": p.get("query") or p.get("cin") or "Subject",
+        "records": records,
+        "counts": entry["counts"],
+    }
+
+
+@app.post("/api/payments/webhook")
+async def razorpay_webhook(request: Request):
+    """Server-to-server Razorpay webhook with HMAC-SHA256 signature validation."""
+    webhook_secret = (os.getenv("RAZORPAY_WEBHOOK_SECRET") or "").strip()
+    if not webhook_secret:
+        raise HTTPException(status_code=503, detail="Webhook secret not configured.")
+    raw_body = await request.body()
+    received_sig = (request.headers.get("X-Razorpay-Signature") or "").strip()
+    expected_sig = _hmac.new(webhook_secret.encode("utf-8"), raw_body, _hashlib.sha256).hexdigest()
+    if not _hmac.compare_digest(expected_sig, received_sig):
+        raise HTTPException(status_code=400, detail="Invalid webhook signature.")
+    try:
+        event = json.loads(raw_body.decode("utf-8"))
+        if event.get("event") in ("payment.captured", "order.paid"):
+            pay_entity = (event.get("payload") or {}).get("payment", {}).get("entity", {})
+            oid = pay_entity.get("order_id")
+            if oid:
+                with _PREVIEW_LOCK:
+                    if oid in _PAYMENT_ORDERS:
+                        _PAYMENT_ORDERS[oid]["status"] = "paid"
+                        _PAYMENT_ORDERS[oid]["payment_id"] = pay_entity.get("id")
+    except Exception:
+        pass
+    return {"status": "ok"}
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Partner REST API v1 & Developer Key Endpoints
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -2823,7 +3345,7 @@ def download_screener_report(req: ReportRequest, current_user: str = Depends(get
 
     # ── Title banner ──
     ws.merge_cells("A1:H1")
-    ws["A1"] = "WATCH DOG — Name Screening Verification Report"
+    ws["A1"] = "WATCH DOG AI — Name Screening Verification Report"
     cell_style(ws["A1"], bold=True, fg=WHITE, bg=PURPLE, size=14, align="center")
     ws.row_dimensions[1].height = 32
 
@@ -2939,7 +3461,7 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
     ws.merge_cells("A1:J1")
-    ws["A1"] = "WATCH DOG — Complete Batch Screening Summary"
+    ws["A1"] = "WATCH DOG AI — Complete Batch Screening Summary"
     cell_style(ws["A1"], bold=True, fg=WHITE, bg=PURPLE, size=14, align="center")
     ws.row_dimensions[1].height = 32
 
@@ -4322,10 +4844,10 @@ def get_billing_report(
             "billing_month": billing_month,
             "billed_to": billed_to,
             "issuer": {
-                "company": "Brainlyn AI Search Platform",
+                "company": "Watch Dog AI — Person Check & Verification",
                 "department": "Enterprise Billing Operations",
-                "email": "billing@brainlyn.com",
-                "website": "https://brainlyn.com"
+                "email": "billing@watchdog.ai",
+                "website": "https://watchdog.ai"
             },
             "line_items": line_items,
             "subtotal": f"${subtotal:.2f}",

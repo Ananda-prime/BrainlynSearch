@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch Dog | Verification Report Dashboard</title>
+    <title>Watch Dog AI | Verification Report Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -15,21 +15,21 @@
         const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', theme);
     </script>
-    <link rel="stylesheet" href="/css/theme.css?v=2">
-    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/theme.css?v=17">
+    <script src="/js/theme.js?v=2"></script>
     <style>
         :root {
             --bg: #0f121d;
             --card-bg: rgba(22, 28, 45, 0.7);
             --card-border: rgba(255, 255, 255, 0.28);
             --green: #00ff9d;
-            --purple: #b057ff;
-            --purple-dark: #6a35ff;
+            --purple: #3b82f6;
+            --purple-dark: #1e3a8a;
             --orange: #ff8c00;
             --text-main: #ffffff;
             --text-muted: #94a3b8;
             --grid-color: rgba(255, 255, 255, 0.02);
-            --radial-glow-1: rgba(139, 92, 246, 0.15);
+            --radial-glow-1: rgba(59, 130, 246, 0.15);
             --radial-glow-2: rgba(16, 185, 129, 0.1);
             --stat-card-bg: rgba(15, 20, 30, 0.6);
             --table-td-bg: rgba(30, 35, 50, 0.5);
@@ -39,18 +39,18 @@
             --btn-border: rgba(255, 255, 255, 0.1);
             --btn-hover-bg: rgba(255, 255, 255, 0.1);
             --btn-hover-text: #ffffff;
-            --logo-shadow: rgba(168, 85, 247, 0.5);
+            --logo-shadow: rgba(37, 99, 235, 0.5);
             --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             --card-shadow-green: 0 0 15px rgba(0, 255, 157, 0.15), inset 0 0 15px rgba(0, 255, 157, 0.05);
-            --card-shadow-purple: 0 0 15px rgba(176, 87, 255, 0.15), inset 0 0 15px rgba(176, 87, 255, 0.05);
+            --card-shadow-purple: 0 0 15px rgba(59, 130, 246, 0.15), inset 0 0 15px rgba(59, 130, 246, 0.05);
             --card-shadow-orange: 0 0 15px rgba(255, 140, 0, 0.15), inset 0 0 15px rgba(255, 140, 0, 0.05);
             --input-bg: rgba(255, 255, 255, 0.03);
             --input-border: rgba(255, 255, 255, 0.1);
             --meta-label-bg: rgba(0, 0, 0, 0.2);
             --table-header-bg: #241442;
-            --table-header-border: #4c1d95;
+            --table-header-border: #1e3a8a;
             --blue: #60a5fa;
-            --purple-light: rgba(176, 87, 255, 0.08);
+            --purple-light: rgba(59, 130, 246, 0.08);
             --orange-light: rgba(255, 140, 0, 0.08);
             --green-light: rgba(0, 255, 157, 0.08);
             --blue-light: rgba(96, 165, 250, 0.08);
@@ -58,11 +58,11 @@
             --timeline-line-color: var(--card-border);
             --journey-circle-bg: rgba(15, 20, 30, 0.4);
             --journey-circle-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            --journey-purple: #c084fc;
+            --journey-purple: #60a5fa;
             --journey-blue: #60a5fa;
             --journey-green: #34d399;
             --journey-orange: #fb923c;
-            --purple-border: rgba(176, 87, 255, 0.65);
+            --purple-border: rgba(59, 130, 246, 0.65);
             --orange-border: rgba(255, 140, 0, 0.65);
             --green-border: rgba(0, 255, 157, 0.65);
             --blue-border: rgba(96, 165, 250, 0.65);
@@ -75,53 +75,53 @@
         }
 
         [data-theme="light"] {
-            --bg: #f8fafc;
+            --bg: #f9fafb;
             --card-bg: #ffffff;
-            --card-border: #94a3b8;
-            --green: #10b981;
-            --purple: #6366f1;
-            --purple-dark: #4f46e5;
-            --orange: #f97316;
+            --card-border: #e2e8f0;
+            --green: #059669;
+            --purple: #1e40af;
+            --purple-dark: #1e3a8a;
+            --orange: #ea580c;
             --text-main: #0f172a;
-            --text-muted: #64748b;
-            --grid-color: rgba(99, 102, 241, 0.04);
-            --radial-glow-1: rgba(99, 102, 241, 0.06);
-            --radial-glow-2: rgba(16, 185, 129, 0.04);
+            --text-muted: #475569;
+            --grid-color: rgba(30, 64, 175, 0.03);
+            --radial-glow-1: rgba(30, 64, 175, 0.05);
+            --radial-glow-2: rgba(5, 150, 105, 0.04);
             --stat-card-bg: #ffffff;
             --table-td-bg: #f8fafc;
-            --table-td-border: #cbd5e1;
+            --table-td-border: #e2e8f0;
             --table-th-border: #cbd5e1;
             --btn-bg: #ffffff;
             --btn-border: #cbd5e1;
             --btn-hover-bg: #f1f5f9;
             --btn-hover-text: #0f172a;
-            --logo-shadow: rgba(99, 102, 241, 0.15);
-            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            --card-shadow-green: 0 10px 25px -5px rgba(16, 185, 129, 0.1);
-            --card-shadow-purple: 0 10px 25px -5px rgba(99, 102, 241, 0.1);
-            --card-shadow-orange: 0 10px 25px -5px rgba(249, 115, 22, 0.1);
+            --logo-shadow: rgba(30, 64, 175, 0.14);
+            --card-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+            --card-shadow-green: 0 4px 18px -4px rgba(5, 150, 105, 0.12);
+            --card-shadow-purple: 0 4px 18px -4px rgba(30, 64, 175, 0.12);
+            --card-shadow-orange: 0 4px 18px -4px rgba(234, 88, 12, 0.12);
             --input-bg: #ffffff;
             --input-border: #cbd5e1;
-            --meta-label-bg: rgba(99, 102, 241, 0.04);
-            --table-header-bg: #4f46e5;
-            --table-header-border: #3730a3;
-            --blue: #3b82f6;
-            --purple-light: rgba(99, 102, 241, 0.08);
-            --orange-light: rgba(249, 115, 22, 0.08);
-            --green-light: rgba(16, 185, 129, 0.08);
-            --blue-light: rgba(59, 130, 246, 0.08);
-            --card-shadow-blue: 0 10px 25px -5px rgba(59, 130, 246, 0.1);
+            --meta-label-bg: #f8fafc;
+            --table-header-bg: #172554;
+            --table-header-border: #172554;
+            --blue: #2563eb;
+            --purple-light: #eff6ff;
+            --orange-light: #fff7ed;
+            --green-light: #ecfdf5;
+            --blue-light: #eff6ff;
+            --card-shadow-blue: 0 4px 18px -4px rgba(37, 99, 235, 0.12);
             --timeline-line-color: #cbd5e1;
             --journey-circle-bg: #f8fafc;
-            --journey-circle-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            --journey-purple: #4f46e5;
+            --journey-circle-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            --journey-purple: #1e40af;
             --journey-blue: #2563eb;
             --journey-green: #059669;
             --journey-orange: #ea580c;
-            --purple-border: rgba(99, 102, 241, 0.6);
-            --orange-border: rgba(249, 115, 22, 0.6);
-            --green-border: rgba(16, 185, 129, 0.6);
-            --blue-border: rgba(59, 130, 246, 0.6);
+            --purple-border: #bfdbfe;
+            --orange-border: #fed7aa;
+            --green-border: #a7f3d0;
+            --blue-border: #bfdbfe;
         }
 
         * {
@@ -281,7 +281,7 @@
         .logo-icon {
             width: 32px;
             height: 32px;
-            background: linear-gradient(135deg, #a855f7, #3b82f6);
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -374,7 +374,7 @@
             width: 35px;
             height: 35px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -646,9 +646,9 @@
         }
 
         .legend-icon-box.purple {
-            border-color: #6d28d9;
-            color: #a78bfa;
-            background: rgba(109, 40, 217, 0.2);
+            border-color: #1e40af;
+            color: #60a5fa;
+            background: rgba(30, 64, 175, 0.2);
         }
 
         .legend-icon-box.green {
@@ -702,7 +702,7 @@
             color: var(--purple);
             font-weight: 700;
             font-size: 1rem;
-            text-shadow: 0 0 10px rgba(176, 87, 255, 0.4);
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
         }
 
         /* --- Timeline & Journey Widgets --- */
@@ -756,7 +756,7 @@
         /* Color variations for timeline circles */
         .timeline-node.purple .timeline-circle {
             border-color: var(--purple);
-            box-shadow: 0 0 12px rgba(176, 87, 255, 0.2);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
         }
 
         .timeline-node.blue .timeline-circle {
@@ -860,7 +860,7 @@
         .journey-step.purple .journey-circle {
             border-color: var(--purple);
             color: var(--journey-purple);
-            box-shadow: 0 0 15px rgba(168, 85, 247, 0.05);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.05);
         }
 
         .journey-step.blue .journey-circle {
@@ -1117,18 +1117,40 @@
         .gauge-score-text { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
         .gauge-score-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; text-align: center; }
 
-        .src-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+        .src-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; margin-top: 4px; }
         .src-pill.court { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
         .src-pill.opensanctions { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
-        .src-pill.mca { background: rgba(244, 114, 182, 0.16); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.45); }
+        .src-pill.mca { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.45); }
         .src-pill.gap { background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px dashed rgba(245, 158, 11, 0.5); }
 
-        .category-banner-row td { background: rgba(99, 102, 241, 0.12) !important; color: var(--text-main) !important; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; text-align: left !important; padding: 9px 14px !important; }
+        /* Crisp Light-Theme Institutional Color Harmony for Dashboard */
+        [data-theme="light"] .src-pill.court { background: #d1fae5 !important; color: #047857 !important; border-color: #6ee7b7 !important; }
+        [data-theme="light"] .src-pill.opensanctions { background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+        [data-theme="light"] .src-pill.mca { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+        [data-theme="light"] .src-pill.gap { background: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
+        [data-theme="light"] .chart-footer-box { background: #f8fafc !important; border-color: #e2e8f0 !important; color: #475569 !important; }
+        [data-theme="light"] .chart-footer-box span { color: #1e40af !important; text-shadow: none !important; }
+        [data-theme="light"] .legend-icon-box.purple { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1e40af !important; }
+        [data-theme="light"] .legend-icon-box.green { background: #ecfdf5 !important; border-color: #a7f3d0 !important; color: #059669 !important; }
+        [data-theme="light"] .legend-icon-box.orange { background: #fff7ed !important; border-color: #fed7aa !important; color: #ea580c !important; }
+        [data-theme="light"] .risk-summary-table td:first-child { background: #f8fafc !important; color: #172554 !important; }
+        [data-theme="light"] .status-adverse { color: #dc2626 !important; font-weight: 700 !important; }
+        [data-theme="light"] .status-clear { color: #047857 !important; font-weight: 600 !important; }
+        .status-adverse { color: #f87171; font-weight: 700; }
+        .status-clear { color: #34d399; font-weight: 600; }
+        [data-theme="light"] .conclusion-box { background: #f8fafc !important; border-color: #e2e8f0 !important; border-left: 4px solid #1e40af !important; color: #0f172a !important; }
+        [data-theme="light"] .stat-card.risk-low #dash-risk-sub { color: #047857 !important; }
+        [data-theme="light"] .stat-card.risk-high #dash-risk-sub { color: #b91c1c !important; }
+        [data-theme="light"] .stat-card.risk-mod { border-color: #fcd34d; box-shadow: 0 4px 18px -4px rgba(217, 119, 6, 0.14); }
+        .stat-card.risk-mod::after { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+        .stat-card.risk-mod .icon-circle { border-color: #f59e0b; color: #d97706; background: rgba(245, 158, 11, 0.15); }
+
+        .category-banner-row td { background: rgba(37, 99, 235, 0.12) !important; color: var(--text-main) !important; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; text-align: left !important; padding: 9px 14px !important; }
         .badge.clear { color: #10b981; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
         .badge.matched { color: #ef4444; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.14); }
         .badge.gap { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); }
 
-        .conclusion-box { background: rgba(99, 102, 241, 0.08); border: 1.5px solid var(--card-border); border-left: 4px solid var(--purple); border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; font-size: 0.94rem; line-height: 1.6; color: var(--text-main); }
+        .conclusion-box { background: rgba(37, 99, 235, 0.08); border: 1.5px solid var(--card-border); border-left: 4px solid var(--purple); border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; font-size: 0.94rem; line-height: 1.6; color: var(--text-main); }
         .guide-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         .guide-table th, .guide-table td { border: 1.5px solid var(--card-border); padding: 11px 14px; font-size: 0.85rem; line-height: 1.5; }
         .guide-th-label { background: var(--meta-label-bg); color: var(--text-main); font-weight: 700; width: 170px; }
@@ -1218,9 +1240,9 @@
         <!-- Exact Header Layout -->
         <div class="top-nav">
             <div class="logo" style="display: flex; align-items: center; gap: 10px;">
-                <img src="/assets/watchdog-logo.svg" alt="Watch Dog" style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
+                <img src="/assets/watchdog-icon.png" alt="Watch Dog AI" style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
                 <div style="display: flex; flex-direction: column; line-height: 1.15;">
-                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH <span style="color: var(--purple);">DOG</span></span>
+                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH DOG <span style="color: var(--purple);">AI</span></span>
                     <span style="font-size: 0.62rem; font-weight: 600; letter-spacing: 1.1px; color: var(--text-muted); text-transform: uppercase;">Person Check &amp; Verification</span>
                 </div>
             </div>
@@ -1271,8 +1293,8 @@
                 </div>
                 <table class="risk-summary-table" id="aml-quick-summary-table">
                     <tr><td>Indian Courts</td><td>Loading court analytics...</td></tr>
-                    <tr><td>OpenSanctions AML/PEP</td><td style="color: var(--text-muted);">Screening 1.26M global Sanctions, PEPs, Crime &amp; Debarment records...</td></tr>
-                    <tr><td>MCA Corporate / DIN</td><td style="color: var(--text-muted);">Screening 2.01M MCA Disqualified Director &amp; Defaulter records...</td></tr>
+                    <tr><td>Global Sanctions &amp; AML/PEP</td><td style="color: var(--text-muted);">Screening Global Sanctions, PEPs, Crime &amp; Debarment watchlists...</td></tr>
+                    <tr><td>MCA Corporate / DIN</td><td style="color: var(--text-muted);">Screening MCA Disqualified Director &amp; Corporate Defaulter registries...</td></tr>
                 </table>
             </div>
             <div class="chart-card" style="padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
@@ -1559,24 +1581,24 @@
             </table>
         </div>
 
-        <!-- Live MCA Disqualified Directors & Corporate Compliance Table -->
-        <div class="table-card" style="margin-top: 25px; border-color: rgba(244, 114, 182, 0.4);">
+        <!-- MCA Disqualified Directors & Corporate Compliance Table -->
+        <div class="table-card" style="margin-top: 25px; border-color: rgba(245, 158, 11, 0.4);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 0; font-size: 0.95rem;">
-                    MCA Disqualified Directors &amp; Corporate Compliance <span class="src-pill mca" style="margin-left: 8px;">Live · MCA (2.01M)</span>
+                    MCA Disqualified Directors &amp; Corporate Compliance
                 </div>
-                <div id="mca-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening MCA database...</div>
+                <div id="mca-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening MCA registry...</div>
             </div>
             <div id="mca-table-wrapper"></div>
         </div>
 
-        <!-- Live OpenSanctions AML / PEP / Sanctions Table -->
+        <!-- Global Sanctions, AML / PEP & Regulatory Watchlists Table -->
         <div class="table-card" style="margin-top: 25px; border-color: rgba(56, 189, 248, 0.4);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 0; font-size: 0.95rem;">
-                    Global Sanctions, AML / PEP &amp; Regulatory Watchlists <span class="src-pill opensanctions" style="margin-left: 8px;">Live · OpenSanctions (1.26M)</span>
+                    Global Sanctions, AML / PEP &amp; Regulatory Watchlists
                 </div>
-                <div id="aml-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening OpenSanctions database...</div>
+                <div id="aml-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening global watchlists...</div>
             </div>
             <div id="aml-table-wrapper"></div>
         </div>
@@ -1607,13 +1629,13 @@
             </table>
         </div>
 
-        <!-- Comprehensive 40-Source Coverage Matrix -->
+        <!-- Comprehensive Search Coverage Matrix -->
         <div class="table-card" style="margin-top: 25px;">
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 0; font-size: 0.95rem;">
                     Comprehensive Court, AML/PEP &amp; MCA Search Coverage Matrix
                 </div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Live Indian Courts + OpenSanctions (1.26M) + MCA (2.01M)</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Indian Courts · Global AML/PEP Watchlists · MCA Corporate Registry</div>
             </div>
             <table class="styled-table">
                 <thead>
@@ -1633,12 +1655,12 @@
         <div class="disclaimer-card">
             <div class="disclaimer-text">
                 <strong style="font-style: normal; color: var(--text-main);">Disclaimer:</strong>
-                This report is generated from public judicial records (Supreme Court, High Courts, District/Magistrate Courts), OpenSanctions global AML/PEP/Sanctions feeds (1.26M+ entities), and Ministry of Corporate Affairs (MCA) compliance records (2.01M+ records). Searches exclude Juvenile Justice Courts as records are not public. Sources marked <em>Not Integrated</em> are outside current automated scope.
+                This report is generated from public judicial records (Supreme Court, High Courts, District/Magistrate Courts), global Sanctions &amp; AML/PEP watchlists, and Ministry of Corporate Affairs (MCA) compliance registries. Searches exclude Juvenile Justice Courts as records are not public. Sources marked <em>Not Integrated</em> are outside current automated scope.
             </div>
             <div class="signatory-box">
-                <div class="signatory-stamp">Watch Dog Verified</div>
+                <div class="signatory-stamp">Watch Dog AI Verified</div>
                 <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Verification &amp; Compliance Desk</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Brainlynsearch AI — Legal, AML &amp; MCA Intelligence</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Watch Dog AI — Legal, AML &amp; MCA Intelligence</div>
             </div>
         </div>
     </div>
@@ -1679,7 +1701,7 @@
             Chart.defaults.animation = false; // CRITICAL: Prevent redrawing during PDF resize
 
             // Dynamic theme colors for Court Distribution
-            const supremeColor = isLightTheme ? '#6366f1' : '#b057ff'; // Purple
+            const supremeColor = isLightTheme ? '#2563eb' : '#3b82f6'; // Purple
             const highColor = isLightTheme ? '#10b981' : '#00ff9d';    // Green
             const districtColor = isLightTheme ? '#f97316' : '#ff8c00'; // Orange
 
@@ -1801,8 +1823,8 @@
             ];
 
             const barColors = isLightTheme
-                ? ['#3b82f6', '#8b5cf6', '#2563eb', '#ea580c']
-                : ['#60a5fa', '#b057ff', '#3b82f6', '#ff8c00'];
+                ? ['#3b82f6', '#3b82f6', '#2563eb', '#ea580c']
+                : ['#60a5fa', '#3b82f6', '#3b82f6', '#ff8c00'];
 
             timelineChartInstance = new Chart(timelineCtx, {
                 type: 'bar',
@@ -1859,6 +1881,10 @@
 
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
+            localStorage.setItem('brainlyn_theme', theme);
+            document.querySelectorAll('img[src*="watchdog-icon"]').forEach(img => {
+                img.src = theme === 'light' ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
+            });
 
             if (window.courtsData && window.yearsData) {
                 renderCharts(window.courtsData, window.yearsData);
@@ -1932,9 +1958,9 @@
                 const acts = Array.isArray(r.acts_sections) ? r.acts_sections.map(a => JSON.stringify(a).toUpperCase()).join(' ') : '';
 
                 if (ct.includes('CRIMINAL') || ct === 'CRIMINAL') return true;
-                if (/\b(CC|CRA|CRMP|CRMC|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|CRPC|POCSO|NDPS|SC\/ST|CALENDAR CASE)\b/.test(ct)) return true;
+                if (/(?:^|[\s._/-])(CRL|CR\.?M|CRLP|CRLA|CRLR|CRMP|CRMC|CRI|CC|CRA|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|CRPC|BNS|BNSS|POCSO|NDPS|SC\/ST|CALENDAR CASE|PRC|STC)(?:$|[\s._/-])/.test(ct)) return true;
                 if (/\b(STATE OF|STATE VS|POLICE STATION)\b/.test(p)) return true;
-                if (/\b(IPC|CRPC|INDIAN PENAL CODE|CODE OF CRIMINAL PROCEDURE)\b/.test(acts)) return true;
+                if (/\b(IPC|CRPC|BNS|BNSS|INDIAN PENAL CODE|CODE OF CRIMINAL PROCEDURE)\b/.test(acts)) return true;
                 return false;
             }
 
@@ -2031,23 +2057,16 @@
             if (partyNames.size > 2) nameList += ' and others';
             if (!nameList) nameList = 'various parties';
 
-            const riskBadgeHtml = isHighRisk
-                ? `<span style="background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>HIGH RISK</span>`
-                : `<span style="background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>LOW RISK</span>`;
-
-            const riskExplanation = isHighRisk
-                ? `Litigation due diligence tags this subject as ${riskBadgeHtml} due to <strong>${criminalCount} criminal proceeding${criminalCount > 1 ? 's' : ''}</strong> identified on judicial record.`
-                : `Litigation due diligence tags this subject as ${riskBadgeHtml} with <strong>no criminal proceedings</strong> found (${civilCount} non-criminal / civil record${civilCount > 1 ? 's' : ''}).`;
-
-            let summaryText = `This report provides an analytical due-diligence assessment of <strong>${records.length}</strong> selected court records, primarily involving <strong>${nameList}</strong>. ${riskExplanation} Out of these, <strong style="color: var(--green);">${pending}</strong> cases are currently pending resolution, while <strong style="color: var(--orange);">${final}</strong> cases have been fully disposed across ${Object.keys(courts).filter(c => courts[c] > 0).join(', ')}.`;
-            document.getElementById('summary-text').innerHTML = summaryText;
+            const courtListText = Object.keys(courts).filter(c => courts[c] > 0).join(', ') || 'Indian Courts';
+            const initialSummaryText = `Compiling unified due-diligence assessment for <strong>${nameList}</strong> across <strong>${records.length}</strong> selected court record${records.length !== 1 ? 's' : ''}, Global Sanctions &amp; AML/PEP watchlists, and MCA Corporate registries...`;
+            document.getElementById('summary-text').innerHTML = initialSummaryText;
 
             // Set document title so PDF downloads with "name_BrainlynsearchAI"
             if (records.length > 0 && records[0].party_name) {
                 let sanitizedName = records[0].party_name.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30).replace(/_+$/, '');
-                document.title = `${sanitizedName}_WatchDog`;
+                document.title = `${sanitizedName}_WatchDogAI`;
             } else {
-                document.title = `Verification_Report_WatchDog`;
+                document.title = `Verification_Report_WatchDogAI`;
             }
 
             // Save globally for theme toggling
@@ -2215,7 +2234,9 @@
                 final,
                 criminalCount,
                 civilCount,
-                courts
+                courts,
+                nameList,
+                courtListText
             });
         });
 
@@ -2286,26 +2307,91 @@
 
             renderLiveRiskGauge(score, riskLabel, riskColor);
 
-            // Update Triple-Source Summary Table
+            // Sync the 5th KPI Card (#dash-risk-card) with the unified triple-source risk score
+            const riskCardEl = document.getElementById('dash-risk-card');
+            const riskValEl = document.getElementById('dash-risk-val');
+            const riskSubEl = document.getElementById('dash-risk-sub');
+            const riskIconEl = document.getElementById('dash-risk-icon');
+            if (riskCardEl && riskValEl && riskSubEl) {
+                if (score >= 61) {
+                    riskCardEl.className = 'stat-card risk-high';
+                    riskValEl.innerText = 'HIGH RISK';
+                    riskValEl.style.color = '#dc2626';
+                    const reasons = [];
+                    if (courtStats.criminalCount > 0) reasons.push(`${courtStats.criminalCount} Criminal`);
+                    if (amlCount > 0) reasons.push(`${amlCount} AML/PEP`);
+                    if (mcaCount > 0) reasons.push(`${mcaCount} MCA`);
+                    riskSubEl.innerText = reasons.join(' · ') || 'Adverse Record';
+                    riskSubEl.style.color = '';
+                    if (riskIconEl) riskIconEl.innerHTML = `<svg style="width:20px;height:20px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+                } else if (score >= 26) {
+                    riskCardEl.className = 'stat-card risk-mod';
+                    riskValEl.innerText = 'MODERATE';
+                    riskValEl.style.color = '#d97706';
+                    riskSubEl.innerText = `${courtStats.totalCases} Civil · ${amlCount} AML · ${mcaCount} MCA`;
+                    riskSubEl.style.color = '#b45309';
+                }
+            }
+
+            // Sync the Executive Summary Paragraph (#summary-text) with the unified Composite Risk Score
+            const summaryEl = document.getElementById('summary-text');
+            if (summaryEl) {
+                const isHigh = score >= 61;
+                const isMod = score >= 26 && score < 61;
+                const badgeBg = isHigh ? 'rgba(239, 68, 68, 0.14)' : isMod ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.14)';
+                const badgeBorder = isHigh ? 'rgba(239, 68, 68, 0.4)' : isMod ? 'rgba(245, 158, 11, 0.45)' : 'rgba(16, 185, 129, 0.4)';
+                const badgeColor = isHigh ? '#dc2626' : isMod ? '#d97706' : '#059669';
+                const badgeText = isHigh ? 'HIGH RISK' : isMod ? 'MODERATE RISK' : 'LOW RISK';
+                const badgeIcon = isHigh
+                    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
+                    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
+                const unifiedBadge = `<span style="background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};padding:2px 9px;border-radius:6px;font-weight:700;font-size:0.84rem;letter-spacing:0.4px;display:inline-flex;align-items:center;gap:5px;vertical-align:middle;">${badgeIcon}${badgeText} (${score}/100)</span>`;
+
+                const drivers = [];
+                if (courtStats.criminalCount > 0) drivers.push(`<strong>${courtStats.criminalCount} criminal court proceeding${courtStats.criminalCount > 1 ? 's' : ''}</strong>`);
+                if (amlCount > 0) drivers.push(`<strong>${amlCount} Global Sanctions / AML / PEP match${amlCount > 1 ? 'es' : ''}</strong>`);
+                if (mcaCount > 0) drivers.push(`<strong>${mcaCount} MCA Corporate compliance record${mcaCount > 1 ? 's' : ''}</strong>`);
+
+                const reasonSentence = drivers.length > 0
+                    ? `due to ${drivers.join(' and ')} identified across verification sources.`
+                    : `as no criminal litigation, global sanctions/PEP hits, or MCA corporate disqualifications were identified.`;
+
+                const cTot = courtStats.totalCases;
+                const cPen = courtStats.pending;
+                const cFin = courtStats.final;
+                const courtBreakdown = cTot > 0
+                    ? `Across Indian Courts, <strong>${cTot}</strong> selected record${cTot !== 1 ? 's' : ''} (${courtStats.criminalCount} criminal, ${courtStats.civilCount} civil/other) ${cTot !== 1 ? 'were' : 'was'} reviewed across ${courtStats.courtListText || 'District Court'} — with <strong style="color:#d97706;">${cPen}</strong> pending and <strong style="color:#059669;">${cFin}</strong> disposed.`
+                    : `No Indian Court records were selected for this subject.`;
+
+                const amlMcaLine = `Watchlist &amp; corporate screening returned <strong>${amlCount > 0 ? amlCount + ' potential AML/PEP match' + (amlCount > 1 ? 'es' : '') : 'no adverse AML/PEP hits'}</strong> and <strong>${mcaCount > 0 ? mcaCount + ' MCA corporate match' + (mcaCount > 1 ? 'es' : '') : 'no adverse MCA director/company records'}</strong>.`;
+
+                summaryEl.innerHTML = `This due-diligence report assesses <strong>${queryName || courtStats.nameList}</strong> across Indian Courts, Global Sanctions &amp; AML/PEP Watchlists, and MCA Corporate Registries. Based on combined findings, the subject is classified as ${unifiedBadge} ${reasonSentence} ${courtBreakdown} ${amlMcaLine}`;
+            }
+
+            // Clean status text (strip internal record-count suffixes)
+            const cleanAmlStatus = (amlData.aml_pep_status || 'No Adverse Match Found').replace(/\s*\([^)]*Records Screened\)/gi, '');
+            const cleanMcaStatus = (mcaData.mca_status || 'No Adverse MCA Match Found').replace(/\s*\([^)]*Records Screened\)/gi, '');
+
+            // Update Triple-Source Summary Table with clean institutional labels
             const summaryTbl = document.getElementById('aml-quick-summary-table');
             if (summaryTbl) {
                 summaryTbl.innerHTML = `
                     <tr>
-                        <td>Indian Courts <span class="src-pill court">Live</span></td>
-                        <td><strong>${courtStats.totalCases} Cases</strong> (${courtStats.criminalCount} Criminal, ${courtStats.pending} Pending, ${courtStats.final} Disposed)</td>
+                        <td>Indian Courts</td>
+                        <td><strong>${courtStats.totalCases} Case${courtStats.totalCases !== 1 ? 's' : ''}</strong> (${courtStats.criminalCount} Criminal, ${courtStats.pending} Pending, ${courtStats.final} Disposed)</td>
                     </tr>
                     <tr>
-                        <td>OpenSanctions <span class="src-pill opensanctions">Live</span></td>
-                        <td style="color: ${amlCount > 0 ? '#ef4444' : '#10b981'}; font-weight: 600;">${amlData.aml_pep_status}</td>
+                        <td>Global Sanctions &amp; AML/PEP</td>
+                        <td class="${amlCount > 0 ? 'status-adverse' : 'status-clear'}">${cleanAmlStatus}</td>
                     </tr>
                     <tr>
-                        <td>MCA Corporate <span class="src-pill mca">Live</span></td>
-                        <td style="color: ${mcaCount > 0 ? '#ef4444' : '#10b981'}; font-weight: 600;">${mcaData.mca_status}</td>
+                        <td>MCA Corporate / DIN</td>
+                        <td class="${mcaCount > 0 ? 'status-adverse' : 'status-clear'}">${cleanMcaStatus}</td>
                     </tr>`;
             }
 
             // Render MCA Table
-            document.getElementById('mca-status-meta').innerText = mcaData.mca_status;
+            document.getElementById('mca-status-meta').innerText = cleanMcaStatus;
             const mcaWrap = document.getElementById('mca-table-wrapper');
             if (mcaCount > 0) {
                 mcaWrap.innerHTML = `
@@ -2335,11 +2421,11 @@
                         </tbody>
                     </table>`;
             } else {
-                mcaWrap.innerHTML = `<div style="padding:14px 18px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#10b981;font-weight:600;font-size:0.9rem;">✓ No adverse MCA Disqualified Director, Defaulter Company, Strike-Off, or Vanishing Company records found across 2,009,961 records.</div>`;
+                mcaWrap.innerHTML = `<div style="padding:14px 18px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#047857;font-weight:600;font-size:0.9rem;">✓ No adverse MCA Disqualified Director, Defaulter Company, Strike-Off, or Vanishing Company records found.</div>`;
             }
 
             // Render OpenSanctions Table
-            document.getElementById('aml-status-meta').innerText = amlData.aml_pep_status;
+            document.getElementById('aml-status-meta').innerText = cleanAmlStatus;
             const amlWrap = document.getElementById('aml-table-wrapper');
             if (amlCount > 0) {
                 amlWrap.innerHTML = `
@@ -2362,39 +2448,39 @@
                                     <td style="font-family:monospace;font-size:0.76rem;">${h.entity_id}</td>
                                     <td style="color:var(--text-main);font-weight:600;">${h.name}</td>
                                     <td>${(h.categories || []).map(c => `<span class="badge matched" style="margin:2px;">${c.toUpperCase()}</span>`).join('')}</td>
-                                    <td style="color:var(--text-main);">${(h.datasets || []).join('; ') || 'OpenSanctions'}</td>
+                                    <td style="color:var(--text-main);">${(h.datasets || []).join('; ') || 'Global Watchlists'}</td>
                                     <td style="font-family:monospace;font-size:0.76rem;">${(h.identifiers || []).join(', ') || '—'}${h.birth_date && h.birth_date.length ? `<br>DOB: ${h.birth_date[0]}` : ''}</td>
                                     <td style="font-weight:700;color:var(--text-main);">${Math.round((h.match_score || 0) * 100)}%</td>
                                 </tr>`).join('')}
                         </tbody>
                     </table>`;
             } else {
-                amlWrap.innerHTML = `<div style="padding:14px 18px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#10b981;font-weight:600;font-size:0.9rem;">✓ No adverse Global Sanctions, PEP, Debarment, or Interpol Warrant matches found across 1,260,502 OpenSanctions records.</div>`;
+                amlWrap.innerHTML = `<div style="padding:14px 18px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#047857;font-weight:600;font-size:0.9rem;">✓ No adverse Global Sanctions, PEP, Debarment, or Interpol Warrant matches found.</div>`;
             }
 
             // Conclusion Callout
             const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
-            document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${todayStr}</strong>, triple-source due diligence for <strong>${queryName}</strong> produced a Composite Risk Score of <strong style="color:${riskColor};">${score}/100 (${riskLabel})</strong> across Indian Courts (<strong>${courtStats.totalCases}</strong> selected records, <strong>${courtStats.criminalCount}</strong> criminal), OpenSanctions AML/PEP (<strong>${amlCount}</strong> match${amlCount !== 1 ? 'es' : ''}), and MCA Corporate Compliance (<strong>${mcaCount}</strong> match${mcaCount !== 1 ? 'es' : ''}).`;
+            document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${todayStr}</strong>, triple-source due diligence for <strong>${queryName}</strong> produced a Composite Risk Score of <strong style="color:${riskColor};">${score}/100 (${riskLabel})</strong> across Indian Courts (<strong>${courtStats.totalCases}</strong> selected record${courtStats.totalCases !== 1 ? 's' : ''}, <strong>${courtStats.criminalCount}</strong> criminal), Global Sanctions &amp; AML/PEP Watchlists (<strong>${amlCount}</strong> match${amlCount !== 1 ? 'es' : ''}), and MCA Corporate Compliance (<strong>${mcaCount}</strong> match${mcaCount !== 1 ? 'es' : ''}).`;
 
             // Render Coverage Matrix
             const covRows = [
-                { cat: "Indian Courts (Live)", items: [
+                { cat: "Indian Courts", items: [
                     { sno: 1, name: "Supreme Court", cov: "Apex constitutional, civil & criminal appellate docket (1947 Onwards)", src: "court", hits: courtStats.courts['Supreme Court'] || 0 },
                     { sno: 2, name: "High Courts", cov: "Appellate, commercial & writ jurisdictions across 25 High Courts", src: "court", hits: courtStats.courts['High Court'] || 0 },
-                    { sno: 3, name: "District / Civil / Criminal Courts", cov: "District, Sessions, Magistrate & Civil Courts (Live eCourts + DB)", src: "court", hits: courtStats.courts['District Court'] || 0 },
+                    { sno: 3, name: "District / Civil / Criminal Courts", cov: "District, Sessions, Magistrate & Civil Courts", src: "court", hits: courtStats.courts['District Court'] || 0 },
                     { sno: 4, name: "Pendency of Court Cases Search", cov: "Active pending litigation across national judicial grids", src: "court", hits: courtStats.pending }
                 ]},
-                { cat: "Global Sanctions, AML / PEP & Debarments (Live OpenSanctions — 1.26M)", items: [
-                    { sno: 5, name: "Global Sanctions & AML / CFT", cov: "OFAC, UN, EU, UK, FCA & Regulatory Watchlists (74,563 entities)", src: "opensanctions", hits: osCats.sanctions || 0 },
-                    { sno: 6, name: "Politically Exposed Persons (PEPs)", cov: "Global & Indian Parliament / State PEPs (731,113 entities)", src: "opensanctions", hits: osCats.peps || 0 },
-                    { sno: 7, name: "Debarred Companies & Individuals", cov: "NSE Debarred, World Bank, ADB & global debarments (202,356 entities)", src: "opensanctions", hits: osCats.debarment || 0 },
-                    { sno: 8, name: "Warrants & Criminal Entities", cov: "Interpol Red Notices & global wanted registries (252,470 entities)", src: "opensanctions", hits: osCats.crime || 0 }
+                { cat: "Global Sanctions, AML / PEP & Debarments", items: [
+                    { sno: 5, name: "Global Sanctions & AML / CFT", cov: "OFAC, UN, EU, UK, FCA & Regulatory Watchlists", src: "opensanctions", hits: osCats.sanctions || 0 },
+                    { sno: 6, name: "Politically Exposed Persons (PEPs)", cov: "Global & Indian Parliament / State PEPs", src: "opensanctions", hits: osCats.peps || 0 },
+                    { sno: 7, name: "Debarred Companies & Individuals", cov: "NSE Debarred, World Bank, ADB & global debarments", src: "opensanctions", hits: osCats.debarment || 0 },
+                    { sno: 8, name: "Warrants & Criminal Entities", cov: "Interpol Red Notices & global wanted registries", src: "opensanctions", hits: osCats.crime || 0 }
                 ]},
-                { cat: "MCA Corporate & Director Compliance (Live MCA — 2.01M)", items: [
+                { cat: "MCA Corporate & Director Compliance", items: [
                     { sno: 9, name: "MCA Disqualified Directors & Defaulters", cov: "Disqualified Directors u/s 164(2)(a), Defaulter Cos/Directors, Secretaries", src: "mca", hits: mcaCount },
                     { sno: 10, name: "India KYB (Strike-Off, Dormant, Vanishing, MLM)", cov: "Struck-off Companies/LLPs, Dormant, Vanishing & MLM registries", src: "mca", hits: (mcaData.category_counts['Companies under strike off'] || 0) + (mcaData.category_counts['Vanishing Companies'] || 0) + (mcaData.category_counts['Dormant Companies'] || 0) }
                 ]},
-                { cat: "Planned External Integrations (Not Yet Integrated)", items: [
+                { cat: "Additional External Sources (Not Yet Integrated)", items: [
                     { sno: 11, name: "Indian Statutory Tribunals", cov: "NCLT, NCLAT, DRT, DRAT, ITAT, SAT, NGT, CESTAT, Consumer Courts", src: "gap", hits: null },
                     { sno: 12, name: "Credit Bureau Defaulters & Offline Vetting", cov: "CIBIL, CRIF, Equifax, EPF Defaulters, CCTNS & physical FIR vetting", src: "gap", hits: null }
                 ]}
@@ -2404,9 +2490,9 @@
             covRows.forEach(sec => {
                 covHtml += `<tr class="category-banner-row"><td colspan="5">${sec.cat}</td></tr>`;
                 sec.items.forEach(it => {
-                    const pill = it.src === 'court' ? '<span class="src-pill court">Live · Courts</span>'
-                        : it.src === 'opensanctions' ? '<span class="src-pill opensanctions">Live · OpenSanctions</span>'
-                        : it.src === 'mca' ? '<span class="src-pill mca">Live · MCA</span>'
+                    const pill = it.src === 'court' ? '<span class="src-pill court">Indian Courts</span>'
+                        : it.src === 'opensanctions' ? '<span class="src-pill opensanctions">Global AML / PEP</span>'
+                        : it.src === 'mca' ? '<span class="src-pill mca">MCA Registry</span>'
                         : '<span class="src-pill gap">Not Integrated</span>';
                     const st = it.src === 'gap' ? '<span class="badge gap">Not Integrated</span>'
                         : it.hits > 0 ? `<span class="badge matched">${it.hits} Match${it.hits > 1 ? 'es' : ''} Found</span>`
@@ -2453,7 +2539,7 @@
                     } catch (e) { }
                 }
             }
-            const fileName = `${baseName}_WatchDog.pdf`;
+            const fileName = `${baseName}_WatchDogAI.pdf`;
 
             // ── ROOT FIX ──
             // Problem: html2pdf.js captures from body which is full-viewport wide (1500px+).
@@ -2484,15 +2570,99 @@
             const container = document.querySelector('.container');
 
             let canvas;
+            let containerWidth = 1;
+            let containerHeightPx = 1;
+            let boxes = [];
+
+            // Pre-render the Watch Dog AI shield SVG as a subtle translucent PNG watermark for every PDF page
+            async function buildWatchdogWatermarkPng(lightMode) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        const wmCanvas = document.createElement('canvas');
+                        wmCanvas.width = 420;
+                        wmCanvas.height = 450;
+                        const ctx = wmCanvas.getContext('2d');
+                        ctx.clearRect(0, 0, wmCanvas.width, wmCanvas.height);
+                        ctx.globalAlpha = lightMode ? 0.07 : 0.09;
+                        ctx.drawImage(img, 10, 10, 400, 430);
+                        resolve(wmCanvas.toDataURL('image/png'));
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = lightMode ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
+                });
+            }
+
             try {
+                // Measure exact element bounding boxes WHILE zoom = '1' (1:1 match with html2canvas!)
+                const containerRect = container.getBoundingClientRect();
+                containerWidth = containerRect.width || container.offsetWidth || 1;
+                containerHeightPx = container.scrollHeight;
+
+                const pageHeightPxEstimate = (257 / 186) * containerWidth; // printableH / printableW * containerWidth
+                boxes = [];
+
+                const addBox = (top, bottom) => {
+                    const t = Math.max(0, top);
+                    const b = Math.min(containerHeightPx, bottom);
+                    if (b > t) {
+                        boxes.push({ top: t, bottom: b, height: b - t });
+                    }
+                };
+
+                // 1. Atomic cards & sections that should NEVER split mid-box
+                const atomicEls = container.querySelectorAll('.top-nav, .risk-overview-grid, .report-summary, .stats-grid, .charts-grid, .stat-card, .chart-card, .conclusion-box, .disclaimer-card');
+                atomicEls.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    addBox(r.top - containerRect.top - 3, r.bottom - containerRect.top + 3);
+                });
+
+                // 2. Table cards: keep small/medium cards completely intact; for tall multi-page tables,
+                //    keep card title + thead + first row together AND keep every category-banner-row with its first data row
+                container.querySelectorAll('.table-card').forEach(card => {
+                    const cr = card.getBoundingClientRect();
+                    const cardTop = cr.top - containerRect.top;
+                    const cardBottom = cr.bottom - containerRect.top;
+                    const cardH = cardBottom - cardTop;
+
+                    if (cardH <= pageHeightPxEstimate * 0.85) {
+                        addBox(cardTop - 4, cardBottom + 4);
+                        return;
+                    }
+
+                    // Tall table card: prevent orphaned card title + thead at bottom of page
+                    const firstBodyRow = card.querySelector('tbody tr');
+                    if (firstBodyRow) {
+                        let anchorRow = firstBodyRow;
+                        if (anchorRow.classList.contains('category-banner-row') && anchorRow.nextElementSibling) {
+                            anchorRow = anchorRow.nextElementSibling;
+                        }
+                        const ar = anchorRow.getBoundingClientRect();
+                        addBox(cardTop - 4, ar.bottom - containerRect.top + 2);
+                    }
+
+                    // Protect every row, and glue each category-banner-row to the row immediately below it
+                    const rows = Array.from(card.querySelectorAll('tr'));
+                    rows.forEach((tr, i) => {
+                        const r = tr.getBoundingClientRect();
+                        if (tr.classList.contains('category-banner-row')) {
+                            const nextTr = rows[i + 1];
+                            const endBottom = nextTr ? nextTr.getBoundingClientRect().bottom : r.bottom;
+                            addBox(r.top - containerRect.top, endBottom - containerRect.top);
+                        } else {
+                            addBox(r.top - containerRect.top, r.bottom - containerRect.top);
+                        }
+                    });
+                });
+
                 canvas = await html2canvas(container, {
                     scale: 1.5,       // High-DPI render
                     useCORS: true,
                     logging: false,
                     backgroundColor: pdfBgColor,
-                    // Ensure the full height is captured by setting virtual window options
-                    height: container.scrollHeight,
-                    windowHeight: container.scrollHeight
+                    height: containerHeightPx,
+                    windowHeight: containerHeightPx
                 });
             } catch (e) {
                 console.error("html2canvas failed:", e);
@@ -2501,15 +2671,17 @@
                 btn.innerHTML = originalText;
                 btn.style.pointerEvents = '';
                 btn.style.opacity = '';
-                window.scrollTo(0, originalScrollY); // Restore scroll position on error
+                window.scrollTo(0, originalScrollY);
                 alert("Screenshot failed. Please try again.");
                 return;
             } finally {
-                // Restore button visibility, zoom and scroll position immediately after screenshot
+                // Restore button visibility, zoom and scroll position AFTER both measurement & screenshot
                 document.body.style.zoom = '';
                 btn.style.visibility = '';
-                window.scrollTo(0, originalScrollY); // Restore scroll position
+                window.scrollTo(0, originalScrollY);
             }
+
+            const watermarkPng = await buildWatchdogWatermarkPng(isLightTheme);
 
             // ── Build the PDF by tiling the canvas across A4 pages ──
             const { jsPDF } = window.jspdf;
@@ -2532,22 +2704,9 @@
 
             const imgData = canvas.toDataURL('image/jpeg', 0.95);
 
-            // Compute slices to avoid splitting rows/cards
-            const containerWidth = container.offsetWidth || 1;
+            // Exact 1:1 px-to-mm ratio matching the zoom=1 capture
             const pxToMm = imgW / containerWidth;
             const pageHeightPx = printableH / pxToMm;
-            const containerHeightPx = container.scrollHeight;
-
-            const avoidElements = Array.from(container.querySelectorAll('tr, .stat-card, .chart-card, .conclusion-box, .disclaimer-card'));
-            const containerRect = container.getBoundingClientRect();
-            const boxes = avoidElements.map(el => {
-                const rect = el.getBoundingClientRect();
-                return {
-                    top: rect.top - containerRect.top,
-                    bottom: rect.bottom - containerRect.top,
-                    height: rect.height
-                };
-            });
 
             const slices = [];
             let currentY = 0;
@@ -2559,17 +2718,22 @@
                 }
 
                 let bestSplitY = endY;
-                for (const box of boxes) {
-                    if (box.top > currentY && box.top < endY && box.bottom > endY) {
-                        if (box.height < pageHeightPx) {
-                            if (box.top < bestSplitY) {
+                let changed = true;
+                let guard = 0;
+                while (changed && guard < 12) {
+                    changed = false;
+                    guard++;
+                    for (const box of boxes) {
+                        if (box.top > currentY + 2 && box.top < bestSplitY && box.bottom > bestSplitY) {
+                            if (box.height < pageHeightPx) {
                                 bestSplitY = box.top;
+                                changed = true;
                             }
                         }
                     }
                 }
 
-                if (bestSplitY <= currentY) {
+                if (bestSplitY <= currentY + 2) {
                     bestSplitY = endY;
                 }
 
@@ -2603,6 +2767,13 @@
                 const footerMaskStart = topMargin + sliceHMm;
                 pdf.rect(0, footerMaskStart, pageW, pageH - footerMaskStart, 'F');
 
+                // 4B. Draw Centered Watch Dog AI Shield Watermark on every page
+                if (watermarkPng) {
+                    const wmW = 92;
+                    const wmH = 98;
+                    pdf.addImage(watermarkPng, 'PNG', (pageW - wmW) / 2, (pageH - wmH) / 2, wmW, wmH);
+                }
+
                 // 5. Draw Header Elements (Header text & divider line)
                 const dividerRGB = isLightTheme ? [203, 213, 225] : [30, 41, 59];
                 pdf.setDrawColor(dividerRGB[0], dividerRGB[1], dividerRGB[2]);
@@ -2612,8 +2783,8 @@
                 // Header Text
                 pdf.setFont('helvetica', 'bold');
                 pdf.setFontSize(8);
-                pdf.setTextColor(isLightTheme ? 79 : 176, isLightTheme ? 70 : 87, isLightTheme ? 229 : 255); // Indigo/Purple
-                pdf.text('WATCH DOG — Person Check & Verification', margin, topMargin - 7);
+                pdf.setTextColor(isLightTheme ? 30 : 96, isLightTheme ? 64 : 165, isLightTheme ? 175 : 250); // Watch Dog AI Royal Blue
+                pdf.text('WATCH DOG AI — Person Check & Verification', margin, topMargin - 7);
 
                 pdf.setFont('helvetica', 'normal');
                 pdf.setFontSize(7);
