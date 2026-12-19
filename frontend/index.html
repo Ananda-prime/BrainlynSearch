@@ -2677,6 +2677,8 @@
         }
     </style>
     <link rel="stylesheet" href="/css/theme.css?v=18">
+    <script src="/js/content-guard.js?v=5"></script>
+    <script src="/js/session-manager.js?v=2"></script>
 </head>
 
 <body>
@@ -2711,7 +2713,7 @@
          FIXED TOP GLOBAL NAVIGATION BAR
          ═══════════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/index.html" title="Watch Dog AI — Person Check &amp; Verification">
+        <a class="top-nav-brand" href="/app" title="Watch Dog AI — Person Check &amp; Verification">
             <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
                 style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
@@ -2728,7 +2730,7 @@
                 <span id="themeToggleIcon"></span>
             </button>
 
-            <div class="top-user-pill" onclick="window.location.href='/user_dashboard.html'"
+            <div class="top-user-pill" onclick="window.location.href='/dashboard'"
                 title="View User Dashboard &amp; Analytics">
                 <div class="top-avatar" id="topUserAvatar">-</div>
                 <div class="top-user-meta">
@@ -2776,7 +2778,7 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item" id="menu-analytics" data-tooltip="Analytics">
-                    <a href="/user_dashboard.html">
+                    <a href="/dashboard">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="20" x2="18" y2="10"></line>
@@ -2787,7 +2789,7 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item" id="menu-users" data-tooltip="User Management" style="display: none;">
-                    <a href="/user_dashboard.html?tab=users">
+                    <a href="/dashboard?tab=users">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -3500,9 +3502,9 @@
                 <span>&copy; 2026 Watch Dog AI. All rights reserved.</span>
             </div>
             <div class="footer-center">
-                <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+                <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
                 <span class="footer-sep">&middot;</span>
-                <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>
+                <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>
                 <span class="footer-sep">&middot;</span>
                 <a href="#">Contact Support</a>
             </div>
@@ -3727,12 +3729,12 @@
         }
 
         function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
             applyTheme(current === 'light' ? 'dark' : 'light');
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            applyTheme(localStorage.getItem('brainlyn_theme') || 'dark');
+            applyTheme(localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light');
             initProfile();
 
             // Handoff from public Watch Dog AI landing page (?preview=<token>)
@@ -3763,7 +3765,7 @@
                             if (yrEl) yrEl.value = p.year_filing;
                         }
                         // Clean token from URL bar
-                        window.history.replaceState({}, document.title, '/index.html');
+                        window.history.replaceState({}, document.title, '/app');
                         if (typeof search === 'function') {
                             search(1);
                         }
@@ -3774,8 +3776,16 @@
 
         // Sidebar logout handler
         function handleLogout() {
+            if (typeof window.wdaiLogout === "function") {
+                window.wdaiLogout("manual");
+                return;
+            }
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("token");
             sessionStorage.removeItem("access_token");
-            window.location.replace("/login");
+            sessionStorage.removeItem("token");
+            document.cookie = "access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+            window.location.replace("/");
         }
 
         function getThresholdMeta(val) {
@@ -4089,9 +4099,9 @@
             // Redirect based on device environment (same window for mobile/Capacitor, new tab for desktop)
             const isMobile = window.Capacitor || /Mobi|Android|iPhone/i.test(navigator.userAgent);
             if (isMobile) {
-                window.location.href = '/dashboard.html';
+                window.location.href = '/report';
             } else {
-                window.open('/dashboard.html', '_blank');
+                window.open('/report', '_blank');
             }
         }
 
@@ -5442,9 +5452,9 @@ searchCourtRecords();`;
             // Redirect based on device environment (same window for mobile/Capacitor, new tab for desktop)
             const isMobile = window.Capacitor || /Mobi|Android|iPhone/i.test(navigator.userAgent);
             if (isMobile) {
-                window.location.href = 'dashboard.html';
+                window.location.href = '/report';
             } else {
-                window.open('dashboard.html', '_blank');
+                window.open('/report', '_blank');
             }
         }
 
@@ -6383,7 +6393,7 @@ searchCourtRecords();`;
                                 </svg><span><strong>REST API & Webhook integration</strong></span></li>
                         </ul>
                     </div>
-                    <button onclick="window.location.href='/user_dashboard.html'"
+                    <button onclick="window.location.href='/dashboard'"
                         style="margin-top: 20px; padding: 10px; background: rgba(52, 211, 153, 0.15); color: #34d399; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.35); font-weight: 600; cursor: pointer; transition: all 0.2s;">
                         Explore Organization Plans
                     </button>

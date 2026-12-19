@@ -133,11 +133,11 @@ function switchMainTab(tab) {
                 : `${dashboardData.org_name || 'Organization'} User Directory & Administration`;
         }
 
-        history.pushState(null, '', '/user_dashboard.html?tab=users');
+        history.pushState(null, '', '/dashboard?tab=users');
         fetchAdminUsers();
     } else {
         // Dedicated Analytics workspace
-        history.pushState(null, '', '/user_dashboard.html');
+        history.pushState(null, '', '/dashboard');
         if (isAdmin) {
             switchScope('admin');
         } else {

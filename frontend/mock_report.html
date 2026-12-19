@@ -11,7 +11,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
     </script>
     <style>
@@ -947,7 +947,7 @@
 
             // Charts + Timeline + Journey
             window.courtsData = courts; window.yearsData = years;
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
             document.getElementById('themeToggleCheckbox').checked = (savedTheme === 'light');
             document.documentElement.setAttribute('data-theme', savedTheme);
             renderCharts(courts, years);

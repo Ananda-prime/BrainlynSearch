@@ -19,7 +19,7 @@ load_dotenv(dotenv_path=env_path, override=True)
 load_dotenv(override=True)
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Depends, BackgroundTasks, Request
-from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse, Response, RedirectResponse
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from elasticsearch import Elasticsearch
@@ -80,30 +80,41 @@ def _prefetch_next_page(params: dict, user: str):
 
 app = FastAPI(title="Watch Dog AI Verification API")
 
+# SEC-005: Restrict CORS origins via env (never wildcard in production)
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000")
+_allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Razorpay-Signature"],
 )
+
+# SEC-005: Security Headers Middleware (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy)
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.scheme == "https" or os.getenv("NODE_ENV", "development").strip().lower() in ("production", "prod"):
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
 
 # Project Root and Modular Frontend Directory
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 
-# Mount Static Asset Directories
+# Mount ONLY Static Asset Directories (SEC-016: never expose raw /frontend or /static HTML bypassing auth injection)
 if os.path.exists(os.path.join(FRONTEND_DIR, "css")):
     app.mount("/css", StaticFiles(directory=os.path.join(FRONTEND_DIR, "css")), name="css")
 if os.path.exists(os.path.join(FRONTEND_DIR, "js")):
     app.mount("/js", StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")), name="js")
 if os.path.exists(os.path.join(FRONTEND_DIR, "assets")):
     app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIR, "assets")), name="assets")
-
-# Mount entire frontend under /static and /frontend
-if os.path.exists(FRONTEND_DIR):
-    app.mount("/static", StaticFiles(directory=FRONTEND_DIR, html=True), name="static")
-    app.mount("/frontend", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 
 # Authentication Schemas
@@ -566,7 +577,8 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=Fals
 def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_scheme)):
     actual_token = token
     if not actual_token:
-        actual_token = request.query_params.get("token") or request.cookies.get("access_token")
+        # SEC-008: Accept JWT via Authorization header or cookie only (never URL ?token= query param)
+        actual_token = request.cookies.get("access_token")
         if not actual_token:
             auth_hdr = request.headers.get("Authorization") or request.headers.get("authorization")
             if auth_hdr and auth_hdr.lower().startswith("bearer "):
@@ -624,6 +636,89 @@ def get_current_admin_user(email: str = Depends(get_current_user)):
     finally:
         conn.close()
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Strict Server-Side Paywall & Anti-Leakage Enforcement (Zero-Data-Exposure)
+# ──────────────────────────────────────────────────────────────────────────────
+_PAID_ADMIN_EMAILS = {"anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"}
+
+def _is_paid_user(email: Optional[str]) -> bool:
+    """Returns True ONLY for paid/purchased subscribers, org members, or admins."""
+    if not email:
+        return False
+    em = email.strip().lower()
+    if em in _PAID_ADMIN_EMAILS:
+        return True
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT role, subscription_status FROM users WHERE LOWER(email) = LOWER(?);", (em,))
+        row = cur.fetchone()
+        if not row:
+            return False
+        role = (row["role"] or "individual").lower()
+        sub = (row["subscription_status"] or "").lower()
+        return role in ("super_admin", "org_admin", "org_user") or sub == "purchased"
+    except Exception:
+        return False
+    finally:
+        conn.close()
+
+def _require_paid_user(email: str):
+    if not _is_paid_user(email):
+        raise HTTPException(
+            status_code=402,
+            detail="Payment required. Upgrade to Watch Dog AI Pro or purchase a certified report to access full records."
+        )
+
+def _mask_text_hint(val: Optional[str]) -> str:
+    if not val:
+        return "••••••••"
+    parts = [p for p in str(val).strip().split() if p]
+    if not parts:
+        return "••••••••"
+    return " ".join((p[0] + "••••") if len(p) > 1 else "••" for p in parts[:3])
+
+def _redact_record_for_unpaid(rec: dict) -> dict:
+    """Server-side redaction: strips ALL identifiable case data before sending to unpaid accounts."""
+    return {
+        "locked": True,
+        "party_name": _mask_text_hint(rec.get("party_name")),
+        "cnr": "LOCKED",
+        "case_number": "LOCKED",
+        "diary_number": "LOCKED",
+        "case_type": "LOCKED",
+        "case_status": "LOCKED",
+        "status": "LOCKED",
+        "state": rec.get("state") or "India",
+        "district": "Locked",
+        "court_type": rec.get("court_type") or "district",
+        "source_index": rec.get("source_index") or "court_records",
+        "establishment_name": "Locked — Purchase Report to Reveal",
+        "court_name": "Locked — Purchase Report to Reveal",
+        "registration_date": "Locked",
+        "date_of_registration": "Locked",
+        "next_hearing_date": "Locked",
+        "filing_date": "Locked",
+        "disposal_nature": "Locked",
+        "petitioner": "Locked",
+        "respondent": "Locked",
+        "acts_sections": [],
+        "match_score": rec.get("match_score"),
+        "confidence": rec.get("confidence"),
+    }
+
+def _apply_paywall_redaction(resp: dict, current_user: str) -> dict:
+    """Guarantees ZERO sensitive case details leave the server for unpaid/free accounts."""
+    if not isinstance(resp, dict):
+        return resp
+    if current_user == "public_preview@watchdog.ai" or _is_paid_user(current_user):
+        return resp
+    safe = dict(resp)
+    raw_rows = resp.get("data") or []
+    safe["data"] = [_redact_record_for_unpaid(r) for r in raw_rows]
+    safe["paywall_redacted"] = True
+    return safe
+
 # Calculate the path to frontend files
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_DIR = os.path.dirname(BASE_DIR)
@@ -661,7 +756,8 @@ window.fetch = async function(...args) {
         sessionStorage.removeItem("access_token");
         localStorage.removeItem("token");
         sessionStorage.removeItem("token");
-        window.location.replace("/login");
+        document.cookie = "access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+        window.location.replace("/?session=expired");
     }
     return response;
 };
@@ -682,8 +778,17 @@ def read_landing_page():
         }
     )
 
+def _clean_redirect(request: Request, target_path: str) -> RedirectResponse:
+    """Redirect legacy *.html URLs to clean canonical routes while preserving query params."""
+    qs = request.url.query
+    dest = f"{target_path}?{qs}" if qs else target_path
+    return RedirectResponse(url=dest, status_code=301)
+
+@app.get("/index.html", include_in_schema=False)
+def redirect_index_html(request: Request):
+    return _clean_redirect(request, "/app")
+
 @app.get("/app")
-@app.get("/index.html")
 def read_index_page():
     # Read index.html dynamically to inject authentication & interceptor scripts
     if not os.path.exists(INDEX_PATH):
@@ -741,7 +846,11 @@ def read_index_page():
     }
     return HTMLResponse(content=html_content, status_code=200, headers=headers)
 
-@app.get("/dashboard.html")
+@app.get("/dashboard.html", include_in_schema=False)
+def redirect_dashboard_html(request: Request):
+    return _clean_redirect(request, "/report")
+
+@app.get("/report")
 def read_dashboard():
     # Read dashboard.html dynamically to inject authentication & interceptor scripts
     if not os.path.exists(DASHBOARD_PATH):
@@ -798,7 +907,11 @@ def read_dashboard():
     }
     return HTMLResponse(content=html_content, status_code=200, headers=headers)
 
-@app.get("/user_dashboard.html")
+@app.get("/user_dashboard.html", include_in_schema=False)
+def redirect_user_dashboard_html(request: Request):
+    return _clean_redirect(request, "/dashboard")
+
+@app.get("/dashboard")
 def read_user_dashboard():
     # Read user_dashboard.html dynamically to inject authentication & interceptor scripts
     if not os.path.exists(USER_DASHBOARD_PATH):
@@ -869,31 +982,28 @@ def read_login_page():
         }
     )
 
-@app.get("/login.html")
-def read_login_html_page():
-    if not os.path.exists(LOGIN_PATH):
-        raise HTTPException(status_code=404, detail="login.html not found")
-    return FileResponse(
-        LOGIN_PATH,
-        headers={
-            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-            "Pragma": "no-cache",
-            "Expires": "0"
-        }
-    )
+@app.get("/login.html", include_in_schema=False)
+def redirect_login_html(request: Request):
+    return _clean_redirect(request, "/login")
 
 TERMS_PATH = os.path.join(FRONTEND_DIR, "terms.html")
 PRIVACY_PATH = os.path.join(FRONTEND_DIR, "privacy.html")
 
+@app.get("/terms.html", include_in_schema=False)
+def redirect_terms_html(request: Request):
+    return _clean_redirect(request, "/terms")
+
 @app.get("/terms")
-@app.get("/terms.html")
 def read_terms_page():
     if not os.path.exists(TERMS_PATH):
         raise HTTPException(status_code=404, detail="terms.html not found")
     return FileResponse(TERMS_PATH)
 
+@app.get("/privacy.html", include_in_schema=False)
+def redirect_privacy_html(request: Request):
+    return _clean_redirect(request, "/privacy")
+
 @app.get("/privacy")
-@app.get("/privacy.html")
 def read_privacy_page():
     if not os.path.exists(PRIVACY_PATH):
         raise HTTPException(status_code=404, detail="privacy.html not found")
@@ -908,22 +1018,32 @@ def serve_pdf(
     cnr: Optional[str] = None,
     order_date: Optional[str] = None,
     order_type: Optional[str] = None,
-    token: Optional[str] = None
+    current_user: str = Depends(get_current_user),
 ):
-    clean_fn = filename.strip()
+    # SEC-003: Require authenticated paid/admin user + strict path traversal containment
+    _require_paid_user(current_user)
+
+    from pathlib import Path as _Path
+    clean_fn = os.path.basename((filename or "").strip())
     if clean_fn.lower().endswith(".pdf"):
         clean_fn = clean_fn[:-4]
+    if not clean_fn or not re.match(r"^[A-Za-z0-9._-]{1,120}$", clean_fn) or ".." in clean_fn:
+        raise HTTPException(status_code=400, detail="Invalid document filename.")
 
-    # 1. Check if a physical PDF file exists on disk in known directories
-    candidate_paths = [
-        os.path.join(ROOT_DIR, f"{clean_fn}.pdf"),
-        os.path.join(ROOT_DIR, "orders", f"{clean_fn}.pdf"),
-        os.path.join(FRONTEND_DIR, f"{clean_fn}.pdf"),
-        os.path.join(ROOT_DIR, "downloads", f"{clean_fn}.pdf")
+    # 1. Check if a physical PDF file exists inside strictly allowed directories
+    allowed_dirs = [
+        _Path(ROOT_DIR).resolve(),
+        (_Path(ROOT_DIR) / "orders").resolve(),
+        _Path(FRONTEND_DIR).resolve(),
+        (_Path(ROOT_DIR) / "downloads").resolve(),
     ]
-    for p in candidate_paths:
-        if os.path.exists(p) and os.path.isfile(p):
-            return FileResponse(p, media_type="application/pdf")
+    for base_dir in allowed_dirs:
+        candidate = (base_dir / f"{clean_fn}.pdf").resolve()
+        try:
+            if candidate.is_relative_to(base_dir) and candidate.is_file():
+                return FileResponse(str(candidate), media_type="application/pdf", headers={"Cache-Control": "private, no-store"})
+        except Exception:
+            continue
 
     # 2. Dynamic generation of Certified Judicial Order PDF
     try:
@@ -941,11 +1061,11 @@ def serve_pdf(
         if pdf_bytes:
             headers = {
                 "Content-Disposition": f'inline; filename="{clean_fn}.pdf"',
-                "Cache-Control": "public, max-age=3600"
+                "Cache-Control": "private, no-store"
             }
             return Response(content=pdf_bytes, media_type="application/pdf", headers=headers)
     except Exception as e:
-        print(f"[serve_pdf] Error generating PDF for {filename}: {e}")
+        print(f"[serve_pdf] Error generating PDF for {clean_fn}: {e}")
 
     raise HTTPException(status_code=404, detail="Order document not found")
 
@@ -1042,8 +1162,10 @@ CANONICAL_STATES_MAP = {
 }
 
 def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] = None) -> Optional[dict]:
-    """Fallback helper to proxy requests to live server ONLY during local development when local ES is unreachable."""
+    """Fallback helper to proxy requests to live server ONLY when explicitly opted in via ENABLE_DEV_LIVE_PROXY=true."""
     global _LIVE_PROXY_OFFLINE_UNTIL
+    if os.getenv("ENABLE_DEV_LIVE_PROXY", "false").strip().lower() not in ("true", "1", "yes"):
+        return None  # SEC-012: Disabled by default so local JWTs are never sent to external hosts
     is_prod = os.getenv("NODE_ENV", "development").lower() in ["production", "prod"]
     if is_prod:
         return None  # Never proxy when running on the production VM
@@ -1079,12 +1201,12 @@ def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] =
             }
         )
         print(f"[DEV FALLBACK] Local ES unreachable. Forwarding {endpoint} to live server ({url})...")
-        with urllib.request.urlopen(req_obj, timeout=2.2) as resp:
+        with urllib.request.urlopen(req_obj, timeout=1.2) as resp:
             if resp.status == 200:
                 return json.loads(resp.read().decode("utf-8"))
     except Exception as proxy_err:
-        print(f"[LIVE PROXY FALLBACK FAILED] {proxy_err}. Circuit breaker active for 60s.")
-        _LIVE_PROXY_OFFLINE_UNTIL = time.time() + 60.0  # Skip proxying for 60 seconds
+        print(f"[LIVE PROXY FALLBACK FAILED] {proxy_err}. Circuit breaker active for 1800s.")
+        _LIVE_PROXY_OFFLINE_UNTIL = time.time() + 1800.0  # Skip proxying for 30 minutes
     return None
 
 class SearchRequest(BaseModel):
@@ -1283,7 +1405,7 @@ def search_records(
                 )
                 cached_status = ("pending" if any_pend else "disposed") if has_crim else "clear"
                 log_query(current_user, log_query_type, req.state, cached_risk, search_query=q_term, details="Cached Lookup", case_status=cached_status)
-            return cached_data
+            return _apply_paywall_redaction(cached_data, current_user)
 
         es_query = build_es_query(cache_params)
         page_size = getattr(req, 'size', 20) or 20
@@ -1303,7 +1425,7 @@ def search_records(
                     page_records = master_records[from_index : from_index + page_size]
                     has_more_records = (from_index + page_size) < len(master_records) or master_total_hits > (from_index + page_size)
                     print(f"[Instant Pagination] Serving Page {req.page} ({len(page_records)} records) from memory cache (<1ms)")
-                    return {
+                    return _apply_paywall_redaction({
                         "success": True,
                         "data": page_records,
                         "total": len(master_records),
@@ -1312,7 +1434,7 @@ def search_records(
                         "hasMore": has_more_records,
                         "search_time_ms": round((time.time() - start_time) * 1000, 2),
                         "cached": True
-                    }
+                    }, current_user)
 
         # Determine if we have a filter active (exclusive Petitioner or Respondent or Threshold or Date filter)
         is_petitioner_active = bool(req.petitioner) and not bool(req.respondent)
@@ -1342,7 +1464,12 @@ def search_records(
             )
 
         _bg_identity_future = None
-        if req.page == 1 and req.name and len(req.name.strip()) >= 2 and current_user != "public_preview@watchdog.ai":
+        _has_identity_clue = bool(
+            (req.father_name and req.father_name.strip())
+            or req.age is not None
+            or (req.location_hint and req.location_hint.strip())
+        )
+        if req.page == 1 and req.name and len(req.name.strip()) >= 2 and _has_identity_clue and current_user != "public_preview@watchdog.ai":
             _bg_identity_future = _ecourts_executor.submit(
                 search_voter_profiles,
                 req.name,
@@ -1422,15 +1549,16 @@ def search_records(
                         except Exception as _pre_err:
                             print(f"[Background Identity Pre-Resolve Note] {_pre_err}")
 
-                    # Try primary Neon DB with full court+voter cluster first, then fallback to default DATABASE_URL
-                    for _conn_fn in (get_voter_db_connection, get_db_connection):
-                        if final_records:
-                            break
-                        pg_conn = _conn_fn()
-                        if not pg_conn:
-                            continue
-                        try:
+                    # Use shared warm PostgreSQL connection pool (0ms SSL handshake + strict 2.5s statement timeout)
+                    try:
+                        from api.services.pg_pool import get_pg_conn
+                    except ImportError:
+                        from services.pg_pool import get_pg_conn
+
+                    with get_pg_conn() as pg_conn:
+                        if pg_conn:
                             with pg_conn.cursor(cursor_factory=RealDictCursor) as pg_cur:
+                                pg_cur.execute("SET LOCAL statement_timeout = '2500ms';")
                                 target_pg_table = "lexisearch.court_records"
                                 if req.state and req.state.strip():
                                     clean_st_key = _pg_re.sub(r'[^a-z0-9]', '', req.state.strip().lower())
@@ -1487,7 +1615,6 @@ def search_records(
                                     rec["source_index"] = "court_records"
                                     p_norm = _pg_re.sub(r'\s+', ' ', _pg_re.sub(r'[.\-_/]+', ' ', str(rec.get("party_name") or "").lower())).strip()
                                     p_compact = _pg_re.sub(r'[^a-z0-9]', '', p_norm)
-                                    # Fix #4: Check individual-party token subset so middle names ('AMIT KUMAR SHARMA') pass 90% slider
                                     party_sides = _pg_re.split(r'\bvs\b|\bversus\b', p_norm)
                                     side_token_match = bool(q_tokens) and any(
                                         all(qt in set(_pg_re.findall(r'[a-z]+', side)) for qt in q_tokens)
@@ -1507,8 +1634,6 @@ def search_records(
 
                                 total_hits = max(total_hits, len(final_records))
                                 print(f"[PG Direct Fallback] Fetched {len(final_records)} court records from {target_pg_table} (district='{effective_pg_district}')")
-                        finally:
-                            pg_conn.close()
                 except Exception as pg_fb_err:
                     print(f"[PG Direct Fallback Warning] {pg_fb_err}")
         
@@ -1909,7 +2034,7 @@ def search_records(
         if has_more_records and req.page < 10:
             _prefetch_executor.submit(_prefetch_next_page, req.model_dump(), current_user)
 
-        return response_data
+        return _apply_paywall_redaction(response_data, current_user)
         
     except HTTPException as he:
         raise he
@@ -2223,6 +2348,7 @@ def aml_screen_subject(
     Screen a subject against locally synced OpenSanctions datasets
     (Elasticsearch primary with PostgreSQL fallback).
     """
+    _require_paid_user(current_user)
     try:
         try:
             from api.services.opensanctions_service import screen_subject
@@ -2257,6 +2383,7 @@ def mca_screen_subject(
     Screen a subject or company against locally synced MCA Disqualified Directors,
     Defaulter Companies, Strike-Off, Dormant, Vanishing & MLM records (2.01M rows).
     """
+    _require_paid_user(current_user)
     try:
         try:
             from api.services.mca_service import screen_mca
@@ -2333,6 +2460,25 @@ def _check_public_preview_rate_limit(client_ip: str):
             raise HTTPException(status_code=429, detail="Too many verification requests. Please wait a minute and try again.")
         hits.append(now)
         _PREVIEW_IP_HITS[client_ip] = hits
+
+
+@app.get("/api/public/client-config")
+def get_public_client_config():
+    """Returns non-sensitive frontend feature flags controlled by .env."""
+    env_flag = os.getenv("CONTENT_GUARD_ENABLED")
+    if env_flag is not None:
+        guard_enabled = env_flag.strip().lower() in ("true", "1", "yes", "on")
+    else:
+        guard_enabled = os.getenv("NODE_ENV", "development").strip().lower() in ("production", "prod")
+    try:
+        idle_timeout_minutes = max(1, int(os.getenv("IDLE_TIMEOUT_MINUTES", "15")))
+    except ValueError:
+        idle_timeout_minutes = 15
+    return {
+        "content_guard_enabled": guard_enabled,
+        "idle_timeout_minutes": idle_timeout_minutes,
+        "environment": os.getenv("NODE_ENV", "development"),
+    }
 
 
 @app.post("/api/public/preview-search")
@@ -2578,7 +2724,65 @@ def get_authenticated_preview(
 import hmac as _hmac
 import hashlib as _hashlib
 
-_PAYMENT_ORDERS: Dict[str, dict] = {}  # order_id -> {preview_token, email, phone, amount_paise, status, created_at}
+_PAYMENT_ORDERS: Dict[str, dict] = {}  # In-memory mirror backed by PostgreSQL lexisearch.payment_orders
+_PAYMENT_TABLE_READY = False
+
+
+def _persist_payment_order_pg(order_id: str, preview_token: str, email: str, phone: str, amount_paise: int, status: str, payment_id: Optional[str] = None):
+    """SEC-011 & SEC-013: Persists payment orders to PostgreSQL with AES-256-GCM encrypted buyer PII."""
+    global _PAYMENT_TABLE_READY
+    try:
+        try:
+            from api.services.pg_pool import get_pg_conn
+            from api.crypto import encrypt_pii, blind_index
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+            from crypto import encrypt_pii, blind_index
+
+        with get_pg_conn() as conn:
+            if conn is None:
+                return
+            with conn.cursor() as cur:
+                if not _PAYMENT_TABLE_READY:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS lexisearch.payment_orders (
+                            order_id TEXT PRIMARY KEY,
+                            preview_token TEXT NOT NULL,
+                            buyer_email_enc TEXT NOT NULL,
+                            buyer_email_idx TEXT NOT NULL,
+                            buyer_phone_enc TEXT,
+                            amount_paise INTEGER NOT NULL,
+                            status TEXT NOT NULL DEFAULT 'created',
+                            payment_id TEXT,
+                            created_at TIMESTAMPTZ DEFAULT NOW(),
+                            updated_at TIMESTAMPTZ DEFAULT NOW()
+                        );
+                        CREATE INDEX IF NOT EXISTS idx_payment_orders_email_idx ON lexisearch.payment_orders (buyer_email_idx);
+                    """)
+                    _PAYMENT_TABLE_READY = True
+                cur.execute(
+                    """
+                    INSERT INTO lexisearch.payment_orders
+                        (order_id, preview_token, buyer_email_enc, buyer_email_idx, buyer_phone_enc, amount_paise, status, payment_id, updated_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                    ON CONFLICT (order_id) DO UPDATE SET
+                        status = EXCLUDED.status,
+                        payment_id = COALESCE(EXCLUDED.payment_id, lexisearch.payment_orders.payment_id),
+                        updated_at = NOW();
+                    """,
+                    (
+                        order_id,
+                        preview_token,
+                        encrypt_pii(email),
+                        blind_index(email),
+                        encrypt_pii(phone) if phone else "",
+                        amount_paise,
+                        status,
+                        payment_id,
+                    ),
+                )
+    except Exception as e:
+        print(f"[PaymentPG] Persist warning: {e}")
 
 
 class CreatePaymentOrderRequest(BaseModel):
@@ -2627,10 +2831,10 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
             }
         )
 
-    import requests as _requests
+    import httpx as _httpx
     receipt_id = f"wdai_{_secrets.token_hex(6)}"
     try:
-        r = _requests.post(
+        r = _httpx.post(
             "https://api.razorpay.com/v1/orders",
             auth=(rzp_key, rzp_secret),
             json={
@@ -2643,7 +2847,7 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
                     "search_type": entry["payload"].get("search_type", "party"),
                 },
             },
-            timeout=12,
+            timeout=12.0,
         )
         if r.status_code not in (200, 201):
             raise HTTPException(status_code=502, detail=f"Payment gateway error: {r.text[:200]}")
@@ -2663,6 +2867,7 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
             "status": "created",
             "created_at": now,
         }
+    _persist_payment_order_pg(order_id, req.preview_token, email_clean, (req.phone or "").strip()[:20], amount_paise, "created")
 
     return {
         "success": True,
@@ -2702,6 +2907,18 @@ def verify_razorpay_payment(req: VerifyPaymentRequest):
         order["status"] = "paid"
         order["payment_id"] = req.razorpay_payment_id
         order["paid_at"] = time.time()
+    _persist_payment_order_pg(
+        req.razorpay_order_id, req.preview_token, order["email"],
+        order.get("phone", ""), order["amount_paise"], "paid", req.razorpay_payment_id
+    )
+    try:
+        try:
+            from api.services.security_logger import log_security_event
+        except ImportError:
+            from services.security_logger import log_security_event
+        log_security_event("payment_verified", "INFO", actor=order["email"], detail=f"order={req.razorpay_order_id} payment={req.razorpay_payment_id}")
+    except Exception:
+        pass
 
     # Fetch full unlocked court records for the verified paid search
     p = entry["payload"]
@@ -3013,12 +3230,21 @@ async def upload_screener(
     - Uses identical ES phonetic search as Interactive Search for parity.
     - Supports court_type: all | district | high | supreme
     """
+    # SEC-007: Require paid/admin user + enforce strict file extension & 5MB size limit
+    _require_paid_user(current_user)
+    fname_lower = (file.filename or "").lower()
+    if not fname_lower.endswith((".xlsx", ".xls", ".csv")):
+        raise HTTPException(status_code=400, detail="Unsupported file format. Please upload an .xlsx, .xls, or .csv file.")
+
     try:
         import openpyxl
     except ImportError:
         raise HTTPException(status_code=500, detail="openpyxl not installed. Run: pip install openpyxl")
 
-    content = await file.read()
+    MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 5 MB maximum size limit.")
 
     NAME_ALIASES = [
         "name", "party name", "entity name", "company name", "borrower name",
@@ -3541,8 +3767,8 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 @app.get("/cache-stats")
-def get_cache_stats(current_user: str = Depends(get_current_user)):
-    """Admin endpoint to visually check Redis cache status."""
+def get_cache_stats(current_user: str = Depends(get_current_super_admin)):
+    """Super Admin endpoint to visually check Redis cache status."""
     try:
         try:
             from api.cache import redis_client
@@ -3562,8 +3788,8 @@ def get_cache_stats(current_user: str = Depends(get_current_user)):
         return {"status": "error", "message": str(e)}
 
 @app.get("/clear-cache")
-def clear_cache(current_user: str = Depends(get_current_user)):
-    """Admin endpoint to clear all search cache from Redis."""
+def clear_cache(current_user: str = Depends(get_current_super_admin)):
+    """Super Admin endpoint to clear all search cache from Redis."""
     try:
         try:
             from api.cache import redis_client
@@ -3581,8 +3807,10 @@ def clear_cache(current_user: str = Depends(get_current_user)):
         return {"status": "error", "message": str(e)}
 
 @app.get("/cache-dump")
-def cache_dump(current_user: str = Depends(get_current_user)):
-    """Admin endpoint to see the full content of all items currently cached in Redis."""
+def cache_dump(current_user: str = Depends(get_current_super_admin)):
+    """Super Admin diagnostic endpoint (disabled in production)."""
+    if os.getenv("NODE_ENV", "development").strip().lower() in ("production", "prod"):
+        raise HTTPException(status_code=403, detail="Cache dump is disabled in production.")
     try:
         try:
             from api.cache import redis_client
@@ -3613,13 +3841,6 @@ def cache_dump(current_user: str = Depends(get_current_user)):
 #  AUTHENTICATION ENDPOINTS
 # ─────────────────────────────────────────────────────────────
 
-@app.get("/login")
-def get_login_page():
-    login_html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "login.html")
-    if not os.path.exists(login_html_path):
-        raise HTTPException(status_code=404, detail="Login page template not found")
-    return FileResponse(login_html_path)
-
 @app.get("/legal_bg.png")
 def get_background_image():
     bg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legal_bg.png")
@@ -3634,8 +3855,34 @@ def get_dashboard_background_image():
         raise HTTPException(status_code=404, detail="Dashboard background image not found")
     return FileResponse(bg_path, media_type="image/png")
 
+_AUTH_RATE_HITS: Dict[str, List[float]] = {}
+
+def _check_auth_rate_limit(request: Request, bucket: str, max_hits: int, window_sec: float = 60.0):
+    """SEC-006: Per-IP sliding-window brute-force limiter for authentication endpoints."""
+    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    key = f"{bucket}:{client_ip}"
+    now = time.time()
+    with _PREVIEW_LOCK:
+        hits = [t for t in _AUTH_RATE_HITS.get(key, []) if now - t < window_sec]
+        if len(hits) >= max_hits:
+            try:
+                try:
+                    from api.services.security_logger import log_security_event
+                except ImportError:
+                    from services.security_logger import log_security_event
+                log_security_event("auth_rate_limited", "WARNING", ip=client_ip, detail=f"bucket={bucket} exceeded {max_hits}/{int(window_sec)}s")
+            except Exception:
+                pass
+            raise HTTPException(status_code=429, detail="Too many authentication attempts. Please wait a minute and try again.")
+        hits.append(now)
+        _AUTH_RATE_HITS[key] = hits
+
+
 @app.post("/api/auth/signup")
-def signup(req: UserSignup):
+def signup(req: UserSignup, request: Request):
+    _check_auth_rate_limit(request, "signup", max_hits=6, window_sec=60.0)
+    if not req.password or len(req.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
     try:
         from api.auth import hash_password, generate_otp, send_otp_email
     except ImportError:
@@ -3733,7 +3980,8 @@ def signup(req: UserSignup):
     return {"status": "success", "message": "Verification code sent to email."}
 
 @app.post("/api/auth/verify-otp")
-def verify_otp(req: VerifyOtpRequest):
+def verify_otp(req: VerifyOtpRequest, request: Request):
+    _check_auth_rate_limit(request, "verify_otp", max_hits=6, window_sec=60.0)
     email = req.email.strip().lower()
     otp = req.otp.strip()
     
@@ -3741,7 +3989,7 @@ def verify_otp(req: VerifyOtpRequest):
     if not stored_otp:
         raise HTTPException(status_code=400, detail="OTP has expired or does not exist. Please request a new code.")
         
-    if stored_otp != otp:
+    if not _hmac.compare_digest(str(stored_otp), str(otp)):
         raise HTTPException(status_code=400, detail="Incorrect verification code. Please try again.")
         
     conn = get_sqlite_conn()
@@ -3758,7 +4006,8 @@ def verify_otp(req: VerifyOtpRequest):
     return {"status": "success", "message": "Email verified and account activated."}
 
 @app.post("/api/auth/resend-otp")
-def resend_otp(req: ResendOtpRequest):
+def resend_otp(req: ResendOtpRequest, request: Request):
+    _check_auth_rate_limit(request, "resend_otp", max_hits=3, window_sec=60.0)
     try:
         from api.auth import generate_otp, send_otp_email
     except ImportError:
@@ -3767,22 +4016,24 @@ def resend_otp(req: ResendOtpRequest):
     email = req.email.strip().lower()
     
     conn = get_sqlite_conn()
+    user_exists = False
     try:
         cur = conn.cursor()
         cur.execute("SELECT id FROM users WHERE email = ?;", (email,))
-        if not cur.fetchone():
-            raise HTTPException(status_code=404, detail="User not found.")
+        user_exists = cur.fetchone() is not None
     finally:
         conn.close()
         
-    otp = generate_otp()
-    _store_otp(email, otp, ttl=60)
-        
-    send_otp_email(email, otp)
-    return {"status": "success", "message": "New verification code sent to email."}
+    # SEC-006: Uniform response prevents account/email enumeration
+    if user_exists:
+        otp = generate_otp()
+        _store_otp(email, otp, ttl=60)
+        send_otp_email(email, otp)
+    return {"status": "success", "message": "If an account exists for this email, a new verification code has been sent."}
 
 @app.post("/api/auth/login")
-def login(form_data: OAuth2PasswordRequestForm = Depends()):
+def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
+    _check_auth_rate_limit(request, "login", max_hits=10, window_sec=60.0)
     try:
         from api.auth import verify_password, create_access_token
     except ImportError:
@@ -5151,8 +5402,8 @@ def delete_user(user_id: int, admin_user: str = Depends(get_current_admin_user))
 
 
 @app.get("/db-check")
-def db_check(current_user: str = Depends(get_current_user)):
-    """Diagnostic endpoint to check PostgreSQL database connection and tables."""
+def db_check(current_user: str = Depends(get_current_super_admin)):
+    """Super Admin diagnostic endpoint to check PostgreSQL database connection and tables."""
     conn_str = PG_URL
     if not conn_str:
         return {"status": "error", "message": "DATABASE_URL environment variable is not set."}

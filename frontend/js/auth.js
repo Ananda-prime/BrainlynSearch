@@ -113,9 +113,14 @@ function applyProfileToUI(name, role) {
 }
 
 function handleLogout() {
+    if (typeof window.wdaiLogout === 'function') {
+        window.wdaiLogout('manual');
+        return;
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('access_token');
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('access_token');
-    window.location.replace('/login');
+    document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    window.location.replace('/');
 }

@@ -1,7 +1,7 @@
 // Brainlynsearch AI — Shared Dark / Light Theme Controller
 (function () {
     function getSavedTheme() {
-        return localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        return localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
     }
 
     function syncChartsWithTheme(theme) {
@@ -62,7 +62,7 @@
 
     window.applyBrainlynTheme = applyBrainlynTheme;
     window.toggleBrainlynTheme = function () {
-        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
         applyBrainlynTheme(cur === 'light' ? 'dark' : 'light');
     };
 

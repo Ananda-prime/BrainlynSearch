@@ -18,7 +18,9 @@
     <link rel="stylesheet" href="css/components.css?v=5">
     <link rel="stylesheet" href="css/modals.css?v=6">
     <link rel="stylesheet" href="css/user_dashboard.css?v=6">
-    <script src="/js/theme.js?v=5"></script>
+    <script src="/js/content-guard.js?v=5"></script>
+    <script src="/js/session-manager.js?v=2"></script>
+    <script src="/js/theme.js?v=6"></script>
     <style>
         /* ── Unified Legal Pillars Backdrop Across All Views ── */
         html {
@@ -209,7 +211,7 @@
          FIXED TOP GLOBAL NAVIGATION BAR (matches index.html)
          ═══════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/index.html" title="Watch Dog AI — Person Check &amp; Verification">
+        <a class="top-nav-brand" href="/app" title="Watch Dog AI — Person Check &amp; Verification">
             <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
                 style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
@@ -274,7 +276,7 @@
             <div>
                 <ul class="sidebar-menu" style="margin-top: 0; gap: 4px;">
                     <li class="sidebar-menu-item" id="menu-search" data-tooltip="Interactive Search">
-                        <a href="/index.html">
+                        <a href="/app">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="11" cy="11" r="8"></circle>
@@ -284,7 +286,7 @@
                         </a>
                     </li>
                     <li class="sidebar-menu-item" id="menu-screener" data-tooltip="Batch Screener">
-                        <a href="/index.html?tab=batch">
+                        <a href="/app?tab=batch">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -296,7 +298,7 @@
                         </a>
                     </li>
                     <li class="sidebar-menu-item" id="menu-analytics" data-tooltip="Analytics">
-                        <a href="/user_dashboard.html" id="nav-item-analytics"
+                        <a href="/dashboard" id="nav-item-analytics"
                             onclick="event.preventDefault(); switchMainTab('analytics');">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -308,7 +310,7 @@
                         </a>
                     </li>
                     <li class="sidebar-menu-item" id="menu-users" data-tooltip="User Management" style="display: none;">
-                        <a href="/user_dashboard.html?tab=users" id="nav-item-users"
+                        <a href="/dashboard?tab=users" id="nav-item-users"
                             onclick="event.preventDefault(); switchMainTab('users');">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -321,7 +323,7 @@
                         </a>
                     </li>
                     <li class="sidebar-menu-item" id="menu-developer" data-tooltip="API &amp; Developers">
-                        <a href="/index.html?tab=developer">
+                        <a href="/app?tab=developer">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="16 18 22 12 16 6"></polyline>
@@ -373,7 +375,7 @@
                             width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                         </svg>INDIVIDUAL TIER</span>
-                    <a href="/index.html" class="action-btn primary-glow"
+                    <a href="/app" class="action-btn primary-glow"
                         style="padding: 7px 14px; font-size: 0.85rem;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2.5">
@@ -545,7 +547,7 @@
                         histories with high-precision AI semantic search.
                     </p>
                     <div class="onboarding-actions">
-                        <a href="/index.html" class="action-btn primary-glow">
+                        <a href="/app" class="action-btn primary-glow">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.5">
                                 <circle cx="11" cy="11" r="8"></circle>
@@ -553,7 +555,7 @@
                             </svg>
                             Run Interactive Case Search
                         </a>
-                        <a href="/index.html?tab=batch" class="action-btn secondary-glass">
+                        <a href="/app?tab=batch" class="action-btn secondary-glass">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -1572,8 +1574,8 @@
     </div>
 
     <!-- Modular JavaScript Scripts -->
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="/js/api.js?v=2"></script>
+    <script src="/js/auth.js?v=2"></script>
     <script src="js/user_analytics.js?v=2"></script>
     <script src="js/billing.js?v=2"></script>
     <script src="js/audit.js?v=3"></script>

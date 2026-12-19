@@ -1,5 +1,5 @@
 import os
-import random
+import secrets
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -7,9 +7,19 @@ import bcrypt
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 from typing import Optional
+from dotenv import load_dotenv
 
-# JWT Configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "7d4b29c1e309f4a56b2f76ea10c48e89ad720d5c80a2b5ef1e0d3f829f0c765a")
+# Ensure .env is loaded before reading SECRET_KEY
+_auth_env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
+load_dotenv(dotenv_path=_auth_env_path, override=False)
+load_dotenv(override=False)
+
+# JWT Configuration (SEC-002: Fail-fast if SECRET_KEY is missing or weak; never hardcode fallback)
+SECRET_KEY = (os.getenv("SECRET_KEY") or "").strip()
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "FATAL SECURITY ERROR: SECRET_KEY environment variable must be set to at least 32 characters in .env."
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
 
@@ -54,7 +64,8 @@ def decode_access_token(token: str) -> Optional[dict]:
         return None
 
 def generate_otp() -> str:
-    return "".join(random.choices("0123456789", k=6))
+    # SEC-010: Cryptographically secure PRNG for 6-digit OTP
+    return f"{secrets.randbelow(1_000_000):06d}"
 
 def send_otp_email(email: str, otp: str):
     """

@@ -11,12 +11,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-        // Inline script to prevent theme flash (Dark theme is default)
-        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'dark';
+        // Inline script to prevent theme flash (Light theme is default)
+        const theme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
     </script>
     <link rel="stylesheet" href="/css/theme.css?v=17">
-    <script src="/js/theme.js?v=2"></script>
+    <script src="/js/theme.js?v=6"></script>
+    <script src="/js/content-guard.js?v=5"></script>
+    <script src="/js/session-manager.js?v=2"></script>
     <style>
         :root {
             --bg: #0f121d;
@@ -1666,6 +1668,16 @@
     </div>
 
     <script>
+        // SEC-009: HTML entity escaper to prevent DOM-based XSS when rendering DB/API fields
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         // Helper to safely parse dates that might be in DD-MM-YYYY format from Postgres
         function parseLegalDate(dateStr) {
             if (!dateStr || dateStr === 'N/A') return null;
@@ -2074,7 +2086,7 @@
             window.yearsData = years;
 
             // Check saved theme
-            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const savedTheme = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
             if (savedTheme === 'light') {
                 document.getElementById('themeToggleCheckbox').checked = true;
                 document.documentElement.setAttribute('data-theme', 'light');
@@ -2206,13 +2218,13 @@
                 return `
                     <tr class="data-row">
                         <td style="text-align: center;">${sNoHtml}</td>
-                        <td style="font-family: monospace; font-size: 0.85rem; letter-spacing: 0.5px;">${r.cnr || r.diary_number || 'N/A'}</td>
-                        <td style="color: var(--text-main); font-weight: 500;">${r.party_name || 'N/A'}</td>
+                        <td style="font-family: monospace; font-size: 0.85rem; letter-spacing: 0.5px;">${escapeHtml(r.cnr || r.diary_number || 'N/A')}</td>
+                        <td style="color: var(--text-main); font-weight: 500;">${escapeHtml(r.party_name || 'N/A')}</td>
                         <td>${caseTypeBadge}</td>
                         <td>${dateHtml}</td>
                         <td>${statusHtml}</td>
                         <td>${courtHtml}</td>
-                        <td style="font-weight: 600; color: var(--text-main);">${durationStr}</td>
+                        <td style="font-weight: 600; color: var(--text-main);">${escapeHtml(durationStr)}</td>
                     </tr>
                 `;
             }).join('');
@@ -2411,12 +2423,12 @@
                             ${mcaData.matches.map((m, i) => `
                                 <tr>
                                     <td style="text-align:center;"><div class="sno-badge purple">${i + 1}</div></td>
-                                    <td style="font-family:monospace;font-weight:700;color:var(--text-main);">${m.din || '—'}</td>
-                                    <td style="color:var(--text-main);font-weight:600;">${m.director_name || '—'}</td>
-                                    <td style="color:var(--text-main);">${m.company_name || '—'}${m.cin_llpin ? `<div style="font-family:monospace;font-size:0.74rem;color:var(--text-muted);">${m.cin_llpin}</div>` : ''}</td>
-                                    <td>${m.roc || '—'}</td>
-                                    <td><span class="badge matched">${m.category}</span>${m.reason ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${m.reason}</div>` : ''}</td>
-                                    <td style="white-space:nowrap;">${m.period || '—'}</td>
+                                    <td style="font-family:monospace;font-weight:700;color:var(--text-main);">${escapeHtml(m.din || '—')}</td>
+                                    <td style="color:var(--text-main);font-weight:600;">${escapeHtml(m.director_name || '—')}</td>
+                                    <td style="color:var(--text-main);">${escapeHtml(m.company_name || '—')}${m.cin_llpin ? `<div style="font-family:monospace;font-size:0.74rem;color:var(--text-muted);">${escapeHtml(m.cin_llpin)}</div>` : ''}</td>
+                                    <td>${escapeHtml(m.roc || '—')}</td>
+                                    <td><span class="badge matched">${escapeHtml(m.category)}</span>${m.reason ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(m.reason)}</div>` : ''}</td>
+                                    <td style="white-space:nowrap;">${escapeHtml(m.period || '—')}</td>
                                 </tr>`).join('')}
                         </tbody>
                     </table>`;
@@ -2445,11 +2457,11 @@
                             ${amlData.matches.map((h, i) => `
                                 <tr>
                                     <td style="text-align:center;"><div class="sno-badge blue">${i + 1}</div></td>
-                                    <td style="font-family:monospace;font-size:0.76rem;">${h.entity_id}</td>
-                                    <td style="color:var(--text-main);font-weight:600;">${h.name}</td>
-                                    <td>${(h.categories || []).map(c => `<span class="badge matched" style="margin:2px;">${c.toUpperCase()}</span>`).join('')}</td>
-                                    <td style="color:var(--text-main);">${(h.datasets || []).join('; ') || 'Global Watchlists'}</td>
-                                    <td style="font-family:monospace;font-size:0.76rem;">${(h.identifiers || []).join(', ') || '—'}${h.birth_date && h.birth_date.length ? `<br>DOB: ${h.birth_date[0]}` : ''}</td>
+                                    <td style="font-family:monospace;font-size:0.76rem;">${escapeHtml(h.entity_id)}</td>
+                                    <td style="color:var(--text-main);font-weight:600;">${escapeHtml(h.name)}</td>
+                                    <td>${(h.categories || []).map(c => `<span class="badge matched" style="margin:2px;">${escapeHtml(String(c).toUpperCase())}</span>`).join('')}</td>
+                                    <td style="color:var(--text-main);">${escapeHtml((h.datasets || []).join('; ') || 'Global Watchlists')}</td>
+                                    <td style="font-family:monospace;font-size:0.76rem;">${escapeHtml((h.identifiers || []).join(', ') || '—')}${h.birth_date && h.birth_date.length ? `<br>DOB: ${escapeHtml(h.birth_date[0])}` : ''}</td>
                                     <td style="font-weight:700;color:var(--text-main);">${Math.round((h.match_score || 0) * 100)}%</td>
                                 </tr>`).join('')}
                         </tbody>
