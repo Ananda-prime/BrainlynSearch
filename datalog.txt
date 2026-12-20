@@ -1,0 +1,262 @@
+========================================================================================
+BRAINLYNSEARCH / WATCH DOG AI — MASTER DATA LOG & DATABASE SUMMARY
+========================================================================================
+Generated At (Local) : 2026-12-20 11:14:17 IST
+Generated At (UTC)   : 2026-12-20 05:44:17 UTC
+
+----------------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY (ALL DATA SOURCES)
+----------------------------------------------------------------------------------------
+Dataset                                Tables            Records        Storage
+----------------------------------------------------------------------------------------
+District Courts (36 States/UTs)            36         80,596,375       51.18 GB
+High Courts (25 High Courts)               25          5,668,539        4.92 GB
+Supreme Court of India                      1             88,200       68.22 MB
+Live eCourts Synced Records                 1                768        3.44 MB
+  -> TOTAL COURTS DATA                     63         86,353,882       56.18 GB
+Voter Records (Electoral Rolls)           112         76,584,902       44.67 GB
+MCA Corporate Records                       1          2,009,961        2.20 GB
+OpenSanctions (AML/PEP/Sanctions)           1          1,257,754      971.09 MB
+MyNeta (Election Winners/Affidavits)        1                208       288.0 KB
+----------------------------------------------------------------------------------------
+GRAND TOTAL (ALL DATASETS)                178        166,206,707      103.99 GB
+========================================================================================
+
+----------------------------------------------------------------------------------------
+2. COURTS DATA SUMMARY
+----------------------------------------------------------------------------------------
+Total Courts Records : 86,353,882 (56.18 GB)
+  - Supreme Court    : 88,200 rows (exact) | 68.22 MB
+  - High Courts (25) : 5,668,539 rows (pg_class est.) | 4.92 GB
+  - District Cts (36): 80,596,375 rows (pg_class est.) | 51.18 GB
+  - Live eCourts     : 768 rows (exact) | Last updated: 2026-12-18 15:46:56.451116
+
+  [2A] High Courts Breakdown (25 Tables):
+    - allahabad_high_court                              980,244 rows  (882.98 MB)
+    - high_court_of_rajasthan                           621,813 rows  (538.44 MB)
+    - bombay_high_court                                 570,588 rows  (526.84 MB)
+    - madras_high_court                                 478,687 rows  (396.15 MB)
+    - high_court_of_madhya_pradesh                      430,175 rows  (385.87 MB)
+    - high_court_of_punjab_and_haryana                  376,772 rows  (340.71 MB)
+    - high_court_of_karnataka                           340,690 rows  (295.36 MB)
+    - high_court_of_kerala                              242,785 rows  (208.13 MB)
+    - high_court_for_state_of_telangana                 238,851 rows  (222.43 MB)
+    - high_court_of_andhra_pradesh                      238,745 rows  (219.12 MB)
+    - patna_high_court                                  204,704 rows  (173.61 MB)
+    - high_court_of_gujarat                             173,681 rows  (152.92 MB)
+    - orissa_high_court                                 154,909 rows  (135.12 MB)
+    - calcutta_high_court                               143,440 rows  (127.63 MB)
+    - high_court_of_delhi                               102,277 rows  (91.14 MB)
+    - high_court_of_himachal_pradesh                     91,645 rows  (84.52 MB)
+    - high_court_of_chhattisgarh                         64,415 rows  (59.58 MB)
+    - gauhati_high_court                                 56,548 rows  (52.21 MB)
+    - high_court_of_jharkhand                            55,406 rows  (51.84 MB)
+    - high_court_of_uttarakhand                          55,173 rows  (50.83 MB)
+    - high_court_of_jammu_and_kashmir                    39,348 rows  (38.29 MB)
+    - high_court_of_manipur                               5,158 rows  (4.98 MB)
+    - high_court_of_meghalaya                             1,379 rows  (1.55 MB)
+    - high_court_of_tripura                                 877 rows  (1.08 MB)
+    - high_court_of_sikkim                                  229 rows  (448.0 KB)
+
+  [2B] District Courts Breakdown (36 States/UTs):
+    - uttar_pradesh                                  17,918,478 rows  (10.96 GB)
+    - maharashtra                                     8,597,151 rows  (5.80 GB)
+    - karnataka                                       5,500,038 rows  (3.69 GB)
+    - tamil_nadu                                      4,890,039 rows  (3.23 GB)
+    - bihar                                           4,873,051 rows  (2.80 GB)
+    - rajasthan                                       4,690,078 rows  (2.87 GB)
+    - gujarat                                         4,207,801 rows  (2.87 GB)
+    - madhya_pradesh                                  3,817,733 rows  (2.32 GB)
+    - west_bengal                                     3,755,117 rows  (2.51 GB)
+    - kerala                                          2,881,059 rows  (1.83 GB)
+    - haryana                                         2,659,283 rows  (1.66 GB)
+    - delhi                                           2,503,946 rows  (1.57 GB)
+    - odisha                                          2,163,051 rows  (1.29 GB)
+    - punjab                                          1,914,828 rows  (1.19 GB)
+    - telangana                                       1,730,480 rows  (1.14 GB)
+    - himachal_pradesh                                1,559,883 rows  (1.01 GB)
+    - andhra_pradesh                                  1,531,325 rows  (1.02 GB)
+    - jharkhand                                       1,416,755 rows  (930.66 MB)
+    - chhattisgarh                                    1,247,674 rows  (811.81 MB)
+    - assam                                             811,155 rows  (491.08 MB)
+    - jammu_and_kashmir                                 681,212 rows  (446.63 MB)
+    - uttarakhand                                       557,096 rows  (361.74 MB)
+    - tripura                                           159,333 rows  (109.45 MB)
+    - chandigarh                                        148,693 rows  (99.79 MB)
+    - goa                                               135,344 rows  (88.70 MB)
+    - puducherry                                         69,895 rows  (45.77 MB)
+    - manipur                                            47,500 rows  (32.12 MB)
+    - meghalaya                                          44,332 rows  (28.25 MB)
+    - arunachal_pradesh                                  20,728 rows  (13.55 MB)
+    - mizoram                                            17,690 rows  (10.45 MB)
+    - dadra_and_nagar_haveli_and_daman_and_diu           16,922 rows  (12.38 MB)
+    - andaman_and_nicobar_islands                        12,467 rows  (8.55 MB)
+    - sikkim                                              5,687 rows  (3.74 MB)
+    - ladakh                                              5,605 rows  (3.61 MB)
+    - nagaland                                            4,308 rows  (2.70 MB)
+    - lakshadweep                                           638 rows  (496.0 KB)
+
+----------------------------------------------------------------------------------------
+3. VOTER DATA SUMMARY (VOTER_DATABASE_URL)
+----------------------------------------------------------------------------------------
+Total Voter Records  : 76,584,902 rows (pg_class est.) across 112 tables (44.67 GB)
+    - district_courts.uttar_pradesh                              10,947,634 rows  (6.80 GB)
+    - voter_records.delhi                                       9,313,371 rows  (3.81 GB)
+    - voter_records.jammu_and_kashmir                           7,600,266 rows  (3.21 GB)
+    - district_courts.maharashtra                                 4,311,500 rows  (2.98 GB)
+    - district_courts.bihar                                       3,502,927 rows  (2.08 GB)
+    - district_courts.west_bengal                                 3,164,385 rows  (2.17 GB)
+    - district_courts.rajasthan                                   2,670,752 rows  (1.64 GB)
+    - district_courts.karnataka                                   2,303,271 rows  (1.58 GB)
+    - district_courts.madhya_pradesh                              2,156,694 rows  (1.34 GB)
+    - voter_records.pending_review                              1,828,663 rows  (806.26 MB)
+    - district_courts.gujarat                                     1,740,178 rows  (1.19 GB)
+    - district_courts.odisha                                      1,713,133 rows  (1.04 GB)
+    - voter_records.manipur                                     1,638,814 rows  (779.62 MB)
+    - voter_records.meghalaya                                   1,627,251 rows  (768.86 MB)
+    - district_courts.tamil_nadu                                  1,611,074 rows  (1.06 GB)
+    - district_courts.haryana                                     1,507,768 rows  (966.09 MB)
+    - district_courts.delhi                                       1,387,909 rows  (928.69 MB)
+    - voter_records.nagaland                                    1,249,644 rows  (561.11 MB)
+    - district_courts.kerala                                      1,182,112 rows  (760.05 MB)
+    - district_courts.telangana                                   1,000,268 rows  (684.21 MB)
+    - high_court.allahabad_high_court                          979,427 rows  (956.20 MB)
+    - voter_records.goa                                           960,418 rows  (411.96 MB)
+    - district_courts.andhra_pradesh                                936,878 rows  (646.73 MB)
+    - district_courts.punjab                                        888,758 rows  (575.80 MB)
+    - voter_records.arunachal_pradesh                             655,767 rows  (300.19 MB)
+    - high_court.high_court_of_rajasthan                       645,849 rows  (493.70 MB)
+    - high_court.bombay_high_court                             585,902 rows  (616.22 MB)
+    - district_courts.jharkhand                                     583,721 rows  (377.83 MB)
+    - district_courts.assam                                         572,540 rows  (353.87 MB)
+    - voter_records.mizoram                                       569,995 rows  (253.00 MB)
+    - district_courts.himachal_pradesh                              538,635 rows  (357.96 MB)
+    - high_court.madras_high_court                             534,812 rows  (390.53 MB)
+    - district_courts.chhattisgarh                                  478,571 rows  (307.88 MB)
+    - high_court.high_court_of_madhya_pradesh                  441,470 rows  (346.76 MB)
+    - voter_records.sikkim                                        384,076 rows  (184.09 MB)
+    - high_court.high_court_of_punjab_and_haryana              382,077 rows  (296.20 MB)
+    - district_courts.jammu_and_kashmir                             352,894 rows  (235.77 MB)
+    - high_court.high_court_of_karnataka                       341,466 rows  (273.65 MB)
+    - district_courts.uttarakhand                                   314,654 rows  (204.30 MB)
+    - high_court.high_court_of_kerala                          258,184 rows  (201.34 MB)
+    - high_court.high_court_of_andhra_pradesh                  237,299 rows  (193.85 MB)
+    - high_court.high_court_for_state_of_telangana             235,839 rows  (233.76 MB)
+    - high_court.patna_high_court                              213,835 rows  (163.48 MB)
+    - high_court.high_court_of_gujarat                         181,271 rows  (146.37 MB)
+    - voter_records.ladakh                                        177,696 rows  (73.12 MB)
+    - high_court.calcutta_high_court                           165,953 rows  (164.88 MB)
+    - high_court.orissa_high_court                             161,432 rows  (129.54 MB)
+    - high_court.high_court_of_delhi                           124,486 rows  (102.07 MB)
+    - high_court.high_court_of_himachal_pradesh                111,691 rows  (87.55 MB)
+    - supreme_court.all_cases                                     105,005 rows  (86.98 MB)
+    - district_courts.chandigarh                                    104,059 rows  (66.82 MB)
+    - district_courts.bihar_backup                                  100,923 rows  (52.00 MB)
+    - high_court.high_court_of_chhattisgarh                     84,771 rows  (83.26 MB)
+    - high_court.high_court_of_jharkhand                        68,722 rows  (57.71 MB)
+    - high_court.gauhati_high_court                             67,611 rows  (70.19 MB)
+    - district_courts.goa                                            63,019 rows  (42.41 MB)
+    - district_courts.tripura                                        62,272 rows  (42.26 MB)
+    - high_court.high_court_of_uttarakhand                      58,527 rows  (49.34 MB)
+    - voter_records.lakshadweep                                    54,841 rows  (26.46 MB)
+    - high_court.high_court_of_jammu_and_kashmir                42,632 rows  (40.95 MB)
+    - district_courts.puducherry                                     37,797 rows  (24.38 MB)
+    - district_courts.punjab_backup                                  36,155 rows  (19.92 MB)
+    - district_courts.uttar_pradesh_backup                           35,643 rows  (19.77 MB)
+    - district_courts.kerala_backup                                  34,582 rows  (21.18 MB)
+    - district_courts.meghalaya                                      16,140 rows  (10.36 MB)
+    - district_courts.telangana_backup                               15,910 rows  (11.38 MB)
+    - district_courts.arunachal_pradesh                              14,334 rows  (14.12 MB)
+    - district_courts.manipur                                        14,006 rows  (9.57 MB)
+    - district_courts.dadra_and_nagar_haveli_and_daman_and_diu        8,541 rows  (6.64 MB)
+    - district_courts.maharashtra_backup                              8,406 rows  (5.18 MB)
+    - district_courts.andaman_and_nicobar_islands                     8,171 rows  (5.44 MB)
+    - district_courts.mizoram                                         7,486 rows  (4.16 MB)
+    - district_courts.rajasthan_backup                                6,160 rows  (3.30 MB)
+    - high_court.high_court_of_manipur                           5,941 rows  (6.89 MB)
+    - district_courts.arunachal_pradesh_backup                        5,746 rows  (3.73 MB)
+    - district_courts.haryana_backup                                  4,931 rows  (2.56 MB)
+    - district_courts.odisha_backup                                   3,742 rows  (1.98 MB)
+    - district_courts.gujarat_backup                                  3,439 rows  (2.11 MB)
+    - district_courts.nagaland                                        3,203 rows  (2.16 MB)
+    - district_courts.delhi_backup                                    2,693 rows  (1.71 MB)
+    - district_courts.madhya_pradesh_backup                           2,431 rows  (1.42 MB)
+    - district_courts.west_bengal_backup                              2,377 rows  (1.55 MB)
+    - district_courts.assam_backup                                    2,212 rows  (1.24 MB)
+    - supreme_court.all_cases_backup                                2,198 rows  (1000.0 KB)
+    - district_courts.sikkim                                          2,196 rows  (1.50 MB)
+    - district_courts.karnataka_backup                                2,099 rows  (1.34 MB)
+    - district_courts.andhra_pradesh_backup                           2,069 rows  (1.26 MB)
+    - high_court.high_court_of_meghalaya                         1,975 rows  (2.52 MB)
+    - high_court.high_court_of_tripura                           1,853 rows  (2.33 MB)
+    - district_courts.jharkhand_backup                                1,792 rows  (1.05 MB)
+    - district_courts.ladakh                                          1,694 rows  (1.16 MB)
+    - district_courts.tamil_nadu_backup                               1,504 rows  (920.0 KB)
+    - district_courts.lakshadweep                                       558 rows  (488.0 KB)
+    - district_courts.chhattisgarh_backup                               421 rows  (280.0 KB)
+    - high_court.high_court_of_sikkim                              294 rows  (584.0 KB)
+    - district_courts.jammu_and_kashmir_backup                          216 rows  (168.0 KB)
+    - district_courts.uttarakhand_backup                                180 rows  (136.0 KB)
+    - district_courts.himachal_pradesh_backup                            98 rows  (96.0 KB)
+    - district_courts.tripura_backup                                     59 rows  (64.0 KB)
+    - district_courts.goa_backup                                         58 rows  (72.0 KB)
+    - district_courts.andaman_and_nicobar_islands_backup                  0 rows  (16.0 KB)
+    - district_courts.chandigarh_backup                                   0 rows  (56.0 KB)
+    - district_courts.dadra_and_nagar_haveli_and_daman_and_diu_backup            0 rows  (8.0 KB)
+    - district_courts.ladakh_backup                                       0 rows  (16.0 KB)
+    - district_courts.lakshadweep_backup                                  0 rows  (8.0 KB)
+    - district_courts.manipur_backup                                      0 rows  (16.0 KB)
+    - district_courts.meghalaya_backup                                    0 rows  (8.0 KB)
+    - district_courts.mizoram_backup                                      0 rows  (8.0 KB)
+    - district_courts.nagaland_backup                                     0 rows  (8.0 KB)
+    - district_courts.puducherry_backup                                   0 rows  (48.0 KB)
+    - district_courts.sikkim_backup                                       0 rows  (8.0 KB)
+    - lexisearch.users                                               0 rows  (48.0 KB)
+
+----------------------------------------------------------------------------------------
+4. MCA CORPORATE & DIRECTOR DATA SUMMARY (lexisearch.mca_records)
+----------------------------------------------------------------------------------------
+Total MCA Records    : 2,009,961 rows (exact) | Storage: 2.20 GB
+Last Updated         : 2026-12-15 08:42:34.457092
+Category Breakdown   :
+    - Disqualified Directors                          1,163,531
+    - Defaulter Companies                               656,739
+    - Defaulter Directors                                82,257
+    - Dormant Companies                                  80,441
+    - Companies under strike off                         24,063
+    - Companies not filed 5INV                            1,513
+    - Vanishing Companies                                   660
+    - LLPs under strike off                                 585
+    - MLM Companies                                          90
+    - Defaulter Secretaries                                  82
+
+----------------------------------------------------------------------------------------
+5. OPENSANCTIONS DATA SUMMARY (lexisearch.opensanctions_records)
+----------------------------------------------------------------------------------------
+Source               : https://www.opensanctions.org/ (datasets/latest/default/targets.simple.csv)
+Total Unique Entities: 1,257,754 rows (exact, 100% unique by entity_id) | Storage: 971.09 MB
+Auto-Sync Schedule   : Daily (every 24h via FastAPI lifespan background job, with stale-record pruning)
+Last Sync Completed  : 2026-12-20 05:22:48.492286 UTC | Status: completed | Collection: default
+Last Run Stats       : Streamed=1,257,754, Inserted/Updated=144,565, Pruned=2,198
+Category Breakdown (entities may belong to multiple categories):
+    - sanctions                                         802,516
+    - peps                                              760,546
+    - crime                                             252,141
+    - watchlist                                         218,599
+    - debarment                                         215,879
+    - india_regulatory                                    1,090
+
+----------------------------------------------------------------------------------------
+6. MYNETA ELECTION DATA SUMMARY (lexisearch.myneta_records)
+----------------------------------------------------------------------------------------
+Source               : https://myneta.info/TamilNadu2026/index.php?action=show_winners&sort=default
+Total Unique Records : 208 rows (exact, 100% unique by election_slug + candidate_id) | Storage: 288.0 KB
+Auto-Sync Schedule   : Daily (every 24h via FastAPI lifespan background job, with stale-record pruning)
+    - TamilNadu2026        Total: 208 | Winners: 208 | With Criminal Cases: 115 | Updated: 2026-12-20 05:32:16.555540 UTC
+
+----------------------------------------------------------------------------------------
+7. APPLICATION & AUDIT DATABASES
+----------------------------------------------------------------------------------------
+Saved Case Reports (PG lexisearch.case_reports) : 29
+Local SQLite (users.db) -> Users: 13 | Query Logs: 1,284 | API Keys: 0
+========================================================================================

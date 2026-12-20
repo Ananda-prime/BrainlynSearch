@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch Dog AI - Legal &amp; Case Search Verification Portal</title>
     <link rel="stylesheet" href="/css/landing-tailwind.css?v=2">
+    <link rel="stylesheet" href="/css/hero-tracker.css?v=12">
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="/js/content-guard.js?v=5"></script>
+    <script src="/js/hero-tracker.js?v=10" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -42,6 +44,21 @@
         .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
         .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
         @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+        #payRazorpayBtn:disabled { background-color: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important; box-shadow: none !important; }
+        #paySendOtpBtn { background-color: #0f172a; color: #ffffff; }
+        #paySendOtpBtn:hover { background-color: #1e293b; }
+        #payVerifyOtpBtn, #mrVerifyOtpBtn { background-color: #16a34a; color: #ffffff; white-space: nowrap; }
+        #payVerifyOtpBtn:hover, #mrVerifyOtpBtn:hover { background-color: #15803d; }
+        .bg-green-50 { background-color: #f0fdf4; }
+        .border-green-200 { border-color: #bbf7d0; }
+        .text-green-800 { color: #166534; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .wd-compliance-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 20px 0 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .wd-cert-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2); transition: all 0.2s ease; }
+        .wd-cert-badge:hover { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.45); transform: translateY(-1px); }
+        .wd-cert-title { font-size: 12px; font-weight: 700; color: #f1f5f9; letter-spacing: 0.02em; line-height: 1.15; }
+        .wd-cert-sub { font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.03em; line-height: 1.2; margin-top: 2px; }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -86,17 +103,151 @@
 
     <!-- Hero Section -->
     <section id="home" class="hero-gradient pt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 wd-hero-container">
+            <div class="wd-hero-grid">
                 <div class="text-white slide-up">
-                    <div class="inline-flex items-center space-x-2 bg-white/10 rounded-full px-4 py-1.5 mb-6">
-                        <span class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></span>
-                        <span class="text-sm text-blue-100">Live • Connected to 15,000+ Courts</span>
+                    <!-- Watch Dog AI Studio HD Hero Tracking Experience -->
+                    <div id="wdHeroTracker" class="wd-hero-scene" aria-live="polite">
+                        <!-- Full-Width Sequential Single-Tagline Header -->
+                        <div class="wd-tagline-header">
+                            <div class="wd-tagline-viewport">
+                                <h1 class="wd-tagline-slide is-active" data-stage="0">
+                                    <span class="wd-tagline-line">Beyond Search.</span>
+                                    <span class="wd-tagline-line">Into <span class="wd-tagline-gold">Legal Intelligence.</span></span>
+                                </h1>
+                                <p class="wd-tagline-slide" data-stage="1" aria-hidden="true">
+                                    <span class="wd-tagline-line">Every Record. Every Connection.</span>
+                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">One Search.</span></span>
+                                </p>
+                                <p class="wd-tagline-slide" data-stage="2" aria-hidden="true">
+                                    <span class="wd-tagline-line">Smarter Legal Search.</span>
+                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Deeper Insights.</span></span>
+                                </p>
+                                <p class="wd-tagline-slide" data-stage="3" aria-hidden="true">
+                                    <span class="wd-tagline-line">Your Gateway to</span>
+                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Global Legal Intelligence.</span></span>
+                                </p>
+                                <p class="wd-tagline-slide" data-stage="4" aria-hidden="true">
+                                    <span class="wd-tagline-line">Search the People. Investigate the Entities.</span>
+                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Discover the Records.</span></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Studio HD German Shepherd + Holographic Globe + 5 Crisp Vector Icon Checkpoints -->
+                        <div class="wd-visual-stage" aria-hidden="true">
+                            <div class="wd-hd-art-wrap">
+                                <img id="wdGlobeArt" class="wd-hd-art wd-hd-globe" src="/assets/hero-globe-hd-alpha.png?v=2" alt="Watch Dog AI Holographic Legal Intelligence Globe">
+                                <img id="wdShepherdArt" class="wd-hd-art wd-hd-shepherd" src="/assets/hero-shepherd-hd-alpha.png?v=2" alt="Watch Dog AI Tracking German Shepherd">
+                            </div>
+
+                            <svg class="wd-overlay-svg" viewBox="0 0 560 315" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="wdArcGrad" x1="452" y1="38" x2="452" y2="278" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#38bdf8" />
+                                        <stop offset="58%" stop-color="#7dd3fc" />
+                                        <stop offset="100%" stop-color="#f59e0b" />
+                                    </linearGradient>
+                                    <linearGradient id="wdBeamGrad" x1="224" y1="282" x2="490" y2="158" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#fbbf24" />
+                                        <stop offset="50%" stop-color="#38bdf8" />
+                                        <stop offset="100%" stop-color="#e0f2fe" />
+                                    </linearGradient>
+                                    <filter id="wdNeonGlow" x="-45%" y="-45%" width="190%" height="190%">
+                                        <feGaussianBlur stdDeviation="2.6" result="blur" />
+                                        <feMerge>
+                                            <feMergeNode in="blur" />
+                                            <feMergeNode in="SourceGraphic" />
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+
+                                <!-- Nose Scent Scanning Ripples -->
+                                <circle id="wdNoseRipple1" class="wd-nose-ripple" cx="224" cy="282" r="7" stroke="#fbbf24" stroke-width="1.5" fill="none" />
+                                <circle id="wdNoseRipple2" class="wd-nose-ripple wd-nose-ripple-2" cx="224" cy="282" r="7" stroke="#38bdf8" stroke-width="1.4" fill="none" />
+
+                                <!-- Luminous Curved Signal Beam from Dog's Nose to Active Checkpoint -->
+                                <path id="wdTrackBeam" d="M 224 282 Q 360 240, 452 38"
+                                      stroke="url(#wdBeamGrad)" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round" filter="url(#wdNeonGlow)" />
+
+                                <!-- Continuous Curved Arc Connecting All 5 Checkpoints -->
+                                <path id="wdArcPath"
+                                      d="M 452 38 Q 478 64, 492 94 Q 508 126, 508 158 Q 508 190, 492 222 Q 478 252, 452 278"
+                                      stroke="rgba(147, 197, 253, 0.28)"
+                                      stroke-width="2"
+                                      stroke-dasharray="4 4"
+                                      stroke-linecap="round" />
+                                <path id="wdArcActive"
+                                      d="M 452 38 Q 478 64, 492 94 Q 508 126, 508 158 Q 508 190, 492 222 Q 478 252, 452 278"
+                                      stroke="url(#wdArcGrad)"
+                                      stroke-width="3"
+                                      stroke-linecap="round"
+                                      filter="url(#wdNeonGlow)" />
+                                <circle id="wdArcPulseDot" cx="452" cy="38" r="4" fill="#fef08a" filter="url(#wdNeonGlow)" opacity="0.95" />
+
+                                <!-- 5 Crisp Vector Circular Icon Checkpoints -->
+                                <!-- CP 1: Magnifying Glass -->
+                                <g class="wd-cp-node" data-cp="0" transform="translate(452, 38)">
+                                    <circle class="wd-cp-pulse" cx="0" cy="0" r="21" />
+                                    <circle class="wd-cp-bg" cx="0" cy="0" r="21" filter="url(#wdNeonGlow)" />
+                                    <circle class="wd-cp-icon" cx="-2" cy="-2" r="6.8" stroke-width="2" />
+                                    <line class="wd-cp-icon" x1="3" y1="3" x2="8.5" y2="8.5" stroke-width="2.2" stroke-linecap="round" />
+                                </g>
+
+                                <!-- CP 2: Connected Record Network -->
+                                <g class="wd-cp-node" data-cp="1" transform="translate(492, 94)">
+                                    <circle class="wd-cp-pulse" cx="0" cy="0" r="21" />
+                                    <circle class="wd-cp-bg" cx="0" cy="0" r="21" filter="url(#wdNeonGlow)" />
+                                    <line class="wd-cp-icon" x1="-6.5" y1="-5.5" x2="6.5" y2="5.5" stroke-width="1.6" />
+                                    <line class="wd-cp-icon" x1="6.5" y1="-5.5" x2="-6.5" y2="5.5" stroke-width="1.6" />
+                                    <circle class="wd-cp-icon-fill" cx="-6.5" cy="-5.5" r="2.5" />
+                                    <circle class="wd-cp-icon-fill" cx="6.5" cy="-5.5" r="2.5" />
+                                    <circle class="wd-cp-icon-fill" cx="-6.5" cy="5.5" r="2.5" />
+                                    <circle class="wd-cp-icon-fill" cx="6.5" cy="5.5" r="2.5" />
+                                    <circle class="wd-cp-icon-fill" cx="0" cy="0" r="2.3" />
+                                </g>
+
+                                <!-- CP 3: Analytics Insights -->
+                                <g class="wd-cp-node" data-cp="2" transform="translate(508, 158)">
+                                    <circle class="wd-cp-pulse" cx="0" cy="0" r="21" />
+                                    <circle class="wd-cp-bg" cx="0" cy="0" r="21" filter="url(#wdNeonGlow)" />
+                                    <rect class="wd-cp-icon-fill" x="-8" y="1" width="3.4" height="7" rx="0.9" />
+                                    <rect class="wd-cp-icon-fill" x="-1.7" y="-3.2" width="3.4" height="11.2" rx="0.9" />
+                                    <rect class="wd-cp-icon-fill" x="4.6" y="-8" width="3.4" height="16" rx="0.9" />
+                                    <path class="wd-cp-icon" d="M -8.5 -2.5 L -2 -6.5 L 6.5 -10.8" stroke-width="1.6" stroke-linecap="round" />
+                                </g>
+
+                                <!-- CP 4: Global Legal Grid -->
+                                <g class="wd-cp-node" data-cp="3" transform="translate(492, 222)">
+                                    <circle class="wd-cp-pulse" cx="0" cy="0" r="21" />
+                                    <circle class="wd-cp-bg" cx="0" cy="0" r="21" filter="url(#wdNeonGlow)" />
+                                    <circle class="wd-cp-icon" cx="0" cy="0" r="9" stroke-width="1.75" />
+                                    <ellipse class="wd-cp-icon" cx="0" cy="0" rx="4.4" ry="9" stroke-width="1.45" />
+                                    <line class="wd-cp-icon" x1="-9" y1="0" x2="9" y2="0" stroke-width="1.45" />
+                                </g>
+
+                                <!-- CP 5: Entity & Document Discovery -->
+                                <g class="wd-cp-node is-final" data-cp="4" transform="translate(452, 278)">
+                                    <circle class="wd-cp-pulse" cx="0" cy="0" r="22" />
+                                    <circle class="wd-cp-bg" cx="0" cy="0" r="22" filter="url(#wdNeonGlow)" />
+                                    <rect class="wd-cp-icon" x="-8" y="-9" width="11.5" height="15" rx="1.8" stroke-width="1.75" />
+                                    <line class="wd-cp-icon" x1="-4.8" y1="-4.2" x2="0.5" y2="-4.2" stroke-width="1.5" stroke-linecap="round" />
+                                    <line class="wd-cp-icon" x1="-4.8" y1="0" x2="0.5" y2="0" stroke-width="1.5" stroke-linecap="round" />
+                                    <circle class="wd-cp-icon" cx="4.8" cy="4.8" r="3.8" stroke-width="1.85" />
+                                    <line class="wd-cp-icon" x1="7.6" y1="7.6" x2="10.4" y2="10.4" stroke-width="2" stroke-linecap="round" />
+                                </g>
+                            </svg>
+                            <div id="wdCpBadge" class="wd-cp-badge" aria-hidden="true">Signal Detection</div>
+                        </div>
+                        <div class="wd-step-pills wd-step-pills-bottom" aria-hidden="true">
+                            <span class="wd-step-pill is-active"></span>
+                            <span class="wd-step-pill"></span>
+                            <span class="wd-step-pill"></span>
+                            <span class="wd-step-pill"></span>
+                            <span class="wd-step-pill"></span>
+                        </div>
                     </div>
-                    <h1 class="font-display text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-6">
-                        Legal & Case Search <span class="text-accent-500">Verification</span> Portal
-                    </h1>
-                    <p class="text-blue-100 text-lg mb-8 leading-relaxed max-w-lg">
+                    <p class="text-blue-100 text-lg leading-relaxed max-w-lg" style="margin-bottom: 18px;">
                         Run automated litigation background checks across District Courts, High Courts, Supreme Court &amp; Tribunals via Watch Dog AI. Get verified reports in seconds.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4">
@@ -108,23 +259,39 @@
                             View Pricing
                         </a>
                     </div>
-                    <div class="mt-10 flex items-center space-x-8 text-sm text-blue-200">
+                    <div class="text-sm text-blue-200" style="margin-top: 20px; max-width: 520px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;">
                         <div class="flex items-center space-x-2">
                             <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             <span>RBI Compliant</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <span>256-bit SSL</span>
+                            <span>256-bit TLS 1.3</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             <span>ISO 27001</span>
                         </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>SOC 2 Type II</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>ISO 9001</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>India DPDP</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span>GDPR Ready</span>
+                        </div>
                     </div>
                 </div>
                 <div class="hidden lg:block">
-                    <div class="glass rounded-2xl p-6 shadow-2xl">
+                    <div class="glass rounded-2xl p-6 shadow-2xl wd-quick-search-card">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-semibold text-gray-800">Quick Search</h3>
                             <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Live</span>
@@ -151,7 +318,7 @@
                                     <span class="risk-badge risk-medium">Medium Risk</span>
                                 </div>
                             </div>
-                            <button class="w-full bg-primary-700 text-white py-3 rounded-lg font-medium text-sm hover:bg-primary-600 transition">View Full Report →</button>
+                            <a href="#search" class="block w-full text-center bg-primary-700 text-white py-3 rounded-lg font-medium text-sm hover:bg-primary-600 transition">Search</a>
                         </div>
                     </div>
                 </div>
@@ -159,22 +326,22 @@
         </div>
         <!-- Stats Bar -->
         <div class="bg-white/10 backdrop-blur-sm border-t border-white/10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center text-white">
                     <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-display">15,000+</div>
-                        <div class="text-sm text-blue-200">Courts Connected</div>
+                        <div id="statCourtsRecords" class="text-2xl lg:text-3xl font-bold font-display">0</div>
+                        <div class="text-sm text-blue-200">Court Case Records</div>
                     </div>
                     <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-display">2.5M+</div>
-                        <div class="text-sm text-blue-200">Cases Searched</div>
+                        <div id="statAmlCorpRecords" class="text-2xl lg:text-3xl font-bold font-display">0</div>
+                        <div class="text-sm text-blue-200">MCA, Sanctions &amp; PEP</div>
                     </div>
                     <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-display">50K+</div>
+                        <div id="statActiveUsers" class="text-2xl lg:text-3xl font-bold font-display">0</div>
                         <div class="text-sm text-blue-200">Active Users</div>
                     </div>
                     <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-display">99.9%</div>
+                        <div id="statUptimeSla" class="text-2xl lg:text-3xl font-bold font-display">0%</div>
                         <div class="text-sm text-blue-200">Uptime SLA</div>
                     </div>
                 </div>
@@ -542,17 +709,42 @@
                 </div>
 
                 <div class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input type="email" id="payBuyerEmail" placeholder="Email for PDF receipt *" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                        <input type="tel" id="payBuyerPhone" placeholder="Mobile (optional for UPI)" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                    <!-- Step 1: Verified Session Badge (shown when already OTP-verified) -->
+                    <div id="payVerifiedBadge" class="hidden flex items-center justify-between px-3.5 py-2.5 bg-green-50 border border-green-200 rounded-xl text-xs text-green-800">
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span id="payVerifiedText" class="font-medium truncate">Verified</span>
+                        </div>
+                        <button type="button" onclick="logoutPps(true)" class="text-green-700 underline font-semibold ml-2 flex-shrink-0 hover:text-green-900">Change</button>
                     </div>
+
+                    <!-- Step 1: Email + Mobile + OTP Verification (required before payment) -->
+                    <div id="payOtpBlock" class="space-y-2.5">
+                        <div class="text-xs font-semibold text-gray-700 uppercase tracking-wide">Step 1: Verify Email &amp; Mobile via OTP</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="email" id="payBuyerEmail" placeholder="Email Address *" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            <input type="tel" id="payBuyerPhone" placeholder="Mobile Number (10 digits) *" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div id="payOtpInputRow" class="hidden flex items-center gap-2">
+                            <input type="text" id="payOtpCode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="flex-1 px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm tracking-widest font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            <button type="button" id="payVerifyOtpBtn" onclick="verifyModalOtp()" class="px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl text-sm transition whitespace-nowrap">
+                                Verify OTP
+                            </button>
+                        </div>
+                        <button type="button" id="paySendOtpBtn" onclick="sendModalOtp()" class="w-full flex items-center justify-center px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-sm">
+                            Send OTP to Email &amp; Mobile
+                        </button>
+                    </div>
+
                     <div id="payStatusBanner" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800"></div>
-                    <button id="payRazorpayBtn" onclick="startRazorpayPayment()" class="w-full flex items-center justify-center px-6 py-3 bg-primary-700 hover:bg-primary-600 text-white font-semibold rounded-xl transition text-sm shadow-lg shadow-primary-700/25">
+
+                    <!-- Step 2: Payment Button (enabled ONLY after OTP verification) -->
+                    <button id="payRazorpayBtn" onclick="startRazorpayPayment()" disabled class="w-full flex items-center justify-center px-6 py-3 bg-primary-700 hover:bg-primary-600 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition text-sm shadow-lg shadow-primary-700/25">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        Pay ₹299 via UPI / Card / Razorpay
+                        <span id="payRazorpayBtnLabel">Verify OTP First to Pay ₹299</span>
                     </button>
                     <button onclick="proceedToUnlock('login')" class="w-full flex items-center justify-center px-6 py-2.5 bg-white hover:bg-gray-50 text-primary-700 border border-primary-200 font-semibold rounded-xl transition text-sm">
-                        Already have a Pro account? Log In to Unlock
+                        Professional / Enterprise User? Log In Here
                     </button>
                 </div>
 
@@ -567,14 +759,17 @@
         </div>
     </div>
 
-    <!-- Results Section -->
+    <!-- Results Section (Populated ONLY after OTP + Payment Verification or from Paid My Reports) -->
     <section id="results" class="hidden py-16 lg:py-20 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Results Header -->
             <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8">
                 <div>
-                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Search Results</h2>
-                    <p class="text-gray-600">Showing litigation records for <span id="resultName" class="font-semibold text-gray-800">Rajesh Kumar Sharma</span></p>
+                    <div class="inline-flex items-center space-x-2 text-xs font-semibold text-green-700 bg-green-100 px-3 py-1 rounded-full mb-2">
+                        <span>✓ Paid &amp; Verified Certified Report</span>
+                    </div>
+                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Verification Report</h2>
+                    <p class="text-gray-600">Showing verified records for <span id="resultName" class="font-semibold text-gray-800">—</span></p>
                 </div>
                 <div class="flex items-center space-x-3 mt-4 lg:mt-0">
                     <button onclick="downloadReport()" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition flex items-center">
@@ -592,158 +787,26 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
                 <div class="grid md:grid-cols-4 gap-6">
                     <div class="text-center p-4 bg-red-50 rounded-xl">
-                        <div class="text-3xl font-bold text-red-600 font-display">3</div>
+                        <div id="resultTotalCases" class="text-3xl font-bold text-red-600 font-display">0</div>
                         <div class="text-sm text-gray-600 mt-1">Total Cases Found</div>
                     </div>
                     <div class="text-center p-4 bg-amber-50 rounded-xl">
-                        <div class="text-3xl font-bold text-amber-600 font-display">2</div>
-                        <div class="text-sm text-gray-600 mt-1">Active / Pending</div>
+                        <div id="resultCriminalCases" class="text-3xl font-bold text-amber-600 font-display">0</div>
+                        <div class="text-sm text-gray-600 mt-1">Criminal / High Severity</div>
                     </div>
                     <div class="text-center p-4 bg-green-50 rounded-xl">
-                        <div class="text-3xl font-bold text-green-600 font-display">1</div>
-                        <div class="text-sm text-gray-600 mt-1">Disposed / Closed</div>
+                        <div id="resultCivilCases" class="text-3xl font-bold text-green-600 font-display">0</div>
+                        <div class="text-sm text-gray-600 mt-1">Civil / Other Records</div>
                     </div>
-                    <div class="text-center p-4 rounded-xl" style="background: #fef3c7;">
-                        <div class="risk-badge risk-medium text-base">Medium Risk</div>
+                    <div id="resultRiskCard" class="text-center p-4 rounded-xl bg-gray-50">
+                        <div id="resultRiskBadge" class="risk-badge risk-low text-base">Low Risk</div>
                         <div class="text-sm text-gray-600 mt-2">Overall Risk Rating</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Case Cards -->
-            <div class="space-y-4">
-                <!-- Case 1 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                    <div class="p-6">
-                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-semibold text-gray-900">Criminal Case — Cheque Bounce (Sec 138 NI Act)</h4>
-                                    <p class="text-sm text-gray-500">Case No: CC/2023/004521 • Delhi District Court, Tis Hazari</p>
-                                </div>
-                            </div>
-                            <span class="risk-badge risk-high mt-2 lg:mt-0">High Risk</span>
-                        </div>
-                        <div class="grid md:grid-cols-3 gap-4 text-sm">
-                            <div>
-                                <span class="text-gray-500">Filing Date:</span>
-                                <span class="ml-2 font-medium text-gray-800">15 Mar 2023</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Status:</span>
-                                <span class="ml-2 font-medium text-amber-600">⬤ Pending (Hearing)</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Next Hearing:</span>
-                                <span class="ml-2 font-medium text-gray-800">22 Oct 2026</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Court:</span>
-                                <span class="ml-2 font-medium text-gray-800">MM-05, Tis Hazari Court</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Opposite Party:</span>
-                                <span class="ml-2 font-medium text-gray-800">ABC Finance Ltd.</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Act/Section:</span>
-                                <span class="ml-2 font-medium text-gray-800">Sec 138, Negotiable Instruments Act</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Case 2 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                    <div class="p-6">
-                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-semibold text-gray-900">Civil Suit — Recovery of Money</h4>
-                                    <p class="text-sm text-gray-500">Case No: CS(OS)/2022/001876 • Delhi High Court</p>
-                                </div>
-                            </div>
-                            <span class="risk-badge risk-medium mt-2 lg:mt-0">Medium Risk</span>
-                        </div>
-                        <div class="grid md:grid-cols-3 gap-4 text-sm">
-                            <div>
-                                <span class="text-gray-500">Filing Date:</span>
-                                <span class="ml-2 font-medium text-gray-800">08 Jul 2022</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Status:</span>
-                                <span class="ml-2 font-medium text-amber-600"> Pending (Arguments)</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Next Hearing:</span>
-                                <span class="ml-2 font-medium text-gray-800">15 Nov 2026</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Court:</span>
-                                <span class="ml-2 font-medium text-gray-800">Delhi High Court, Bench 3</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Opposite Party:</span>
-                                <span class="ml-2 font-medium text-gray-800">XYZ Traders Pvt. Ltd.</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Act/Section:</span>
-                                <span class="ml-2 font-medium text-gray-800">Order 37, CPC (Summary Suit)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Case 3 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                    <div class="p-6">
-                        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <div>
-                                    <h4 class="font-semibold text-gray-900">Consumer Complaint — Deficiency in Service</h4>
-                                    <p class="text-sm text-gray-500">Case No: CC/2021/003290 • District Consumer Forum, Delhi</p>
-                                </div>
-                            </div>
-                            <span class="risk-badge risk-low mt-2 lg:mt-0">Low Risk</span>
-                        </div>
-                        <div class="grid md:grid-cols-3 gap-4 text-sm">
-                            <div>
-                                <span class="text-gray-500">Filing Date:</span>
-                                <span class="ml-2 font-medium text-gray-800">22 Nov 2021</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Status:</span>
-                                <span class="ml-2 font-medium text-green-600">⬤ Disposed</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Disposal Date:</span>
-                                <span class="ml-2 font-medium text-gray-800">10 Jun 2022</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Court:</span>
-                                <span class="ml-2 font-medium text-gray-800">District Consumer Forum-2</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Result:</span>
-                                <span class="ml-2 font-medium text-green-600">Complaint Dismissed</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-500">Act/Section:</span>
-                                <span class="ml-2 font-medium text-gray-800">Consumer Protection Act, 2019</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Dynamic Case Cards -->
+            <div id="resultCasesContainer" class="space-y-4"></div>
 
             <!-- Report Footer -->
             <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -754,11 +817,11 @@
                         </div>
                         <div>
                             <h4 class="font-semibold text-gray-900">Verified Report</h4>
-                            <p class="text-sm text-gray-500">Report ID: RPT-2026-1008-4521 • Generated on 08 Oct 2026</p>
+                            <p id="resultReportMeta" class="text-sm text-gray-500">Report ID: —</p>
                         </div>
                     </div>
                     <div class="flex items-center space-x-3">
-                        <span class="text-xs text-gray-400">Data sourced from eCourts API, NCLT & Consumer Forums</span>
+                        <span class="text-xs text-gray-400">Data sourced from eCourts API, MCA &amp; Global AML/PEP Registries</span>
                         <button onclick="newSearch()" class="px-5 py-2.5 bg-primary-700 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition">New Search</button>
                     </div>
                 </div>
@@ -811,7 +874,7 @@
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Branded PDF reports</li>
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Email & chat support</li>
                     </ul>
-                    <button onclick="showSignupModal()" class="block w-full text-center px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Start Free Trial</button>
+                    <button onclick="window.location.href='/login?mode=signup&plan=professional'" class="block w-full text-center px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Start Free Trial</button>
                 </div>
 
                 <!-- Enterprise -->
@@ -830,20 +893,47 @@
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Webhook & bulk API</li>
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>On-premise deployment option</li>
                     </ul>
-                    <button class="block w-full text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Contact Sales</button>
+                    <button onclick="window.location.href='/login?mode=signup&plan=enterprise'" class="block w-full text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Enterprise Login / Sign Up</button>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Reports Section -->
+    <!-- Reports Section (Sample Preview when logged out; Real Paid Reports once OTP-verified) -->
     <section id="reports" class="py-16 lg:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12">
-                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">My Reports</h2>
+            <div class="text-center mb-10">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-3">My Reports</h2>
                 <p class="text-gray-600">Access your previously generated verification reports</p>
             </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+
+            <!-- State 1: Not Logged In — Compact OTP Bar + Sample Preview Table -->
+            <div id="myReportsLocked" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <!-- Compact Inline OTP Login Strip -->
+                <div class="px-6 py-4 bg-primary-50 border-b border-gray-200">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                            <span style="display:inline-block;padding:2px 10px;border-radius:9999px;font-size:11px;font-weight:700;background:#dbeafe;color:#1e40af;text-transform:uppercase;">Sample Preview</span>
+                            <span class="text-sm text-gray-700 font-medium">Verify with Email &amp; Mobile OTP to view your real purchased reports</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="email" id="mrEmail" placeholder="Email Address" class="px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm" style="min-width:190px;">
+                            <input type="tel" id="mrPhone" placeholder="Mobile (10 digits)" class="px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm" style="width:155px;">
+                            <button type="button" id="mrSendOtpBtn" onclick="sendMyReportsOtp()" class="px-4 py-2 bg-primary-700 hover:bg-primary-600 text-white font-semibold rounded-lg text-sm transition whitespace-nowrap">
+                                Send OTP
+                            </button>
+                        </div>
+                    </div>
+                    <div id="mrOtpRow" class="hidden mt-3 flex flex-wrap items-center justify-end gap-2">
+                        <input type="text" id="mrOtpCode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm font-mono" style="width:170px;letter-spacing:0.15em;">
+                        <button type="button" id="mrVerifyOtpBtn" onclick="verifyMyReportsOtp()" class="px-4 py-2 text-white font-semibold rounded-lg text-sm transition whitespace-nowrap">
+                            Verify &amp; Load My Reports
+                        </button>
+                    </div>
+                    <div id="mrStatusBanner" class="hidden mt-2 text-xs rounded-lg px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800"></div>
+                </div>
+
+                <!-- Sample Reports Table (shown until user logs in) -->
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-50 border-b border-gray-200">
@@ -859,56 +949,88 @@
                         <tbody class="divide-y divide-gray-100">
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1008-4521</td>
-                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Rajesh Kumar Sharma</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Rajesh Kumar Sharma <span class="text-xs text-gray-400 font-normal">(Sample)</span></td>
                                 <td class="px-6 py-4 text-sm text-gray-600">08 Oct 2026</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">3 Cases</td>
                                 <td class="px-6 py-4"><span class="risk-badge risk-medium">Medium</span></td>
-                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                                <td class="px-6 py-4"><button onclick="promptMyReportsOtp()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
                             </tr>
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1005-3892</td>
-                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">ABC Technologies Pvt. Ltd.</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">ABC Technologies Pvt. Ltd. <span class="text-xs text-gray-400 font-normal">(Sample)</span></td>
                                 <td class="px-6 py-4 text-sm text-gray-600">05 Oct 2026</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">7 Cases</td>
                                 <td class="px-6 py-4"><span class="risk-badge risk-high">High</span></td>
-                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                                <td class="px-6 py-4"><button onclick="promptMyReportsOtp()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
                             </tr>
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-1001-2156</td>
-                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Priya Venkatesh</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Priya Venkatesh <span class="text-xs text-gray-400 font-normal">(Sample)</span></td>
                                 <td class="px-6 py-4 text-sm text-gray-600">01 Oct 2026</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">0 Cases</td>
                                 <td class="px-6 py-4"><span class="risk-badge risk-low">Low</span></td>
-                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                                <td class="px-6 py-4"><button onclick="promptMyReportsOtp()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
                             </tr>
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-0928-1847</td>
-                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Sunil Enterprises</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Sunil Enterprises <span class="text-xs text-gray-400 font-normal">(Sample)</span></td>
                                 <td class="px-6 py-4 text-sm text-gray-600">28 Sep 2026</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">12 Cases</td>
                                 <td class="px-6 py-4"><span class="risk-badge risk-critical">Critical</span></td>
-                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                                <td class="px-6 py-4"><button onclick="promptMyReportsOtp()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
                             </tr>
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4 text-sm font-mono text-primary-700">RPT-2026-0925-0934</td>
-                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Amit Patel</td>
+                                <td class="px-6 py-4 text-sm text-gray-800 font-medium">Amit Patel <span class="text-xs text-gray-400 font-normal">(Sample)</span></td>
                                 <td class="px-6 py-4 text-sm text-gray-600">25 Sep 2026</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">1 Case</td>
                                 <td class="px-6 py-4"><span class="risk-badge risk-low">Low</span></td>
-                                <td class="px-6 py-4"><button onclick="viewReport()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
+                                <td class="px-6 py-4"><button onclick="promptMyReportsOtp()" class="text-sm text-primary-700 hover:text-primary-600 font-medium">View →</button></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-                    <span class="text-sm text-gray-500">Showing 5 of 23 reports</span>
-                    <div class="flex space-x-2">
-                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Previous</button>
-                        <button class="px-3 py-1.5 text-sm bg-primary-700 text-white rounded-lg">1</button>
-                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">2</button>
-                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">3</button>
-                        <button class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Next</button>
+                <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <span class="text-sm text-gray-500">Showing sample reports — verify via OTP above to see your real purchased reports</span>
+                    <a href="/login" class="text-xs text-primary-700 font-semibold hover:underline">Professional / Enterprise Login →</a>
+                </div>
+            </div>
+
+            <!-- State 2: Verified via OTP — Live Paid Reports Table -->
+            <div id="myReportsUnlocked" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-4 bg-primary-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2 text-sm text-primary-900">
+                        <span class="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"></span>
+                        <span>Signed in as <strong id="mrSignedInEmail">—</strong> <span id="mrSignedInPhone" class="text-primary-700"></span></span>
                     </div>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" onclick="loadMyReports(1)" class="px-3.5 py-1.5 text-xs font-semibold text-primary-700 bg-white border border-primary-200 rounded-lg hover:bg-primary-100 transition">Refresh</button>
+                        <button type="button" onclick="logoutPps(false)" class="px-3.5 py-1.5 text-xs font-semibold text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition">Sign Out</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Report ID</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Search Entity</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Cases</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Risk</th>
+                                <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myReportsTableBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="myReportsEmpty" class="hidden p-10 text-center">
+                    <p class="text-gray-700 font-medium mb-1">No purchased reports yet</p>
+                    <p class="text-sm text-gray-500 mb-4">Run a Pay-Per-Search verification above and complete payment to unlock your first certified report.</p>
+                    <a href="#search" class="inline-flex items-center px-5 py-2.5 bg-primary-700 text-white text-sm font-semibold rounded-xl hover:bg-primary-600 transition">Start a Search</a>
+                </div>
+                <div id="myReportsFooter" class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                    <span id="myReportsCountLabel" class="text-sm text-gray-500">Showing 0 reports</span>
+                    <div id="myReportsPagination" class="flex space-x-2"></div>
                 </div>
             </div>
         </div>
@@ -995,7 +1117,7 @@
                         <li><a href="#" class="hover:text-white transition">About Us</a></li>
                         <li><a href="#" class="hover:text-white transition">Careers</a></li>
                         <li><a href="#" class="hover:text-white transition">Blog</a></li>
-                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="mailto:support@watchdogai.in" class="hover:text-white transition">Contact Support</a></li>
                     </ul>
                 </div>
                 <div>
@@ -1008,44 +1130,177 @@
                     </ul>
                 </div>
             </div>
-            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between">
-                <p class="text-sm text-gray-500">© 2026 Watch Dog AI. All rights reserved. watchdogai.in</p>
-                <div class="flex items-center space-x-4 mt-4 md:mt-0">
-                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">🔒 ISO 27001</span>
-                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">✓ RBI Compliant</span>
-                    <span class="text-xs text-gray-500 bg-gray-800 px-3 py-1 rounded-full">️ DPDP Act 2023</span>
+            <!-- Enterprise Security & Compliance Logos -->
+            <div class="wd-compliance-row" aria-label="Security and Compliance Certifications">
+                <!-- ISO 27001 -->
+                <div class="wd-cert-badge" title="ISO/IEC 27001 Information Security Management">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <circle cx="20" cy="20" r="18" stroke="#60a5fa" stroke-width="1.6" fill="rgba(30,58,138,0.45)"/>
+                        <circle cx="20" cy="20" r="14.2" stroke="#93c5fd" stroke-width="0.9" stroke-dasharray="2 2"/>
+                        <ellipse cx="20" cy="20" rx="6.5" ry="13.5" stroke="#60a5fa" stroke-width="0.9" opacity="0.55"/>
+                        <line x1="6.5" y1="20" x2="33.5" y2="20" stroke="#60a5fa" stroke-width="0.9" opacity="0.55"/>
+                        <rect x="6" y="13.5" width="28" height="13" rx="3" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+                        <text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.2" font-weight="800" letter-spacing="0.6">ISO</text>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">ISO 27001</div>
+                        <div class="wd-cert-sub">InfoSec Certified</div>
+                    </div>
                 </div>
+
+                <!-- ISO 9001 -->
+                <div class="wd-cert-badge" title="ISO 9001 Quality Management System">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <circle cx="20" cy="20" r="18" stroke="#38bdf8" stroke-width="1.6" fill="rgba(12,74,110,0.45)"/>
+                        <circle cx="20" cy="20" r="14.2" stroke="#7dd3fc" stroke-width="0.9" stroke-dasharray="2 2"/>
+                        <path d="M14 20.5L18.2 24.5L26.5 15.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+                        <rect x="6" y="13.5" width="28" height="13" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+                        <text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.2" font-weight="800" letter-spacing="0.6">ISO</text>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">ISO 9001</div>
+                        <div class="wd-cert-sub">Quality Assured</div>
+                    </div>
+                </div>
+
+                <!-- SOC 2 Type II -->
+                <div class="wd-cert-badge" title="AICPA SOC 2 Type II Audited">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <circle cx="20" cy="20" r="18" stroke="#34d399" stroke-width="1.6" fill="rgba(6,78,59,0.45)"/>
+                        <circle cx="20" cy="20" r="14.5" stroke="#6ee7b7" stroke-width="0.9"/>
+                        <text x="20" y="15.5" text-anchor="middle" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="5.5" font-weight="700" letter-spacing="0.8">AICPA</text>
+                        <text x="20" y="23.5" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.5" font-weight="800">SOC 2</text>
+                        <text x="20" y="29.8" text-anchor="middle" fill="#a7f3d0" font-family="Inter,sans-serif" font-size="5" font-weight="700" letter-spacing="0.5">TYPE II</text>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">SOC 2 Type II</div>
+                        <div class="wd-cert-sub">AICPA Trust Controls</div>
+                    </div>
+                </div>
+
+                <!-- India DPDP Act 2023 -->
+                <div class="wd-cert-badge" title="Digital Personal Data Protection Act 2023 (India)">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <path d="M20 3L34 8.5V19.5C34 28.2 27.9 34.8 20 37.5C12.1 34.8 6 28.2 6 19.5V8.5L20 3Z" fill="rgba(30,41,59,0.85)" stroke="#f59e0b" stroke-width="1.5"/>
+                        <rect x="11" y="11" width="18" height="2.4" rx="1" fill="#f97316"/>
+                        <rect x="11" y="14.2" width="18" height="2.4" rx="1" fill="#ffffff"/>
+                        <rect x="11" y="17.4" width="18" height="2.4" rx="1" fill="#22c55e"/>
+                        <text x="20" y="28.5" text-anchor="middle" fill="#fef3c7" font-family="Inter,sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.4">DPDP</text>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">DPDP Act 2023</div>
+                        <div class="wd-cert-sub">India Data Privacy</div>
+                    </div>
+                </div>
+
+                <!-- GDPR Ready -->
+                <div class="wd-cert-badge" title="EU General Data Protection Regulation Ready">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <circle cx="20" cy="20" r="18" fill="rgba(30,58,138,0.65)" stroke="#fbbf24" stroke-width="1.5"/>
+                        <circle cx="20" cy="7.5" r="1.2" fill="#fbbf24"/>
+                        <circle cx="26.2" cy="9.2" r="1.2" fill="#fbbf24"/>
+                        <circle cx="30.8" cy="13.8" r="1.2" fill="#fbbf24"/>
+                        <circle cx="32.5" cy="20" r="1.2" fill="#fbbf24"/>
+                        <circle cx="30.8" cy="26.2" r="1.2" fill="#fbbf24"/>
+                        <circle cx="26.2" cy="30.8" r="1.2" fill="#fbbf24"/>
+                        <circle cx="20" cy="32.5" r="1.2" fill="#fbbf24"/>
+                        <circle cx="13.8" cy="30.8" r="1.2" fill="#fbbf24"/>
+                        <circle cx="9.2" cy="26.2" r="1.2" fill="#fbbf24"/>
+                        <circle cx="7.5" cy="20" r="1.2" fill="#fbbf24"/>
+                        <circle cx="9.2" cy="13.8" r="1.2" fill="#fbbf24"/>
+                        <circle cx="13.8" cy="9.2" r="1.2" fill="#fbbf24"/>
+                        <text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="7.5" font-weight="800" letter-spacing="0.4">GDPR</text>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">GDPR Ready</div>
+                        <div class="wd-cert-sub">EU Privacy Standard</div>
+                    </div>
+                </div>
+
+                <!-- RBI Compliant -->
+                <div class="wd-cert-badge" title="Aligned with RBI KYC & Due Diligence Guidelines">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                        <circle cx="20" cy="20" r="18" fill="rgba(15,23,42,0.85)" stroke="#a78bfa" stroke-width="1.5"/>
+                        <path d="M12 16L20 11L28 16H12Z" fill="#c4b5fd"/>
+                        <rect x="13.5" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/>
+                        <rect x="18.9" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/>
+                        <rect x="24.3" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/>
+                        <rect x="11.5" y="25.8" width="17" height="2.2" rx="0.8" fill="#a78bfa"/>
+                    </svg>
+                    <div>
+                        <div class="wd-cert-title">RBI Compliant</div>
+                        <div class="wd-cert-sub">KYC &amp; Audit Ready</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
+                <p class="text-sm text-gray-500">© 2026 Watch Dog AI. All rights reserved. watchdogai.in</p>
+                <p class="text-xs text-gray-500">256-bit TLS 1.3 Encrypted • Enterprise Legal Intelligence</p>
             </div>
         </div>
     </footer>
 
-    <!-- Login Modal -->
+    <!-- Login Modal (Separates Pay-Per-Search OTP Login on Landing Page vs Pro/Enterprise /login) -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-overlay">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="font-display text-xl font-bold text-gray-900">Welcome Back</h3>
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-display text-xl font-bold text-gray-900">Sign In to Watch Dog AI</h3>
                 <button onclick="closeLoginModal()" class="p-2 hover:bg-gray-100 rounded-lg transition">
                     <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div class="space-y-4">
+
+            <!-- Account Type Switcher -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl mb-6">
+                <button type="button" id="loginTabPps" onclick="switchLoginModalTab('pps')" class="py-2 px-3 rounded-lg text-xs font-semibold transition bg-primary-700 text-white">
+                    Pay Per Search (OTP)
+                </button>
+                <button type="button" id="loginTabPro" onclick="switchLoginModalTab('pro')" class="py-2 px-3 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900">
+                    Pro / Enterprise
+                </button>
+            </div>
+
+            <!-- Panel 1: Pay-Per-Search OTP Login (Stays on Landing Page) -->
+            <div id="loginPanelPps" class="space-y-4">
+                <p class="text-xs text-gray-600">Sign in with your email and mobile OTP to view your purchased reports right on this page.</p>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                    <input type="email" placeholder="you@company.com" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                    <input type="email" id="lmEmail" placeholder="you@example.com" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                    <input type="password" placeholder="••••••••" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                    <input type="tel" id="lmPhone" placeholder="10-digit mobile number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
                 </div>
-                <div class="flex items-center justify-between">
-                    <label class="flex items-center space-x-2">
-                        <input type="checkbox" class="w-4 h-4 text-primary-700 border-gray-300 rounded focus:ring-primary-500">
-                        <span class="text-sm text-gray-600">Remember me</span>
-                    </label>
-                    <a href="#" class="text-sm text-primary-700 hover:text-primary-600 font-medium">Forgot password?</a>
+                <div id="lmOtpRow" class="hidden flex items-center gap-2">
+                    <input type="text" id="lmOtpCode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500" style="letter-spacing:0.15em;">
+                    <button type="button" id="lmVerifyOtpBtn" onclick="verifyLoginModalOtp()" class="px-4 py-3 text-white font-semibold rounded-xl text-sm transition whitespace-nowrap" style="background-color:#16a34a;">
+                        Verify OTP
+                    </button>
                 </div>
-                <button onclick="handleLogin()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Sign In</button>
-                <p class="text-center text-sm text-gray-500">Don't have an account? <button onclick="closeLoginModal(); showSignupModal()" class="text-primary-700 font-medium hover:text-primary-600">Sign up</button></p>
+                <div id="lmStatusBanner" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800"></div>
+                <button type="button" id="lmSendOtpBtn" onclick="sendLoginModalOtp()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30 text-sm">
+                    Send OTP to Email &amp; Mobile
+                </button>
+                <p class="text-center text-xs text-gray-500 pt-1">
+                    Professional or Enterprise user?
+                    <button type="button" onclick="window.location.href='/login'" class="text-primary-700 font-semibold hover:underline">Go to Pro Login →</button>
+                </p>
+            </div>
+
+            <!-- Panel 2: Professional & Enterprise Login (Redirects to /login) -->
+            <div id="loginPanelPro" class="hidden space-y-4">
+                <div class="bg-primary-50 border border-primary-100 rounded-xl p-4 text-sm text-gray-700">
+                    <div class="font-semibold text-gray-900 mb-1">Professional &amp; Enterprise Workspace</div>
+                    <p class="text-xs text-gray-600 leading-relaxed">Sign in with your organization credentials to access unlimited/monthly searches, batch Excel screening, team RBAC, and REST API keys.</p>
+                </div>
+                <button type="button" onclick="window.location.href='/login'" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30 text-sm">
+                    Continue to Pro / Enterprise Login →
+                </button>
+                <p class="text-center text-xs text-gray-500">
+                    New organization?
+                    <button type="button" onclick="window.location.href='/login?mode=signup'" class="text-primary-700 font-semibold hover:underline">Create Pro / Enterprise Account</button>
+                </p>
             </div>
         </div>
     </div>
@@ -1224,9 +1479,10 @@
                 badge.textContent = rl === 'HIGH' ? 'High Risk' : rl === 'MODERATE' ? 'Moderate Risk' : 'Low / Clear';
 
                 document.getElementById('payUnlockNotice').textContent = c.total > 0
-                    ? `${c.total} verified record${c.total !== 1 ? 's' : ''} matched and encrypted. Sign in and complete payment to unlock full details.`
-                    : 'No adverse hits detected across screened registries. Unlock your certified clean verification report.';
+                    ? `${c.total} verified record${c.total !== 1 ? 's' : ''} matched and encrypted. Verify via OTP and complete payment to unlock full details.`
+                    : 'No adverse hits detected across screened registries. Verify via OTP and unlock your certified clean verification report.';
 
+                syncPpsUiState();
                 setTimeout(() => {
                     processingContent.classList.add('hidden');
                     paymentContent.classList.remove('hidden');
@@ -1238,36 +1494,259 @@
             }
         }
 
-        // Server-Verified Razorpay Checkout Flow (UPI / Card / NetBanking)
-        async function startRazorpayPayment() {
-            const emailEl = document.getElementById('payBuyerEmail');
-            const phoneEl = document.getElementById('payBuyerPhone');
-            const banner = document.getElementById('payStatusBanner');
-            const payBtn = document.getElementById('payRazorpayBtn');
+        // ──────────────────────────────────────────────────────────────────────
+        // Pay-Per-Search OTP Session & Paid Reports (100% on Landing Page)
+        // ──────────────────────────────────────────────────────────────────────
+        let _activeReportId = null;
+        let _myReportsPage = 1;
 
-            const email = (emailEl?.value || '').trim();
+        function _escHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getPpsToken() {
+            return localStorage.getItem('pps_access_token') || '';
+        }
+        function getPpsEmail() {
+            return localStorage.getItem('pps_user_email') || '';
+        }
+        function getPpsPhone() {
+            return localStorage.getItem('pps_user_phone') || '';
+        }
+
+        function savePpsSession(token, email, phone) {
+            localStorage.setItem('pps_access_token', token);
+            localStorage.setItem('pps_user_email', email || '');
+            localStorage.setItem('pps_user_phone', phone || '');
+            syncPpsUiState();
+        }
+
+        function logoutPps(keepModalOpen) {
+            localStorage.removeItem('pps_access_token');
+            localStorage.removeItem('pps_user_email');
+            localStorage.removeItem('pps_user_phone');
+            _activeReportId = null;
+            const resultsSec = document.getElementById('results');
+            if (resultsSec) resultsSec.classList.add('hidden');
+            const payOtpRow = document.getElementById('payOtpInputRow');
+            if (payOtpRow) payOtpRow.classList.add('hidden');
+            const mrOtpRow = document.getElementById('mrOtpRow');
+            if (mrOtpRow) mrOtpRow.classList.add('hidden');
+            syncPpsUiState();
+            if (!keepModalOpen) {
+                showToast('Signed out of Pay-Per-Search session.');
+            }
+        }
+
+        function _showBanner(el, msg, isSuccess) {
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-green-50', 'border-green-200', 'text-green-800');
+            if (isSuccess) {
+                el.classList.add('bg-green-50', 'border-green-200', 'text-green-800');
+            } else {
+                el.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+            }
+        }
+
+        function syncPpsUiState() {
+            const token = getPpsToken();
+            const email = getPpsEmail();
+            const phone = getPpsPhone();
+
+            // Modal OTP vs Verified state
+            const badge = document.getElementById('payVerifiedBadge');
+            const badgeText = document.getElementById('payVerifiedText');
+            const otpBlock = document.getElementById('payOtpBlock');
+            const payBtn = document.getElementById('payRazorpayBtn');
+            const payBtnLabel = document.getElementById('payRazorpayBtnLabel');
+
+            if (token && email) {
+                if (badge) badge.classList.remove('hidden');
+                if (badgeText) badgeText.textContent = phone ? `Verified: ${email} • ${phone}` : `Verified: ${email}`;
+                if (otpBlock) otpBlock.classList.add('hidden');
+                if (payBtn) payBtn.disabled = false;
+                if (payBtnLabel) payBtnLabel.textContent = 'Pay ₹299 via UPI / Card / Razorpay';
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (otpBlock) otpBlock.classList.remove('hidden');
+                if (payBtn) payBtn.disabled = true;
+                if (payBtnLabel) payBtnLabel.textContent = 'Verify OTP First to Pay ₹299';
+            }
+
+            // My Reports section state
+            const mrLocked = document.getElementById('myReportsLocked');
+            const mrUnlocked = document.getElementById('myReportsUnlocked');
+            const mrEmailEl = document.getElementById('mrSignedInEmail');
+            const mrPhoneEl = document.getElementById('mrSignedInPhone');
+
+            if (token && email) {
+                if (mrLocked) mrLocked.classList.add('hidden');
+                if (mrUnlocked) mrUnlocked.classList.remove('hidden');
+                if (mrEmailEl) mrEmailEl.textContent = email;
+                if (mrPhoneEl) mrPhoneEl.textContent = phone ? `(${phone})` : '';
+            } else {
+                if (mrLocked) mrLocked.classList.remove('hidden');
+                if (mrUnlocked) mrUnlocked.classList.add('hidden');
+            }
+        }
+
+        async function _sendOtpCommon(emailInputId, phoneInputId, otpRowId, sendBtnId, bannerId) {
+            const emailEl = document.getElementById(emailInputId);
+            const phoneEl = document.getElementById(phoneInputId);
+            const otpRow = document.getElementById(otpRowId);
+            const sendBtn = document.getElementById(sendBtnId);
+            const banner = document.getElementById(bannerId);
+
+            const email = (emailEl?.value || '').trim().toLowerCase();
             const phone = (phoneEl?.value || '').trim();
+            const digits = phone.replace(/\D/g, '');
+
             if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-                banner.textContent = 'Please enter a valid email address so we can send your verification report & receipt.';
-                banner.classList.remove('hidden');
+                _showBanner(banner, 'Please enter a valid email address.', false);
                 if (emailEl) emailEl.focus();
                 return;
             }
+            if (digits.length < 10 || digits.length > 15) {
+                _showBanner(banner, 'Please enter a valid 10-digit mobile number.', false);
+                if (phoneEl) phoneEl.focus();
+                return;
+            }
+
+            const origText = sendBtn.textContent;
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending OTP...';
+            try {
+                const res = await fetch('/api/pay-per-search/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone: digits })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    _showBanner(banner, data.detail || 'Could not send OTP. Please try again.', false);
+                    return;
+                }
+                if (otpRow) otpRow.classList.remove('hidden');
+                _showBanner(banner, data.message || 'OTP sent! Please enter the 6-digit code.', true);
+                sendBtn.textContent = 'Resend OTP';
+            } catch (e) {
+                _showBanner(banner, 'Unable to reach verification server. Please try again.', false);
+                sendBtn.textContent = origText;
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        async function _verifyOtpCommon(emailInputId, phoneInputId, otpInputId, verifyBtnId, bannerId, onSuccess) {
+            const emailEl = document.getElementById(emailInputId);
+            const phoneEl = document.getElementById(phoneInputId);
+            const otpEl = document.getElementById(otpInputId);
+            const verifyBtn = document.getElementById(verifyBtnId);
+            const banner = document.getElementById(bannerId);
+
+            const email = (emailEl?.value || '').trim().toLowerCase();
+            const digits = (phoneEl?.value || '').replace(/\D/g, '');
+            const otp = (otpEl?.value || '').trim();
+
+            if (!otp || otp.length < 4) {
+                _showBanner(banner, 'Please enter the 6-digit OTP code.', false);
+                if (otpEl) otpEl.focus();
+                return;
+            }
+
+            const origText = verifyBtn.textContent;
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+            try {
+                const res = await fetch('/api/pay-per-search/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone: digits, otp })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.access_token) {
+                    _showBanner(banner, data.detail || 'Invalid or expired OTP. Please try again.', false);
+                    return;
+                }
+                savePpsSession(data.access_token, data.email, data.phone);
+                _showBanner(banner, 'OTP verified! You can now proceed.', true);
+                if (typeof onSuccess === 'function') onSuccess(data);
+            } catch (e) {
+                _showBanner(banner, 'Unable to verify OTP right now. Please try again.', false);
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = origText;
+            }
+        }
+
+        function sendModalOtp() {
+            return _sendOtpCommon('payBuyerEmail', 'payBuyerPhone', 'payOtpInputRow', 'paySendOtpBtn', 'payStatusBanner');
+        }
+
+        function verifyModalOtp() {
+            return _verifyOtpCommon('payBuyerEmail', 'payBuyerPhone', 'payOtpCode', 'payVerifyOtpBtn', 'payStatusBanner', () => {
+                showToast('Email & Mobile verified! Complete payment to unlock your report.');
+                loadMyReports(1);
+            });
+        }
+
+        function promptMyReportsOtp() {
+            const emailEl = document.getElementById('mrEmail');
+            const banner = document.getElementById('mrStatusBanner');
+            _showBanner(banner, 'Those are sample reports. Enter your Email & Mobile above and verify via OTP to view your real purchased reports.', false);
+            if (emailEl) {
+                emailEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                emailEl.focus();
+            }
+        }
+
+        function sendMyReportsOtp() {
+            return _sendOtpCommon('mrEmail', 'mrPhone', 'mrOtpRow', 'mrSendOtpBtn', 'mrStatusBanner');
+        }
+
+        function verifyMyReportsOtp() {
+            return _verifyOtpCommon('mrEmail', 'mrPhone', 'mrOtpCode', 'mrVerifyOtpBtn', 'mrStatusBanner', () => {
+                showToast('Signed in! Loading your purchased reports...');
+                loadMyReports(1);
+            });
+        }
+
+        // Server-Verified Razorpay Checkout Flow (Requires OTP Verification First)
+        async function startRazorpayPayment() {
+            const banner = document.getElementById('payStatusBanner');
+            const payBtn = document.getElementById('payRazorpayBtn');
+            const payBtnLabel = document.getElementById('payRazorpayBtnLabel');
+
+            const ppsToken = getPpsToken();
+            const email = getPpsEmail();
+            const phone = getPpsPhone();
+
+            if (!ppsToken || !email) {
+                _showBanner(banner, 'Please verify your email and mobile number via OTP before making payment.', false);
+                return;
+            }
             if (!_latestPreviewToken) {
-                banner.textContent = 'Verification session expired. Please run your search again.';
-                banner.classList.remove('hidden');
+                _showBanner(banner, 'Verification session expired. Please run your search again.', false);
                 return;
             }
 
             banner.classList.add('hidden');
-            const origText = payBtn.innerHTML;
             payBtn.disabled = true;
-            payBtn.innerHTML = 'Connecting to Razorpay...';
+            if (payBtnLabel) payBtnLabel.textContent = 'Connecting to Razorpay...';
 
             try {
                 const res = await fetch('/api/payments/create-order', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ppsToken}`
+                    },
                     body: JSON.stringify({
                         preview_token: _latestPreviewToken,
                         email,
@@ -1276,19 +1755,22 @@
                 });
                 const data = await res.json();
 
+                if (res.status === 401) {
+                    logoutPps(true);
+                    _showBanner(banner, data.detail || 'Your OTP session expired. Please verify OTP again.', false);
+                    return;
+                }
                 if (!res.ok) {
                     const detailObj = data.detail || {};
                     const msg = typeof detailObj === 'string'
                         ? detailObj
                         : (detailObj.message || 'Payment gateway could not be initialized.');
-                    banner.textContent = msg;
-                    banner.classList.remove('hidden');
+                    _showBanner(banner, msg, false);
                     return;
                 }
 
                 if (typeof window.Razorpay !== 'function') {
-                    banner.textContent = 'Razorpay Checkout script failed to load. Please check your internet connection.';
-                    banner.classList.remove('hidden');
+                    _showBanner(banner, 'Razorpay Checkout script failed to load. Please check your internet connection.', false);
                     return;
                 }
 
@@ -1306,12 +1788,14 @@
                     },
                     theme: { color: '#1e3a8a' },
                     handler: async function (response) {
-                        banner.textContent = 'Verifying payment signature securely...';
-                        banner.classList.remove('hidden');
+                        _showBanner(banner, 'Verifying payment signature securely...', true);
                         try {
                             const vRes = await fetch('/api/payments/verify', {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${getPpsToken()}`
+                                },
                                 body: JSON.stringify({
                                     preview_token: _latestPreviewToken,
                                     razorpay_order_id: response.razorpay_order_id,
@@ -1321,38 +1805,268 @@
                             });
                             const vData = await vRes.json();
                             if (!vRes.ok || !vData.verified) {
-                                banner.textContent = vData.detail || 'Payment verification failed. Please contact support.';
+                                _showBanner(banner, vData.detail || 'Payment verification failed. Please contact support.', false);
                                 return;
                             }
-                            // Unlock & open the full Watch Dog AI report
-                            sessionStorage.setItem('brainlynsearch_report_data', JSON.stringify(vData.records || []));
-                            sessionStorage.setItem('brainlynsearch_screener_meta', JSON.stringify({
-                                query_name: vData.query_name,
-                                match_count: (vData.records || []).length,
-                                payment_id: vData.payment_id
-                            }));
                             closeModal();
-                            window.location.href = '/report';
+                            renderInlineReport(vData);
+                            loadMyReports(1);
+                            showToast('Payment verified! Your certified report is unlocked and saved to My Reports.');
                         } catch (ve) {
-                            banner.textContent = 'Error verifying payment. Please contact support with Payment ID: ' + response.razorpay_payment_id;
+                            _showBanner(banner, 'Error verifying payment. Please contact support with Payment ID: ' + response.razorpay_payment_id, false);
                         }
                     }
                 });
                 rzp.on('payment.failed', function (resp) {
-                    banner.textContent = (resp.error && resp.error.description) ? `Payment failed: ${resp.error.description}` : 'Payment was not completed.';
-                    banner.classList.remove('hidden');
+                    _showBanner(banner, (resp.error && resp.error.description) ? `Payment failed: ${resp.error.description}` : 'Payment was not completed.', false);
                 });
                 rzp.open();
             } catch (err) {
-                banner.textContent = 'Unable to connect to payment server. Please try again.';
-                banner.classList.remove('hidden');
+                _showBanner(banner, 'Unable to connect to payment server. Please try again.', false);
             } finally {
-                payBtn.disabled = false;
-                payBtn.innerHTML = origText;
+                syncPpsUiState();
             }
         }
 
-        // Standard Auth-Before-Payment Handoff (Zero Data Unlocked Client-Side)
+        function _formatDateShort(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function _riskBadgeClass(riskLevel) {
+            const rl = String(riskLevel || 'LOW').toUpperCase();
+            if (rl === 'CRITICAL') return 'risk-critical';
+            if (rl === 'HIGH') return 'risk-high';
+            if (rl === 'MODERATE' || rl === 'MEDIUM') return 'risk-medium';
+            return 'risk-low';
+        }
+
+        function _riskLabel(riskLevel) {
+            const rl = String(riskLevel || 'LOW').toUpperCase();
+            if (rl === 'CRITICAL') return 'Critical Risk';
+            if (rl === 'HIGH') return 'High Risk';
+            if (rl === 'MODERATE' || rl === 'MEDIUM') return 'Moderate Risk';
+            return 'Low / Clear';
+        }
+
+        // Render Unlocked Paid Report Inline on Landing Page
+        function renderInlineReport(report) {
+            const section = document.getElementById('results');
+            if (!section || !report) return;
+
+            _activeReportId = report.report_id || null;
+            const records = Array.isArray(report.records) ? report.records : [];
+            const crimCount = records.filter(r => r.is_criminal || String(r.case_type || '').toUpperCase().includes('CRIM')).length;
+            const civilCount = Math.max(0, records.length - crimCount);
+            const rl = String(report.risk_level || (crimCount > 0 ? 'HIGH' : records.length >= 3 ? 'MODERATE' : 'LOW')).toUpperCase();
+
+            document.getElementById('resultName').textContent = report.query_name || 'Subject';
+            document.getElementById('resultTotalCases').textContent = String(records.length);
+            document.getElementById('resultCriminalCases').textContent = String(crimCount);
+            document.getElementById('resultCivilCases').textContent = String(civilCount);
+
+            const badge = document.getElementById('resultRiskBadge');
+            badge.className = 'risk-badge text-base ' + _riskBadgeClass(rl);
+            badge.textContent = _riskLabel(rl);
+
+            const metaEl = document.getElementById('resultReportMeta');
+            if (metaEl) {
+                metaEl.textContent = `Report ID: ${report.report_id || 'VERIFIED'} • Payment ID: ${report.payment_id || 'Verified'} • Generated on ${_formatDateShort(report.created_at || new Date().toISOString())}`;
+            }
+
+            const container = document.getElementById('resultCasesContainer');
+            if (records.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-sm border border-green-200 p-8 text-center">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <h4 class="font-display font-bold text-gray-900 text-lg mb-1">Clean Verification — 0 Adverse Court Cases Found</h4>
+                        <p class="text-sm text-gray-600">No matching litigation records were identified for <strong>${_escHtml(report.query_name || 'this subject')}</strong> across screened registries.</p>
+                    </div>`;
+            } else {
+                container.innerHTML = records.map((rec, idx) => {
+                    const isCrim = Boolean(rec.is_criminal) || String(rec.case_type || '').toUpperCase().includes('CRIM');
+                    const party = rec.party_name || rec.name || rec.petitioner || 'Matched Record';
+                    const cnr = rec.cnr || rec.case_number || 'N/A';
+                    const caseType = rec.case_type || (isCrim ? 'Criminal' : 'Civil');
+                    const court = [rec.court_name, rec.district_name, rec.state_name].filter(Boolean).join(', ') || 'Indian Court Registry';
+                    const regDate = rec.registration_date || rec.filing_date || 'N/A';
+                    const status = rec.case_status || rec.status || 'Recorded';
+                    const sim = rec.similarity != null ? `${rec.similarity}%` : 'Verified';
+                    return `
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+                            <div class="p-6">
+                                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 ${isCrim ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'} rounded-lg flex items-center justify-center font-bold text-sm">
+                                            #${idx + 1}
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900">${_escHtml(party)}</h4>
+                                            <p class="text-sm text-gray-500">CNR / Case: <span class="font-mono">${_escHtml(cnr)}</span> • ${_escHtml(court)}</p>
+                                        </div>
+                                    </div>
+                                    <span class="risk-badge ${isCrim ? 'risk-high' : 'risk-medium'} mt-2 lg:mt-0">${_escHtml(caseType)}</span>
+                                </div>
+                                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                    <div><span class="text-gray-500">Filing / Reg Date:</span><span class="ml-2 font-medium text-gray-800">${_escHtml(regDate)}</span></div>
+                                    <div><span class="text-gray-500">Status:</span><span class="ml-2 font-medium text-gray-800">${_escHtml(status)}</span></div>
+                                    <div><span class="text-gray-500">Match Confidence:</span><span class="ml-2 font-medium text-primary-700">${_escHtml(sim)}</span></div>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            section.classList.remove('hidden');
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Load Paid Reports into "My Reports" Section on Landing Page
+        async function loadMyReports(page) {
+            const token = getPpsToken();
+            if (!token) {
+                syncPpsUiState();
+                return;
+            }
+            _myReportsPage = page || 1;
+            const tbody = document.getElementById('myReportsTableBody');
+            const emptyEl = document.getElementById('myReportsEmpty');
+            const countEl = document.getElementById('myReportsCountLabel');
+            const pagEl = document.getElementById('myReportsPagination');
+
+            try {
+                const res = await fetch(`/api/pay-per-search/my-reports?page=${_myReportsPage}&page_size=10`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.status === 401) {
+                    logoutPps(true);
+                    return;
+                }
+                const data = await res.json();
+                const reports = data.reports || [];
+                const total = Number(data.total || 0);
+
+                if (reports.length === 0) {
+                    tbody.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                    countEl.textContent = 'Showing 0 reports';
+                    pagEl.innerHTML = '';
+                    return;
+                }
+
+                emptyEl.classList.add('hidden');
+                tbody.innerHTML = reports.map(r => `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 text-sm font-mono text-primary-700">${_escHtml(r.report_id)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-800 font-medium">${_escHtml(r.query_name)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${_escHtml(_formatDateShort(r.created_at))}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${Number(r.cases_count || 0)} Case${Number(r.cases_count || 0) === 1 ? '' : 's'}</td>
+                        <td class="px-6 py-4"><span class="risk-badge ${_riskBadgeClass(r.risk_level)}">${_escHtml(_riskLabel(r.risk_level))}</span></td>
+                        <td class="px-6 py-4 flex items-center space-x-3">
+                            <button onclick="viewPaidReport('${_escHtml(r.report_id)}')" class="text-sm text-primary-700 hover:text-primary-600 font-semibold">View →</button>
+                            <button onclick="downloadPaidReportPdf('${_escHtml(r.report_id)}')" class="text-xs px-2.5 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 font-medium">PDF</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                const startIdx = (_myReportsPage - 1) * 10 + 1;
+                const endIdx = Math.min(total, startIdx + reports.length - 1);
+                countEl.textContent = `Showing ${startIdx}–${endIdx} of ${total} paid report${total === 1 ? '' : 's'}`;
+
+                const totalPages = Math.max(1, Math.ceil(total / 10));
+                let pagHtml = '';
+                if (_myReportsPage > 1) {
+                    pagHtml += `<button onclick="loadMyReports(${_myReportsPage - 1})" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Previous</button>`;
+                }
+                for (let p = 1; p <= Math.min(totalPages, 5); p++) {
+                    pagHtml += `<button onclick="loadMyReports(${p})" class="px-3 py-1.5 text-sm rounded-lg ${p === _myReportsPage ? 'bg-primary-700 text-white' : 'border border-gray-300 hover:bg-gray-100 transition'}">${p}</button>`;
+                }
+                if (_myReportsPage < totalPages) {
+                    pagHtml += `<button onclick="loadMyReports(${_myReportsPage + 1})" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 transition">Next</button>`;
+                }
+                pagEl.innerHTML = pagHtml;
+            } catch (e) {
+                console.error('Failed to load My Reports:', e);
+            }
+        }
+
+        async function viewPaidReport(reportId) {
+            const token = getPpsToken();
+            if (!token) {
+                showToast('Please verify via OTP first to view your reports.');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/pay-per-search/reports/${encodeURIComponent(reportId)}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok || !data.report) {
+                    showToast(data.detail || 'Unable to load report.');
+                    return;
+                }
+                renderInlineReport(data.report);
+            } catch (e) {
+                showToast('Unable to load report right now. Please try again.');
+            }
+        }
+
+        async function downloadPaidReportPdf(reportId) {
+            const token = getPpsToken();
+            if (!token || !reportId) {
+                showToast('Please sign in via OTP and open a paid report first.');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/pay-per-search/reports/${encodeURIComponent(reportId)}/pdf`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) {
+                    showToast('Unable to download PDF right now.');
+                    return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${reportId}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                showToast('PDF download failed. Please try again.');
+            }
+        }
+
+        // Restore Pay-Per-Search OTP Session on Page Load
+        (async function restorePpsSessionOnLoad() {
+            syncPpsUiState();
+            const token = getPpsToken();
+            if (!token) return;
+            try {
+                const res = await fetch('/api/pay-per-search/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) {
+                    logoutPps(true);
+                    return;
+                }
+                const data = await res.json();
+                if (data.authenticated) {
+                    savePpsSession(token, data.email, data.phone);
+                    loadMyReports(1);
+                }
+            } catch (_) {
+                // Keep cached UI state if backend temporarily unreachable
+            }
+        })();
+
+        // Standard Auth-Before-Payment Handoff for Professional / Enterprise Users
         function proceedToUnlock(mode) {
             const tokenParam = _latestPreviewToken ? encodeURIComponent(_latestPreviewToken) : '';
             const existingJwt = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token');
@@ -1374,28 +2088,66 @@
             modal.classList.remove('flex');
         }
 
-        // View Report -> requires login
-        function viewReport() {
-            window.location.href = '/login';
-        }
-
         // New Search
         function newSearch() {
             document.getElementById('search').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // Download / Print Report -> requires login
+        // Download / Print Active Paid Report on Landing Page
         function downloadReport() {
-            window.location.href = '/login';
+            if (_activeReportId) {
+                downloadPaidReportPdf(_activeReportId);
+            } else {
+                showToast('Please open a paid report from My Reports first.');
+            }
         }
 
         function printReport() {
-            window.location.href = '/login';
+            if (_activeReportId) {
+                window.print();
+            } else {
+                showToast('Please open a paid report first.');
+            }
         }
 
-        // Redirect Login & Sign Up directly to Watch Dog AI authentication page
+        // Open Login Modal (Pay-Per-Search OTP stays on landing page; Pro/Enterprise redirects to /login)
         function showLoginModal() {
-            window.location.href = '/login';
+            const modal = document.getElementById('loginModal');
+            switchLoginModalTab('pps');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function switchLoginModalTab(tab) {
+            const tabPps = document.getElementById('loginTabPps');
+            const tabPro = document.getElementById('loginTabPro');
+            const panelPps = document.getElementById('loginPanelPps');
+            const panelPro = document.getElementById('loginPanelPro');
+            if (tab === 'pro') {
+                tabPro.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition bg-primary-700 text-white';
+                tabPps.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900';
+                panelPps.classList.add('hidden');
+                panelPro.classList.remove('hidden');
+            } else {
+                tabPps.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition bg-primary-700 text-white';
+                tabPro.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition text-gray-600 hover:text-gray-900';
+                panelPro.classList.add('hidden');
+                panelPps.classList.remove('hidden');
+            }
+        }
+
+        function sendLoginModalOtp() {
+            return _sendOtpCommon('lmEmail', 'lmPhone', 'lmOtpRow', 'lmSendOtpBtn', 'lmStatusBanner');
+        }
+
+        function verifyLoginModalOtp() {
+            return _verifyOtpCommon('lmEmail', 'lmPhone', 'lmOtpCode', 'lmVerifyOtpBtn', 'lmStatusBanner', () => {
+                closeLoginModal();
+                loadMyReports(1);
+                showToast('Signed in! Showing your purchased reports.');
+                const repSec = document.getElementById('reports');
+                if (repSec) repSec.scrollIntoView({ behavior: 'smooth' });
+            });
         }
 
         function closeLoginModal() {
@@ -1465,6 +2217,72 @@
                 document.body.appendChild(banner);
                 setTimeout(() => { if (banner.parentNode) banner.remove(); }, 8000);
                 window.history.replaceState({}, document.title, '/');
+            }
+        })();
+        // Live Platform Stats Loader + Smooth Count-Up Animation on Every Page Load/Refresh
+        (function () {
+            function animateValue(el, targetNum, decimals, suffix, durationMs) {
+                if (!el) return;
+                const start = performance.now();
+                function frame(now) {
+                    const progress = Math.min((now - start) / durationMs, 1);
+                    // Ease-out cubic for smooth deceleration
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = targetNum * eased;
+                    el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString()) + suffix;
+                    if (progress < 1) {
+                        requestAnimationFrame(frame);
+                    } else {
+                        el.textContent = (decimals > 0 ? targetNum.toFixed(decimals) : Math.round(targetNum).toLocaleString()) + suffix;
+                    }
+                }
+                requestAnimationFrame(frame);
+            }
+
+            function animateCompactCount(el, rawCount, durationMs) {
+                if (!el || typeof rawCount !== 'number') return;
+                el.title = `${rawCount.toLocaleString()} live records`;
+                if (rawCount >= 1_000_000_000) {
+                    animateValue(el, rawCount / 1_000_000_000, 2, 'B+', durationMs);
+                } else if (rawCount >= 10_000_000) {
+                    animateValue(el, rawCount / 1_000_000, 1, 'M+', durationMs);
+                } else if (rawCount >= 1_000_000) {
+                    animateValue(el, rawCount / 1_000_000, 2, 'M+', durationMs);
+                } else if (rawCount >= 1_000) {
+                    animateValue(el, rawCount / 1_000, 1, 'K+', durationMs);
+                } else {
+                    animateValue(el, rawCount, 0, '', durationMs);
+                }
+            }
+
+            async function loadLivePlatformStats() {
+                // Animate static stats immediately on refresh
+                animateValue(document.getElementById('statActiveUsers'), 50, 0, 'K+', 1400);
+                animateValue(document.getElementById('statUptimeSla'), 99.9, 1, '%', 1400);
+
+                let courtsCount = 86353820;
+                let amlCorpCount = 3269159;
+                try {
+                    const res = await fetch('/api/public/stats?_=' + Date.now(), { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.success && data.counts) {
+                            if (typeof data.counts.courts_records === 'number') courtsCount = data.counts.courts_records;
+                            if (typeof data.counts.aml_corporate_records === 'number') amlCorpCount = data.counts.aml_corporate_records;
+                        }
+                    }
+                } catch (_) {
+                    // Use fallback live baseline if backend is unreachable
+                }
+
+                animateCompactCount(document.getElementById('statCourtsRecords'), courtsCount, 1600);
+                animateCompactCount(document.getElementById('statAmlCorpRecords'), amlCorpCount, 1600);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', loadLivePlatformStats);
+            } else {
+                loadLivePlatformStats();
             }
         })();
     </script>

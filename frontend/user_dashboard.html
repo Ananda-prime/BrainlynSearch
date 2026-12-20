@@ -322,6 +322,17 @@
                             <span class="menu-text">User Management</span>
                         </a>
                     </li>
+                    <li class="sidebar-menu-item" id="menu-locations" data-tooltip="User Locations & IPs" style="display: none;">
+                        <a href="/dashboard?tab=locations" id="nav-item-locations"
+                            onclick="event.preventDefault(); switchMainTab('locations');">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span class="menu-text">User Locations &amp; IPs</span>
+                        </a>
+                    </li>
                     <li class="sidebar-menu-item" id="menu-developer" data-tooltip="API &amp; Developers">
                         <a href="/app?tab=developer">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -867,6 +878,7 @@
                                 <th id="th-subscription">Subscription</th>
                                 <th class="col-num">Searches</th>
                                 <th class="col-num">Reports</th>
+                                <th>Last IP &amp; Location</th>
                                 <th>Status</th>
                                 <th>Joined</th>
                                 <th>Actions</th>
@@ -878,6 +890,151 @@
                     </table>
                 </div>
             </div>
+
+            <!-- User Locations & IP Tracking Console (Super Admin & Org Admin) -->
+            <section id="locations-console-section" style="display: none;">
+                <!-- Locations KPI Grid -->
+                <div class="metrics-grid" style="margin-bottom: 20px;">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">ACTIVE USERS</span>
+                            <div class="metric-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-value" id="loc-stat-active-users">0</div>
+                        <div class="metric-footer"><span>Authenticated users seen in window</span></div>
+                    </div>
+                    <div class="metric-card" id="loc-card-anon">
+                        <div class="metric-header">
+                            <span class="metric-title">ANONYMOUS VISITORS</span>
+                            <div class="metric-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-value" id="loc-stat-anon">0</div>
+                        <div class="metric-footer"><span>Unique public-page visitors</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">UNIQUE IP ADDRESSES</span>
+                            <div class="metric-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-value" id="loc-stat-unique-ips">0</div>
+                        <div class="metric-footer"><span id="loc-stat-total-events">0 total tracked events</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">COUNTRIES / CITIES</span>
+                            <div class="metric-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-value" id="loc-stat-geo">0 / 0</div>
+                        <div class="metric-footer"><span>Distinct countries &amp; cities</span></div>
+                    </div>
+                </div>
+
+                <!-- Geo Charts Grid -->
+                <div class="charts-grid" style="margin-bottom: 20px;">
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div class="chart-title-wrap">
+                                <div class="chart-title">Top Countries by Traffic</div>
+                                <div class="chart-subtitle">Authenticated &amp; anonymous access distribution</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-loc-countries"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div class="chart-title-wrap">
+                                <div class="chart-title">Top Cities by Traffic</div>
+                                <div class="chart-subtitle">Resolved city-level user &amp; visitor density</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-loc-cities"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IP & Location Access Feed Table -->
+                <div class="data-table-container">
+                    <div class="table-header-bar">
+                        <div>
+                            <div class="table-title">User &amp; Visitor IP / Location Activity Feed</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 2px;">
+                                Real-time IP addresses, geographic locations, ISPs, and device fingerprints
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="action-btn" onclick="fetchUserLocations()" title="Refresh location feed">Refresh</button>
+                            <button class="action-btn success" onclick="exportUserLocationsCSV()">Export CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="admin-filter-bar">
+                        <input type="text" id="loc-search-input" class="form-input"
+                            placeholder="Search by email, IP, city, country, ISP, or path..."
+                            oninput="debouncedFetchUserLocations()" style="flex: 2; min-width: 200px;">
+                        <select id="loc-filter-audience" class="form-input" onchange="fetchUserLocations()" style="flex: 1; min-width: 140px;">
+                            <option value="all">All Traffic</option>
+                            <option value="authenticated">Authenticated Users</option>
+                            <option value="anonymous">Anonymous Visitors</option>
+                        </select>
+                        <select id="loc-filter-event" class="form-input" onchange="fetchUserLocations()" style="flex: 1; min-width: 130px;">
+                            <option value="all">All Events</option>
+                            <option value="login">Login</option>
+                            <option value="login_failed">Failed Login</option>
+                            <option value="signup">Signup</option>
+                            <option value="page_view">Page View</option>
+                            <option value="activity">Active Session</option>
+                        </select>
+                        <select id="loc-filter-days" class="form-input" onchange="fetchUserLocations()" style="flex: 1; min-width: 110px;">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                        </select>
+                    </div>
+
+                    <div class="data-table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User / Visitor</th>
+                                    <th>Event</th>
+                                    <th>IP Address</th>
+                                    <th>Location</th>
+                                    <th>ISP / Network</th>
+                                    <th>Device &amp; Path</th>
+                                </tr>
+                            </thead>
+                            <tbody id="locations-activity-tbody">
+                                <tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 28px;">Loading IP &amp; location telemetry...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1183,6 +1340,32 @@
                         <div class="chart-container">
                             <canvas id="user-chart-states"></canvas>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Per-User IP & Location History -->
+                <div class="data-table-container" style="margin-top: 16px;">
+                    <div class="table-header-bar" style="padding: 12px 16px;">
+                        <div>
+                            <div class="table-title" style="font-size: 0.92rem;">Recent IPs &amp; Geographic Access History</div>
+                            <div id="u-modal-geo-summary" style="font-size: 0.76rem; color: var(--text-sub); margin-top: 2px;">Loading access locations...</div>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto; max-height: 220px;">
+                        <table class="data-table" style="font-size: 0.8rem;">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Event</th>
+                                    <th>IP Address</th>
+                                    <th>Location</th>
+                                    <th>Device</th>
+                                </tr>
+                            </thead>
+                            <tbody id="u-modal-geo-tbody">
+                                <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 18px;">Loading...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -1558,6 +1741,7 @@
                                 <th>Action</th>
                                 <th>Query Target</th>
                                 <th>State / Details</th>
+                                <th>IP / Location</th>
                                 <th style="text-align: center;">Risk Level</th>
                             </tr>
                         </thead>
@@ -1576,10 +1760,10 @@
     <!-- Modular JavaScript Scripts -->
     <script src="/js/api.js?v=2"></script>
     <script src="/js/auth.js?v=2"></script>
-    <script src="js/user_analytics.js?v=2"></script>
+    <script src="js/user_analytics.js?v=3"></script>
     <script src="js/billing.js?v=2"></script>
-    <script src="js/audit.js?v=3"></script>
-    <script src="js/user_dashboard.js?v=7"></script>
+    <script src="js/audit.js?v=4"></script>
+    <script src="js/user_dashboard.js?v=8"></script>
 
     <!-- Page Lifecycle Listener -->
     <script>

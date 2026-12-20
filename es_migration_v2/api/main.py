@@ -7,6 +7,11 @@ import difflib
 import psycopg2
 import time
 import sqlite3
+import threading
+import uuid
+from contextvars import ContextVar
+from datetime import datetime, timezone
+from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 
 # Ensure current module directory is in sys.path for relative imports
@@ -42,6 +47,15 @@ try:
         get_voter_db_connection,
     )
     from api.api_key_auth import get_api_key_client, generate_api_key, list_api_keys, revoke_api_key
+    from api.services.geoip_service import (
+        extract_client_ip,
+        resolve_ip_location,
+        format_location_label,
+        is_bot_user_agent,
+        should_record_heartbeat,
+        should_record_pageview,
+        record_access_event_async,
+    )
 except ImportError:
     from query_builder import build_es_query
     from cache import generate_cache_key, get_cached_result, set_cached_result
@@ -56,6 +70,15 @@ except ImportError:
         get_voter_db_connection,
     )
     from api_key_auth import get_api_key_client, generate_api_key, list_api_keys, revoke_api_key
+    from services.geoip_service import (
+        extract_client_ip,
+        resolve_ip_location,
+        format_location_label,
+        is_bot_user_agent,
+        should_record_heartbeat,
+        should_record_pageview,
+        record_access_event_async,
+    )
 
 # Shared thread pool for parallel eCourts API fetches (reused across all requests)
 _ecourts_executor = ThreadPoolExecutor(max_workers=3, thread_name_prefix="ecourts-sync")
@@ -78,7 +101,190 @@ def _prefetch_next_page(params: dict, user: str):
     except Exception as e:
         pass
 
-app = FastAPI(title="Watch Dog AI Verification API")
+_os_sync_stop_event = threading.Event()
+_os_sync_thread: Optional[threading.Thread] = None
+_myneta_sync_thread: Optional[threading.Thread] = None
+
+
+def _opensanctions_daily_sync_loop():
+    """
+    Background daemon thread that keeps `lexisearch.opensanctions_records` updated
+    once every OPENSANCTIONS_SYNC_INTERVAL_HOURS (default 24h) with unique records
+    and automatic pruning of delisted/stale entries.
+    """
+    interval_hours = max(1.0, float(os.getenv("OPENSANCTIONS_SYNC_INTERVAL_HOURS", "24")))
+    interval_seconds = interval_hours * 3600.0
+    collections_raw = os.getenv("OPENSANCTIONS_SYNC_COLLECTIONS", "default")
+    collections = [c.strip().lower() for c in collections_raw.split(",") if c.strip()] or ["default"]
+
+    # Brief startup delay so FastAPI boots immediately without waiting on DB/network
+    if _os_sync_stop_event.wait(timeout=15.0):
+        return
+
+    parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if parent_dir not in sys.path:
+        sys.path.insert(0, parent_dir)
+
+    try:
+        from sync_opensanctions import (
+            get_pg_connection,
+            ensure_pg_table,
+            get_last_sync_meta,
+            run_opensanctions_sync,
+        )
+    except Exception as imp_err:
+        print(f"[OpenSanctionsScheduler] Could not import sync_opensanctions: {imp_err}", flush=True)
+        return
+
+    while not _os_sync_stop_event.is_set():
+        wait_seconds = interval_seconds
+        try:
+            conn = get_pg_connection()
+            try:
+                ensure_pg_table(conn)
+                meta = get_last_sync_meta(conn)
+                last_done = meta.get("last_sync_completed_at")
+                if last_done is None:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT MAX(updated_at) FROM lexisearch.opensanctions_records")
+                        last_done = cur.fetchone()[0]
+            finally:
+                conn.close()
+
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+            elapsed = (now_utc - last_done).total_seconds() if last_done else interval_seconds
+
+            if elapsed < interval_seconds:
+                wait_seconds = max(60.0, interval_seconds - elapsed)
+                print(
+                    f"[OpenSanctionsScheduler] Last sync was {elapsed / 3600:.1f}h ago. Next daily sync in {wait_seconds / 3600:.1f}h.",
+                    flush=True,
+                )
+            else:
+                print(
+                    f"[OpenSanctionsScheduler] Starting scheduled daily OpenSanctions sync ({','.join(collections)})...",
+                    flush=True,
+                )
+                result = run_opensanctions_sync(
+                    collections=collections,
+                    prune=True,
+                    delta=True,
+                    delta_hours=max(26, int(interval_hours) + 2),
+                    use_advisory_lock=True,
+                )
+                print(f"[OpenSanctionsScheduler] Daily sync finished: {result}", flush=True)
+                wait_seconds = interval_seconds
+        except Exception as exc:
+            print(f"[OpenSanctionsScheduler] Sync error (retrying in 1h): {exc}", flush=True)
+            wait_seconds = 3600.0
+
+        if _os_sync_stop_event.wait(timeout=wait_seconds):
+            break
+
+
+def _myneta_daily_sync_loop():
+    """
+    Background daemon thread that keeps `lexisearch.myneta_records` updated
+    once every MYNETA_SYNC_INTERVAL_HOURS (default 24h) with unique candidates
+    and winners from https://myneta.info/.
+    """
+    interval_hours = max(1.0, float(os.getenv("MYNETA_SYNC_INTERVAL_HOURS", "24")))
+    interval_seconds = interval_hours * 3600.0
+    elections_raw = os.getenv("MYNETA_ELECTIONS", "TamilNadu2026")
+    elections = [e.strip() for e in elections_raw.split(",") if e.strip()] or ["TamilNadu2026"]
+
+    if _os_sync_stop_event.wait(timeout=25.0):
+        return
+
+    parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if parent_dir not in sys.path:
+        sys.path.insert(0, parent_dir)
+
+    try:
+        from sync_myneta import (
+            get_pg_connection,
+            ensure_pg_tables,
+            get_last_sync_meta,
+            run_myneta_sync,
+        )
+    except Exception as imp_err:
+        print(f"[MyNetaScheduler] Could not import sync_myneta: {imp_err}", flush=True)
+        return
+
+    while not _os_sync_stop_event.is_set():
+        wait_seconds = interval_seconds
+        try:
+            conn = get_pg_connection()
+            due_elections: List[str] = []
+            min_remaining = interval_seconds
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+            try:
+                ensure_pg_tables(conn)
+                for slug in elections:
+                    meta = get_last_sync_meta(conn, slug)
+                    last_done = meta.get("last_sync_completed_at")
+                    elapsed = (now_utc - last_done).total_seconds() if last_done else interval_seconds
+                    if elapsed >= interval_seconds:
+                        due_elections.append(slug)
+                    else:
+                        min_remaining = min(min_remaining, max(60.0, interval_seconds - elapsed))
+            finally:
+                conn.close()
+
+            if not due_elections:
+                wait_seconds = min_remaining
+                print(
+                    f"[MyNetaScheduler] All elections up to date. Next daily sync in {wait_seconds / 3600:.1f}h.",
+                    flush=True,
+                )
+            else:
+                print(
+                    f"[MyNetaScheduler] Starting scheduled daily MyNeta sync ({','.join(due_elections)})...",
+                    flush=True,
+                )
+                result = run_myneta_sync(
+                    elections=due_elections,
+                    winners_only=True,
+                    prune=True,
+                    use_lease_lock=True,
+                )
+                print(f"[MyNetaScheduler] Daily sync finished: {result}", flush=True)
+                wait_seconds = interval_seconds
+        except Exception as exc:
+            print(f"[MyNetaScheduler] Sync error (retrying in 1h): {exc}", flush=True)
+            wait_seconds = 3600.0
+
+        if _os_sync_stop_event.wait(timeout=wait_seconds):
+            break
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global _os_sync_thread, _myneta_sync_thread
+    _os_sync_stop_event.clear()
+    if os.getenv("OPENSANCTIONS_DAILY_SYNC_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on"):
+        _os_sync_thread = threading.Thread(
+            target=_opensanctions_daily_sync_loop,
+            name="opensanctions-daily-sync",
+            daemon=True,
+        )
+        _os_sync_thread.start()
+        print("[OpenSanctionsScheduler] Daily background sync enabled (24h interval).", flush=True)
+    if os.getenv("MYNETA_DAILY_SYNC_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on"):
+        _myneta_sync_thread = threading.Thread(
+            target=_myneta_daily_sync_loop,
+            name="myneta-daily-sync",
+            daemon=True,
+        )
+        _myneta_sync_thread.start()
+        print("[MyNetaScheduler] Daily background sync enabled (24h interval).", flush=True)
+    try:
+        yield
+    finally:
+        _os_sync_stop_event.set()
+
+
+app = FastAPI(title="Watch Dog AI Verification API", lifespan=lifespan)
 
 # SEC-005: Restrict CORS origins via env (never wildcard in production)
 _raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000")
@@ -92,16 +298,89 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Razorpay-Signature"],
 )
 
-# SEC-005: Security Headers Middleware (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy)
+# Per-request client IP context variable so log_query() and nested helpers always know the caller IP
+_CURRENT_REQUEST_IP: ContextVar[Optional[str]] = ContextVar("current_request_ip", default=None)
+
+# Public & app HTML routes tracked for visitor/user page views
+_TRACKED_PAGE_PATHS = {
+    "/", "/app", "/login", "/login.html", "/index.html",
+    "/dashboard", "/dashboard.html", "/user_dashboard", "/user_dashboard.html",
+    "/privacy", "/privacy.html", "/terms", "/terms.html",
+}
+
+# SEC-005: Security Headers Middleware + Visitor/User IP & Page-View Tracking
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
-    response = await call_next(request)
+    client_ip = extract_client_ip(request)
+    ip_token = _CURRENT_REQUEST_IP.set(client_ip)
+    path = request.url.path or "/"
+    is_tracked_page = (request.method == "GET" and path in _TRACKED_PAGE_PATHS)
+    existing_vid = request.cookies.get("wd_vid")
+    visitor_id = existing_vid
+    new_vid_generated = False
+
+    if is_tracked_page and not visitor_id:
+        visitor_id = uuid.uuid4().hex
+        new_vid_generated = True
+
+    try:
+        response = await call_next(request)
+    finally:
+        _CURRENT_REQUEST_IP.reset(ip_token)
+
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if request.url.scheme == "https" or os.getenv("NODE_ENV", "development").strip().lower() in ("production", "prod"):
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+
+    if new_vid_generated and visitor_id:
+        is_https = (request.url.scheme == "https")
+        response.set_cookie(
+            key="wd_vid",
+            value=visitor_id,
+            max_age=365 * 86400,
+            httponly=True,
+            samesite="lax",
+            secure=is_https,
+            path="/",
+        )
+
+    # Record deduplicated page_view for tracked HTML pages (both anonymous & authenticated)
+    if is_tracked_page and response.status_code < 400:
+        ua = request.headers.get("user-agent") or ""
+        if not is_bot_user_agent(ua):
+            auth_email = None
+            raw_tok = request.cookies.get("access_token")
+            if raw_tok:
+                try:
+                    try:
+                        from api.auth import decode_access_token
+                    except ImportError:
+                        from auth import decode_access_token
+                    payload = decode_access_token(raw_tok)
+                    if payload and payload.get("sub"):
+                        auth_email = str(payload.get("sub")).strip().lower()
+                except Exception:
+                    auth_email = None
+
+            dedup_key = auth_email or visitor_id or client_ip
+            if should_record_pageview(dedup_key, path, window_seconds=300):
+                record_access_event_async(
+                    db_path=SQLITE_DB_PATH,
+                    event_type="page_view",
+                    ip_address=client_ip,
+                    user_email=auth_email,
+                    visitor_id=visitor_id,
+                    is_authenticated=bool(auth_email),
+                    user_agent=ua,
+                    path=path,
+                    referrer=request.headers.get("referer"),
+                    redis_client=_get_redis(),
+                    update_user_last_seen=bool(auth_email),
+                )
+
     return response
 
 # Project Root and Modular Frontend Directory
@@ -413,7 +692,9 @@ def log_query(
     risk_level: str = "low",
     search_query: Optional[str] = None,
     details: Optional[str] = None,
-    case_status: Optional[str] = None
+    case_status: Optional[str] = None,
+    ip_address: Optional[str] = None,
+    location_label: Optional[str] = None,
 ):
     conn = get_sqlite_conn()
     try:
@@ -424,12 +705,20 @@ def log_query(
         
         status_val = case_status or ("pending" if risk_level == "high" else "clear")
         norm_state = normalize_indian_state(state_name) if state_name else None
+        effective_ip = ip_address or _CURRENT_REQUEST_IP.get()
+        resolved_loc = location_label
+        if effective_ip and not resolved_loc:
+            try:
+                geo = resolve_ip_location(effective_ip, db_path=SQLITE_DB_PATH, redis_client=_get_redis(), allow_network=False)
+                resolved_loc = format_location_label(geo)
+            except Exception:
+                resolved_loc = None
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, state_name, risk_level, search_query, details, case_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, state_name, risk_level, search_query, details, case_status, ip_address, location_label)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
-            (user_email, tenant_id, query_type, norm_state, risk_level, search_query, details, status_val)
+            (user_email, tenant_id, query_type, norm_state, risk_level, search_query, details, status_val, effective_ip, resolved_loc)
         )
         conn.commit()
     except Exception as e:
@@ -467,6 +756,16 @@ def init_sqlite_db():
         if 'subscription_status' not in columns:
             cur.execute("ALTER TABLE users ADD COLUMN subscription_status TEXT DEFAULT 'unpurchased';")
             cur.execute("UPDATE users SET subscription_status = 'purchased' WHERE role IN ('super_admin', 'org_admin', 'org_user');")
+        if 'signup_ip' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN signup_ip TEXT;")
+        if 'signup_location' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN signup_location TEXT;")
+        if 'last_login_ip' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN last_login_ip TEXT;")
+        if 'last_login_location' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN last_login_location TEXT;")
+        if 'last_seen_at' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN last_seen_at TIMESTAMP;")
             
         # Create query_logs table
         cur.execute("""
@@ -481,6 +780,48 @@ def init_sqlite_db():
             );
         """)
 
+        # Create IP Geo-Location Cache table
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS ip_geo_cache (
+                ip_address TEXT PRIMARY KEY,
+                country TEXT,
+                country_code TEXT,
+                region TEXT,
+                city TEXT,
+                latitude REAL,
+                longitude REAL,
+                timezone TEXT,
+                isp TEXT,
+                is_private INTEGER DEFAULT 0,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+
+        # Create User & Visitor Access Logs table (authenticated + anonymous)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS user_access_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_email TEXT,
+                visitor_id TEXT,
+                is_authenticated INTEGER DEFAULT 0,
+                tenant_id TEXT,
+                event_type TEXT NOT NULL,
+                ip_address TEXT NOT NULL,
+                country TEXT,
+                country_code TEXT,
+                region TEXT,
+                city TEXT,
+                latitude REAL,
+                longitude REAL,
+                isp TEXT,
+                user_agent TEXT,
+                device_type TEXT,
+                path TEXT,
+                referrer TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+
         # Add indexes for ultra-fast dashboard queries & metrics
         cur.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_users_tenant ON users(tenant_id);")
@@ -488,6 +829,12 @@ def init_sqlite_db():
         cur.execute("CREATE INDEX IF NOT EXISTS idx_query_logs_tenant ON query_logs(tenant_id);")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_query_logs_type ON query_logs(query_type);")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_query_logs_created ON query_logs(created_at);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_email_ts ON user_access_logs(user_email, created_at);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_vid_ts ON user_access_logs(visitor_id, created_at);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_auth_ts ON user_access_logs(is_authenticated, created_at);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_tenant_ts ON user_access_logs(tenant_id, created_at);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_ip ON user_access_logs(ip_address);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_access_logs_geo ON user_access_logs(country, region, city);")
 
         # Schema migration: check and add missing query_logs columns
         cur.execute("PRAGMA table_info(query_logs);")
@@ -498,6 +845,10 @@ def init_sqlite_db():
             cur.execute("ALTER TABLE query_logs ADD COLUMN details TEXT;")
         if 'case_status' not in ql_columns:
             cur.execute("ALTER TABLE query_logs ADD COLUMN case_status TEXT DEFAULT 'pending';")
+        if 'ip_address' not in ql_columns:
+            cur.execute("ALTER TABLE query_logs ADD COLUMN ip_address TEXT;")
+        if 'location_label' not in ql_columns:
+            cur.execute("ALTER TABLE query_logs ADD COLUMN location_label TEXT;")
 
         conn.commit()
     except Exception as e:
@@ -608,6 +959,30 @@ def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_sch
             detail="Invalid token payload",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if payload.get("scope") == "pay_per_search":
+        raise HTTPException(
+            status_code=403,
+            detail="Pay-Per-Search sessions can only access landing page reports. Please sign in with a Professional or Enterprise account.",
+        )
+    # Throttled activity heartbeat (max once per 5 min per user+IP)
+    try:
+        client_ip = extract_client_ip(request)
+        if should_record_heartbeat(email, client_ip, window_seconds=300):
+            record_access_event_async(
+                db_path=SQLITE_DB_PATH,
+                event_type="activity",
+                ip_address=client_ip,
+                user_email=email,
+                visitor_id=request.cookies.get("wd_vid"),
+                is_authenticated=True,
+                user_agent=request.headers.get("user-agent"),
+                path=request.url.path,
+                referrer=request.headers.get("referer"),
+                redis_client=_get_redis(),
+                update_user_last_seen=True,
+            )
+    except Exception:
+        pass
     return email
 
 def get_current_super_admin(email: str = Depends(get_current_user)):
@@ -1286,6 +1661,115 @@ if os.path.exists(_DISTRICTS_CACHE_FILE):
                 _DISTRICTS_MEMORY_CACHE.update(_loaded_dc)
     except Exception as _dc_err:
         print(f"[Locations Cache Warning] Could not load districts_cache.json: {_dc_err}")
+
+
+_PUBLIC_STATS_CACHE: Dict[str, Any] = {"ts": 0.0, "data": None}
+_PUBLIC_STATS_LOCK = threading.Lock()
+_PUBLIC_STATS_TTL = 30.0  # 30-second micro-cache; stays live on page refresh without hammering PG
+
+
+def _format_compact_count(n: int) -> str:
+    if n >= 1_000_000_000:
+        return f"{n / 1_000_000_000:.2f}B+"
+    if n >= 10_000_000:
+        return f"{n / 1_000_000:.1f}M+"
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f}M+"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K+"
+    return f"{n:,}"
+
+
+def _query_pg_table_stats(db_url: Optional[str]) -> List[tuple]:
+    if not db_url:
+        return []
+    from urllib.parse import urlparse
+    u = urlparse(db_url)
+    conn = psycopg2.connect(
+        user=u.username,
+        password=u.password,
+        host=u.hostname,
+        port=u.port or 5432,
+        database=u.path.lstrip("/"),
+        sslmode="require",
+        connect_timeout=8,
+    )
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT n.nspname, c.relname, GREATEST(c.reltuples::bigint, 0)
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE c.relkind IN ('r', 'p')
+                  AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+                """
+            )
+            return cur.fetchall()
+    finally:
+        conn.close()
+
+
+@app.get("/api/public/stats")
+def get_public_platform_stats():
+    """
+    Returns live database record counts across Courts, Voter Rolls, MCA,
+    OpenSanctions, and MyNeta for the landing page stats bar (10-min cache).
+    """
+    now = time.time()
+    with _PUBLIC_STATS_LOCK:
+        if _PUBLIC_STATS_CACHE["data"] and (now - _PUBLIC_STATS_CACHE["ts"] < _PUBLIC_STATS_TTL):
+            return _PUBLIC_STATS_CACHE["data"]
+
+    try:
+        main_rows = _query_pg_table_stats(os.getenv("DATABASE_URL"))
+
+        dc_count = sum(r for s, _, r in main_rows if s == "district_courts")
+        hc_count = sum(r for s, _, r in main_rows if s == "high_court")
+        sc_count = sum(r for s, t, r in main_rows if s == "supreme_court" and t == "all_cases")
+        ec_live_count = sum(r for s, t, r in main_rows if s == "lexisearch" and t == "ecourts_live_records")
+        courts_total = dc_count + hc_count + sc_count + ec_live_count
+
+        mca_count = sum(r for s, t, r in main_rows if s == "lexisearch" and t == "mca_records")
+        os_count = sum(r for s, t, r in main_rows if s == "lexisearch" and t == "opensanctions_records")
+        myneta_count = sum(r for s, t, r in main_rows if s == "lexisearch" and t == "myneta_records")
+        aml_corp_total = mca_count + os_count + myneta_count
+
+        courts_tables = sum(
+            1 for s, t, _ in main_rows
+            if s in ("district_courts", "high_court")
+            or (s == "supreme_court" and t == "all_cases")
+            or (s == "lexisearch" and t == "ecourts_live_records")
+        )
+
+        payload = {
+            "success": True,
+            "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "counts": {
+                "courts_records": courts_total,
+                "aml_corporate_records": aml_corp_total,
+                "mca_records": mca_count,
+                "opensanctions_records": os_count,
+                "myneta_records": myneta_count,
+                "courts_tables": courts_tables,
+            },
+            "formatted": {
+                "courts_records": _format_compact_count(courts_total),
+                "aml_corporate_records": _format_compact_count(aml_corp_total),
+            },
+        }
+        with _PUBLIC_STATS_LOCK:
+            _PUBLIC_STATS_CACHE["ts"] = now
+            _PUBLIC_STATS_CACHE["data"] = payload
+        return payload
+    except Exception as exc:
+        with _PUBLIC_STATS_LOCK:
+            if _PUBLIC_STATS_CACHE["data"]:
+                return _PUBLIC_STATS_CACHE["data"]
+        return {
+            "success": False,
+            "error": str(exc),
+        }
 
 
 @app.get("/api/locations/states")
@@ -2726,6 +3210,504 @@ import hashlib as _hashlib
 
 _PAYMENT_ORDERS: Dict[str, dict] = {}  # In-memory mirror backed by PostgreSQL lexisearch.payment_orders
 _PAYMENT_TABLE_READY = False
+_PAID_REPORTS_TABLE_READY = False
+_PAID_REPORTS_STORE: Dict[str, dict] = {}  # In-memory mirror backed by PostgreSQL lexisearch.paid_reports
+_PPS_OTP_META: Dict[str, dict] = {}
+
+
+def get_pps_user(request: Request) -> dict:
+    """Authenticates a scoped Pay-Per-Search OTP JWT from Authorization header or pps_access_token cookie."""
+    actual_token = None
+    auth_hdr = request.headers.get("Authorization") or request.headers.get("authorization")
+    if auth_hdr and auth_hdr.lower().startswith("bearer "):
+        actual_token = auth_hdr.split(" ", 1)[1].strip()
+    if not actual_token:
+        actual_token = request.cookies.get("pps_access_token")
+    if not actual_token:
+        raise HTTPException(
+            status_code=401,
+            detail="Please verify your email and mobile number via OTP to continue.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        from api.auth import decode_access_token
+    except ImportError:
+        from auth import decode_access_token
+    payload = decode_access_token(actual_token)
+    if not payload or payload.get("scope") != "pay_per_search" or not payload.get("sub"):
+        raise HTTPException(
+            status_code=401,
+            detail="Your OTP session has expired. Please verify your email and mobile number again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return {
+        "email": str(payload.get("sub")).strip().lower(),
+        "phone": str(payload.get("phone") or "").strip(),
+    }
+
+
+def _ensure_paid_reports_table(cur):
+    global _PAID_REPORTS_TABLE_READY
+    if _PAID_REPORTS_TABLE_READY:
+        return
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS lexisearch.paid_reports (
+            report_id TEXT PRIMARY KEY,
+            order_id TEXT UNIQUE NOT NULL,
+            payment_id TEXT NOT NULL,
+            buyer_email_enc TEXT NOT NULL,
+            buyer_email_idx TEXT NOT NULL,
+            buyer_phone_enc TEXT,
+            query_name TEXT NOT NULL,
+            search_type TEXT NOT NULL DEFAULT 'party',
+            cases_count INTEGER NOT NULL DEFAULT 0,
+            risk_level TEXT NOT NULL DEFAULT 'LOW',
+            counts_json JSONB,
+            records_json JSONB,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_paid_reports_email_idx
+            ON lexisearch.paid_reports (buyer_email_idx, created_at DESC);
+    """)
+    _PAID_REPORTS_TABLE_READY = True
+
+
+def _save_paid_report(
+    order_id: str,
+    payment_id: str,
+    email: str,
+    phone: str,
+    query_name: str,
+    search_type: str,
+    risk_level: str,
+    counts: dict,
+    records: list,
+) -> dict:
+    """Persists a verified paid Pay-Per-Search report to PostgreSQL (encrypted PII) + in-memory mirror."""
+    from datetime import datetime as _dt
+    now_dt = _dt.utcnow()
+    report_id = f"RPT-{now_dt.strftime('%Y-%m%d')}-{_secrets.token_hex(2).upper()}"
+    created_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    cases_count = len(records or [])
+    email_clean = (email or "").strip().lower()
+
+    report_obj = {
+        "report_id": report_id,
+        "order_id": order_id,
+        "payment_id": payment_id,
+        "email": email_clean,
+        "phone": (phone or "").strip(),
+        "query_name": query_name or "Subject",
+        "search_type": search_type or "party",
+        "cases_count": cases_count,
+        "risk_level": (risk_level or "LOW").upper(),
+        "counts": counts or {},
+        "records": records or [],
+        "created_at": created_iso,
+    }
+    with _PREVIEW_LOCK:
+        _PAID_REPORTS_STORE[report_id] = report_obj
+
+    try:
+        try:
+            from api.services.pg_pool import get_pg_conn
+            from api.crypto import encrypt_pii, blind_index
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+            from crypto import encrypt_pii, blind_index
+
+        with get_pg_conn() as conn:
+            if conn is not None:
+                with conn.cursor() as cur:
+                    _ensure_paid_reports_table(cur)
+                    cur.execute(
+                        """
+                        INSERT INTO lexisearch.paid_reports (
+                            report_id, order_id, payment_id,
+                            buyer_email_enc, buyer_email_idx, buyer_phone_enc,
+                            query_name, search_type, cases_count, risk_level,
+                            counts_json, records_json
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb)
+                        ON CONFLICT (order_id) DO NOTHING
+                        RETURNING report_id, created_at;
+                        """,
+                        (
+                            report_id,
+                            order_id,
+                            payment_id,
+                            encrypt_pii(email_clean),
+                            blind_index(email_clean),
+                            encrypt_pii(phone) if phone else "",
+                            report_obj["query_name"],
+                            report_obj["search_type"],
+                            cases_count,
+                            report_obj["risk_level"],
+                            json.dumps(counts or {}, default=str),
+                            json.dumps(records or [], default=str),
+                        ),
+                    )
+                    row = cur.fetchone()
+                    if row:
+                        report_obj["report_id"] = row[0]
+                        if row[1]:
+                            report_obj["created_at"] = row[1].isoformat()
+    except Exception as e:
+        print(f"[PaidReportsPG] Save warning: {e}")
+
+    return report_obj
+
+
+def _list_paid_reports_for_email(email: str, page: int = 1, page_size: int = 10) -> dict:
+    email_clean = (email or "").strip().lower()
+    page = max(1, int(page))
+    page_size = max(1, min(50, int(page_size)))
+    offset = (page - 1) * page_size
+
+    try:
+        try:
+            from api.services.pg_pool import get_pg_conn
+            from api.crypto import blind_index
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+            from crypto import blind_index
+
+        b_idx = blind_index(email_clean)
+        with get_pg_conn() as conn:
+            if conn is not None:
+                with conn.cursor() as cur:
+                    _ensure_paid_reports_table(cur)
+                    cur.execute(
+                        "SELECT COUNT(*) FROM lexisearch.paid_reports WHERE buyer_email_idx = %s;",
+                        (b_idx,),
+                    )
+                    total = int(cur.fetchone()[0] or 0)
+                    cur.execute(
+                        """
+                        SELECT report_id, query_name, search_type, cases_count, risk_level, payment_id, created_at
+                        FROM lexisearch.paid_reports
+                        WHERE buyer_email_idx = %s
+                        ORDER BY created_at DESC
+                        LIMIT %s OFFSET %s;
+                        """,
+                        (b_idx, page_size, offset),
+                    )
+                    rows = cur.fetchall()
+                    reports = [
+                        {
+                            "report_id": r[0],
+                            "query_name": r[1],
+                            "search_type": r[2],
+                            "cases_count": int(r[3] or 0),
+                            "risk_level": r[4] or "LOW",
+                            "payment_id": r[5],
+                            "created_at": r[6].isoformat() if r[6] else "",
+                        }
+                        for r in rows
+                    ]
+                    return {"total": total, "page": page, "page_size": page_size, "reports": reports}
+    except Exception as e:
+        print(f"[PaidReportsPG] List warning (using memory fallback): {e}")
+
+    # In-memory fallback
+    with _PREVIEW_LOCK:
+        matched = [r for r in _PAID_REPORTS_STORE.values() if r.get("email") == email_clean]
+    matched.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    total = len(matched)
+    sliced = matched[offset : offset + page_size]
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "reports": [
+            {
+                "report_id": r["report_id"],
+                "query_name": r["query_name"],
+                "search_type": r["search_type"],
+                "cases_count": r["cases_count"],
+                "risk_level": r["risk_level"],
+                "payment_id": r["payment_id"],
+                "created_at": r["created_at"],
+            }
+            for r in sliced
+        ],
+    }
+
+
+def _get_paid_report_for_email(report_id: str, email: str) -> Optional[dict]:
+    email_clean = (email or "").strip().lower()
+    clean_rid = (report_id or "").strip()
+    if not clean_rid:
+        return None
+
+    try:
+        try:
+            from api.services.pg_pool import get_pg_conn
+            from api.crypto import blind_index
+        except ImportError:
+            from services.pg_pool import get_pg_conn
+            from crypto import blind_index
+
+        b_idx = blind_index(email_clean)
+        with get_pg_conn() as conn:
+            if conn is not None:
+                with conn.cursor() as cur:
+                    _ensure_paid_reports_table(cur)
+                    cur.execute(
+                        """
+                        SELECT report_id, order_id, payment_id, query_name, search_type,
+                               cases_count, risk_level, counts_json, records_json, created_at
+                        FROM lexisearch.paid_reports
+                        WHERE report_id = %s AND buyer_email_idx = %s;
+                        """,
+                        (clean_rid, b_idx),
+                    )
+                    r = cur.fetchone()
+                    if r:
+                        counts = r[7] if isinstance(r[7], dict) else (json.loads(r[7]) if r[7] else {})
+                        records = r[8] if isinstance(r[8], list) else (json.loads(r[8]) if r[8] else [])
+                        return {
+                            "report_id": r[0],
+                            "order_id": r[1],
+                            "payment_id": r[2],
+                            "query_name": r[3],
+                            "search_type": r[4],
+                            "cases_count": int(r[5] or 0),
+                            "risk_level": r[6] or "LOW",
+                            "counts": counts,
+                            "records": records,
+                            "created_at": r[9].isoformat() if r[9] else "",
+                        }
+    except Exception as e:
+        print(f"[PaidReportsPG] Get warning (checking memory fallback): {e}")
+
+    with _PREVIEW_LOCK:
+        entry = _PAID_REPORTS_STORE.get(clean_rid)
+        if entry and entry.get("email") == email_clean:
+            return entry
+    return None
+
+
+class PayPerSearchSendOtpRequest(BaseModel):
+    email: str
+    phone: str
+
+
+class PayPerSearchVerifyOtpRequest(BaseModel):
+    email: str
+    phone: str
+    otp: str
+
+
+@app.post("/api/pay-per-search/send-otp")
+def pps_send_otp(req: PayPerSearchSendOtpRequest, request: Request):
+    """Sends a 6-digit OTP to Email and SMS (when configured in .env) for Pay-Per-Search landing page users."""
+    _check_auth_rate_limit(request, "pps_send_otp", max_hits=5, window_sec=60.0)
+    try:
+        from api.auth import generate_otp, send_otp_email_and_sms
+    except ImportError:
+        from auth import generate_otp, send_otp_email_and_sms
+
+    email_clean = (req.email or "").strip().lower()
+    phone_digits = "".join(ch for ch in (req.phone or "") if ch.isdigit())
+
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email_clean):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(phone_digits) < 10 or len(phone_digits) > 15:
+        raise HTTPException(status_code=400, detail="Please enter a valid 10-digit mobile number.")
+
+    otp = generate_otp()
+    _store_otp(f"pps:{email_clean}", otp, ttl=300)
+    _PPS_OTP_META[email_clean] = {"phone": phone_digits, "expires": time.time() + 300}
+
+    delivery = send_otp_email_and_sms(email_clean, phone_digits, otp)
+    if delivery.get("email_sent") and delivery.get("sms_sent"):
+        msg = "OTP sent to your email and mobile number."
+    elif delivery.get("sms_sent"):
+        msg = "OTP sent to your mobile number."
+    elif delivery.get("email_sent"):
+        msg = "OTP sent to your email address."
+    else:
+        msg = "OTP generated (check email or server console in dev mode)."
+
+    return {
+        "status": "success",
+        "email": email_clean,
+        "phone": phone_digits,
+        "email_sent": delivery.get("email_sent", False),
+        "sms_sent": delivery.get("sms_sent", False),
+        "message": msg,
+    }
+
+
+@app.post("/api/pay-per-search/verify-otp")
+def pps_verify_otp(req: PayPerSearchVerifyOtpRequest, request: Request):
+    """Verifies Pay-Per-Search OTP and issues a scoped JWT for landing page payments & My Reports."""
+    _check_auth_rate_limit(request, "pps_verify_otp", max_hits=6, window_sec=60.0)
+    try:
+        from api.auth import create_access_token
+    except ImportError:
+        from auth import create_access_token
+    from datetime import timedelta as _td
+
+    email_clean = (req.email or "").strip().lower()
+    phone_digits = "".join(ch for ch in (req.phone or "") if ch.isdigit())
+    otp_clean = (req.otp or "").strip()
+
+    stored_otp = _get_otp(f"pps:{email_clean}")
+    if not stored_otp:
+        raise HTTPException(status_code=400, detail="OTP has expired or was not requested. Please request a new OTP.")
+    if not _hmac.compare_digest(str(stored_otp), otp_clean):
+        raise HTTPException(status_code=400, detail="Incorrect OTP. Please check and try again.")
+
+    meta = _PPS_OTP_META.pop(email_clean, None) or {}
+    verified_phone = phone_digits or meta.get("phone", "")
+    _delete_otp(f"pps:{email_clean}")
+
+    token = create_access_token(
+        data={
+            "sub": email_clean,
+            "phone": verified_phone,
+            "role": "pay_per_search",
+            "scope": "pay_per_search",
+        },
+        expires_delta=_td(hours=24),
+    )
+
+    try:
+        try:
+            from api.services.security_logger import log_security_event
+        except ImportError:
+            from services.security_logger import log_security_event
+        log_security_event("pps_otp_verified", "INFO", actor=email_clean, detail=f"phone_tail={verified_phone[-4:]}")
+    except Exception:
+        pass
+
+    return {
+        "status": "success",
+        "access_token": token,
+        "token_type": "bearer",
+        "email": email_clean,
+        "phone": verified_phone,
+    }
+
+
+@app.get("/api/pay-per-search/me")
+def pps_me(pps_user: dict = Depends(get_pps_user)):
+    return {"authenticated": True, "email": pps_user["email"], "phone": pps_user["phone"]}
+
+
+@app.get("/api/pay-per-search/my-reports")
+def pps_my_reports(page: int = 1, page_size: int = 10, pps_user: dict = Depends(get_pps_user)):
+    """Returns paginated list of paid verification reports belonging ONLY to the OTP-verified user."""
+    res = _list_paid_reports_for_email(pps_user["email"], page=page, page_size=page_size)
+    return {"success": True, "email": pps_user["email"], **res}
+
+
+@app.get("/api/pay-per-search/reports/{report_id}")
+def pps_get_report(report_id: str, pps_user: dict = Depends(get_pps_user)):
+    """Returns a single paid verification report if owned by the OTP-verified user."""
+    rep = _get_paid_report_for_email(report_id, pps_user["email"])
+    if not rep:
+        raise HTTPException(status_code=404, detail="Report not found or does not belong to your account.")
+    return {"success": True, "report": rep}
+
+
+@app.get("/api/pay-per-search/reports/{report_id}/pdf")
+def pps_download_report_pdf(report_id: str, pps_user: dict = Depends(get_pps_user)):
+    """Generates and streams a certified PDF for a paid Pay-Per-Search report."""
+    rep = _get_paid_report_for_email(report_id, pps_user["email"])
+    if not rep:
+        raise HTTPException(status_code=404, detail="Report not found or does not belong to your account.")
+
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib import colors
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    except ImportError:
+        raise HTTPException(status_code=500, detail="PDF generator (reportlab) is not installed.")
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=36)
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle("WDTitle", parent=styles["Heading1"], fontSize=16, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)
+    sub_style = ParagraphStyle("WDSub", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#475569"), spaceAfter=10)
+    h2_style = ParagraphStyle("WDH2", parent=styles["Heading2"], fontSize=12, textColor=colors.HexColor("#0f172a"), spaceBefore=12, spaceAfter=6)
+    cell_style = ParagraphStyle("WDCell", parent=styles["Normal"], fontSize=8, leading=10, textColor=colors.HexColor("#1e293b"))
+
+    story = []
+    story.append(Paragraph("WATCH DOG AI — Certified Legal &amp; Litigation Verification Report", title_style))
+    story.append(Paragraph(
+        f"Report ID: <b>{rep['report_id']}</b> &nbsp;|&nbsp; Payment ID: <b>{rep.get('payment_id') or 'Verified'}</b> &nbsp;|&nbsp; Generated: {str(rep.get('created_at') or '')[:19].replace('T', ' ')} UTC",
+        sub_style,
+    ))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")))
+    story.append(Spacer(1, 10))
+
+    summary_data = [
+        ["Searched Subject", str(rep.get("query_name") or "N/A"), "Search Type", str(rep.get("search_type") or "party").upper()],
+        ["Total Cases Found", str(rep.get("cases_count", 0)), "Risk Rating", str(rep.get("risk_level") or "LOW").upper()],
+        ["Verified Account", pps_user["email"], "Payment Status", "PAID & VERIFIED"],
+    ]
+    summary_tbl = Table(summary_data, colWidths=[105, 165, 95, 155])
+    summary_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f1f5f9")),
+        ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#f1f5f9")),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+        ("PADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(summary_tbl)
+    story.append(Paragraph("Matched Litigation &amp; Registry Records", h2_style))
+
+    records = rep.get("records") or []
+    if not records:
+        story.append(Paragraph("No adverse court litigation records were matched for this query across screened registries.", styles["Normal"]))
+    else:
+        rows = [["#", "Party / Subject", "CNR / Case No", "Type", "Court / Location", "Filing / Status"]]
+        for idx, rec in enumerate(records[:100], start=1):
+            party = str(rec.get("party_name") or rec.get("name") or rec.get("petitioner") or "N/A")[:80]
+            cnr = str(rec.get("cnr") or rec.get("case_number") or "N/A")[:30]
+            ctype = str(rec.get("case_type") or ("CRIMINAL" if rec.get("is_criminal") else "CIVIL"))[:20]
+            court = " / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court"
+            status_str = f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"
+            rows.append([
+                str(idx),
+                Paragraph(party, cell_style),
+                Paragraph(cnr, cell_style),
+                Paragraph(ctype, cell_style),
+                Paragraph(court[:90], cell_style),
+                Paragraph(status_str[:60], cell_style),
+            ])
+        rec_tbl = Table(rows, colWidths=[22, 130, 95, 58, 125, 90], repeatRows=1)
+        rec_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story.append(rec_tbl)
+
+    story.append(Spacer(1, 14))
+    story.append(Paragraph(
+        "This certified report was generated by Watch Dog AI (watchdogai.in) from official eCourts, MCA, and Global AML/PEP registries.",
+        sub_style,
+    ))
+    doc.build(story)
+    buf.seek(0)
+    safe_rid = re.sub(r"[^A-Za-z0-9_-]", "", rep["report_id"]) or "WatchDogAI_Report"
+    return StreamingResponse(
+        buf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{safe_rid}.pdf"'},
+    )
 
 
 def _persist_payment_order_pg(order_id: str, preview_token: str, email: str, phone: str, amount_paise: int, status: str, payment_id: Optional[str] = None):
@@ -2787,7 +3769,7 @@ def _persist_payment_order_pg(order_id: str, preview_token: str, email: str, pho
 
 class CreatePaymentOrderRequest(BaseModel):
     preview_token: str
-    email: str
+    email: Optional[str] = ""
     phone: Optional[str] = ""
 
 
@@ -2799,17 +3781,23 @@ class VerifyPaymentRequest(BaseModel):
 
 
 @app.post("/api/payments/create-order")
-def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
+def create_razorpay_order(
+    req: CreatePaymentOrderRequest,
+    request: Request,
+    pps_user: dict = Depends(get_pps_user),
+):
     """
     Creates a server-side Razorpay Order (amount strictly enforced server-side from REPORT_PRICE_INR).
+    Requires OTP-verified Pay-Per-Search session (pps_user).
     Returns 503 with code PAYMENT_GATEWAY_NOT_CONFIGURED if keys are not yet populated in .env.
     """
     client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
     _check_public_preview_rate_limit(client_ip)
 
-    email_clean = (req.email or "").strip().lower()
+    email_clean = pps_user["email"]
+    phone_clean = (pps_user.get("phone") or req.phone or "").strip()[:20]
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email_clean):
-        raise HTTPException(status_code=400, detail="Please enter a valid email address for your report receipt.")
+        raise HTTPException(status_code=400, detail="Please verify a valid email address via OTP first.")
 
     now = time.time()
     with _PREVIEW_LOCK:
@@ -2844,6 +3832,7 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
                 "notes": {
                     "preview_token": req.preview_token,
                     "buyer_email": email_clean,
+                    "buyer_phone": phone_clean,
                     "search_type": entry["payload"].get("search_type", "party"),
                 },
             },
@@ -2862,12 +3851,12 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
         _PAYMENT_ORDERS[order_id] = {
             "preview_token": req.preview_token,
             "email": email_clean,
-            "phone": (req.phone or "").strip()[:20],
+            "phone": phone_clean,
             "amount_paise": amount_paise,
             "status": "created",
             "created_at": now,
         }
-    _persist_payment_order_pg(order_id, req.preview_token, email_clean, (req.phone or "").strip()[:20], amount_paise, "created")
+    _persist_payment_order_pg(order_id, req.preview_token, email_clean, phone_clean, amount_paise, "created")
 
     return {
         "success": True,
@@ -2876,15 +3865,19 @@ def create_razorpay_order(req: CreatePaymentOrderRequest, request: Request):
         "amount": amount_paise,
         "currency": "INR",
         "buyer_email": email_clean,
-        "buyer_phone": (req.phone or "").strip()[:20],
+        "buyer_phone": phone_clean,
     }
 
 
 @app.post("/api/payments/verify")
-def verify_razorpay_payment(req: VerifyPaymentRequest):
+def verify_razorpay_payment(
+    req: VerifyPaymentRequest,
+    pps_user: dict = Depends(get_pps_user),
+):
     """
     Cryptographically verifies Razorpay HMAC-SHA256 payment signature server-side.
-    Only after verification succeeds are the full report records fetched and returned.
+    Requires OTP-verified Pay-Per-Search session matching the order's buyer email.
+    Only after verification succeeds are the full report records fetched, persisted to My Reports, and returned.
     """
     rzp_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
     if not rzp_secret:
@@ -2904,6 +3897,8 @@ def verify_razorpay_payment(req: VerifyPaymentRequest):
         entry = _PREVIEW_STORE.get(req.preview_token)
         if not order or order.get("preview_token") != req.preview_token or not entry:
             raise HTTPException(status_code=404, detail="Order or preview session not found.")
+        if order.get("email") != pps_user["email"]:
+            raise HTTPException(status_code=403, detail="Payment order does not match your verified session.")
         order["status"] = "paid"
         order["payment_id"] = req.razorpay_payment_id
         order["paid_at"] = time.time()
@@ -2947,12 +3942,33 @@ def verify_razorpay_payment(req: VerifyPaymentRequest):
     except Exception as e:
         print(f"[PaymentVerify] Court fetch warning: {e}")
 
+    query_name = p.get("query") or p.get("cin") or "Subject"
+    search_type = p.get("search_type") or "party"
+    has_crim = any(r.get("is_criminal") or _is_criminal_record_py(r) for r in records)
+    risk_level = "HIGH" if has_crim else ("MODERATE" if len(records) >= 3 else (entry.get("risk_level") or "LOW"))
+
+    saved_report = _save_paid_report(
+        order_id=req.razorpay_order_id,
+        payment_id=req.razorpay_payment_id,
+        email=order["email"],
+        phone=order.get("phone", ""),
+        query_name=query_name,
+        search_type=search_type,
+        risk_level=risk_level,
+        counts=entry.get("counts") or {},
+        records=records,
+    )
+
     return {
         "success": True,
         "verified": True,
+        "report_id": saved_report["report_id"],
+        "created_at": saved_report["created_at"],
+        "risk_level": saved_report["risk_level"],
+        "search_type": search_type,
         "payment_id": req.razorpay_payment_id,
         "order_id": req.razorpay_order_id,
-        "query_name": p.get("query") or p.get("cin") or "Subject",
+        "query_name": query_name,
         "records": records,
         "counts": entry["counts"],
     }
@@ -3977,6 +4993,21 @@ def signup(req: UserSignup, request: Request):
     _store_otp(email, otp, ttl=60)
         
     send_otp_email(email, otp)
+
+    # Record signup IP & location asynchronously
+    record_access_event_async(
+        db_path=SQLITE_DB_PATH,
+        event_type="signup",
+        ip_address=extract_client_ip(request),
+        user_email=email,
+        visitor_id=request.cookies.get("wd_vid"),
+        is_authenticated=True,
+        user_agent=request.headers.get("user-agent"),
+        path="/api/auth/signup",
+        referrer=request.headers.get("referer"),
+        redis_client=_get_redis(),
+        update_user_signup=True,
+    )
     return {"status": "success", "message": "Verification code sent to email."}
 
 @app.post("/api/auth/verify-otp")
@@ -4050,10 +5081,33 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
             (email,)
         )
         user = cur.fetchone()
+        client_ip = extract_client_ip(request)
         if not user:
+            record_access_event_async(
+                db_path=SQLITE_DB_PATH,
+                event_type="login_failed",
+                ip_address=client_ip,
+                user_email=email,
+                visitor_id=request.cookies.get("wd_vid"),
+                is_authenticated=False,
+                user_agent=request.headers.get("user-agent"),
+                path="/api/auth/login",
+                redis_client=_get_redis(),
+            )
             raise HTTPException(status_code=400, detail="Invalid email or password.")
             
         if not verify_password(password, user["password_hash"]):
+            record_access_event_async(
+                db_path=SQLITE_DB_PATH,
+                event_type="login_failed",
+                ip_address=client_ip,
+                user_email=email,
+                visitor_id=request.cookies.get("wd_vid"),
+                is_authenticated=False,
+                user_agent=request.headers.get("user-agent"),
+                path="/api/auth/login",
+                redis_client=_get_redis(),
+            )
             raise HTTPException(status_code=400, detail="Invalid email or password.")
             
         if not user["is_approved"]:
@@ -4069,6 +5123,22 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
         "organization_name": user["organization_name"],
         "subscription_status": user["subscription_status"] or "unpurchased"
     })
+
+    # Record successful login IP, location & check for new-country anomaly
+    record_access_event_async(
+        db_path=SQLITE_DB_PATH,
+        event_type="login",
+        ip_address=client_ip,
+        user_email=email,
+        visitor_id=request.cookies.get("wd_vid"),
+        is_authenticated=True,
+        user_agent=request.headers.get("user-agent"),
+        path="/api/auth/login",
+        referrer=request.headers.get("referer"),
+        redis_client=_get_redis(),
+        update_user_last_login=True,
+        check_new_country=True,
+    )
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.get("/api/me")
@@ -4102,7 +5172,7 @@ class LogEventRequest(BaseModel):
     risk_level: Optional[str] = "low"
 
 @app.post("/api/stats/log_report")
-def log_report(req: Optional[LogEventRequest] = None, current_user: str = Depends(get_current_user)):
+def log_report(request: Request, req: Optional[LogEventRequest] = None, current_user: str = Depends(get_current_user)):
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
@@ -4114,13 +5184,16 @@ def log_report(req: Optional[LogEventRequest] = None, current_user: str = Depend
         q_term = req.search_query if req else None
         d_str = req.details if req else "SaaS Report Export"
         r_lvl = (req.risk_level if req and req.risk_level in ["high", "medium", "low"] else "low")
+        client_ip = extract_client_ip(request)
+        geo = resolve_ip_location(client_ip, db_path=SQLITE_DB_PATH, redis_client=_get_redis(), allow_network=False)
+        loc_label = format_location_label(geo)
 
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, risk_level, search_query, details) 
-            VALUES (?, ?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, risk_level, search_query, details, ip_address, location_label) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
             """,
-            (current_user, tenant_id, "report_generated", r_lvl, q_term or rep_name, d_str)
+            (current_user, tenant_id, "report_generated", r_lvl, q_term or rep_name, d_str, client_ip, loc_label)
         )
         conn.commit()
         return {"success": True}
@@ -4130,7 +5203,7 @@ def log_report(req: Optional[LogEventRequest] = None, current_user: str = Depend
         conn.close()
 
 @app.post("/api/stats/log_download")
-def log_download(req: Optional[LogEventRequest] = None, current_user: str = Depends(get_current_user)):
+def log_download(request: Request, req: Optional[LogEventRequest] = None, current_user: str = Depends(get_current_user)):
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
@@ -4141,13 +5214,16 @@ def log_download(req: Optional[LogEventRequest] = None, current_user: str = Depe
         rep_name = req.report_name if req else None
         q_term = req.search_query if req else None
         d_str = req.details if req else "SaaS PDF/Excel Download"
+        client_ip = extract_client_ip(request)
+        geo = resolve_ip_location(client_ip, db_path=SQLITE_DB_PATH, redis_client=_get_redis(), allow_network=False)
+        loc_label = format_location_label(geo)
 
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, search_query, details) 
-            VALUES (?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, search_query, details, ip_address, location_label) 
+            VALUES (?, ?, ?, ?, ?, ?, ?);
             """,
-            (current_user, tenant_id, "report_downloaded", q_term or rep_name, d_str)
+            (current_user, tenant_id, "report_downloaded", q_term or rep_name, d_str, client_ip, loc_label)
         )
         conn.commit()
         return {"success": True}
@@ -4820,6 +5896,7 @@ def get_audit_logs(
             SELECT 
                 q.id, q.user_email, q.tenant_id, q.query_type, q.state_name, 
                 q.risk_level, q.case_status, q.search_query, q.details, q.created_at,
+                q.ip_address, q.location_label,
                 u.full_name, u.organization_name
             FROM query_logs q
             LEFT JOIN users u ON LOWER(q.user_email) = LOWER(u.email)
@@ -4881,6 +5958,11 @@ def get_all_users(admin_user: str = Depends(get_current_admin_user)):
                 u.is_approved, 
                 u.subscription_status,
                 u.created_at,
+                u.signup_ip,
+                u.signup_location,
+                u.last_login_ip,
+                u.last_login_location,
+                u.last_seen_at,
                 COALESCE(SUM(CASE WHEN q.query_type IN ('interactive_search', 'screener_query') THEN 1 ELSE 0 END), 0) AS total_searches,
                 COALESCE(SUM(CASE WHEN q.query_type IN ('report_generated', 'screener_upload') THEN 1 ELSE 0 END), 0) AS total_reports
             FROM users u
@@ -4929,6 +6011,299 @@ def get_all_users(admin_user: str = Depends(get_current_admin_user)):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch users: {e}")
+    finally:
+        conn.close()
+
+
+@app.get("/api/admin/user-locations")
+def get_admin_user_locations(
+    days: int = 30,
+    audience: str = "all",          # "all" | "authenticated" | "anonymous"
+    event_type: Optional[str] = None,
+    country: Optional[str] = None,
+    search: Optional[str] = None,
+    limit: int = 200,
+    admin_user: str = Depends(get_current_admin_user),
+):
+    """
+    Admin IP & Geo-Location Analytics endpoint.
+    - super_admin: platform-wide authenticated users + anonymous public visitors
+    - org_admin: authenticated users belonging to their organization only
+    """
+    days = max(1, min(int(days or 30), 365))
+    limit = max(1, min(int(limit or 200), 1000))
+    audience = (audience or "all").strip().lower()
+    if audience not in ("all", "authenticated", "anonymous"):
+        audience = "all"
+
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT role, tenant_id, organization_name, organization_domain FROM users WHERE LOWER(email) = LOWER(?);",
+            (admin_user,),
+        )
+        caller = cur.fetchone()
+        if not caller:
+            raise HTTPException(status_code=404, detail="Admin user not found")
+
+        caller_role = caller["role"] or "individual"
+        is_super = (caller_role == "super_admin") or (
+            admin_user.lower() in ("anandavelan50@gmail.com", "balasubramaniam.mohan@gmail.com", "admin@brainlyn.com")
+        )
+        caller_tenant = caller["tenant_id"]
+        caller_org_name = caller["organization_name"]
+
+        where_clauses = [f"a.created_at >= datetime('now', '-{days} days')"]
+        params: List[Any] = []
+
+        if not is_super:
+            # org_admin: restrict strictly to authenticated members of their own organization
+            audience = "authenticated"
+            where_clauses.append("a.is_authenticated = 1")
+            where_clauses.append(
+                "(a.tenant_id = ? OR LOWER(COALESCE(u.organization_name, '')) = LOWER(?)) AND COALESCE(u.role, '') IN ('org_admin', 'org_user')"
+            )
+            params.extend([caller_tenant or "", (caller_org_name or "").lower()])
+        else:
+            if audience == "authenticated":
+                where_clauses.append("a.is_authenticated = 1")
+            elif audience == "anonymous":
+                where_clauses.append("a.is_authenticated = 0")
+
+        if event_type and event_type.strip() and event_type.strip().lower() != "all":
+            where_clauses.append("a.event_type = ?")
+            params.append(event_type.strip().lower())
+
+        if country and country.strip() and country.strip().lower() != "all":
+            where_clauses.append("LOWER(COALESCE(a.country, '')) = LOWER(?)")
+            params.append(country.strip())
+
+        if search and search.strip():
+            like_val = f"%{search.strip().lower()}%"
+            where_clauses.append(
+                "("
+                "LOWER(COALESCE(a.user_email, '')) LIKE ? OR "
+                "LOWER(COALESCE(u.full_name, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.ip_address, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.city, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.region, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.country, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.isp, '')) LIKE ? OR "
+                "LOWER(COALESCE(a.path, '')) LIKE ?"
+                ")"
+            )
+            params.extend([like_val] * 8)
+
+        where_sql = "WHERE " + " AND ".join(where_clauses)
+
+        # 1. Summary KPIs
+        cur.execute(
+            f"""
+            SELECT
+                COUNT(*) AS total_events,
+                COUNT(DISTINCT a.ip_address) AS unique_ips,
+                COUNT(DISTINCT CASE WHEN a.country IS NOT NULL AND a.country NOT IN ('', 'Unknown') THEN a.country END) AS unique_countries,
+                COUNT(DISTINCT CASE WHEN a.city IS NOT NULL AND a.city NOT IN ('', 'Unknown') THEN a.city || ', ' || COALESCE(a.country, '') END) AS unique_cities,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 1 AND a.user_email IS NOT NULL THEN LOWER(a.user_email) END) AS active_users,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 0 THEN COALESCE(NULLIF(a.visitor_id, ''), a.ip_address) END) AS anonymous_visitors
+            FROM user_access_logs a
+            LEFT JOIN users u ON LOWER(a.user_email) = LOWER(u.email)
+            {where_sql};
+            """,
+            params,
+        )
+        kpi_row = cur.fetchone()
+        summary = {
+            "total_events": int(kpi_row["total_events"] or 0),
+            "unique_ips": int(kpi_row["unique_ips"] or 0),
+            "unique_countries": int(kpi_row["unique_countries"] or 0),
+            "unique_cities": int(kpi_row["unique_cities"] or 0),
+            "active_users": int(kpi_row["active_users"] or 0),
+            "anonymous_visitors": int(kpi_row["anonymous_visitors"] or 0),
+        }
+
+        # 2. Breakdown by Country
+        cur.execute(
+            f"""
+            SELECT
+                COALESCE(NULLIF(a.country, ''), 'Unknown') AS country,
+                COALESCE(a.country_code, '') AS country_code,
+                COUNT(*) AS events,
+                COUNT(DISTINCT a.ip_address) AS unique_ips,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 1 THEN LOWER(a.user_email) END) AS authenticated_users,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 0 THEN COALESCE(NULLIF(a.visitor_id, ''), a.ip_address) END) AS anonymous_visitors
+            FROM user_access_logs a
+            LEFT JOIN users u ON LOWER(a.user_email) = LOWER(u.email)
+            {where_sql}
+            GROUP BY COALESCE(NULLIF(a.country, ''), 'Unknown'), COALESCE(a.country_code, '')
+            ORDER BY events DESC
+            LIMIT 25;
+            """,
+            params,
+        )
+        by_country = [dict(r) for r in cur.fetchall()]
+
+        # 3. Breakdown by City (with avg coordinates for optional map plotting)
+        cur.execute(
+            f"""
+            SELECT
+                COALESCE(NULLIF(a.city, ''), 'Unknown') AS city,
+                COALESCE(a.region, '') AS region,
+                COALESCE(NULLIF(a.country, ''), 'Unknown') AS country,
+                COALESCE(a.country_code, '') AS country_code,
+                AVG(a.latitude) AS latitude,
+                AVG(a.longitude) AS longitude,
+                COUNT(*) AS events,
+                COUNT(DISTINCT a.ip_address) AS unique_ips,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 1 THEN LOWER(a.user_email) END) AS authenticated_users,
+                COUNT(DISTINCT CASE WHEN a.is_authenticated = 0 THEN COALESCE(NULLIF(a.visitor_id, ''), a.ip_address) END) AS anonymous_visitors
+            FROM user_access_logs a
+            LEFT JOIN users u ON LOWER(a.user_email) = LOWER(u.email)
+            {where_sql}
+            GROUP BY
+                COALESCE(NULLIF(a.city, ''), 'Unknown'),
+                COALESCE(a.region, ''),
+                COALESCE(NULLIF(a.country, ''), 'Unknown'),
+                COALESCE(a.country_code, '')
+            ORDER BY events DESC
+            LIMIT 30;
+            """,
+            params,
+        )
+        by_city = [dict(r) for r in cur.fetchall()]
+
+        # 4. Recent Activity Feed
+        cur.execute(
+            f"""
+            SELECT
+                a.id, a.user_email, a.visitor_id, a.is_authenticated, a.event_type,
+                a.ip_address, a.country, a.country_code, a.region, a.city,
+                a.latitude, a.longitude, a.isp, a.user_agent, a.device_type,
+                a.path, a.referrer, a.created_at,
+                u.full_name, u.role, u.organization_name
+            FROM user_access_logs a
+            LEFT JOIN users u ON LOWER(a.user_email) = LOWER(u.email)
+            {where_sql}
+            ORDER BY a.created_at DESC
+            LIMIT ?;
+            """,
+            params + [limit],
+        )
+        recent_activity = []
+        for r in cur.fetchall():
+            item = dict(r)
+            item["is_authenticated"] = bool(item["is_authenticated"])
+            item["location_label"] = format_location_label(item)
+            recent_activity.append(item)
+
+        return {
+            "success": True,
+            "days": days,
+            "audience": audience,
+            "is_super_admin": is_super,
+            "summary": summary,
+            "by_country": by_country,
+            "by_city": by_city,
+            "recent_activity": recent_activity,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch user locations: {e}")
+    finally:
+        conn.close()
+
+
+@app.get("/api/admin/user-access-history")
+def get_user_access_history(
+    email: Optional[str] = None,
+    user_id: Optional[int] = None,
+    limit: int = 100,
+    admin_user: str = Depends(get_current_admin_user),
+):
+    """Per-user IP & geographic access history for admins."""
+    limit = max(1, min(int(limit or 100), 500))
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT role, tenant_id, organization_name FROM users WHERE LOWER(email) = LOWER(?);",
+            (admin_user,),
+        )
+        caller = cur.fetchone()
+        if not caller:
+            raise HTTPException(status_code=404, detail="Admin user not found")
+
+        caller_role = caller["role"] or "individual"
+        is_super = (caller_role == "super_admin") or (
+            admin_user.lower() in ("anandavelan50@gmail.com", "balasubramaniam.mohan@gmail.com", "admin@brainlyn.com")
+        )
+
+        if user_id is not None:
+            cur.execute(
+                "SELECT id, email, full_name, role, tenant_id, organization_name, signup_ip, signup_location, last_login_ip, last_login_location, last_seen_at FROM users WHERE id = ?;",
+                (user_id,),
+            )
+        elif email and email.strip():
+            cur.execute(
+                "SELECT id, email, full_name, role, tenant_id, organization_name, signup_ip, signup_location, last_login_ip, last_login_location, last_seen_at FROM users WHERE LOWER(email) = LOWER(?);",
+                (email.strip(),),
+            )
+        else:
+            raise HTTPException(status_code=400, detail="Either 'email' or 'user_id' is required.")
+
+        target = cur.fetchone()
+        if not target:
+            raise HTTPException(status_code=404, detail="Target user not found.")
+
+        if not is_super:
+            if target["role"] == "super_admin":
+                raise HTTPException(status_code=403, detail="Org Admin cannot inspect Super Admin access history.")
+            if target["tenant_id"] != caller["tenant_id"] and (
+                not target["organization_name"]
+                or target["organization_name"].lower() != (caller["organization_name"] or "").lower()
+            ):
+                raise HTTPException(status_code=403, detail="Permission denied outside your organization.")
+
+        target_email = target["email"]
+        cur.execute(
+            """
+            SELECT
+                id, event_type, ip_address, country, country_code, region, city,
+                latitude, longitude, isp, user_agent, device_type, path, created_at
+            FROM user_access_logs
+            WHERE LOWER(user_email) = LOWER(?)
+            ORDER BY created_at DESC
+            LIMIT ?;
+            """,
+            (target_email, limit),
+        )
+        history = []
+        distinct_ips = set()
+        distinct_locations = set()
+        for r in cur.fetchall():
+            item = dict(r)
+            loc = format_location_label(item)
+            item["location_label"] = loc
+            if item.get("ip_address"):
+                distinct_ips.add(item["ip_address"])
+            if loc and loc != "Unknown":
+                distinct_locations.add(loc)
+            history.append(item)
+
+        return {
+            "success": True,
+            "user": dict(target),
+            "unique_ip_count": len(distinct_ips),
+            "unique_ips": sorted(distinct_ips),
+            "unique_locations": sorted(distinct_locations),
+            "history": history,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch user access history: {e}")
     finally:
         conn.close()
 

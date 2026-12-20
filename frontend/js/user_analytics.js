@@ -38,10 +38,14 @@ async function openUserAnalyticsModal(userEmail, userName = '') {
     modal.classList.add('active');
 
     try {
-        const data = await apiGet('/api/stats/usage', { target_user: userEmail });
+        const [data, geoData] = await Promise.all([
+            apiGet('/api/stats/usage', { target_user: userEmail }),
+            apiGet('/api/admin/user-access-history', { email: userEmail, limit: 30 }).catch(() => null)
+        ]);
         if (data && data.success) {
             currentUserAnalyticsData = data;
             renderUserAnalyticsModal(data, userEmail, userName);
+            renderUserGeoHistory(geoData);
         } else {
             alert((data && data.detail) || "Failed to load user analytics");
         }
@@ -49,6 +53,46 @@ async function openUserAnalyticsModal(userEmail, userName = '') {
         console.error("User analytics fetch error:", err);
         alert("Unable to fetch user analytics: " + err.message);
     }
+}
+
+function renderUserGeoHistory(geoData) {
+    const summaryEl = document.getElementById('u-modal-geo-summary');
+    const tbody = document.getElementById('u-modal-geo-tbody');
+    if (!tbody) return;
+
+    if (!geoData || !geoData.success) {
+        if (summaryEl) summaryEl.innerText = 'Access history unavailable.';
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 16px;">No IP or location history recorded yet.</td></tr>`;
+        return;
+    }
+
+    const ips = geoData.unique_ips || [];
+    const locs = geoData.unique_locations || [];
+    if (summaryEl) {
+        summaryEl.innerText = `${ips.length} distinct IP${ips.length === 1 ? '' : 's'} · ${locs.length ? locs.slice(0, 4).join(' • ') : 'No locations yet'}`;
+    }
+
+    const history = geoData.history || [];
+    if (!history.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 16px;">No IP or location history recorded yet.</td></tr>`;
+        return;
+    }
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    tbody.innerHTML = history.map(h => {
+        const tsRaw = h.created_at || '';
+        const d = tsRaw ? new Date(tsRaw + (tsRaw.includes('T') || tsRaw.endsWith('Z') ? '' : 'Z')) : null;
+        const ts = (d && !isNaN(d.getTime())) ? d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : tsRaw;
+        return `
+            <tr>
+                <td style="white-space: nowrap; color: var(--text-sub);">${esc(ts)}</td>
+                <td><span class="badge individual">${esc((h.event_type || 'activity').toUpperCase())}</span></td>
+                <td style="font-family: monospace; color: #93c5fd;">${esc(h.ip_address || '—')}</td>
+                <td style="font-weight: 600;">${esc(h.location_label || 'Unknown')}</td>
+                <td style="color: var(--text-sub);">${esc(h.device_type || 'Unknown')}${h.user_agent ? ' · ' + esc(h.user_agent) : ''}</td>
+            </tr>
+        `;
+    }).join('');
 }
 
 function renderUserAnalyticsModal(data, userEmail, userName) {

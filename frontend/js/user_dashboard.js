@@ -42,11 +42,16 @@ function renderDashboard() {
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
 
-    // Unhide User Management nav item in sidebar for Super Admin & Org Admin
+    // Unhide User Management & Locations nav items in sidebar for Super Admin & Org Admin
     const menuUsers = document.getElementById('menu-users');
     const navUsers = document.getElementById('nav-item-users');
     if (menuUsers) menuUsers.style.display = isAdmin ? 'block' : 'none';
     if (navUsers) navUsers.style.display = isAdmin ? 'flex' : 'none';
+
+    const menuLocations = document.getElementById('menu-locations');
+    const navLocations = document.getElementById('nav-item-locations');
+    if (menuLocations) menuLocations.style.display = isAdmin ? 'block' : 'none';
+    if (navLocations) navLocations.style.display = isAdmin ? 'flex' : 'none';
 
     // Setup Scope Switching Tabs vs Single Workspace Header
     const tabsContainer = document.getElementById('scope-tabs-container');
@@ -69,7 +74,9 @@ function renderDashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const requestedTab = urlParams.get('tab');
 
-    if (isAdmin && (requestedTab === 'users' || requestedTab === 'admin')) {
+    if (isAdmin && requestedTab === 'locations') {
+        switchMainTab('locations');
+    } else if (isAdmin && (requestedTab === 'users' || requestedTab === 'admin')) {
         switchMainTab('users');
     } else {
         switchMainTab('analytics');
@@ -86,18 +93,24 @@ function switchMainTab(tab) {
 
     const menuAnalytics = document.getElementById('menu-analytics');
     const menuUsers = document.getElementById('menu-users');
+    const menuLocations = document.getElementById('menu-locations');
     if (menuAnalytics) menuAnalytics.classList.toggle('active', tab === 'analytics');
     if (menuUsers) menuUsers.classList.toggle('active', tab === 'users');
+    if (menuLocations) menuLocations.classList.toggle('active', tab === 'locations');
 
     const navAnalytics = document.getElementById('nav-item-analytics');
     const navUsers = document.getElementById('nav-item-users');
+    const navLocations = document.getElementById('nav-item-locations');
     if (navAnalytics) navAnalytics.classList.toggle('active', tab === 'analytics');
     if (navUsers) navUsers.classList.toggle('active', tab === 'users');
+    if (navLocations) navLocations.classList.toggle('active', tab === 'locations');
 
     // Update top navbar page title
     const navPageTitle = document.getElementById('navPageTitle');
     if (navPageTitle) {
-        navPageTitle.innerText = tab === 'users' ? 'User Management' : 'Analytics & Console';
+        if (tab === 'users') navPageTitle.innerText = 'User Management';
+        else if (tab === 'locations') navPageTitle.innerText = 'User Locations & IPs';
+        else navPageTitle.innerText = 'Analytics & Console';
     }
     // Update navbar icon
     const navPageIcon = document.getElementById('navPageIcon');
@@ -105,18 +118,37 @@ function switchMainTab(tab) {
 
     const indHeader = document.getElementById('individual-header');
     const tabsContainer = document.getElementById('scope-tabs-container');
-    const metricsGrid = document.querySelector('.metrics-grid');
+    const metricsGrid = document.querySelector('.main-content > .metrics-grid');
     const chartsSec = document.getElementById('analytics-charts-section');
     const orgCard = document.getElementById('org-members-card');
     const adminCard = document.getElementById('admin-console-card');
     const onboardingCard = document.getElementById('onboarding-welcome-card');
+    const locationsSec = document.getElementById('locations-console-section');
 
     const role = (dashboardData && dashboardData.role) || 'individual';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
 
-    if (tab === 'users') {
+    if (tab === 'locations') {
+        if (indHeader) indHeader.style.display = 'none';
+        if (tabsContainer) tabsContainer.style.display = 'none';
+        if (metricsGrid) metricsGrid.style.display = 'none';
+        if (chartsSec) chartsSec.style.display = 'none';
+        if (orgCard) orgCard.style.display = 'none';
+        if (onboardingCard) onboardingCard.style.display = 'none';
+        if (adminCard) adminCard.style.display = 'none';
+        if (locationsSec) locationsSec.style.display = 'block';
+
+        // Restrict anonymous filter to super_admin only
+        const audSel = document.getElementById('loc-filter-audience');
+        const anonCard = document.getElementById('loc-card-anon');
+        if (audSel) audSel.style.display = isSuperAdmin ? '' : 'none';
+        if (anonCard) anonCard.style.display = isSuperAdmin ? '' : 'none';
+
+        history.pushState(null, '', '/dashboard?tab=locations');
+        fetchUserLocations();
+    } else if (tab === 'users') {
         // Dedicated User Management workspace (Only user directory with full admin actions)
         if (indHeader) indHeader.style.display = 'none';
         if (tabsContainer) tabsContainer.style.display = 'none';
@@ -124,6 +156,7 @@ function switchMainTab(tab) {
         if (chartsSec) chartsSec.style.display = 'none';
         if (orgCard) orgCard.style.display = 'none';
         if (onboardingCard) onboardingCard.style.display = 'none';
+        if (locationsSec) locationsSec.style.display = 'none';
         if (adminCard) adminCard.style.display = 'block';
 
         const tableTitle = adminCard ? adminCard.querySelector('.table-title') : null;
@@ -137,6 +170,7 @@ function switchMainTab(tab) {
         fetchAdminUsers();
     } else {
         // Dedicated Analytics workspace
+        if (locationsSec) locationsSec.style.display = 'none';
         history.pushState(null, '', '/dashboard');
         if (isAdmin) {
             switchScope('admin');
@@ -176,11 +210,13 @@ function switchScope(scope) {
 
     const isConsoleView = (scope === 'admin');
     
-    const metricsGrid = document.querySelector('.metrics-grid');
+    const metricsGrid = document.querySelector('.main-content > .metrics-grid');
     const chartsSec = document.getElementById('analytics-charts-section');
     const orgCard = document.getElementById('org-members-card');
     const adminCard = document.getElementById('admin-console-card');
+    const locationsSec = document.getElementById('locations-console-section');
 
+    if (locationsSec) locationsSec.style.display = 'none';
     if (metricsGrid) metricsGrid.style.display = 'grid';
     if (chartsSec) chartsSec.style.display = isConsoleView ? 'none' : 'block';
     if (orgCard) orgCard.style.display = 'none';
@@ -879,14 +915,16 @@ function renderAdminUsersTable() {
             const mEmail = (u.email || '').toLowerCase().includes(searchVal);
             const mOrg = (u.organization_name || '').toLowerCase().includes(searchVal);
             const mDomain = (u.organization_domain || '').toLowerCase().includes(searchVal);
-            return mName || mEmail || mOrg || mDomain;
+            const mIp = (u.last_login_ip || '').toLowerCase().includes(searchVal);
+            const mLoc = (u.last_login_location || '').toLowerCase().includes(searchVal);
+            return mName || mEmail || mOrg || mDomain || mIp || mLoc;
         }
         return true;
     });
 
     tbody.innerHTML = '';
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching user accounts found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching user accounts found.</td></tr>`;
         return;
     }
 
@@ -924,7 +962,7 @@ function renderAdminUsersTable() {
         groupHeaderTr.onclick = () => toggleOrgGroup(orgIdSlug);
 
         groupHeaderTr.innerHTML = `
-            <td colspan="10" class="org-group-header-cell">
+            <td colspan="11" class="org-group-header-cell">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span class="org-chevron-${orgIdSlug}" style="font-size: 0.7rem;">▼</span>
@@ -1014,6 +1052,21 @@ function renderAdminUsersTable() {
             reportsTd.className = 'col-num';
             reportsTd.innerText = u.total_reports || 0;
 
+            const geoTd = document.createElement('td');
+            geoTd.style.fontSize = '0.76rem';
+            geoTd.style.whiteSpace = 'nowrap';
+            const lastIp = u.last_login_ip || u.signup_ip || '';
+            const lastLoc = u.last_login_location || u.signup_location || '';
+            const lastSeenStr = u.last_seen_at ? new Date(u.last_seen_at + (u.last_seen_at.includes('T') || u.last_seen_at.endsWith('Z') ? '' : 'Z')).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            if (lastIp || lastLoc) {
+                geoTd.innerHTML = `
+                    <div style="font-weight: 600; color: var(--text-main);" title="${lastLoc || 'Unknown'}">${lastLoc || 'Unknown'}</div>
+                    <div style="font-size: 0.71rem; color: var(--text-muted); font-family: monospace;" title="${lastSeenStr ? 'Last active: ' + lastSeenStr : ''}">${lastIp || '—'}${lastSeenStr ? ' · ' + lastSeenStr : ''}</div>
+                `;
+            } else {
+                geoTd.innerHTML = `<span style="color: var(--text-muted);">No activity yet</span>`;
+            }
+
             const statusTd = document.createElement('td');
             statusTd.style.whiteSpace = 'nowrap';
             const statusBadge = document.createElement('span');
@@ -1092,6 +1145,7 @@ function renderAdminUsersTable() {
             tr.appendChild(subTd);
             tr.appendChild(searchesTd);
             tr.appendChild(reportsTd);
+            tr.appendChild(geoTd);
             tr.appendChild(statusTd);
             tr.appendChild(dateTd);
             tr.appendChild(actionsTd);
@@ -1315,9 +1369,241 @@ function restoreSidebarState() {
 window.addEventListener('popstate', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const requestedTab = urlParams.get('tab');
-    if (requestedTab === 'admin' || requestedTab === 'users') {
-        switchScope('admin');
+    if (requestedTab === 'locations') {
+        switchMainTab('locations');
+    } else if (requestedTab === 'admin' || requestedTab === 'users') {
+        switchMainTab('users');
     } else {
-        switchScope('user');
+        switchMainTab('analytics');
     }
 });
+
+/* ═══════════════════════════════════════════════════════════════
+   USER LOCATIONS & IP TRACKING CONTROLLER
+   ═══════════════════════════════════════════════════════════════ */
+
+let lastLocationsData = null;
+let chartLocCountries = null;
+let chartLocCities = null;
+let locSearchTimer = null;
+
+function debouncedFetchUserLocations() {
+    clearTimeout(locSearchTimer);
+    locSearchTimer = setTimeout(() => fetchUserLocations(), 280);
+}
+
+async function fetchUserLocations() {
+    const tbody = document.getElementById('locations-activity-tbody');
+    if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 28px;">Loading IP &amp; location telemetry...</td></tr>`;
+    }
+    const audienceEl = document.getElementById('loc-filter-audience');
+    const eventEl = document.getElementById('loc-filter-event');
+    const daysEl = document.getElementById('loc-filter-days');
+    const searchEl = document.getElementById('loc-search-input');
+
+    const params = {
+        days: daysEl ? daysEl.value : '30',
+        audience: audienceEl ? audienceEl.value : 'all',
+        event_type: eventEl ? eventEl.value : 'all',
+        limit: 250
+    };
+    if (searchEl && searchEl.value.trim()) {
+        params.search = searchEl.value.trim();
+    }
+
+    try {
+        const data = await apiGet('/api/admin/user-locations', params);
+        if (!data || !data.success) {
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #f87171; padding: 24px;">${(data && data.detail) || 'Failed to load location telemetry.'}</td></tr>`;
+            }
+            return;
+        }
+        lastLocationsData = data;
+        renderLocationsSummary(data);
+        renderLocationsCharts(data);
+        renderLocationsTable(data.recent_activity || []);
+    } catch (err) {
+        console.error('Failed to fetch user locations:', err);
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #f87171; padding: 24px;">Network error loading location telemetry.</td></tr>`;
+        }
+    }
+}
+
+function renderLocationsSummary(data) {
+    const s = data.summary || {};
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    setEl('loc-stat-active-users', Number(s.active_users || 0).toLocaleString());
+    setEl('loc-stat-anon', Number(s.anonymous_visitors || 0).toLocaleString());
+    setEl('loc-stat-unique-ips', Number(s.unique_ips || 0).toLocaleString());
+    setEl('loc-stat-total-events', `${Number(s.total_events || 0).toLocaleString()} total tracked events`);
+    setEl('loc-stat-geo', `${Number(s.unique_countries || 0)} / ${Number(s.unique_cities || 0)}`);
+}
+
+function renderLocationsCharts(data) {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const tickColor = isLight ? '#334155' : '#94a3b8';
+    const gridColor = isLight ? '#e2e8f0' : 'rgba(255,255,255,0.06)';
+
+    // 1. Top Countries
+    const cCanvas = document.getElementById('chart-loc-countries');
+    if (cCanvas) {
+        const topCountries = (data.by_country || []).slice(0, 8);
+        const labels = topCountries.map(x => x.country || 'Unknown');
+        const counts = topCountries.map(x => Number(x.events || 0));
+        if (chartLocCountries) chartLocCountries.destroy();
+        chartLocCountries = new Chart(cCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels.length ? labels : ['No Data'],
+                datasets: [{
+                    label: 'Events',
+                    data: counts.length ? counts : [0],
+                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                    borderColor: '#3b82f6',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0, color: tickColor } },
+                    y: { grid: { display: false }, ticks: { color: tickColor } }
+                }
+            }
+        });
+    }
+
+    // 2. Top Cities
+    const cityCanvas = document.getElementById('chart-loc-cities');
+    if (cityCanvas) {
+        const topCities = (data.by_city || []).slice(0, 8);
+        const labels = topCities.map(x => x.city && x.country_code ? `${x.city}, ${x.country_code}` : (x.city || 'Unknown'));
+        const counts = topCities.map(x => Number(x.events || 0));
+        if (chartLocCities) chartLocCities.destroy();
+        chartLocCities = new Chart(cityCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels.length ? labels : ['No Data'],
+                datasets: [{
+                    label: 'Events',
+                    data: counts.length ? counts : [0],
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: '#10b981',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0, color: tickColor } },
+                    y: { grid: { display: false }, ticks: { color: tickColor } }
+                }
+            }
+        });
+    }
+}
+
+function renderLocationsTable(items) {
+    const tbody = document.getElementById('locations-activity-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 32px;">No IP or location activity matches the selected filters.</td></tr>`;
+        return;
+    }
+
+    const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    items.forEach(item => {
+        const tr = document.createElement('tr');
+        const tsRaw = item.created_at || '';
+        const d = tsRaw ? new Date(tsRaw + (tsRaw.includes('T') || tsRaw.endsWith('Z') ? '' : 'Z')) : null;
+        const tsFormatted = (d && !isNaN(d.getTime()))
+            ? d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : (tsRaw || '—');
+
+        const isAuth = Boolean(item.is_authenticated);
+        const userHtml = isAuth
+            ? `<div style="font-weight: 600; color: var(--text-main);">${escapeHtml(item.full_name || item.user_email)}</div>
+               <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(item.user_email)}${item.organization_name ? ' · ' + escapeHtml(item.organization_name) : ''}</div>`
+            : `<div style="font-weight: 600; color: #94a3b8;">Anonymous Visitor</div>
+               <div style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">ID: ${escapeHtml((item.visitor_id || 'direct').slice(0, 10))}</div>`;
+
+        const ev = (item.event_type || 'activity').toLowerCase();
+        let evBadgeClass = 'badge individual';
+        if (ev === 'login') evBadgeClass = 'badge approved';
+        else if (ev === 'login_failed') evBadgeClass = 'badge danger';
+        else if (ev === 'signup') evBadgeClass = 'badge super_admin';
+        else if (ev === 'page_view') evBadgeClass = 'badge pending';
+
+        const locLabel = item.location_label || 'Unknown';
+        const coordsNote = (item.latitude != null && item.longitude != null)
+            ? `${Number(item.latitude).toFixed(2)}, ${Number(item.longitude).toFixed(2)}`
+            : '';
+
+        tr.innerHTML = `
+            <td style="white-space: nowrap; font-size: 0.78rem; color: var(--text-sub);">${escapeHtml(tsFormatted)}</td>
+            <td>${userHtml}</td>
+            <td style="white-space: nowrap;"><span class="${evBadgeClass}">${escapeHtml(ev.replace(/_/g, ' ').toUpperCase())}</span></td>
+            <td style="font-family: monospace; font-size: 0.8rem; color: #93c5fd; white-space: nowrap;">${escapeHtml(item.ip_address || 'unknown')}</td>
+            <td>
+                <div style="font-weight: 600; color: var(--text-main); font-size: 0.81rem;">${escapeHtml(locLabel)}</div>
+                ${coordsNote ? `<div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(coordsNote)}</div>` : ''}
+            </td>
+            <td style="font-size: 0.78rem; color: var(--text-sub); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(item.isp || '')}">${escapeHtml(item.isp || '—')}</td>
+            <td style="font-size: 0.76rem; color: var(--text-sub);">
+                <div>${escapeHtml(item.device_type || 'Unknown')} · ${escapeHtml(item.user_agent || '')}</div>
+                ${item.path ? `<div style="font-size: 0.71rem; color: var(--text-muted); font-family: monospace;">${escapeHtml(item.path)}</div>` : ''}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function exportUserLocationsCSV() {
+    const items = (lastLocationsData && lastLocationsData.recent_activity) || [];
+    if (!items.length) {
+        alert('No location activity records available to export.');
+        return;
+    }
+    let csv = 'Timestamp,Audience,User Email,Full Name,Event,IP Address,City,Region,Country,ISP,Device,Path\n';
+    items.forEach(item => {
+        const row = [
+            `"${item.created_at || ''}"`,
+            `"${item.is_authenticated ? 'Authenticated' : 'Anonymous'}"`,
+            `"${item.user_email || ''}"`,
+            `"${(item.full_name || '').replace(/"/g, '""')}"`,
+            `"${item.event_type || ''}"`,
+            `"${item.ip_address || ''}"`,
+            `"${(item.city || '').replace(/"/g, '""')}"`,
+            `"${(item.region || '').replace(/"/g, '""')}"`,
+            `"${(item.country || '').replace(/"/g, '""')}"`,
+            `"${(item.isp || '').replace(/"/g, '""')}"`,
+            `"${(item.device_type || '').replace(/"/g, '""')}"`,
+            `"${(item.path || '').replace(/"/g, '""')}"`
+        ].join(',');
+        csv += row + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `WatchDogAI_User_Locations_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}

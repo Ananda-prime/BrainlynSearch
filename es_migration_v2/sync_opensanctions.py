@@ -58,6 +58,9 @@ COLLECTION_URLS: Dict[str, str] = {
 
 PG_BATCH_SIZE = 5000
 ES_BATCH_SIZE = 5000
+ADVISORY_LOCK_KEY = 88421091  # Ensures only one worker runs OpenSanctions sync at a time
+MIN_PRUNE_THRESHOLD_DEFAULT = 500_000
+MIN_PRUNE_THRESHOLD_PARTIAL = 50_000
 
 
 def get_pg_connection():
@@ -122,11 +125,90 @@ def ensure_pg_table(conn) -> None:
     CREATE INDEX IF NOT EXISTS idx_os_countries ON lexisearch.opensanctions_records (countries);
     CREATE INDEX IF NOT EXISTS idx_os_categories ON lexisearch.opensanctions_records USING GIN (categories);
     CREATE INDEX IF NOT EXISTS idx_os_updated_at ON lexisearch.opensanctions_records (updated_at);
+
+    CREATE TABLE IF NOT EXISTS lexisearch.opensanctions_sync_meta (
+        id                     INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+        last_sync_started_at   TIMESTAMP,
+        last_sync_completed_at TIMESTAMP,
+        last_sync_status       TEXT,
+        collections            TEXT,
+        total_seen             INT DEFAULT 0,
+        rows_upserted          INT DEFAULT 0,
+        rows_pruned            INT DEFAULT 0,
+        last_error             TEXT
+    );
     """
     with conn.cursor() as cur:
         cur.execute(sql)
     conn.commit()
     print("[+] PostgreSQL table 'lexisearch.opensanctions_records' ready.", flush=True)
+
+
+def get_last_sync_meta(conn) -> Dict[str, Any]:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT last_sync_started_at, last_sync_completed_at, last_sync_status,
+                   collections, total_seen, rows_upserted, rows_pruned, last_error
+            FROM lexisearch.opensanctions_sync_meta
+            WHERE id = 1
+            """
+        )
+        row = cur.fetchone()
+    if not row:
+        return {}
+    return {
+        "last_sync_started_at": row[0],
+        "last_sync_completed_at": row[1],
+        "last_sync_status": row[2],
+        "collections": row[3],
+        "total_seen": row[4],
+        "rows_upserted": row[5],
+        "rows_pruned": row[6],
+        "last_error": row[7],
+    }
+
+
+def _update_sync_meta(
+    conn,
+    *,
+    status: str,
+    collections: str,
+    started: bool = False,
+    completed: bool = False,
+    total_seen: int = 0,
+    rows_upserted: int = 0,
+    rows_pruned: int = 0,
+    last_error: str = None,
+) -> None:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO lexisearch.opensanctions_sync_meta (
+                id, last_sync_started_at, last_sync_completed_at, last_sync_status,
+                collections, total_seen, rows_upserted, rows_pruned, last_error
+            ) VALUES (
+                1,
+                CASE WHEN %s THEN CURRENT_TIMESTAMP ELSE NULL END,
+                CASE WHEN %s THEN CURRENT_TIMESTAMP ELSE NULL END,
+                %s, %s, %s, %s, %s, %s
+            )
+            ON CONFLICT (id) DO UPDATE SET
+                last_sync_started_at   = CASE WHEN %s THEN CURRENT_TIMESTAMP ELSE lexisearch.opensanctions_sync_meta.last_sync_started_at END,
+                last_sync_completed_at = CASE WHEN %s THEN CURRENT_TIMESTAMP ELSE lexisearch.opensanctions_sync_meta.last_sync_completed_at END,
+                last_sync_status       = EXCLUDED.last_sync_status,
+                collections            = EXCLUDED.collections,
+                total_seen             = EXCLUDED.total_seen,
+                rows_upserted          = EXCLUDED.rows_upserted,
+                rows_pruned            = EXCLUDED.rows_pruned,
+                last_error             = EXCLUDED.last_error
+            """,
+            (
+                started, completed, status, collections, total_seen, rows_upserted, rows_pruned, last_error,
+                started, completed,
+            ),
+        )
+    conn.commit()
 
 
 def ensure_es_index(es: Elasticsearch, recreate: bool = False) -> None:
@@ -240,9 +322,26 @@ def _infer_categories(collection: str, datasets_str: str, sanctions_str: str) ->
     return sorted(cats) if cats else ["watchlist"]
 
 
-def upsert_pg_batch(conn, rows: List[tuple]) -> None:
+def init_seen_ids_temp_table(conn) -> None:
+    """
+    Uses an UNLOGGED staging table (instead of TEMP TABLE) so it works reliably
+    behind PgBouncer transaction poolers such as Neon Pooler without WAL overhead.
+    """
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            CREATE UNLOGGED TABLE IF NOT EXISTS lexisearch.opensanctions_seen_ids (
+                entity_id TEXT PRIMARY KEY
+            );
+            TRUNCATE TABLE lexisearch.opensanctions_seen_ids;
+            """
+        )
+    conn.commit()
+
+
+def upsert_pg_batch(conn, rows: List[tuple], track_seen: bool = False) -> int:
     if not rows:
-        return
+        return 0
     # Deduplicate by entity_id within the same batch to prevent PG CardinalityViolation
     deduped = list({r[0]: r for r in rows}.values())
     sql = """
@@ -270,7 +369,10 @@ def upsert_pg_batch(conn, rows: List[tuple]) -> None:
         last_change    = EXCLUDED.last_change,
         updated_at     = CURRENT_TIMESTAMP
     WHERE lexisearch.opensanctions_records.last_change IS DISTINCT FROM EXCLUDED.last_change
-       OR NOT (lexisearch.opensanctions_records.categories @> EXCLUDED.categories);
+       OR NOT (lexisearch.opensanctions_records.categories @> EXCLUDED.categories)
+       OR lexisearch.opensanctions_records.name IS DISTINCT FROM EXCLUDED.name
+       OR lexisearch.opensanctions_records.sanctions_info IS DISTINCT FROM EXCLUDED.sanctions_info
+       OR lexisearch.opensanctions_records.datasets IS DISTINCT FROM EXCLUDED.datasets;
     """
     with conn.cursor() as cur:
         execute_values(
@@ -280,21 +382,79 @@ def upsert_pg_batch(conn, rows: List[tuple]) -> None:
             template="(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,CURRENT_TIMESTAMP)",
             page_size=1000,
         )
+        affected = cur.rowcount if cur.rowcount and cur.rowcount > 0 else 0
+        if track_seen:
+            execute_values(
+                cur,
+                "INSERT INTO lexisearch.opensanctions_seen_ids (entity_id) VALUES %s ON CONFLICT DO NOTHING",
+                [(r[0],) for r in deduped],
+                page_size=2000,
+            )
     conn.commit()
+    return affected
 
 
-def download_and_load_collection(conn, collection: str, limit: int = 0) -> int:
+def prune_stale_records(conn, min_seen_threshold: int) -> List[str]:
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM lexisearch.opensanctions_seen_ids")
+        seen_count = cur.fetchone()[0]
+        if seen_count < min_seen_threshold:
+            print(
+                f"[!] Skipping prune: only {seen_count:,} seen IDs (below safety threshold {min_seen_threshold:,}).",
+                flush=True,
+            )
+            cur.execute("TRUNCATE TABLE lexisearch.opensanctions_seen_ids;")
+            conn.commit()
+            return []
+
+        cur.execute(
+            """
+            DELETE FROM lexisearch.opensanctions_records r
+            WHERE NOT EXISTS (
+                SELECT 1 FROM lexisearch.opensanctions_seen_ids s WHERE s.entity_id = r.entity_id
+            )
+            RETURNING entity_id;
+            """
+        )
+        pruned_ids = [row[0] for row in cur.fetchall()]
+        cur.execute("TRUNCATE TABLE lexisearch.opensanctions_seen_ids;")
+    conn.commit()
+    print(
+        f"[+] Pruned {len(pruned_ids):,} delisted/stale records not present in latest OpenSanctions feed ({seen_count:,} unique active).",
+        flush=True,
+    )
+    return pruned_ids
+
+
+def delete_es_ids(es: Elasticsearch, entity_ids: List[str]) -> int:
+    if not entity_ids or not es.indices.exists(index=ES_INDEX):
+        return 0
+    actions = ({"_op_type": "delete", "_index": ES_INDEX, "_id": eid} for eid in entity_ids)
+    deleted = 0
+    for ok, _ in helpers.streaming_bulk(es, actions, chunk_size=ES_BATCH_SIZE, raise_on_error=False):
+        if ok:
+            deleted += 1
+    es.indices.refresh(index=ES_INDEX)
+    print(f"[+] Removed {deleted:,} pruned docs from Elasticsearch '{ES_INDEX}'.", flush=True)
+    return deleted
+
+
+def download_and_load_collection(
+    conn, collection: str, limit: int = 0, track_seen: bool = False
+) -> tuple:
     url = COLLECTION_URLS.get(collection)
     if not url:
         print(f"[-] Unknown collection '{collection}'. Valid: {list(COLLECTION_URLS.keys())}", flush=True)
-        return 0
+        return 0, 0
 
     print(f">>> Streaming OpenSanctions '{collection}' from {url} ...", flush=True)
     t0 = time.time()
     total = 0
+    upserted = 0
     batch: List[tuple] = []
 
-    with httpx.Client(timeout=120.0, follow_redirects=True) as client:
+    timeout = httpx.Timeout(connect=30.0, read=120.0, write=30.0, pool=30.0)
+    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
         with client.stream("GET", url) as resp:
             resp.raise_for_status()
             # Wrap byte stream as text stream for csv.DictReader
@@ -333,19 +493,26 @@ def download_and_load_collection(conn, collection: str, limit: int = 0) -> int:
                 total += 1
 
                 if len(batch) >= PG_BATCH_SIZE:
-                    upsert_pg_batch(conn, batch)
+                    upserted += upsert_pg_batch(conn, batch, track_seen=track_seen)
                     batch.clear()
-                    print(f"    [{collection}] Upserted {total:,} records into PostgreSQL ({time.time() - t0:.1f}s)...", flush=True)
+                    if total % 50000 == 0:
+                        print(
+                            f"    [{collection}] Streamed {total:,} records ({upserted:,} inserted/updated, {time.time() - t0:.1f}s)...",
+                            flush=True,
+                        )
 
                 if limit and total >= limit:
                     break
 
     if batch:
-        upsert_pg_batch(conn, batch)
+        upserted += upsert_pg_batch(conn, batch, track_seen=track_seen)
         batch.clear()
 
-    print(f"[+] Completed '{collection}': {total:,} records stored in PostgreSQL in {time.time() - t0:.1f}s.", flush=True)
-    return total
+    print(
+        f"[+] Completed '{collection}': {total:,} records streamed, {upserted:,} inserted/updated in PostgreSQL in {time.time() - t0:.1f}s.",
+        flush=True,
+    )
+    return total, upserted
 
 
 def sync_pg_to_es(conn, es: Elasticsearch, delta_hours: int = 0) -> int:
@@ -421,12 +588,160 @@ def sync_pg_to_es(conn, es: Elasticsearch, delta_hours: int = 0) -> int:
     return indexed
 
 
+def run_opensanctions_sync(
+    collections: List[str] = None,
+    *,
+    prune: bool = True,
+    pg_only: bool = False,
+    reindex_only: bool = False,
+    recreate_es: bool = False,
+    delta: bool = False,
+    delta_hours: int = 26,
+    limit: int = 0,
+    use_advisory_lock: bool = False,
+) -> Dict[str, Any]:
+    """
+    Reusable end-to-end OpenSanctions sync (callable from CLI or FastAPI background scheduler).
+    Guarantees unique entity_id rows via PRIMARY KEY upsert and optionally prunes delisted/stale
+    entity_ids that are no longer present in the latest OpenSanctions feed.
+    """
+    cols = [c.strip().lower() for c in (collections or ["default"]) if c.strip()]
+    cols_label = ",".join(cols)
+    should_prune = bool(prune and not reindex_only and limit == 0)
+
+    conn = get_pg_connection()
+    total_seen = 0
+    total_upserted = 0
+    pruned_ids: List[str] = []
+    es_indexed = 0
+    es_deleted = 0
+
+    try:
+        ensure_pg_table(conn)
+
+        if use_advisory_lock and not reindex_only:
+            # PgBouncer-safe atomic lease lock via opensanctions_sync_meta (auto-expires after 2h)
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO lexisearch.opensanctions_sync_meta (id, last_sync_status)
+                    VALUES (1, 'idle')
+                    ON CONFLICT (id) DO NOTHING;
+                    """
+                )
+                cur.execute(
+                    """
+                    UPDATE lexisearch.opensanctions_sync_meta
+                    SET last_sync_status = 'running',
+                        last_sync_started_at = CURRENT_TIMESTAMP,
+                        collections = %s
+                    WHERE id = 1
+                      AND (
+                          last_sync_status IS DISTINCT FROM 'running'
+                          OR last_sync_started_at IS NULL
+                          OR last_sync_started_at < CURRENT_TIMESTAMP - INTERVAL '2 hours'
+                      );
+                    """,
+                    (cols_label,),
+                )
+                acquired = cur.rowcount == 1
+            conn.commit()
+            if not acquired:
+                print("[i] OpenSanctions sync already running on another worker; skipping.", flush=True)
+                return {"skipped": True, "reason": "sync_lease_held"}
+
+        if not reindex_only:
+            if not use_advisory_lock:
+                _update_sync_meta(conn, status="running", collections=cols_label, started=True)
+            if should_prune:
+                init_seen_ids_temp_table(conn)
+
+            for col in cols:
+                seen, upserted = download_and_load_collection(
+                    conn, col, limit=limit, track_seen=should_prune
+                )
+                total_seen += seen
+                total_upserted += upserted
+
+            if should_prune:
+                threshold = (
+                    MIN_PRUNE_THRESHOLD_DEFAULT
+                    if ("default" in cols or "peps" in cols)
+                    else MIN_PRUNE_THRESHOLD_PARTIAL
+                )
+                pruned_ids = prune_stale_records(conn, min_seen_threshold=threshold)
+
+            _update_sync_meta(
+                conn,
+                status="completed",
+                collections=cols_label,
+                completed=True,
+                total_seen=total_seen,
+                rows_upserted=total_upserted,
+                rows_pruned=len(pruned_ids),
+                last_error=None,
+            )
+
+        if not pg_only:
+            try:
+                es = get_es_client()
+                ensure_es_index(es, recreate=recreate_es)
+                if pruned_ids and not recreate_es:
+                    es_deleted = delete_es_ids(es, pruned_ids)
+                es_indexed = sync_pg_to_es(conn, es, delta_hours=delta_hours if delta else 0)
+            except Exception as es_err:
+                print(f"[!] Elasticsearch ({ES_URL}) not reachable: {es_err}", flush=True)
+                print("[i] PostgreSQL data is safely saved. Run '--reindex-only' once Elasticsearch is running on the server.", flush=True)
+        else:
+            print("[+] --pg-only enabled: Skipping Elasticsearch indexing. Run with --reindex-only on the server.", flush=True)
+
+        return {
+            "skipped": False,
+            "collections": cols,
+            "total_seen": total_seen,
+            "rows_upserted": total_upserted,
+            "rows_pruned": len(pruned_ids),
+            "es_indexed": es_indexed,
+            "es_deleted": es_deleted,
+        }
+    except Exception as exc:
+        try:
+            conn.rollback()
+            if not reindex_only:
+                _update_sync_meta(
+                    conn,
+                    status="failed",
+                    collections=cols_label,
+                    total_seen=total_seen,
+                    rows_upserted=total_upserted,
+                    rows_pruned=len(pruned_ids),
+                    last_error=str(exc)[:1000],
+                )
+        except Exception:
+            pass
+        raise
+    finally:
+        conn.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="OpenSanctions Pattern A Sync (CSV -> PostgreSQL -> Elasticsearch)")
     parser.add_argument(
         "--collections",
-        default="sanctions,crime,debarment",
-        help="Comma-separated OpenSanctions collections (default: sanctions,crime,debarment). Use 'default' or add 'peps' for full PEP coverage.",
+        default="default",
+        help="Comma-separated OpenSanctions collections (default: default — consolidated deduplicated feed).",
+    )
+    parser.add_argument(
+        "--prune",
+        action="store_true",
+        default=True,
+        help="Remove delisted/stale entity_ids not present in the latest full feed (default: enabled).",
+    )
+    parser.add_argument(
+        "--no-prune",
+        action="store_false",
+        dest="prune",
+        help="Disable pruning of stale records (upsert-only mode).",
     )
     parser.add_argument(
         "--pg-only",
@@ -462,28 +777,18 @@ def main():
     )
     args = parser.parse_args()
 
-    conn = get_pg_connection()
-    try:
-        ensure_pg_table(conn)
-
-        if not args.reindex_only:
-            collections = [c.strip().lower() for c in args.collections.split(",") if c.strip()]
-            for col in collections:
-                download_and_load_collection(conn, col, limit=args.limit)
-
-        if args.pg_only:
-            print("[+] --pg-only enabled: Skipping Elasticsearch indexing. Run with --reindex-only on the server.", flush=True)
-            return
-
-        try:
-            es = get_es_client()
-            ensure_es_index(es, recreate=args.recreate_es)
-            sync_pg_to_es(conn, es, delta_hours=args.delta_hours if args.delta else 0)
-        except Exception as es_err:
-            print(f"[!] Elasticsearch ({ES_URL}) not reachable: {es_err}", flush=True)
-            print("[i] PostgreSQL data is safely saved. Run '--reindex-only' once Elasticsearch is running on the server.", flush=True)
-    finally:
-        conn.close()
+    collections = [c.strip().lower() for c in args.collections.split(",") if c.strip()]
+    run_opensanctions_sync(
+        collections=collections,
+        prune=args.prune,
+        pg_only=args.pg_only,
+        reindex_only=args.reindex_only,
+        recreate_es=args.recreate_es,
+        delta=args.delta,
+        delta_hours=args.delta_hours,
+        limit=args.limit,
+        use_advisory_lock=False,
+    )
 
 
 if __name__ == "__main__":
