@@ -459,10 +459,57 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Floating Back to Landing Page button (mirrors top-right theme toggle) */
+        .back-home-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f172a;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            backdrop-filter: blur(12px);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .back-home-btn:hover {
+            transform: translateY(-1px);
+            background: #ffffff;
+            color: #1d4ed8;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+        }
+
+        [data-theme="dark"] .back-home-btn {
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        [data-theme="dark"] .back-home-btn:hover {
+            background: rgba(30, 41, 59, 0.95);
+            color: #60a5fa;
+        }
     </style>
 </head>
 
 <body>
+    <a href="/" class="back-home-btn" title="Back to Landing Page" aria-label="Back to Landing Page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Home</span>
+    </a>
     <div class="glow-orange"></div>
     <div class="glow-blue"></div>
 
@@ -803,8 +850,16 @@
                     localStorage.setItem('token', data.access_token);
                     document.cookie = "access_token=" + encodeURIComponent(data.access_token) + "; path=/; max-age=86400; SameSite=Lax";
                     showMessage('Login successful! Redirecting...', false);
-                    const _previewTok = new URLSearchParams(window.location.search).get('preview');
-                    const _dest = _previewTok ? `/app?preview=${encodeURIComponent(_previewTok)}` : '/app';
+                    const _urlParams = new URLSearchParams(window.location.search);
+                    const _previewTok = _urlParams.get('preview');
+                    const _pendingPlan = _urlParams.get('plan') || sessionStorage.getItem('pending_upgrade_plan');
+                    let _dest = '/app';
+                    if (_previewTok) {
+                        _dest = `/app?preview=${encodeURIComponent(_previewTok)}`;
+                    } else if (_pendingPlan && ['professional', 'enterprise'].includes(_pendingPlan.toLowerCase())) {
+                        sessionStorage.removeItem('pending_upgrade_plan');
+                        _dest = `/app?upgrade=${encodeURIComponent(_pendingPlan.toLowerCase())}`;
+                    }
                     setTimeout(() => {
                         window.location.href = _dest;
                     }, 900);
@@ -955,11 +1010,22 @@
         // Auto-open Sign Up tab when navigated with ?mode=signup from the Watch Dog AI landing page
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
+            const planParam = (params.get('plan') || '').toLowerCase();
+            if (['professional', 'enterprise'].includes(planParam)) {
+                sessionStorage.setItem('pending_upgrade_plan', planParam);
+            }
             if (params.get('mode') === 'signup' && typeof switchTab === 'function') {
                 switchTab('signup');
+                if (planParam === 'enterprise' && typeof setSignupType === 'function') {
+                    setSignupType('organization');
+                }
             }
             if (params.get('preview')) {
                 showMessage('Your verification report is ready and locked. Sign up or log in to unlock full details.', false);
+            } else if (planParam === 'professional') {
+                showMessage('Create your Free Trial account — you can activate the Professional plan inside the workspace.', false);
+            } else if (planParam === 'enterprise') {
+                showMessage('Create your Free Trial / Organization account — you can activate the Enterprise plan inside the workspace.', false);
             }
         });
     </script>

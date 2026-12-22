@@ -1,0 +1,26 @@
+TITLE: Litigation Search
+CATEGORY: Product
+SUBTITLE: Real-time Indian judicial background verification across 15,000+ District Courts, High Courts, Supreme Court & Tribunals.
+UPDATED: December 2026
+
+## 1. Overview
+Watch Dog AI Litigation Search empowers legal teams, HR departments, banks, NBFCs, and investigators to screen individuals and entities across India's judicial ecosystem in seconds. Every search generates a traceable Search ID and can be unlocked into a certified, court-admissible Report ID.
+
+## 2. Courts & Registries Covered
+- Supreme Court of India case dockets and orders
+- All 25 High Courts across India (civil, criminal, writ, and appellate benches)
+- 15,000+ District & Subordinate Courts connected via live eCourts synchronization
+- National Company Law Tribunal (NCLT), Consumer Forums, and statutory tribunals
+- Cross-screening against Global Sanctions, AML/PEP watchlists, and MCA registries
+
+## 3. Search Capabilities
+- Party Name Search with intelligent phonetic, fuzzy, and alias matching (configurable 70%–100% similarity threshold)
+- Exact Case Number and CNR (Case Number Record) lookup for instant docket retrieval
+- Filter by State, District, Court Type, Petitioner/Respondent role, Filing Year, Father's/Husband's Name, Age, and Locality
+- Automated AI Risk Profiling (Low / Moderate / High / Critical) distinguishing active criminal proceedings from civil and disposed matters
+
+## 4. Certified Reports & Auditability
+- Every verified report includes a unique Report ID, Search ID, timestamp, matched case metadata, and risk breakdown
+- Available via instant Pay-Per-Search (₹299/report on the landing page with OTP verification) or monthly Professional & Enterprise plans
+- Export digitally formatted PDF dossiers ready for KYC files, vendor onboarding, and pre-employment compliance audits
+

@@ -1,0 +1,25 @@
+TITLE: Company Verification
+CATEGORY: Product
+SUBTITLE: Comprehensive corporate due diligence combining MCA director registries, corporate litigation, and global AML/PEP screening.
+UPDATED: December 2026
+
+## 1. Overview
+Watch Dog AI Company Verification delivers a 360-degree legal and regulatory risk profile for Indian companies, LLPs, partnerships, and their directors. Designed for vendor onboarding, commercial lending, M&A due diligence, and B2B credit underwriting.
+
+## 2. Corporate & Regulatory Data Sources
+- Ministry of Corporate Affairs (MCA) Disqualified Directors registry
+- MCA Defaulter Companies and Defaulter Directors lists
+- Strike-off, Dormant, and Vanishing Companies tracking
+- Corporate litigation across District Courts, High Courts, Supreme Court, and NCLT insolvency benches
+- Global Sanctions (OFAC, UN, EU, UK), Politically Exposed Persons (PEP), and regulatory debarment watchlists
+
+## 3. Key Verification Identifiers
+- Company / Legal Entity Name with fuzzy entity normalization (Pvt. Ltd., LLP, Enterprises, etc.)
+- Corporate Identification Number (CIN) and Director Identification Number (DIN) matching
+- State of Registration and scoped registry filtering (All Sources, Courts Only, MCA Only, or Global AML Only)
+
+## 4. Risk Scoring & Compliance Output
+- Unified Triple-Source Risk Gauge combining judicial litigation, corporate regulatory defaults, and international watchlist hits
+- Instant identification of active Section 138 NI Act cheque bounce cases, insolvency petitions, and director disqualifications
+- Downloadable certified verification reports with full Search ID and Report ID audit trail for RBI KYC & internal compliance teams
+

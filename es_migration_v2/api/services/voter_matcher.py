@@ -358,17 +358,19 @@ def search_voter_profiles(
     if not name or len(name.strip()) < 2:
         return {"success": True, "state_covered": False, "candidates": [], "total": 0}
 
-    resolved = resolve_voter_table(state)
-    if not resolved:
+    state_clean = (state or "").strip().lower()
+    is_all_states = (not state_clean) or state_clean in ("all", "all states", "all india")
+
+    resolved = None if is_all_states else resolve_voter_table(state)
+    if not is_all_states and not resolved:
         return {
             "success": True,
             "state_covered": False,
-            "message": f"Voter records are currently available for Delhi and North-East states/UTs; '{state or 'All States'}' will use court-only search.",
+            "message": f"Voter records are currently not available for '{state}'; using court-only search.",
             "candidates": [],
             "total": 0,
         }
 
-    tbl, state_display = resolved
     conn = get_voter_db_connection()
     if not conn:
         return {
@@ -393,78 +395,106 @@ def search_voter_profiles(
 
     try:
         existing_tables = _get_existing_voter_tables(conn)
-        if tbl not in existing_tables:
-            return {
-                "success": True,
-                "state_covered": False,
-                "candidates": [],
-                "total": 0,
-            }
+        if not existing_tables:
+            return {"success": True, "state_covered": False, "candidates": [], "total": 0}
+
+        # Build list of (table_name, state_display) to search
+        if is_all_states:
+            # Known populated tables first, then any newly added state tables in voter_records.*
+            tbl_to_display = {t: d for _, (t, d) in VOTER_STATE_TABLE_MAP.items()}
+            ordered_targets: List[Tuple[str, str]] = []
+            seen_tbls = set()
+            for t, d in POPULATED_VOTER_TABLES:
+                if t in existing_tables and t not in seen_tbls:
+                    ordered_targets.append((t, d))
+                    seen_tbls.add(t)
+            for t in sorted(existing_tables):
+                if t not in seen_tbls and re.match(r"^[a-z0-9_]+$", t):
+                    ordered_targets.append((t, tbl_to_display.get(t, t.replace("_", " ").title())))
+                    seen_tbls.add(t)
+        else:
+            tbl, state_display = resolved
+            if tbl not in existing_tables:
+                return {"success": True, "state_covered": False, "candidates": [], "total": 0}
+            ordered_targets = [(tbl, state_display)]
+
+        profiles: List[Dict[str, Any]] = []
+        per_tbl_limit = 50 if is_all_states else 150
 
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            base_select = f"""
-                SELECT voter_id, name, age, gender, fathers_name, husbands_name,
-                       mothers_name, others_name, house_number, area, post_office,
-                       police_station, district, pin_code, assembly_constituency
-                FROM voter_records.{tbl}
-            """
-            # 1. Push ALL user clues (father, age ±3, pin/PS, district) directly into SQL WHERE
-            #    so we search across ALL rows for that name statewide (not just the first 150 rows!).
-            sql_where = ["name IN (%s, %s)"]
-            sql_params: List[Any] = [clean_name, title_name]
+            for tbl, state_display in ordered_targets:
+                base_select = f"""
+                    SELECT voter_id, name, age, gender, fathers_name, husbands_name,
+                           mothers_name, others_name, house_number, area, post_office,
+                           police_station, district, pin_code, assembly_constituency
+                    FROM voter_records.{tbl}
+                """
+                # 1. Push ALL user clues (father, age ±3, pin/PS, district) directly into SQL WHERE
+                sql_where = ["name IN (%s, %s)"]
+                sql_params: List[Any] = [clean_name, title_name]
 
-            if clean_district:
-                sql_where.append("UPPER(district) LIKE %s")
-                sql_params.append(f"%{clean_district.upper()}%")
+                if clean_district:
+                    sql_where.append("UPPER(district) LIKE %s")
+                    sql_params.append(f"%{clean_district.upper()}%")
 
-            if clean_father:
-                f_tokens = [t for t in re.findall(r"[a-z]+", clean_father) if len(t) >= 2]
-                if f_tokens:
-                    f_pat = f"%{'%'.join(f_tokens)}%"
-                    sql_where.append("(UPPER(COALESCE(fathers_name, '')) LIKE %s OR UPPER(COALESCE(husbands_name, '')) LIKE %s OR UPPER(COALESCE(mothers_name, '')) LIKE %s)")
-                    sql_params.extend([f_pat.upper(), f_pat.upper(), f_pat.upper()])
+                if clean_father:
+                    f_tokens = [t for t in re.findall(r"[a-z]+", clean_father) if len(t) >= 2]
+                    if f_tokens:
+                        f_pat = f"%{'%'.join(f_tokens)}%"
+                        sql_where.append("(UPPER(COALESCE(fathers_name, '')) LIKE %s OR UPPER(COALESCE(husbands_name, '')) LIKE %s OR UPPER(COALESCE(mothers_name, '')) LIKE %s)")
+                        sql_params.extend([f_pat.upper(), f_pat.upper(), f_pat.upper()])
 
-            if age is not None:
-                sql_where.append("age BETWEEN %s AND %s")
-                sql_params.extend([max(18, int(age) - 3), int(age) + 3])
+                if age is not None:
+                    sql_where.append("age BETWEEN %s AND %s")
+                    sql_params.extend([max(18, int(age) - 3), int(age) + 3])
 
-            if clean_loc:
-                loc_pat = f"%{clean_loc.upper()}%"
-                sql_where.append("(UPPER(COALESCE(pin_code, '')) LIKE %s OR UPPER(COALESCE(police_station, '')) LIKE %s OR UPPER(COALESCE(area, '')) LIKE %s)")
-                sql_params.extend([loc_pat, loc_pat, loc_pat])
+                if clean_loc:
+                    loc_pat = f"%{clean_loc.upper()}%"
+                    sql_where.append("(UPPER(COALESCE(pin_code, '')) LIKE %s OR UPPER(COALESCE(police_station, '')) LIKE %s OR UPPER(COALESCE(area, '')) LIKE %s)")
+                    sql_params.extend([loc_pat, loc_pat, loc_pat])
 
-            cur.execute(f"{base_select} WHERE {' AND '.join(sql_where)} LIMIT 150;", tuple(sql_params))
-            rows = cur.fetchall()
+                cur.execute(f"{base_select} WHERE {' AND '.join(sql_where)} LIMIT {per_tbl_limit};", tuple(sql_params))
+                rows = cur.fetchall()
 
-            # 2. Progressive relaxation: if strict combined clues returned 0 (e.g. slight typo in age/PS),
-            #    try name + father only across the entire state
-            if not rows and clean_father:
-                f_first = re.findall(r"[a-z]+", clean_father)
-                if f_first:
-                    f_pat = f"%{f_first[0].upper()}%"
+                # 2. Progressive relaxation: try name + father only across the state
+                if not rows and clean_father:
+                    f_first = re.findall(r"[a-z]+", clean_father)
+                    if f_first:
+                        f_pat = f"%{f_first[0].upper()}%"
+                        cur.execute(
+                            f"{base_select} WHERE name IN (%s, %s) AND (UPPER(COALESCE(fathers_name, '')) LIKE %s OR UPPER(COALESCE(husbands_name, '')) LIKE %s) LIMIT {per_tbl_limit};",
+                            (clean_name, title_name, f_pat, f_pat),
+                        )
+                        rows = cur.fetchall()
+
+                # 3. Single-state fallback: name alone or wildcard variant
+                if not rows and not is_all_states and len(sql_where) > 1:
                     cur.execute(
-                        f"{base_select} WHERE name IN (%s, %s) AND (UPPER(COALESCE(fathers_name, '')) LIKE %s OR UPPER(COALESCE(husbands_name, '')) LIKE %s) LIMIT 150;",
-                        (clean_name, title_name, f_pat, f_pat),
+                        f"{base_select} WHERE name IN (%s, %s) LIMIT {per_tbl_limit};",
+                        (clean_name, title_name),
                     )
                     rows = cur.fetchall()
 
-            # 3. Fallback: name + district (or name alone)
-            if not rows and len(sql_where) > 1:
-                cur.execute(
-                    f"{base_select} WHERE name IN (%s, %s) LIMIT 150;",
-                    (clean_name, title_name),
-                )
-                rows = cur.fetchall()
+                if not rows and not is_all_states and len(clean_name) >= 3:
+                    cur.execute(
+                        f"{base_select} WHERE name ILIKE %s LIMIT 100;",
+                        (wildcard_name,),
+                    )
+                    rows = cur.fetchall()
 
-            # 4. Spacing/case/middle-name variant fallback (e.g. 'AMIT  SHARMA', 'AMIT KUMAR SHARMA', 'Amit.Sharma')
-            if not rows and len(clean_name) >= 3:
-                cur.execute(
-                    f"{base_select} WHERE name ILIKE %s LIMIT 100;",
-                    (wildcard_name,),
-                )
-                rows = cur.fetchall()
+                # In All-States mode with clues, also try wildcard name + father if exact name had 0 hits
+                if not rows and is_all_states and clean_father and len(clean_name) >= 3:
+                    f_first = re.findall(r"[a-z]+", clean_father)
+                    if f_first:
+                        f_pat = f"%{f_first[0].upper()}%"
+                        cur.execute(
+                            f"{base_select} WHERE name ILIKE %s AND (UPPER(COALESCE(fathers_name, '')) LIKE %s OR UPPER(COALESCE(husbands_name, '')) LIKE %s) LIMIT 40;",
+                            (wildcard_name, f_pat, f_pat),
+                        )
+                        rows = cur.fetchall()
 
-        profiles = [_normalize_voter_row(dict(r), state_display) for r in rows]
+                if rows:
+                    profiles.extend(_normalize_voter_row(dict(r), state_display) for r in rows)
 
         # Score and rank voter candidates against optional user hints (case & spacing agnostic)
         scored_profiles: List[Tuple[float, Dict[str, Any]]] = []

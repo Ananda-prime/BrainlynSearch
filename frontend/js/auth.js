@@ -105,10 +105,12 @@ function applyProfileToUI(name, role) {
         topUserAvatar.innerText = char || 'A';
     }
 
-    // Unhide user management in sidebar if Super Admin or Org Admin
+    // Unhide user management & user locations in sidebar if Super Admin or Org Admin
     if (role === 'super_admin' || role === 'org_admin') {
         const uNav = document.getElementById("menu-users") || document.getElementById("nav-item-users");
         if (uNav) uNav.style.display = "block";
+        const locNav = document.getElementById("menu-locations") || document.getElementById("nav-item-locations");
+        if (locNav) locNav.style.display = "block";
     }
 }
 

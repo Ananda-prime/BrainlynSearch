@@ -130,25 +130,76 @@ def _search_pg(name: str, identifier: Optional[str] = None, size: int = 25) -> L
         except ImportError:
             from services.pg_pool import get_pg_conn
 
-        term = f"%{name.strip()}%"
+        import re as _re
+        clean_name = _re.sub(r"\s+", " ", (name or "").strip())
+        term = f"%{clean_name}%"
         rows: List[Dict[str, Any]] = []
+        seen_ids = set()
+
+        base_select = """
+            SELECT entity_id, schema_type, name, aliases, birth_date, countries,
+                   addresses, identifiers, sanctions_info, program_ids, datasets,
+                   categories, first_seen, last_seen, last_change
+            FROM lexisearch.opensanctions_records
+        """
+
+        def _append_rows(fetched):
+            for r in fetched:
+                eid = r.get("entity_id")
+                if eid not in seen_ids:
+                    seen_ids.add(eid)
+                    rows.append(r)
+
         with get_pg_conn() as conn:
             if conn is None:
                 return []
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                # Single round-trip GIN trigram lookup (uses idx_os_name_trgm in ~2ms)
-                cur.execute(
-                    """
-                    SELECT entity_id, schema_type, name, aliases, birth_date, countries,
-                           addresses, identifiers, sanctions_info, program_ids, datasets,
-                           categories, first_seen, last_seen, last_change
-                    FROM lexisearch.opensanctions_records
-                    WHERE name ILIKE %s
-                    LIMIT %s
-                    """,
-                    (term, size),
-                )
-                rows.extend(cur.fetchall())
+                # 1. Fast exact-substring lookup on name + aliases (and optional identifier)
+                if identifier and identifier.strip():
+                    id_term = f"%{identifier.strip()}%"
+                    cur.execute(
+                        f"{base_select} WHERE name ILIKE %s OR aliases ILIKE %s OR identifiers ILIKE %s LIMIT %s",
+                        (term, term, id_term, size),
+                    )
+                else:
+                    cur.execute(
+                        f"{base_select} WHERE name ILIKE %s OR aliases ILIKE %s LIMIT %s",
+                        (term, term, size),
+                    )
+                _append_rows(cur.fetchall())
+
+                # 2. Fuzzy spelling-variant fallback (e.g. 'Poyamozhi' vs 'Poyyamozhi', middle-name/initial diffs):
+                #    Uses indexed GIN trigram AND-pairs on tokens, then difflib in screen_subject filters precision.
+                if len(rows) < 5:
+                    tokens = [t for t in _re.findall(r"[A-Za-z0-9]+", clean_name) if len(t) >= 3]
+                    if len(tokens) >= 3:
+                        # Match any 2 of the top 3 tokens (handles 1 misspelled token like Poyamozhi/Poyyamozhi)
+                        t0, t1, t2 = f"%{tokens[0]}%", f"%{tokens[1]}%", f"%{tokens[-1]}%"
+                        cur.execute(
+                            f"""
+                            {base_select}
+                            WHERE (name ILIKE %s AND name ILIKE %s)
+                               OR (name ILIKE %s AND name ILIKE %s)
+                               OR (name ILIKE %s AND name ILIKE %s)
+                            LIMIT %s
+                            """,
+                            (t0, t1, t0, t2, t1, t2, max(size, 30)),
+                        )
+                        _append_rows(cur.fetchall())
+                    elif len(tokens) == 2:
+                        # Match first token + prefix of second token (or vice-versa) to catch spelling variants
+                        p0 = f"%{tokens[0][:max(3, min(4, len(tokens[0])))]}%"
+                        p1 = f"%{tokens[1][:max(3, min(4, len(tokens[1])))]}%"
+                        cur.execute(
+                            f"""
+                            {base_select}
+                            WHERE (name ILIKE %s AND name ILIKE %s)
+                               OR (name ILIKE %s AND name ILIKE %s)
+                            LIMIT %s
+                            """,
+                            (f"%{tokens[0]}%", p1, p0, f"%{tokens[1]}%", max(size, 30)),
+                        )
+                        _append_rows(cur.fetchall())
 
         results: List[Dict[str, Any]] = []
         for r in rows:
@@ -258,9 +309,25 @@ def screen_subject(
 
     filtered.sort(key=lambda x: x["match_score"], reverse=True)
 
+    # Exact-Match Priority Rule: if 100% exact matches exist, list ONLY those;
+    # otherwise list all fuzzy matches above threshold with their match score for user review.
+    exact_matches = [m for m in filtered if m["match_score"] >= 0.995]
+    exact_only = bool(exact_matches)
+    if exact_only:
+        filtered = exact_matches
+        category_counts = {k: 0 for k in category_counts}
+        for m in filtered:
+            for c in (m.get("categories") or []):
+                if c in category_counts:
+                    category_counts[c] += 1
+
+    for m in filtered:
+        m["similarity_pct"] = round(float(m["match_score"]) * 100.0, 1)
+
     if filtered:
         hit_cats = [k.upper() for k, v in category_counts.items() if v > 0]
-        aml_status = f"{len(filtered)} Potential Match(es) Found ({', '.join(hit_cats) or 'WATCHLIST'})"
+        match_kind = "Exact Match(es)" if exact_only else "Potential Match(es)"
+        aml_status = f"{len(filtered)} {match_kind} Found ({', '.join(hit_cats) or 'WATCHLIST'})"
     else:
         aml_status = "No Adverse Match Found (Screened Clear)"
 
@@ -268,6 +335,7 @@ def screen_subject(
         "success": True,
         "source": source_used,
         "query_name": clean_name,
+        "exact_match_only": exact_only,
         "total_matches": len(filtered),
         "aml_pep_status": aml_status,
         "category_counts": category_counts,

@@ -1,0 +1,23 @@
+TITLE: DPDP Act 2023 Compliance
+CATEGORY: Legal
+SUBTITLE: How Watch Dog AI aligns with India's Digital Personal Data Protection Act, 2023 and enterprise privacy standards.
+UPDATED: December 2026
+
+## 1. Commitment to Data Protection
+Watch Dog AI is designed in alignment with the Digital Personal Data Protection Act, 2023 (DPDP Act) of India, ISO/IEC 27001 security controls, and GDPR privacy-by-design principles.
+
+## 2. Public Records & Lawful Processing
+- Judicial case dockets, MCA corporate filings, and international regulatory sanctions lists surfaced by Watch Dog AI originate from publicly available government, statutory, and court registries
+- Organizations using Watch Dog AI as Data Fiduciaries are responsible for establishing lawful purpose and obtaining appropriate candidate/borrower notice or consent where required by law
+- Watch Dog AI acts strictly as a secure Data Processor / verification platform and never sells personal search histories to third-party data brokers
+
+## 3. Technical & Organizational Safeguards
+- Encryption in Transit: All web, API, and webhook traffic is protected with 256-bit TLS 1.3
+- Encryption at Rest: Buyer contact details (email and mobile numbers) and sensitive identifiers are stored using AES-256-GCM authenticated encryption with keyed blind indexes
+- Strict Access Control: Role-Based Access Control (RBAC), OTP-verified Pay-Per-Search isolation, server-side paywall enforcement, and immutable security audit logging
+- Zero Pre-Payment Data Leakage: Public preview searches return only aggregate match counts and risk bands until identity verification and payment succeed
+
+## 4. Data Principal Rights & Grievance Redressal
+- Data Principals may request information regarding personal account data held by Watch Dog AI, request correction/erasure of account contact details, or submit a formal grievance
+- Dedicated Data Protection & Grievance Contact: privacy@watchdogai.in (acknowledgement within 48 hours and resolution in accordance with statutory timelines)
+

@@ -306,6 +306,9 @@ _TRACKED_PAGE_PATHS = {
     "/", "/app", "/login", "/login.html", "/index.html",
     "/dashboard", "/dashboard.html", "/user_dashboard", "/user_dashboard.html",
     "/privacy", "/privacy.html", "/terms", "/terms.html",
+    "/litigation-search", "/company-verification", "/api-documentation", "/bulk-search",
+    "/about-us", "/careers", "/blog", "/contact-support",
+    "/dpdp-compliance", "/refund-policy",
 }
 
 # SEC-005: Security Headers Middleware + Visitor/User IP & Page-View Tracking
@@ -685,6 +688,14 @@ def normalize_indian_state(state: Optional[str]) -> Optional[str]:
         return INDIAN_STATES_CANONICAL[compact]
     return cleaned.title()
 
+def generate_search_id() -> str:
+    from datetime import datetime as _dt
+    return f"SRCH-{_dt.utcnow().strftime('%Y%m%d')}-{_secrets.token_hex(3).upper()}"
+
+def generate_report_id() -> str:
+    from datetime import datetime as _dt
+    return f"RPT-{_dt.utcnow().strftime('%Y%m%d')}-{_secrets.token_hex(3).upper()}"
+
 def log_query(
     user_email: str, 
     query_type: str, 
@@ -695,7 +706,15 @@ def log_query(
     case_status: Optional[str] = None,
     ip_address: Optional[str] = None,
     location_label: Optional[str] = None,
+    search_id: Optional[str] = None,
+    report_id: Optional[str] = None,
 ):
+    resolved_search_id = search_id
+    resolved_report_id = report_id
+    if not resolved_search_id and query_type not in ("report_generated", "report_downloaded"):
+        resolved_search_id = generate_search_id()
+    if not resolved_report_id and query_type in ("report_generated", "report_downloaded"):
+        resolved_report_id = generate_report_id()
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
@@ -715,16 +734,17 @@ def log_query(
                 resolved_loc = None
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, state_name, risk_level, search_query, details, case_status, ip_address, location_label)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, state_name, risk_level, search_query, details, case_status, ip_address, location_label, search_id, report_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
-            (user_email, tenant_id, query_type, norm_state, risk_level, search_query, details, status_val, effective_ip, resolved_loc)
+            (user_email, tenant_id, query_type, norm_state, risk_level, search_query, details, status_val, effective_ip, resolved_loc, resolved_search_id, resolved_report_id)
         )
         conn.commit()
     except Exception as e:
         print(f"Error writing query log: {e}")
     finally:
         conn.close()
+    return resolved_search_id, resolved_report_id
 
 def init_sqlite_db():
     conn = sqlite3.connect(SQLITE_DB_PATH)
@@ -766,6 +786,30 @@ def init_sqlite_db():
             cur.execute("ALTER TABLE users ADD COLUMN last_login_location TEXT;")
         if 'last_seen_at' not in columns:
             cur.execute("ALTER TABLE users ADD COLUMN last_seen_at TIMESTAMP;")
+        if 'plan_tier' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN plan_tier TEXT DEFAULT 'free';")
+            cur.execute("UPDATE users SET plan_tier = 'enterprise' WHERE role IN ('super_admin', 'org_admin', 'org_user');")
+            cur.execute("UPDATE users SET plan_tier = 'professional' WHERE role = 'individual' AND LOWER(COALESCE(subscription_status, '')) IN ('purchased', 'subscribed');")
+        if 'subscription_expires_at' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN subscription_expires_at TEXT;")
+        if 'monthly_search_quota' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN monthly_search_quota INTEGER;")
+
+        # Create plan_payment_orders table for Professional & Enterprise Razorpay upgrades
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS plan_payment_orders (
+                order_id TEXT PRIMARY KEY,
+                user_email TEXT NOT NULL,
+                plan_tier TEXT NOT NULL,
+                amount_paise INTEGER NOT NULL,
+                currency TEXT DEFAULT 'INR',
+                duration_days INTEGER DEFAULT 30,
+                status TEXT DEFAULT 'created',
+                payment_id TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                paid_at TIMESTAMP
+            );
+        """)
             
         # Create query_logs table
         cur.execute("""
@@ -849,6 +893,21 @@ def init_sqlite_db():
             cur.execute("ALTER TABLE query_logs ADD COLUMN ip_address TEXT;")
         if 'location_label' not in ql_columns:
             cur.execute("ALTER TABLE query_logs ADD COLUMN location_label TEXT;")
+        if 'search_id' not in ql_columns:
+            cur.execute("ALTER TABLE query_logs ADD COLUMN search_id TEXT;")
+        if 'report_id' not in ql_columns:
+            cur.execute("ALTER TABLE query_logs ADD COLUMN report_id TEXT;")
+
+        # Pay-Per-Search Users Registry (strict unique email <-> mobile binding)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS pps_users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT UNIQUE NOT NULL,
+                phone TEXT UNIQUE NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_login_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
 
         conn.commit()
     except Exception as e:
@@ -1016,8 +1075,186 @@ def get_current_admin_user(email: str = Depends(get_current_user)):
 # ──────────────────────────────────────────────────────────────────────────────
 _PAID_ADMIN_EMAILS = {"anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"}
 
+
+def _env_int(name: str, default: int) -> int:
+    raw = (os.getenv(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _get_pricing_config() -> dict:
+    """Reads all plan prices, quotas, and duration dynamically from .env."""
+    report_price = max(1, _env_int("REPORT_PRICE_INR", 299))
+    pro_price = max(1, _env_int("PRO_PLAN_PRICE_INR", 4999))
+    pro_quota = max(0, _env_int("PRO_PLAN_MONTHLY_QUOTA", 50))
+    ent_price = max(0, _env_int("ENTERPRISE_PLAN_PRICE_INR", 19999))
+    ent_quota = max(0, _env_int("ENTERPRISE_PLAN_MONTHLY_QUOTA", 0))  # 0 = unlimited
+    duration_days = max(1, _env_int("PLAN_DURATION_DAYS", 30))
+    rzp_configured = bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip())
+    return {
+        "currency": "INR",
+        "currency_symbol": "₹",
+        "report_price_inr": report_price,
+        "pro_price_inr": pro_price,
+        "pro_monthly_quota": pro_quota,
+        "enterprise_price_inr": ent_price,
+        "enterprise_monthly_quota": ent_quota,
+        "plan_duration_days": duration_days,
+        "razorpay_configured": rzp_configured,
+    }
+
+
+def _get_monthly_search_usage(email: Optional[str]) -> int:
+    """Returns count of interactive/batch searches by this user in the current UTC month."""
+    if not email:
+        return 0
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT COUNT(*) AS cnt
+            FROM query_logs
+            WHERE LOWER(user_email) = LOWER(?)
+              AND query_type IN ('interactive_search', 'batch_search')
+              AND strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now');
+            """,
+            (email.strip().lower(),),
+        )
+        row = cur.fetchone()
+        return int(row["cnt"] or 0) if row else 0
+    except Exception:
+        return 0
+    finally:
+        conn.close()
+
+
+def _is_subscription_expired(expires_at: Optional[str]) -> bool:
+    if not expires_at:
+        return False
+    try:
+        from datetime import datetime as _dt, timezone as _tz
+        dt = _dt.fromisoformat(str(expires_at).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=_tz.utc)
+        return dt < _dt.now(_tz.utc)
+    except Exception:
+        return False
+
+
+def _activate_user_plan(email: str, plan_tier: str, duration_days: Optional[int] = None) -> dict:
+    """Activates a user's Professional or Enterprise plan in SQLite and returns updated state."""
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    cfg = _get_pricing_config()
+    clean_plan = (plan_tier or "professional").strip().lower()
+    if clean_plan not in ("professional", "enterprise"):
+        clean_plan = "professional"
+    days = duration_days if (duration_days and duration_days > 0) else cfg["plan_duration_days"]
+    quota = cfg["pro_monthly_quota"] if clean_plan == "professional" else cfg["enterprise_monthly_quota"]
+
+    now_utc = _dt.now(_tz.utc)
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT id, email, full_name, role, tenant_id, organization_name, subscription_expires_at FROM users WHERE LOWER(email) = LOWER(?);",
+            (email.strip().lower(),),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="User account not found.")
+
+        base_dt = now_utc
+        existing_exp = row["subscription_expires_at"]
+        if existing_exp:
+            try:
+                parsed = _dt.fromisoformat(str(existing_exp).replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=_tz.utc)
+                if parsed > now_utc:
+                    base_dt = parsed
+            except Exception:
+                pass
+
+        new_expires_at = (base_dt + _td(days=days)).isoformat()
+        cur.execute(
+            """
+            UPDATE users
+            SET subscription_status = 'subscribed',
+                plan_tier = ?,
+                monthly_search_quota = ?,
+                subscription_expires_at = ?
+            WHERE id = ?;
+            """,
+            (clean_plan, quota, new_expires_at, row["id"]),
+        )
+        conn.commit()
+        return {
+            "email": row["email"],
+            "full_name": row["full_name"],
+            "role": row["role"] or "individual",
+            "tenant_id": row["tenant_id"],
+            "organization_name": row["organization_name"],
+            "subscription_status": "subscribed",
+            "plan_tier": clean_plan,
+            "monthly_search_quota": quota,
+            "subscription_expires_at": new_expires_at,
+        }
+    finally:
+        conn.close()
+
+
+def _check_monthly_search_quota(email: Optional[str]):
+    """Enforces monthly search quota for Professional (or quota-capped) plans."""
+    if not email:
+        return
+    em = email.strip().lower()
+    if em in _PAID_ADMIN_EMAILS or em == "public_preview@watchdog.ai":
+        return
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT role, subscription_status, plan_tier, monthly_search_quota, subscription_expires_at FROM users WHERE LOWER(email) = LOWER(?);",
+            (em,),
+        )
+        row = cur.fetchone()
+    except Exception:
+        row = None
+    finally:
+        conn.close()
+
+    if not row:
+        return
+    role = (row["role"] or "individual").lower()
+    if role == "super_admin":
+        return
+    sub = (row["subscription_status"] or "unpurchased").strip().lower()
+    if sub not in ("purchased", "subscribed"):
+        return  # Free trial users get redacted preview results
+    if _is_subscription_expired(row["subscription_expires_at"]):
+        return  # Expired subscriptions fall back to redacted preview
+
+    plan_tier = (row["plan_tier"] or ("enterprise" if role in ("org_admin", "org_user") else "professional")).lower()
+    cfg = _get_pricing_config()
+    quota = row["monthly_search_quota"]
+    if quota is None:
+        quota = cfg["pro_monthly_quota"] if plan_tier == "professional" else cfg["enterprise_monthly_quota"]
+    if quota and int(quota) > 0:
+        used = _get_monthly_search_usage(em)
+        if used >= int(quota):
+            raise HTTPException(
+                status_code=429,
+                detail=f"Monthly {plan_tier.title()} plan quota reached ({used}/{int(quota)} searches used this month). Upgrade to Enterprise for unlimited searches."
+            )
+
+
 def _is_paid_user(email: Optional[str]) -> bool:
-    """Returns True ONLY for paid/purchased subscribers, org members, or admins."""
+    """Returns True ONLY for active paid/subscribed users, org members, or admins."""
     if not email:
         return False
     em = email.strip().lower()
@@ -1026,13 +1263,17 @@ def _is_paid_user(email: Optional[str]) -> bool:
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT role, subscription_status FROM users WHERE LOWER(email) = LOWER(?);", (em,))
+        cur.execute("SELECT role, subscription_status, subscription_expires_at FROM users WHERE LOWER(email) = LOWER(?);", (em,))
         row = cur.fetchone()
         if not row:
             return False
         role = (row["role"] or "individual").lower()
-        sub = (row["subscription_status"] or "").lower()
-        return role in ("super_admin", "org_admin", "org_user") or sub == "purchased"
+        sub = (row["subscription_status"] or "").strip().lower()
+        if role == "super_admin":
+            return True
+        if _is_subscription_expired(row["subscription_expires_at"]):
+            return False
+        return role in ("org_admin", "org_user") or sub in ("purchased", "subscribed")
     except Exception:
         return False
     finally:
@@ -1370,9 +1611,13 @@ def redirect_terms_html(request: Request):
 
 @app.get("/terms")
 def read_terms_page():
-    if not os.path.exists(TERMS_PATH):
-        raise HTTPException(status_code=404, detail="terms.html not found")
-    return FileResponse(TERMS_PATH)
+    return _render_legal_html_in_landing_theme(
+        TERMS_PATH,
+        title="Terms of Service",
+        category="Legal",
+        subtitle="Watch Dog AI Terms of Use, Conditions of Sale, and Platform Usage Agreement.",
+        updated="September 22, 2026",
+    )
 
 @app.get("/privacy.html", include_in_schema=False)
 def redirect_privacy_html(request: Request):
@@ -1380,9 +1625,500 @@ def redirect_privacy_html(request: Request):
 
 @app.get("/privacy")
 def read_privacy_page():
-    if not os.path.exists(PRIVACY_PATH):
-        raise HTTPException(status_code=404, detail="privacy.html not found")
-    return FileResponse(PRIVACY_PATH)
+    return _render_legal_html_in_landing_theme(
+        PRIVACY_PATH,
+        title="Privacy Policy & Disclaimer",
+        category="Legal",
+        subtitle="How Watch Dog AI collects, protects, encrypts, and governs your personal and verification data.",
+        updated="September 22, 2026",
+    )
+
+
+def _render_legal_html_in_landing_theme(html_path: str, title: str, category: str, subtitle: str, updated: str) -> HTMLResponse:
+    """Wraps existing Watch Dog AI Privacy / Terms HTML content in the unified Landing Page theme + full footer."""
+    if not os.path.exists(html_path):
+        raise HTTPException(status_code=404, detail=f"{os.path.basename(html_path)} not found")
+    with open(html_path, "r", encoding="utf-8") as f:
+        raw = f.read()
+
+    toc_m = re.search(r"<ol>(.*?)</ol>", raw, flags=re.S | re.I)
+    toc_items = ""
+    if toc_m:
+        links = re.findall(r"<a\s+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", toc_m.group(1), flags=re.S | re.I)
+        toc_items = "\n".join(
+            f"<li><a href='{href}'><span class='toc-num'>{idx:02d}</span><span>{label.strip()}</span></a></li>"
+            for idx, (href, label) in enumerate(links, start=1)
+        )
+
+    art_m = re.search(r"<article[^>]*class=[\"'][^\"']*tos-content[^\"']*[\"'][^>]*>(.*?)</article>", raw, flags=re.S | re.I)
+    body_inner = art_m.group(1) if art_m else raw
+    # Strip the old .tos-hero header since our landing hero banner replaces it
+    body_inner = re.sub(r"<div\s+class=[\"']tos-hero[\"']>.*?</div>\s*", "", body_inner, count=1, flags=re.S | re.I)
+    # Remove any old bottom footer links inside article
+    body_inner = re.sub(r"<div\s+class=[\"']tos-footer[\"']>.*?</div>", "", body_inner, flags=re.S | re.I)
+
+    wrapped_body = f"<div class='doc-card legal-prose'>{body_inner}</div>"
+    return _build_landing_doc_html(title=title, category=category, subtitle=subtitle, updated=updated, toc_html=toc_items, sections_html=wrapped_body)
+
+
+CONTENT_DOCS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "content_docs")
+_ALLOWED_CONTENT_SLUGS = {
+    "litigation-search",
+    "company-verification",
+    "api-documentation",
+    "bulk-search",
+    "about-us",
+    "careers",
+    "blog",
+    "contact-support",
+    "dpdp-compliance",
+    "refund-policy",
+}
+
+
+def _render_content_doc_page(slug: str) -> HTMLResponse:
+    import html as _html
+    if slug not in _ALLOWED_CONTENT_SLUGS:
+        raise HTTPException(status_code=404, detail="Document not found")
+    txt_path = os.path.join(CONTENT_DOCS_DIR, f"{slug}.txt")
+    if not os.path.exists(txt_path):
+        raise HTTPException(status_code=404, detail=f"{slug}.txt not found")
+
+    with open(txt_path, "r", encoding="utf-8") as f:
+        raw_lines = f.read().splitlines()
+
+    meta = {"TITLE": slug.replace("-", " ").title(), "CATEGORY": "Watch Dog AI", "SUBTITLE": "", "UPDATED": "December 2026"}
+    body_start = 0
+    for i, ln in enumerate(raw_lines):
+        stripped = ln.strip()
+        if not stripped:
+            body_start = i + 1
+            break
+        if ":" in stripped and stripped.split(":", 1)[0].strip().upper() in meta:
+            k, v = stripped.split(":", 1)
+            meta[k.strip().upper()] = v.strip()
+            body_start = i + 1
+        else:
+            body_start = i
+            break
+
+    def _format_inline(text: str) -> str:
+        safe = _html.escape(text)
+        safe = re.sub(r"`([^`]+)`", r"<code>\1</code>", safe)
+        safe = re.sub(
+            r"([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})",
+            r"<a href='mailto:\1' style='color:#1d4ed8;font-weight:600;text-decoration:none;'>\1</a>",
+            safe,
+        )
+        return safe
+
+    sections = []
+    current_sec = None
+    in_list = False
+
+    def _flush_list(sec):
+        nonlocal in_list
+        if in_list and sec is not None:
+            sec["html"].append("</ul>")
+            in_list = False
+
+    for ln in raw_lines[body_start:]:
+        s = ln.strip()
+        if not s:
+            _flush_list(current_sec)
+            continue
+        if s.startswith("## "):
+            _flush_list(current_sec)
+            heading = s[3:].strip()
+            sec_id = f"sec-{len(sections) + 1}"
+            current_sec = {"id": sec_id, "title": heading, "html": []}
+            sections.append(current_sec)
+        elif s.startswith("- "):
+            if current_sec is None:
+                current_sec = {"id": "sec-1", "title": "Overview", "html": []}
+                sections.append(current_sec)
+            if not in_list:
+                current_sec["html"].append("<ul class='doc-list'>")
+                in_list = True
+            current_sec["html"].append(f"<li>{_format_inline(s[2:].strip())}</li>")
+        else:
+            if current_sec is None:
+                current_sec = {"id": "sec-1", "title": "Overview", "html": []}
+                sections.append(current_sec)
+            _flush_list(current_sec)
+            current_sec["html"].append(f"<p>{_format_inline(s)}</p>")
+    _flush_list(current_sec)
+
+    toc_html = "\n".join(
+        f"<li><a href='#{sec['id']}'><span class='toc-num'>{idx:02d}</span><span>{_html.escape(sec['title'])}</span></a></li>"
+        for idx, sec in enumerate(sections, start=1)
+    )
+    sections_html = "\n".join(
+        f"""<section id='{sec['id']}' class='doc-card'>
+            <div class='doc-card-head'>
+                <span class='doc-sec-num'>{idx:02d}</span>
+                <h2>{_html.escape(sec['title'])}</h2>
+            </div>
+            <div class='doc-card-body'>{''.join(sec['html'])}</div>
+        </section>"""
+        for idx, sec in enumerate(sections, start=1)
+    )
+
+    return _build_landing_doc_html(
+        title=meta["TITLE"],
+        category=meta["CATEGORY"],
+        subtitle=meta["SUBTITLE"],
+        updated=meta["UPDATED"],
+        toc_html=toc_html,
+        sections_html=sections_html,
+    )
+
+
+def _build_landing_doc_html(title: str, category: str, subtitle: str, updated: str, toc_html: str, sections_html: str) -> HTMLResponse:
+    import html as _html
+    title_esc = _html.escape(title)
+    cat_esc = _html.escape(category)
+    sub_esc = _html.escape(subtitle)
+    upd_esc = _html.escape(updated)
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Dog AI | {title_esc}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {{ box-sizing: border-box; scroll-behavior: smooth; }}
+        body {{ margin: 0; font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.7; }}
+        .font-display {{ font-family: 'Plus Jakarta Sans', sans-serif; }}
+
+        /* Landing Page Navbar */
+        .wd-nav {{
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }}
+        .wd-nav-inner {{
+            max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 68px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }}
+        .wd-brand {{ display: flex; align-items: center; gap: 12px; text-decoration: none; }}
+        .wd-brand img {{ width: 40px; height: 44px; object-fit: contain; }}
+        .wd-brand-name {{ font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; color: #0f172a; letter-spacing: -0.02em; line-height: 1.05; }}
+        .wd-brand-name span {{ color: #2563eb; }}
+        .wd-brand-sub {{ font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #64748b; text-transform: uppercase; display: block; margin-top: 2px; }}
+        .wd-nav-links {{ display: flex; align-items: center; gap: 26px; }}
+        .wd-nav-links a {{ text-decoration: none; color: #334155; font-size: 14px; font-weight: 500; transition: color 0.15s; }}
+        .wd-nav-links a:hover {{ color: #1d4ed8; }}
+        .wd-nav-cta {{ display: flex; align-items: center; gap: 10px; }}
+        .btn-outline {{ padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #1d4ed8; border: 1px solid #bfdbfe; background: #ffffff; text-decoration: none; transition: all 0.2s; }}
+        .btn-outline:hover {{ background: #eff6ff; border-color: #93c5fd; }}
+        .btn-primary {{ padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #ffffff; background: #1d4ed8; border: 1px solid #1d4ed8; text-decoration: none; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); transition: all 0.2s; }}
+        .btn-primary:hover {{ background: #1e40af; }}
+        @media (max-width: 820px) {{ .wd-nav-links {{ display: none; }} }}
+
+        /* Royal Blue Landing Hero Banner */
+        .wd-hero {{
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 45%, #2563eb 100%);
+            color: #ffffff; padding: 54px 24px 64px; position: relative; overflow: hidden;
+        }}
+        .wd-hero::after {{
+            content: ''; position: absolute; right: -80px; top: -80px; width: 340px; height: 340px;
+            background: radial-gradient(circle, rgba(245,158,11,0.22) 0%, rgba(37,99,235,0) 70%);
+            pointer-events: none;
+        }}
+        .wd-hero-inner {{ max-width: 1120px; margin: 0 auto; position: relative; z-index: 2; }}
+        .wd-cat-pill {{
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px;
+            background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }}
+        .wd-hero h1 {{
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(2rem, 3.6vw, 2.75rem);
+            font-weight: 800; margin: 0 0 12px; letter-spacing: -0.02em; line-height: 1.15;
+        }}
+        .wd-hero-sub {{ max-width: 720px; font-size: 1.05rem; color: #dbeafe; margin: 0 0 22px; line-height: 1.6; }}
+        .wd-hero-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; font-size: 12.5px; color: #bfdbfe; }}
+        .wd-hero-meta span {{ display: inline-flex; align-items: center; gap: 6px; }}
+        .wd-dot {{ width: 7px; height: 7px; border-radius: 999px; background: #34d399; display: inline-block; }}
+
+        /* Main 2-Column Layout */
+        .wd-container {{ max-width: 1120px; margin: -28px auto 56px; padding: 0 24px; position: relative; z-index: 5; display: grid; grid-template-columns: 270px 1fr; gap: 26px; align-items: start; }}
+        @media (max-width: 860px) {{ .wd-container {{ grid-template-columns: 1fr; margin-top: 24px; }} .wd-sidebar {{ position: static !important; }} }}
+
+        /* Sticky Left Sidebar */
+        .wd-sidebar {{ position: sticky; top: 88px; display: flex; flex-direction: column; gap: 16px; }}
+        .wd-toc-card {{ background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06); max-height: 55vh; overflow-y: auto; }}
+        .wd-toc-title {{ font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; margin-bottom: 14px; }}
+        .wd-toc-card ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }}
+        .wd-toc-card a {{
+            display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+            text-decoration: none; color: #334155; font-size: 13px; font-weight: 500; transition: all 0.15s;
+        }}
+        .wd-toc-card a:hover {{ background: #eff6ff; color: #1d4ed8; }}
+        .toc-num {{
+            font-size: 11px; font-weight: 700; color: #2563eb; background: #dbeafe;
+            width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }}
+        .wd-help-card {{
+            background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: #ffffff;
+            border-radius: 18px; padding: 20px; box-shadow: 0 10px 24px rgba(30, 58, 138, 0.2);
+        }}
+        .wd-help-card h4 {{ margin: 0 0 6px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; }}
+        .wd-help-card p {{ margin: 0 0 14px; font-size: 12.5px; color: #dbeafe; line-height: 1.5; }}
+        .wd-help-btn {{
+            display: block; text-align: center; padding: 9px 14px; border-radius: 10px;
+            background: #f59e0b; color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; transition: background 0.2s;
+        }}
+        .wd-help-btn:hover {{ background: #d97706; }}
+
+        /* Content Section Cards */
+        .wd-content {{ display: flex; flex-direction: column; gap: 18px; }}
+        .doc-card {{
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
+            padding: 28px 30px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+            scroll-margin-top: 90px; transition: border-color 0.2s, box-shadow 0.2s;
+        }}
+        .doc-card:hover {{ border-color: #bfdbfe; box-shadow: 0 12px 28px rgba(30, 64, 175, 0.08); }}
+        .doc-card-head {{ display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }}
+        .doc-sec-num {{
+            width: 32px; height: 32px; border-radius: 10px; background: #eff6ff; color: #1d4ed8;
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 13px;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }}
+        .doc-card h2 {{ margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f172a; }}
+        .doc-card-body p {{ margin: 0 0 12px; color: #475569; font-size: 0.95rem; }}
+        .doc-card-body p:last-child {{ margin-bottom: 0; }}
+        .doc-list {{ list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 10px; }}
+        .doc-list li {{ position: relative; padding-left: 28px; color: #334155; font-size: 0.94rem; }}
+        .doc-list li::before {{
+            content: '✓'; position: absolute; left: 0; top: 2px;
+            width: 18px; height: 18px; border-radius: 999px; background: #dcfce7; color: #15803d;
+            font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+        }}
+        /* Legal Prose (Privacy / Terms inside landing theme) */
+        .legal-prose section {{ scroll-margin-top: 90px; margin-top: 26px; padding-top: 22px; border-top: 1px solid #f1f5f9; }}
+        .legal-prose h2 {{ font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.18rem; font-weight: 700; color: #1e3a8a; margin: 0 0 10px; }}
+        .legal-prose h3 {{ font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; font-weight: 700; color: #0f172a; margin: 16px 0 8px; }}
+        .legal-prose p {{ color: #475569; font-size: 0.94rem; margin: 0 0 12px; }}
+        .legal-prose ul, .legal-prose ol {{ color: #334155; font-size: 0.93rem; padding-left: 22px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; }}
+        .legal-prose .tos-notice {{ background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 14px 18px; font-size: 0.86rem; font-weight: 600; color: #78350f; margin: 14px 0; }}
+        .legal-prose a {{ color: #1d4ed8; font-weight: 600; text-decoration: none; }}
+        .legal-prose a:hover {{ text-decoration: underline; }}
+        code {{ background: #eff6ff; color: #1e40af; padding: 2px 7px; border-radius: 6px; font-size: 0.86em; font-weight: 600; }}
+
+        /* Bottom CTA Banner */
+        .wd-cta-banner {{
+            margin-top: 8px; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            border-radius: 20px; padding: 28px 32px; color: #ffffff;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+            box-shadow: 0 16px 32px rgba(30, 58, 138, 0.22);
+        }}
+        .wd-cta-banner h3 {{ margin: 0 0 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem; font-weight: 800; }}
+        .wd-cta-banner p {{ margin: 0; font-size: 0.9rem; color: #dbeafe; }}
+        .wd-cta-actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+        .btn-amber {{ padding: 11px 22px; border-radius: 12px; background: #f59e0b; color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 8px 18px rgba(245, 158, 11, 0.35); transition: background 0.2s; }}
+        .btn-amber:hover {{ background: #d97706; }}
+        .btn-glass {{ padding: 11px 20px; border-radius: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #ffffff; font-weight: 600; font-size: 14px; text-decoration: none; transition: background 0.2s; }}
+        .btn-glass:hover {{ background: rgba(255,255,255,0.22); }}
+
+        /* Full 4-Column Landing Page Footer (All 12 Links) */
+        .wd-footer {{ background: #111827; color: #9ca3af; padding: 48px 24px 32px; margin-top: 48px; }}
+        .wd-footer-grid {{ max-width: 1120px; margin: 0 auto 32px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }}
+        @media (max-width: 780px) {{ .wd-footer-grid {{ grid-template-columns: 1fr 1fr; }} }}
+        @media (max-width: 480px) {{ .wd-footer-grid {{ grid-template-columns: 1fr; }} }}
+        .wd-footer-brand {{ display: flex; align-items: center; gap: 10px; color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px; margin-bottom: 12px; }}
+        .wd-footer-brand img {{ width: 34px; height: 34px; object-fit: contain; }}
+        .wd-footer-col h4 {{ color: #d1d5db; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 14px; }}
+        .wd-footer-col ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }}
+        .wd-footer-col a {{ color: #9ca3af; text-decoration: none; transition: color 0.15s; }}
+        .wd-footer-col a:hover {{ color: #ffffff; }}
+        .wd-compliance-row {{ max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 20px 0 24px; border-top: 1px solid rgba(255,255,255,0.08); }}
+        .wd-cert-badge {{ display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2); transition: all 0.2s ease; }}
+        .wd-cert-badge:hover {{ background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.45); transform: translateY(-1px); }}
+        .wd-cert-title {{ font-size: 12px; font-weight: 700; color: #f1f5f9; letter-spacing: 0.02em; line-height: 1.15; }}
+        .wd-cert-sub {{ font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.03em; line-height: 1.2; margin-top: 2px; }}
+        .wd-footer-bottom {{ max-width: 1120px; margin: 0 auto; padding-top: 22px; border-top: 1px solid #1f2937; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: #6b7280; }}
+    </style>
+</head>
+<body>
+    <nav class="wd-nav">
+        <div class="wd-nav-inner">
+            <a href="/" class="wd-brand">
+                <img src="/assets/watchdog-icon-sm.png" alt="Watch Dog AI">
+                <div>
+                    <div class="wd-brand-name">WATCH DOG <span>AI</span></div>
+                    <span class="wd-brand-sub">Person Check &amp; Verification</span>
+                </div>
+            </a>
+            <div class="wd-nav-links">
+                <a href="/">Home</a>
+                <a href="/#search">Search</a>
+                <a href="/#pricing">Pricing</a>
+                <a href="/#reports">My Reports</a>
+                <a href="/about-us">About</a>
+            </div>
+            <div class="wd-nav-cta">
+                <a href="/" class="btn-outline">← Home</a>
+                <a href="/#search" class="btn-primary">Start Search</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="wd-hero">
+        <div class="wd-hero-inner">
+            <div class="wd-cat-pill">★ {cat_esc}</div>
+            <h1>{title_esc}</h1>
+            <p class="wd-hero-sub">{sub_esc}</p>
+            <div class="wd-hero-meta">
+                <span><i class="wd-dot"></i> Last Updated: {upd_esc}</span>
+                <span><i class="wd-dot"></i> ISO 27001 &amp; SOC 2 Type II</span>
+                <span><i class="wd-dot"></i> DPDP Act 2023 &amp; RBI Compliant</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="wd-container">
+        <aside class="wd-sidebar">
+            <div class="wd-toc-card">
+                <div class="wd-toc-title">On This Page</div>
+                <ul>{toc_html}</ul>
+            </div>
+            <div class="wd-help-card">
+                <h4>Need Enterprise Access?</h4>
+                <p>Get bulk Excel screening, REST API keys, and dedicated compliance support for your organization.</p>
+                <a href="/contact-support" class="wd-help-btn">Contact Support</a>
+            </div>
+        </aside>
+
+        <main class="wd-content">
+            {sections_html}
+
+            <div class="wd-cta-banner">
+                <div>
+                    <h3>Ready to run a verified check?</h3>
+                    <p>Screen Indian Courts, MCA Corporate Registries &amp; Global AML/PEP lists in seconds.</p>
+                </div>
+                <div class="wd-cta-actions">
+                    <a href="/#search" class="btn-amber">Start Search — ₹299</a>
+                    <a href="/#pricing" class="btn-glass">View Pricing</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="wd-footer">
+        <div class="wd-footer-grid">
+            <div>
+                <div class="wd-footer-brand">
+                    <img src="/assets/watchdog-icon-dark.png" alt="Watch Dog AI">
+                    <span>WATCH DOG <span style="color:#60a5fa;">AI</span></span>
+                </div>
+                <p style="font-size:13.5px;line-height:1.6;margin:0 0 8px;">India's most trusted legal verification platform. Powered by real-time court data APIs.</p>
+                <div style="font-size:12px;color:#6b7280;">watchdogai.in</div>
+            </div>
+            <div class="wd-footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="/litigation-search">Litigation Search</a></li>
+                    <li><a href="/company-verification">Company Verification</a></li>
+                    <li><a href="/api-documentation">API Documentation</a></li>
+                    <li><a href="/bulk-search">Bulk Search</a></li>
+                </ul>
+            </div>
+            <div class="wd-footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="/about-us">About Us</a></li>
+                    <li><a href="/careers">Careers</a></li>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href="/contact-support">Contact Support</a></li>
+                </ul>
+            </div>
+            <div class="wd-footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="/privacy">Privacy Policy</a></li>
+                    <li><a href="/terms">Terms of Service</a></li>
+                    <li><a href="/dpdp-compliance">DPDP Compliance</a></li>
+                    <li><a href="/refund-policy">Refund Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="wd-compliance-row" aria-label="Security and Compliance Certifications">
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><circle cx="20" cy="20" r="18" stroke="#60a5fa" stroke-width="1.6" fill="rgba(30,58,138,0.45)"/><rect x="6" y="13.5" width="28" height="13" rx="3" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/><text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.2" font-weight="800">ISO</text></svg><div><div class="wd-cert-title">ISO 27001</div><div class="wd-cert-sub">InfoSec Certified</div></div></div>
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><circle cx="20" cy="20" r="18" stroke="#38bdf8" stroke-width="1.6" fill="rgba(12,74,110,0.45)"/><rect x="6" y="13.5" width="28" height="13" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/><text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.2" font-weight="800">ISO</text></svg><div><div class="wd-cert-title">ISO 9001</div><div class="wd-cert-sub">Quality Assured</div></div></div>
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><circle cx="20" cy="20" r="18" stroke="#34d399" stroke-width="1.6" fill="rgba(6,78,59,0.45)"/><text x="20" y="15.5" text-anchor="middle" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="5.5" font-weight="700">AICPA</text><text x="20" y="23.5" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="8.5" font-weight="800">SOC 2</text><text x="20" y="29.8" text-anchor="middle" fill="#a7f3d0" font-family="Inter,sans-serif" font-size="5" font-weight="700">TYPE II</text></svg><div><div class="wd-cert-title">SOC 2 Type II</div><div class="wd-cert-sub">AICPA Trust Controls</div></div></div>
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><path d="M20 3L34 8.5V19.5C34 28.2 27.9 34.8 20 37.5C12.1 34.8 6 28.2 6 19.5V8.5L20 3Z" fill="rgba(30,41,59,0.85)" stroke="#f59e0b" stroke-width="1.5"/><rect x="11" y="11" width="18" height="2.4" rx="1" fill="#f97316"/><rect x="11" y="14.2" width="18" height="2.4" rx="1" fill="#ffffff"/><rect x="11" y="17.4" width="18" height="2.4" rx="1" fill="#22c55e"/><text x="20" y="28.5" text-anchor="middle" fill="#fef3c7" font-family="Inter,sans-serif" font-size="7.2" font-weight="800">DPDP</text></svg><div><div class="wd-cert-title">DPDP Act 2023</div><div class="wd-cert-sub">India Data Privacy</div></div></div>
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><circle cx="20" cy="20" r="18" fill="rgba(30,58,138,0.65)" stroke="#fbbf24" stroke-width="1.5"/><text x="20" y="22.8" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="7.5" font-weight="800">GDPR</text></svg><div><div class="wd-cert-title">GDPR Ready</div><div class="wd-cert-sub">EU Privacy Standard</div></div></div>
+            <div class="wd-cert-badge"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" style="flex-shrink:0;"><circle cx="20" cy="20" r="18" fill="rgba(15,23,42,0.85)" stroke="#a78bfa" stroke-width="1.5"/><path d="M12 16L20 11L28 16H12Z" fill="#c4b5fd"/><rect x="13.5" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/><rect x="18.9" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/><rect x="24.3" y="17.5" width="2.2" height="7" rx="0.5" fill="#e2e8f0"/><rect x="11.5" y="25.8" width="17" height="2.2" rx="0.8" fill="#a78bfa"/></svg><div><div class="wd-cert-title">RBI Compliant</div><div class="wd-cert-sub">KYC &amp; Audit Ready</div></div></div>
+        </div>
+        <div class="wd-footer-bottom">
+            <span>© 2026 Watch Dog AI. All rights reserved. watchdogai.in</span>
+            <span>256-bit TLS 1.3 Encrypted • Enterprise Legal Intelligence</span>
+        </div>
+    </footer>
+</body>
+</html>"""
+    return HTMLResponse(
+        content=page_html,
+        status_code=200,
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
+    )
+
+
+@app.get("/litigation-search")
+def page_litigation_search():
+    return _render_content_doc_page("litigation-search")
+
+
+@app.get("/company-verification")
+def page_company_verification():
+    return _render_content_doc_page("company-verification")
+
+
+@app.get("/api-documentation")
+def page_api_documentation():
+    return _render_content_doc_page("api-documentation")
+
+
+@app.get("/bulk-search")
+def page_bulk_search():
+    return _render_content_doc_page("bulk-search")
+
+
+@app.get("/about-us")
+def page_about_us():
+    return _render_content_doc_page("about-us")
+
+
+@app.get("/careers")
+def page_careers():
+    return _render_content_doc_page("careers")
+
+
+@app.get("/blog")
+def page_blog():
+    return _render_content_doc_page("blog")
+
+
+@app.get("/contact-support")
+def page_contact_support():
+    return _render_content_doc_page("contact-support")
+
+
+@app.get("/dpdp-compliance")
+def page_dpdp_compliance():
+    return _render_content_doc_page("dpdp-compliance")
+
+
+@app.get("/refund-policy")
+def page_refund_policy():
+    return _render_content_doc_page("refund-policy")
 
 @app.get("/{filename}.pdf")
 @app.get("/orders/{filename}.pdf")
@@ -1566,7 +2302,8 @@ def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] =
                 payload_copy["state"] = CANONICAL_STATES_MAP[clean_st]
 
         token = create_access_token({"sub": user_email or "dev_user"})
-        url = f"https://brainlyn.com{endpoint}"
+        live_base = (os.getenv("LIVE_API_BASE_URL")).strip().rstrip("/")
+        url = f"{live_base}{endpoint}"
         req_obj = urllib.request.Request(
             url,
             data=json.dumps(payload_copy).encode("utf-8"),
@@ -1868,6 +2605,9 @@ def search_records(
                 status_code=400,
                 detail="Please provide a valid year (e.g. 2021), year range (e.g. 2018-2022), or exact date (YYYY-MM-DD)."
             )
+
+    if log_query_type == "interactive_search":
+        _check_monthly_search_quota(current_user)
         
     try:
         cache_params = req.model_dump()
@@ -1888,7 +2628,10 @@ def search_records(
                     for r in crim_recs
                 )
                 cached_status = ("pending" if any_pend else "disposed") if has_crim else "clear"
-                log_query(current_user, log_query_type, req.state, cached_risk, search_query=q_term, details="Cached Lookup", case_status=cached_status)
+                search_id_val, _ = log_query(current_user, log_query_type, req.state, cached_risk, search_query=q_term, details="Cached Lookup", case_status=cached_status)
+                cached_out = dict(cached_data)
+                cached_out["search_id"] = search_id_val
+                return _apply_paywall_redaction(cached_out, current_user)
             return _apply_paywall_redaction(cached_data, current_user)
 
         es_query = build_es_query(cache_params)
@@ -2508,7 +3251,8 @@ def search_records(
             d_str = f"Court: {req.court_type or 'all'}, Match Threshold: {req.threshold or 90}%"
             if has_criminal:
                 d_str += f", Criminal ({c_status.capitalize()})"
-            log_query(current_user, log_query_type, req.state, risk_level, search_query=q_term, details=d_str, case_status=c_status)
+            search_id_val, _ = log_query(current_user, log_query_type, req.state, risk_level, search_query=q_term, details=d_str, case_status=c_status)
+            response_data["search_id"] = search_id_val
         
         set_cached_result(cache_key, response_data)
         if final_records:
@@ -2885,6 +3629,43 @@ def mca_screen_subject(
         raise HTTPException(status_code=500, detail=f"MCA screening failed: {e}")
 
 
+class DefaulterTribunalScreenRequest(BaseModel):
+    name: str
+    pan: Optional[str] = None
+    din: Optional[str] = None
+    cin: Optional[str] = None
+    threshold: Optional[float] = 0.72
+    limit: Optional[int] = 30
+
+
+@app.post("/api/defaulters-tribunals/screen")
+def defaulter_tribunal_screen_subject(
+    req: DefaulterTribunalScreenRequest,
+    current_user: str = Depends(get_current_user),
+):
+    """
+    Screen a person or company against RBI/CIBIL ₹25L+ Suit-Filed Defaulters,
+    2014-2025 All-Banks Wilful Defaulters, and Tribunal Cases (NGT).
+    """
+    _require_paid_user(current_user)
+    try:
+        try:
+            from api.services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+        except ImportError:
+            from services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+
+        return screen_defaulters_and_tribunals(
+            name=req.name,
+            pan=req.pan,
+            din=req.din,
+            cin=req.cin,
+            threshold=req.threshold if req.threshold is not None else 0.72,
+            limit=req.limit if req.limit is not None else 30,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Defaulter & Tribunal screening failed: {e}")
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Public Landing Page Teaser Preview (Zero-Data-Leak Paywall Gate)
 # ──────────────────────────────────────────────────────────────────────────────
@@ -3089,6 +3870,20 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
             print(f"[PublicPreview] MCA search warning: {e}")
         return 0
 
+    def _run_defaulters_tribunals():
+        if stype not in ("party", "company") or (len(clean_q) < 2 and len(clean_cin) < 5):
+            return 0, False
+        try:
+            try:
+                from api.services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+            except ImportError:
+                from services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+            res = screen_defaulters_and_tribunals(name=clean_q or "", cin=clean_cin or None, threshold=0.78, limit=15)
+            return int(res.get("total", 0) or 0), bool(res.get("defaulter_count", 0) > 0)
+        except Exception as e:
+            print(f"[PublicPreview] Defaulters/Tribunals search warning: {e}")
+        return 0, False
+
     # Fast 10-min cache for aggregate preview counts (zero PII cached)
     preview_cache_key = generate_cache_key("pub_preview", {
         "t": stype, "q": clean_q.lower(), "cin": clean_cin,
@@ -3101,19 +3896,22 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
         court_total = cached_counts["courts"]
         aml_total = cached_counts["aml_pep"]
         mca_total = cached_counts["mca"]
+        dt_total = cached_counts.get("defaulters_tribunals", 0)
         grand_total = cached_counts["total"]
         risk_level = cached_counts["risk_level"]
     else:
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
             f_courts = pool.submit(_run_courts)
             f_aml = pool.submit(_run_aml)
             f_mca = pool.submit(_run_mca)
+            f_dt = pool.submit(_run_defaulters_tribunals)
             court_total, court_crim = f_courts.result()
             aml_total, aml_high = f_aml.result()
             mca_total = f_mca.result()
+            dt_total, dt_high = f_dt.result()
 
-        grand_total = court_total + aml_total + mca_total
-        if court_crim > 0 or aml_high:
+        grand_total = court_total + aml_total + mca_total + dt_total
+        if court_crim > 0 or aml_high or dt_high:
             risk_level = "HIGH"
         elif grand_total > 0:
             risk_level = "MODERATE"
@@ -3121,6 +3919,7 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
             risk_level = "LOW"
         set_cached_result(preview_cache_key, {
             "courts": court_total, "aml_pep": aml_total, "mca": mca_total,
+            "defaulters_tribunals": dt_total,
             "total": grand_total, "risk_level": risk_level,
         }, ttl_seconds=600)
 
@@ -3132,6 +3931,8 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
     }
 
     preview_token = _secrets.token_urlsafe(24)
+    from datetime import datetime as _dt
+    search_id = f"SRCH-{_dt.utcnow().strftime('%Y%m%d')}-{_secrets.token_hex(3).upper()}"
     now = time.time()
     with _PREVIEW_LOCK:
         # Evict expired entries
@@ -3141,6 +3942,7 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
                 _PREVIEW_STORE.pop(k, None)
         _PREVIEW_STORE[preview_token] = {
             "created_at": now,
+            "search_id": search_id,
             "payload": {
                 "search_type": stype,
                 "query": clean_q,
@@ -3155,6 +3957,7 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
                 "courts": court_total,
                 "aml_pep": aml_total,
                 "mca": mca_total,
+                "defaulters_tribunals": dt_total,
                 "total": grand_total,
             },
             "risk_level": risk_level,
@@ -3165,16 +3968,18 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
         "success": True,
         "locked": True,
         "preview_token": preview_token,
+        "search_id": search_id,
         "search_type": stype,
         "search_type_label": type_labels[stype],
         "counts": {
             "courts": court_total,
             "aml_pep": aml_total,
             "mca": mca_total,
+            "defaulters_tribunals": dt_total,
             "total": grand_total,
         },
         "risk_level": risk_level,
-        "price_inr": 299,
+        "price_inr": _get_pricing_config()["report_price_inr"],
     }
 
 
@@ -3253,6 +4058,7 @@ def _ensure_paid_reports_table(cur):
     cur.execute("""
         CREATE TABLE IF NOT EXISTS lexisearch.paid_reports (
             report_id TEXT PRIMARY KEY,
+            search_id TEXT,
             order_id TEXT UNIQUE NOT NULL,
             payment_id TEXT NOT NULL,
             buyer_email_enc TEXT NOT NULL,
@@ -3266,6 +4072,7 @@ def _ensure_paid_reports_table(cur):
             records_json JSONB,
             created_at TIMESTAMPTZ DEFAULT NOW()
         );
+        ALTER TABLE lexisearch.paid_reports ADD COLUMN IF NOT EXISTS search_id TEXT;
         CREATE INDEX IF NOT EXISTS idx_paid_reports_email_idx
             ON lexisearch.paid_reports (buyer_email_idx, created_at DESC);
     """)
@@ -3282,17 +4089,20 @@ def _save_paid_report(
     risk_level: str,
     counts: dict,
     records: list,
+    search_id: Optional[str] = None,
 ) -> dict:
     """Persists a verified paid Pay-Per-Search report to PostgreSQL (encrypted PII) + in-memory mirror."""
     from datetime import datetime as _dt
     now_dt = _dt.utcnow()
-    report_id = f"RPT-{now_dt.strftime('%Y-%m%d')}-{_secrets.token_hex(2).upper()}"
+    report_id = f"RPT-{now_dt.strftime('%Y%m%d')}-{_secrets.token_hex(3).upper()}"
+    resolved_search_id = (search_id or "").strip() or f"SRCH-{now_dt.strftime('%Y%m%d')}-{_secrets.token_hex(3).upper()}"
     created_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     cases_count = len(records or [])
     email_clean = (email or "").strip().lower()
 
     report_obj = {
         "report_id": report_id,
+        "search_id": resolved_search_id,
         "order_id": order_id,
         "payment_id": payment_id,
         "email": email_clean,
@@ -3323,17 +4133,18 @@ def _save_paid_report(
                     cur.execute(
                         """
                         INSERT INTO lexisearch.paid_reports (
-                            report_id, order_id, payment_id,
+                            report_id, search_id, order_id, payment_id,
                             buyer_email_enc, buyer_email_idx, buyer_phone_enc,
                             query_name, search_type, cases_count, risk_level,
                             counts_json, records_json
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb)
                         ON CONFLICT (order_id) DO NOTHING
                         RETURNING report_id, created_at;
                         """,
                         (
                             report_id,
+                            resolved_search_id,
                             order_id,
                             payment_id,
                             encrypt_pii(email_clean),
@@ -3384,7 +4195,7 @@ def _list_paid_reports_for_email(email: str, page: int = 1, page_size: int = 10)
                     total = int(cur.fetchone()[0] or 0)
                     cur.execute(
                         """
-                        SELECT report_id, query_name, search_type, cases_count, risk_level, payment_id, created_at
+                        SELECT report_id, search_id, query_name, search_type, cases_count, risk_level, payment_id, created_at
                         FROM lexisearch.paid_reports
                         WHERE buyer_email_idx = %s
                         ORDER BY created_at DESC
@@ -3396,12 +4207,13 @@ def _list_paid_reports_for_email(email: str, page: int = 1, page_size: int = 10)
                     reports = [
                         {
                             "report_id": r[0],
-                            "query_name": r[1],
-                            "search_type": r[2],
-                            "cases_count": int(r[3] or 0),
-                            "risk_level": r[4] or "LOW",
-                            "payment_id": r[5],
-                            "created_at": r[6].isoformat() if r[6] else "",
+                            "search_id": r[1] or "—",
+                            "query_name": r[2],
+                            "search_type": r[3],
+                            "cases_count": int(r[4] or 0),
+                            "risk_level": r[5] or "LOW",
+                            "payment_id": r[6],
+                            "created_at": r[7].isoformat() if r[7] else "",
                         }
                         for r in rows
                     ]
@@ -3422,6 +4234,7 @@ def _list_paid_reports_for_email(email: str, page: int = 1, page_size: int = 10)
         "reports": [
             {
                 "report_id": r["report_id"],
+                "search_id": r.get("search_id") or "—",
                 "query_name": r["query_name"],
                 "search_type": r["search_type"],
                 "cases_count": r["cases_count"],
@@ -3455,7 +4268,7 @@ def _get_paid_report_for_email(report_id: str, email: str) -> Optional[dict]:
                     _ensure_paid_reports_table(cur)
                     cur.execute(
                         """
-                        SELECT report_id, order_id, payment_id, query_name, search_type,
+                        SELECT report_id, search_id, order_id, payment_id, query_name, search_type,
                                cases_count, risk_level, counts_json, records_json, created_at
                         FROM lexisearch.paid_reports
                         WHERE report_id = %s AND buyer_email_idx = %s;
@@ -3464,19 +4277,20 @@ def _get_paid_report_for_email(report_id: str, email: str) -> Optional[dict]:
                     )
                     r = cur.fetchone()
                     if r:
-                        counts = r[7] if isinstance(r[7], dict) else (json.loads(r[7]) if r[7] else {})
-                        records = r[8] if isinstance(r[8], list) else (json.loads(r[8]) if r[8] else [])
+                        counts = r[8] if isinstance(r[8], dict) else (json.loads(r[8]) if r[8] else {})
+                        records = r[9] if isinstance(r[9], list) else (json.loads(r[9]) if r[9] else [])
                         return {
                             "report_id": r[0],
-                            "order_id": r[1],
-                            "payment_id": r[2],
-                            "query_name": r[3],
-                            "search_type": r[4],
-                            "cases_count": int(r[5] or 0),
-                            "risk_level": r[6] or "LOW",
+                            "search_id": r[1] or "—",
+                            "order_id": r[2],
+                            "payment_id": r[3],
+                            "query_name": r[4],
+                            "search_type": r[5],
+                            "cases_count": int(r[6] or 0),
+                            "risk_level": r[7] or "LOW",
                             "counts": counts,
                             "records": records,
-                            "created_at": r[9].isoformat() if r[9] else "",
+                            "created_at": r[10].isoformat() if r[10] else "",
                         }
     except Exception as e:
         print(f"[PaidReportsPG] Get warning (checking memory fallback): {e}")
@@ -3516,9 +4330,41 @@ def pps_send_otp(req: PayPerSearchSendOtpRequest, request: Request):
     if len(phone_digits) < 10 or len(phone_digits) > 15:
         raise HTTPException(status_code=400, detail="Please enter a valid 10-digit mobile number.")
 
+    phone_norm = phone_digits[-10:]
+
+    # Enforce uniqueness across Professional/Enterprise accounts and Pay-Per-Search Email <-> Mobile binding
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id, role FROM users WHERE LOWER(email) = LOWER(?);", (email_clean,))
+        pro_user = cur.fetchone()
+        if pro_user:
+            raise HTTPException(
+                status_code=409,
+                detail="This email is already registered as a Professional / Enterprise account. Please use 'Professional / Enterprise User? Log In Here' to sign in.",
+            )
+
+        cur.execute("SELECT email, phone FROM pps_users WHERE LOWER(email) = LOWER(?);", (email_clean,))
+        pps_by_email = cur.fetchone()
+        if pps_by_email and str(pps_by_email["phone"] or "")[-10:] != phone_norm:
+            raise HTTPException(
+                status_code=409,
+                detail="This email or mobile number is already registered with another account. Please use your registered email and mobile number together.",
+            )
+
+        cur.execute("SELECT email, phone FROM pps_users WHERE phone = ?;", (phone_norm,))
+        pps_by_phone = cur.fetchone()
+        if pps_by_phone and str(pps_by_phone["email"] or "").strip().lower() != email_clean:
+            raise HTTPException(
+                status_code=409,
+                detail="This email or mobile number is already registered with another account. Please use your registered email and mobile number together.",
+            )
+    finally:
+        conn.close()
+
     otp = generate_otp()
     _store_otp(f"pps:{email_clean}", otp, ttl=300)
-    _PPS_OTP_META[email_clean] = {"phone": phone_digits, "expires": time.time() + 300}
+    _PPS_OTP_META[email_clean] = {"phone": phone_norm, "expires": time.time() + 300}
 
     delivery = send_otp_email_and_sms(email_clean, phone_digits, otp)
     if delivery.get("email_sent") and delivery.get("sms_sent"):
@@ -3561,8 +4407,27 @@ def pps_verify_otp(req: PayPerSearchVerifyOtpRequest, request: Request):
         raise HTTPException(status_code=400, detail="Incorrect OTP. Please check and try again.")
 
     meta = _PPS_OTP_META.pop(email_clean, None) or {}
-    verified_phone = phone_digits or meta.get("phone", "")
+    verified_phone = (phone_digits[-10:] if len(phone_digits) >= 10 else "") or meta.get("phone", "")
     _delete_otp(f"pps:{email_clean}")
+
+    # Persist verified Pay-Per-Search Email <-> Mobile binding
+    if verified_phone:
+        conn = get_sqlite_conn()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                """
+                INSERT INTO pps_users (email, phone, last_login_at)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(email) DO UPDATE SET last_login_at = CURRENT_TIMESTAMP;
+                """,
+                (email_clean, verified_phone),
+            )
+            conn.commit()
+        except Exception as e:
+            print(f"[PPSUsers] Persist warning: {e}")
+        finally:
+            conn.close()
 
     token = create_access_token(
         data={
@@ -3639,7 +4504,7 @@ def pps_download_report_pdf(report_id: str, pps_user: dict = Depends(get_pps_use
     story = []
     story.append(Paragraph("WATCH DOG AI — Certified Legal &amp; Litigation Verification Report", title_style))
     story.append(Paragraph(
-        f"Report ID: <b>{rep['report_id']}</b> &nbsp;|&nbsp; Payment ID: <b>{rep.get('payment_id') or 'Verified'}</b> &nbsp;|&nbsp; Generated: {str(rep.get('created_at') or '')[:19].replace('T', ' ')} UTC",
+        f"Report ID: <b>{rep['report_id']}</b> &nbsp;|&nbsp; Search ID: <b>{rep.get('search_id') or 'N/A'}</b> &nbsp;|&nbsp; Payment ID: <b>{rep.get('payment_id') or 'Verified'}</b> &nbsp;|&nbsp; Generated: {str(rep.get('created_at') or '')[:19].replace('T', ' ')} UTC",
         sub_style,
     ))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")))
@@ -3771,6 +4636,7 @@ class CreatePaymentOrderRequest(BaseModel):
     preview_token: str
     email: Optional[str] = ""
     phone: Optional[str] = ""
+    disclaimer_accepted: bool = False
 
 
 class VerifyPaymentRequest(BaseModel):
@@ -3798,6 +4664,25 @@ def create_razorpay_order(
     phone_clean = (pps_user.get("phone") or req.phone or "").strip()[:20]
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email_clean):
         raise HTTPException(status_code=400, detail="Please verify a valid email address via OTP first.")
+    if not req.disclaimer_accepted:
+        raise HTTPException(
+            status_code=400,
+            detail="You must accept the Legal Disclaimer & User Responsibility notice before proceeding to payment.",
+        )
+
+    try:
+        try:
+            from api.services.security_logger import log_security_event
+        except ImportError:
+            from services.security_logger import log_security_event
+        log_security_event(
+            "payment_disclaimer_accepted",
+            "INFO",
+            actor=email_clean,
+            detail=f"ip={client_ip} preview={req.preview_token[:12]}",
+        )
+    except Exception:
+        pass
 
     now = time.time()
     with _PREVIEW_LOCK:
@@ -3944,7 +4829,46 @@ def verify_razorpay_payment(
 
     query_name = p.get("query") or p.get("cin") or "Subject"
     search_type = p.get("search_type") or "party"
-    has_crim = any(r.get("is_criminal") or _is_criminal_record_py(r) for r in records)
+
+    # Also include RBI Credit / Wilful Defaulters & Tribunal (NGT) hits in the paid report
+    dt_has_defaulter = False
+    try:
+        try:
+            from api.services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+        except ImportError:
+            from services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+        dt_res = screen_defaulters_and_tribunals(name=query_name, cin=p.get("cin") or None, threshold=0.78, limit=20)
+        for d in (dt_res.get("defaulters") or []):
+            dt_has_defaulter = True
+            records.append({
+                "party_name": d.get("borrower_name") or query_name,
+                "cnr": d.get("borrower_pan") or d.get("director_din") or d.get("reporting_cycle") or "RBI-DEFAULTER",
+                "case_type": d.get("category_label") or "RBI Wilful Defaulter",
+                "court_name": d.get("bank_name") or "RBI / Bank Registry",
+                "district_name": d.get("branch_name") or "",
+                "state_name": d.get("state") or "",
+                "registration_date": d.get("reporting_cycle") or "N/A",
+                "case_status": f"Outstanding: {d.get('outstanding_display', '—')}",
+                "similarity": d.get("similarity_pct", 90.0),
+                "is_criminal": True,
+            })
+        for t in (dt_res.get("tribunals") or []):
+            records.append({
+                "party_name": t.get("party_name") or query_name,
+                "cnr": t.get("case_number") or t.get("diary_number") or "NGT",
+                "case_type": t.get("tribunal_name") or "National Green Tribunal",
+                "court_name": t.get("zonal_bench") or "NGT Bench",
+                "district_name": t.get("location") or "",
+                "state_name": "",
+                "registration_date": t.get("filing_date") or "N/A",
+                "case_status": t.get("case_status") or "Pending",
+                "similarity": t.get("similarity_pct", 90.0),
+                "is_criminal": False,
+            })
+    except Exception as e:
+        print(f"[PaymentVerify] Defaulter/Tribunal fetch warning: {e}")
+
+    has_crim = dt_has_defaulter or any(r.get("is_criminal") or _is_criminal_record_py(r) for r in records)
     risk_level = "HIGH" if has_crim else ("MODERATE" if len(records) >= 3 else (entry.get("risk_level") or "LOW"))
 
     saved_report = _save_paid_report(
@@ -3957,12 +4881,14 @@ def verify_razorpay_payment(
         risk_level=risk_level,
         counts=entry.get("counts") or {},
         records=records,
+        search_id=entry.get("search_id"),
     )
 
     return {
         "success": True,
         "verified": True,
         "report_id": saved_report["report_id"],
+        "search_id": saved_report["search_id"],
         "created_at": saved_report["created_at"],
         "risk_level": saved_report["risk_level"],
         "search_type": search_type,
@@ -3971,6 +4897,240 @@ def verify_razorpay_payment(
         "query_name": query_name,
         "records": records,
         "counts": entry["counts"],
+    }
+
+
+@app.get("/api/pricing")
+def get_public_pricing():
+    """Returns public plan pricing and quotas configured via .env."""
+    cfg = _get_pricing_config()
+    return {
+        "success": True,
+        **cfg,
+        "plans": {
+            "pay_per_search": {
+                "id": "pay_per_search",
+                "name": "Pay Per Search",
+                "price_inr": cfg["report_price_inr"],
+                "billing": "one_time",
+            },
+            "professional": {
+                "id": "professional",
+                "name": "Professional",
+                "price_inr": cfg["pro_price_inr"],
+                "monthly_quota": cfg["pro_monthly_quota"],
+                "duration_days": cfg["plan_duration_days"],
+                "billing": "monthly_pass",
+            },
+            "enterprise": {
+                "id": "enterprise",
+                "name": "Enterprise",
+                "price_inr": cfg["enterprise_price_inr"],
+                "monthly_quota": cfg["enterprise_monthly_quota"],
+                "duration_days": cfg["plan_duration_days"],
+                "billing": "monthly_pass" if cfg["enterprise_price_inr"] > 0 else "custom",
+            },
+        },
+    }
+
+
+class CreatePlanOrderRequest(BaseModel):
+    plan: str  # "professional" | "enterprise"
+
+
+class VerifyPlanPaymentRequest(BaseModel):
+    plan: str
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+@app.post("/api/payments/plan/create-order")
+def create_plan_razorpay_order(
+    req: CreatePlanOrderRequest,
+    current_user: str = Depends(get_current_user),
+):
+    """
+    Creates a server-side Razorpay Order for upgrading a logged-in Free Trial account
+    to Professional or Enterprise (amount strictly enforced server-side from .env).
+    """
+    plan = (req.plan or "").strip().lower()
+    if plan not in ("professional", "enterprise"):
+        raise HTTPException(status_code=400, detail="Invalid plan selected. Choose 'professional' or 'enterprise'.")
+
+    cfg = _get_pricing_config()
+    price_inr = cfg["pro_price_inr"] if plan == "professional" else cfg["enterprise_price_inr"]
+    if price_inr <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Enterprise pricing is set to Custom. Please contact sales@watchdog.ai or your account administrator."
+        )
+
+    rzp_key = (os.getenv("RAZORPAY_KEY_ID") or "").strip()
+    rzp_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+    if not rzp_key or not rzp_secret:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "PAYMENT_GATEWAY_NOT_CONFIGURED",
+                "message": "Razorpay checkout is ready — add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env and restart the server to accept payments."
+            }
+        )
+
+    amount_paise = max(100, int(price_inr) * 100)
+    duration_days = cfg["plan_duration_days"]
+
+    buyer_name = current_user.split("@")[0]
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT full_name FROM users WHERE LOWER(email) = LOWER(?);", (current_user,))
+        urow = cur.fetchone()
+        if urow and urow["full_name"]:
+            buyer_name = urow["full_name"]
+    finally:
+        conn.close()
+
+    import httpx as _httpx
+    receipt_id = f"wdai_{plan[:3]}_{_secrets.token_hex(5)}"
+    try:
+        r = _httpx.post(
+            "https://api.razorpay.com/v1/orders",
+            auth=(rzp_key, rzp_secret),
+            json={
+                "amount": amount_paise,
+                "currency": "INR",
+                "receipt": receipt_id,
+                "notes": {
+                    "order_type": "plan_upgrade",
+                    "plan_tier": plan,
+                    "user_email": current_user,
+                    "duration_days": str(duration_days),
+                },
+            },
+            timeout=12.0,
+        )
+        if r.status_code not in (200, 201):
+            raise HTTPException(status_code=502, detail=f"Payment gateway error: {r.text[:200]}")
+        order_data = r.json()
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Unable to reach Razorpay API: {e}")
+
+    order_id = order_data.get("id")
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO plan_payment_orders
+                (order_id, user_email, plan_tier, amount_paise, currency, duration_days, status)
+            VALUES (?, ?, ?, ?, 'INR', ?, 'created');
+            """,
+            (order_id, current_user.strip().lower(), plan, amount_paise, duration_days),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {
+        "success": True,
+        "key_id": rzp_key,
+        "order_id": order_id,
+        "amount": amount_paise,
+        "price_inr": price_inr,
+        "currency": "INR",
+        "plan": plan,
+        "duration_days": duration_days,
+        "buyer_email": current_user,
+        "buyer_name": buyer_name,
+    }
+
+
+@app.post("/api/payments/plan/verify")
+def verify_plan_razorpay_payment(
+    req: VerifyPlanPaymentRequest,
+    current_user: str = Depends(get_current_user),
+):
+    """
+    Verifies Razorpay HMAC-SHA256 payment signature for a Professional/Enterprise upgrade
+    and immediately activates the user's plan and monthly quota.
+    """
+    rzp_secret = (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+    if not rzp_secret:
+        raise HTTPException(status_code=503, detail="Payment gateway secret not configured.")
+
+    expected_sig = _hmac.new(
+        rzp_secret.encode("utf-8"),
+        f"{req.razorpay_order_id}|{req.razorpay_payment_id}".encode("utf-8"),
+        _hashlib.sha256,
+    ).hexdigest()
+    if not _hmac.compare_digest(expected_sig, (req.razorpay_signature or "").strip()):
+        raise HTTPException(status_code=400, detail="Payment signature verification failed.")
+
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT order_id, user_email, plan_tier, amount_paise, duration_days, status FROM plan_payment_orders WHERE order_id = ?;",
+            (req.razorpay_order_id,),
+        )
+        order = cur.fetchone()
+        if not order:
+            raise HTTPException(status_code=404, detail="Plan upgrade order not found.")
+        if (order["user_email"] or "").lower() != current_user.strip().lower():
+            raise HTTPException(status_code=403, detail="Payment order does not belong to your account.")
+
+        already_paid = (order["status"] == "paid")
+        if not already_paid:
+            cur.execute(
+                "UPDATE plan_payment_orders SET status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP WHERE order_id = ?;",
+                (req.razorpay_payment_id, req.razorpay_order_id),
+            )
+            conn.commit()
+        plan_tier = order["plan_tier"]
+        duration_days = order["duration_days"]
+    finally:
+        conn.close()
+
+    activated = _activate_user_plan(current_user, plan_tier, duration_days=duration_days)
+    try:
+        try:
+            from api.services.security_logger import log_security_event
+        except ImportError:
+            from services.security_logger import log_security_event
+        log_security_event(
+            "plan_payment_verified",
+            "INFO",
+            actor=current_user,
+            detail=f"plan={plan_tier} order={req.razorpay_order_id} payment={req.razorpay_payment_id}",
+        )
+    except Exception:
+        pass
+
+    try:
+        from api.auth import create_access_token
+    except ImportError:
+        from auth import create_access_token
+    new_token = create_access_token(data={
+        "sub": activated["email"],
+        "name": activated["full_name"],
+        "role": activated["role"],
+        "tenant_id": activated["tenant_id"],
+        "organization_name": activated["organization_name"],
+        "subscription_status": activated["subscription_status"],
+        "plan_tier": activated["plan_tier"],
+    })
+
+    return {
+        "success": True,
+        "verified": True,
+        "plan_tier": activated["plan_tier"],
+        "subscription_status": activated["subscription_status"],
+        "subscription_expires_at": activated["subscription_expires_at"],
+        "monthly_search_quota": activated["monthly_search_quota"],
+        "access_token": new_token,
     }
 
 
@@ -3990,11 +5150,30 @@ async def razorpay_webhook(request: Request):
         if event.get("event") in ("payment.captured", "order.paid"):
             pay_entity = (event.get("payload") or {}).get("payment", {}).get("entity", {})
             oid = pay_entity.get("order_id")
+            pid = pay_entity.get("id")
             if oid:
                 with _PREVIEW_LOCK:
                     if oid in _PAYMENT_ORDERS:
                         _PAYMENT_ORDERS[oid]["status"] = "paid"
-                        _PAYMENT_ORDERS[oid]["payment_id"] = pay_entity.get("id")
+                        _PAYMENT_ORDERS[oid]["payment_id"] = pid
+                # Also check if this order is a Professional / Enterprise plan upgrade
+                conn = get_sqlite_conn()
+                try:
+                    cur = conn.cursor()
+                    cur.execute(
+                        "SELECT user_email, plan_tier, duration_days, status FROM plan_payment_orders WHERE order_id = ?;",
+                        (oid,),
+                    )
+                    p_order = cur.fetchone()
+                    if p_order and p_order["status"] != "paid":
+                        cur.execute(
+                            "UPDATE plan_payment_orders SET status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP WHERE order_id = ?;",
+                            (pid, oid),
+                        )
+                        conn.commit()
+                        _activate_user_plan(p_order["user_email"], p_order["plan_tier"], duration_days=p_order["duration_days"])
+                finally:
+                    conn.close()
     except Exception:
         pass
     return {"status": "ok"}
@@ -4931,9 +6110,12 @@ def signup(req: UserSignup, request: Request):
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT id FROM users WHERE email = ?;", (email,))
+        cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(?);", (email,))
         if cur.fetchone():
             raise HTTPException(status_code=400, detail="An account with this email already exists.")
+        cur.execute("SELECT id FROM pps_users WHERE LOWER(email) = LOWER(?);", (email,))
+        if cur.fetchone():
+            raise HTTPException(status_code=409, detail="This email is already registered as a Pay-Per-Search account. Please sign in via OTP on the landing page or use a different work email.")
             
         role = "individual"
         tenant_id = None
@@ -5148,7 +6330,11 @@ def get_current_user_profile(current_user: str = Depends(get_current_user)):
     try:
         cur = conn.cursor()
         cur.execute(
-            "SELECT id, email, full_name, role, tenant_id, organization_name, organization_domain, subscription_status FROM users WHERE LOWER(email) = LOWER(?);",
+            """
+            SELECT id, email, full_name, role, tenant_id, organization_name, organization_domain,
+                   subscription_status, plan_tier, subscription_expires_at, monthly_search_quota
+            FROM users WHERE LOWER(email) = LOWER(?);
+            """,
             (current_user,)
         )
         user = cur.fetchone()
@@ -5156,10 +6342,34 @@ def get_current_user_profile(current_user: str = Depends(get_current_user)):
             raise HTTPException(status_code=404, detail="User profile not found.")
         
         user_dict = dict(user)
+        role = (user_dict.get("role") or "individual").lower()
         sub_status = user_dict.get("subscription_status")
         if not sub_status:
-            sub_status = "purchased" if user_dict.get("role") in ["super_admin", "org_admin", "org_user"] else "unpurchased"
+            sub_status = "purchased" if role in ["super_admin", "org_admin", "org_user"] else "unpurchased"
+        if role != "super_admin" and _is_subscription_expired(user_dict.get("subscription_expires_at")):
+            sub_status = "unpurchased"
         user_dict["subscription_status"] = sub_status
+
+        plan_tier = (user_dict.get("plan_tier") or "").strip().lower()
+        if not plan_tier:
+            if role in ("super_admin", "org_admin", "org_user"):
+                plan_tier = "enterprise"
+            elif sub_status in ("purchased", "subscribed"):
+                plan_tier = "professional"
+            else:
+                plan_tier = "free"
+        if sub_status not in ("purchased", "subscribed") and role not in ("super_admin", "org_admin", "org_user"):
+            plan_tier = "free"
+        user_dict["plan_tier"] = plan_tier
+
+        cfg = _get_pricing_config()
+        quota = user_dict.get("monthly_search_quota")
+        if quota is None:
+            quota = cfg["pro_monthly_quota"] if plan_tier == "professional" else (0 if plan_tier == "enterprise" else 0)
+        used = _get_monthly_search_usage(current_user)
+        user_dict["monthly_search_quota"] = int(quota or 0)
+        user_dict["monthly_searches_used"] = used
+        user_dict["monthly_searches_remaining"] = max(0, int(quota) - used) if (quota and int(quota) > 0) else None
 
         return {"success": True, "user": user_dict}
     finally:
@@ -5170,6 +6380,8 @@ class LogEventRequest(BaseModel):
     search_query: Optional[str] = None
     details: Optional[str] = None
     risk_level: Optional[str] = "low"
+    search_id: Optional[str] = None
+    report_id: Optional[str] = None
 
 @app.post("/api/stats/log_report")
 def log_report(request: Request, req: Optional[LogEventRequest] = None, current_user: str = Depends(get_current_user)):
@@ -5184,19 +6396,21 @@ def log_report(request: Request, req: Optional[LogEventRequest] = None, current_
         q_term = req.search_query if req else None
         d_str = req.details if req else "SaaS Report Export"
         r_lvl = (req.risk_level if req and req.risk_level in ["high", "medium", "low"] else "low")
+        s_id = (req.search_id if req and req.search_id else None)
+        r_id = (req.report_id if req and req.report_id else generate_report_id())
         client_ip = extract_client_ip(request)
         geo = resolve_ip_location(client_ip, db_path=SQLITE_DB_PATH, redis_client=_get_redis(), allow_network=False)
         loc_label = format_location_label(geo)
 
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, risk_level, search_query, details, ip_address, location_label) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, risk_level, search_query, details, ip_address, location_label, search_id, report_id) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
-            (current_user, tenant_id, "report_generated", r_lvl, q_term or rep_name, d_str, client_ip, loc_label)
+            (current_user, tenant_id, "report_generated", r_lvl, q_term or rep_name, d_str, client_ip, loc_label, s_id, r_id)
         )
         conn.commit()
-        return {"success": True}
+        return {"success": True, "report_id": r_id, "search_id": s_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
@@ -5214,19 +6428,21 @@ def log_download(request: Request, req: Optional[LogEventRequest] = None, curren
         rep_name = req.report_name if req else None
         q_term = req.search_query if req else None
         d_str = req.details if req else "SaaS PDF/Excel Download"
+        s_id = (req.search_id if req and req.search_id else None)
+        r_id = (req.report_id if req and req.report_id else generate_report_id())
         client_ip = extract_client_ip(request)
         geo = resolve_ip_location(client_ip, db_path=SQLITE_DB_PATH, redis_client=_get_redis(), allow_network=False)
         loc_label = format_location_label(geo)
 
         cur.execute(
             """
-            INSERT INTO query_logs (user_email, tenant_id, query_type, search_query, details, ip_address, location_label) 
-            VALUES (?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO query_logs (user_email, tenant_id, query_type, search_query, details, ip_address, location_label, search_id, report_id) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
             """,
-            (current_user, tenant_id, "report_downloaded", q_term or rep_name, d_str, client_ip, loc_label)
+            (current_user, tenant_id, "report_downloaded", q_term or rep_name, d_str, client_ip, loc_label, s_id, r_id)
         )
         conn.commit()
-        return {"success": True}
+        return {"success": True, "report_id": r_id, "search_id": s_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
@@ -5315,6 +6531,8 @@ def get_audit_logs(
                 q.risk_level,
                 q.search_query,
                 q.details,
+                q.search_id,
+                q.report_id,
                 q.created_at,
                 u.full_name,
                 u.organization_name,
@@ -5896,7 +7114,7 @@ def get_audit_logs(
             SELECT 
                 q.id, q.user_email, q.tenant_id, q.query_type, q.state_name, 
                 q.risk_level, q.case_status, q.search_query, q.details, q.created_at,
-                q.ip_address, q.location_label,
+                q.ip_address, q.location_label, q.search_id, q.report_id,
                 u.full_name, u.organization_name
             FROM query_logs q
             LEFT JOIN users u ON LOWER(q.user_email) = LOWER(u.email)

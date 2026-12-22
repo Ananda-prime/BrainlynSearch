@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -2800,6 +2801,16 @@
                         <span class="menu-text">User Management</span>
                     </a>
                 </li>
+                <li class="sidebar-menu-item" id="menu-locations" data-tooltip="User Locations &amp; IPs" style="display: none;">
+                    <a href="/dashboard?tab=locations">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span class="menu-text">User Locations &amp; IPs</span>
+                    </a>
+                </li>
                 <li class="sidebar-menu-item" id="menu-developer" data-tooltip="API &amp; Developers">
                     <a onclick="switchSidebarTab('developer')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -3609,11 +3620,14 @@
                     const data = await res.json();
                     if (data.success && data.user) {
                         const u = data.user;
+                        window.currentUserProfile = u;
+                        window.currentUserPlanTier = (u.plan_tier || 'free').toLowerCase();
                         const name = u.full_name || u.email.split('@')[0];
                         const role = u.role || "individual";
                         currentUserRole = role;
                         currentUserEmail = u.email || '';
                         currentUserSubscription = (u.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased');
+                        window.currentUserSubscription = currentUserSubscription;
 
                         document.getElementById("profile-name-val").innerText = name;
 
@@ -3647,6 +3661,18 @@
                         }
 
                         updateRawDocketVisibility();
+                        if (typeof syncUpgradeModalUi === 'function') syncUpgradeModalUi();
+                        // If navigated from landing page with ?upgrade=professional|enterprise on a free account, open Upgrade modal
+                        try {
+                            const _up = new URLSearchParams(window.location.search).get('upgrade');
+                            if (_up && !window._upgradeParamHandled) {
+                                window._upgradeParamHandled = true;
+                                const _subNow = (currentUserSubscription || 'unpurchased').toLowerCase();
+                                if (_subNow !== 'purchased' && _subNow !== 'subscribed') {
+                                    openUpgradeModal(_up.toLowerCase());
+                                }
+                            }
+                        } catch (_) { }
                         return;
                     }
                 }
@@ -4059,7 +4085,14 @@
             }
             if (!queryName) queryName = 'Legal Search';
 
-            // Log report generation to database with evaluated risk
+            // Generate deterministic Report ID & attach active Search ID
+            const nowUtc = new Date();
+            const ymd = nowUtc.toISOString().slice(0, 10).replace(/-/g, '');
+            const randHex = Math.random().toString(16).slice(2, 8).toUpperCase().padEnd(6, '0');
+            const generatedReportId = `RPT-${ymd}-${randHex}`;
+            const activeSearchId = window._lastSearchId || sessionStorage.getItem('brainlynsearch_last_search_id') || '';
+
+            // Log report generation to database with evaluated risk + Search ID & Report ID
             fetch('/api/stats/log_report', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -4067,18 +4100,22 @@
                     report_name: queryName,
                     search_query: queryName,
                     risk_level: reportRisk,
+                    search_id: activeSearchId || null,
+                    report_id: generatedReportId,
                     details: hasCriminal ? 'High Risk Dossier (Criminal Case Detected)' : 'Low Risk Dossier (Non-Criminal Cases Only)'
                 })
             }).catch(err => console.error("Failed to log report generation", err));
 
             let regionStr = [stateInput, districtInput].filter(Boolean).join(', ');
 
-            // Always update screener meta with current search context so stale meta from previous screener runs is overwritten
+            // Always update screener meta with current search context + Search ID & Report ID
             sessionStorage.setItem('brainlynsearch_screener_meta', JSON.stringify({
                 query_name: queryName,
                 pan: '',
                 region: regionStr,
-                match_count: records.length
+                match_count: records.length,
+                search_id: activeSearchId,
+                report_id: generatedReportId
             }));
 
             // Save data to browser memory for the dashboard to read
@@ -4562,6 +4599,10 @@
                 isSearching = false;
 
                 if (result.success) {
+                    if (result.search_id) {
+                        window._lastSearchId = result.search_id;
+                        sessionStorage.setItem('brainlynsearch_last_search_id', result.search_id);
+                    }
                     const searchThresholdPct = parseFloat(document.getElementById('searchThresholdSlider')?.value || 90);
 
                     // Capture total indexed count from backend (e.g. 13,221 records in index)
@@ -4863,6 +4904,15 @@
                     }
 
                     paginationDiv.style.display = (!isFreemiumCapped && result.hasMore) ? 'flex' : 'none';
+                } else if (response.status === 429) {
+                    resultsDiv.innerHTML = `
+                        <div class="loading" style="color: #fbbf24; flex-direction: column; gap: 12px;">
+                            <div>${result.detail || 'Monthly plan search quota reached.'}</div>
+                            <button class="btn-upgrade-glow" onclick="openUpgradeModal('enterprise')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px;">
+                                Upgrade to Enterprise (Unlimited Searches)
+                            </button>
+                        </div>
+                    `;
                 } else {
                     resultsDiv.innerHTML = `<div class="loading" style="color: #ef4444">${result.detail || 'Search failed.'}</div>`;
                 }
@@ -5452,18 +5502,233 @@ searchCourtRecords();`;
         }
 
         // ══════════════════════════════════════════════
-        //  UPGRADE SUBSCRIPTION PAYWALL MODAL
+        //  UPGRADE SUBSCRIPTION PAYWALL MODAL & RAZORPAY CHECKOUT
         // ══════════════════════════════════════════════
 
-        function openUpgradeModal() {
+        window._pricingConfig = {
+            report_price_inr: 299,
+            pro_price_inr: 4999,
+            pro_monthly_quota: 50,
+            enterprise_price_inr: 19999,
+            enterprise_monthly_quota: 0,
+            plan_duration_days: 30,
+            razorpay_configured: false
+        };
+
+        async function loadPricingConfig() {
+            try {
+                const res = await fetch('/api/pricing?_=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success) {
+                        window._pricingConfig = data;
+                        syncUpgradeModalUi();
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load pricing config:', e);
+            }
+        }
+
+        function setUpgradeStatus(msg, isError = false) {
+            const el = document.getElementById('upgradeModalStatus');
+            if (!el) return;
+            if (!msg) {
+                el.style.display = 'none';
+                el.textContent = '';
+                return;
+            }
+            el.style.display = 'block';
+            el.style.background = isError ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.14)';
+            el.style.borderColor = isError ? 'rgba(239, 68, 68, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+            el.style.color = isError ? '#fca5a5' : '#6ee7b7';
+            el.textContent = msg;
+        }
+
+        function syncUpgradeModalUi() {
+            const cfg = window._pricingConfig || {};
+            const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+            const proPriceEl = document.getElementById('modalProPrice');
+            if (proPriceEl) proPriceEl.innerHTML = `${fmtInr(cfg.pro_price_inr || 4999)} <span style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ ${cfg.plan_duration_days || 30} days</span>`;
+
+            const proQuotaEl = document.getElementById('modalProQuotaText');
+            if (proQuotaEl) {
+                proQuotaEl.textContent = (cfg.pro_monthly_quota > 0)
+                    ? `${cfg.pro_monthly_quota} full searches / month`
+                    : 'Unlimited full searches';
+            }
+
+            const entPriceEl = document.getElementById('modalEnterprisePrice');
+            const entBtn = document.getElementById('btnUpgradeEnterprise');
+            if (entPriceEl) {
+                if ((cfg.enterprise_price_inr || 0) > 0) {
+                    entPriceEl.innerHTML = `${fmtInr(cfg.enterprise_price_inr)} <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/ ${cfg.plan_duration_days || 30} days</span>`;
+                } else {
+                    entPriceEl.innerHTML = `Custom <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/ org</span>`;
+                }
+            }
+
+            const u = window.currentUserProfile || {};
+            const sub = (u.subscription_status || currentUserSubscription || 'unpurchased').toLowerCase();
+            const plan = (u.plan_tier || window.currentUserPlanTier || (sub === 'purchased' || sub === 'subscribed' ? 'professional' : 'free')).toLowerCase();
+            const isPaid = sub === 'purchased' || sub === 'subscribed';
+
+            const quotaBadge = document.getElementById('upgradeQuotaBadge');
+            if (quotaBadge) {
+                if (isPaid && u.monthly_search_quota > 0) {
+                    quotaBadge.style.display = 'inline-flex';
+                    quotaBadge.textContent = `Current Usage: ${u.monthly_searches_used || 0} / ${u.monthly_search_quota} searches this month`;
+                } else if (isPaid && plan === 'enterprise') {
+                    quotaBadge.style.display = 'inline-flex';
+                    quotaBadge.textContent = `Active Plan: Enterprise (Unlimited searches)`;
+                } else {
+                    quotaBadge.style.display = 'inline-flex';
+                    quotaBadge.textContent = `Current Plan: Free Trial (Upgrade to unlock full records & reports)`;
+                }
+            }
+
+            const freeBtn = document.getElementById('btnTierFree');
+            const proBtn = document.getElementById('btnUpgradePro');
+            if (freeBtn) {
+                freeBtn.textContent = !isPaid ? 'Current Active Tier (Free Trial)' : 'Free Trial Tier';
+            }
+            if (proBtn) {
+                if (isPaid && plan === 'professional') {
+                    proBtn.textContent = `Renew / Extend Pro (${fmtInr(cfg.pro_price_inr || 4999)})`;
+                } else {
+                    proBtn.textContent = `Upgrade to Pro — ${fmtInr(cfg.pro_price_inr || 4999)}`;
+                }
+            }
+            if (entBtn) {
+                if ((cfg.enterprise_price_inr || 0) <= 0) {
+                    entBtn.textContent = 'Contact Sales / Org Dashboard';
+                } else if (isPaid && plan === 'enterprise') {
+                    entBtn.textContent = `Renew Enterprise — ${fmtInr(cfg.enterprise_price_inr)}`;
+                } else {
+                    entBtn.textContent = `Upgrade to Enterprise — ${fmtInr(cfg.enterprise_price_inr)}`;
+                }
+            }
+        }
+
+        function openUpgradeModal(highlightPlan = null) {
+            setUpgradeStatus('');
+            syncUpgradeModalUi();
             const modal = document.getElementById('upgradeModal');
             if (modal) modal.classList.add('active');
+            if (highlightPlan === 'professional' || highlightPlan === 'enterprise') {
+                setUpgradeStatus(`You selected the ${highlightPlan.charAt(0).toUpperCase() + highlightPlan.slice(1)} plan. Click below to complete secure Razorpay checkout.`, false);
+            }
         }
 
         function closeUpgradeModal() {
             const modal = document.getElementById('upgradeModal');
             if (modal) modal.classList.remove('active');
         }
+
+        async function startPlanCheckout(plan) {
+            const cfg = window._pricingConfig || {};
+            if (plan === 'enterprise' && (cfg.enterprise_price_inr || 0) <= 0) {
+                window.location.href = '/dashboard';
+                return;
+            }
+            setUpgradeStatus('');
+            const btn = document.getElementById(plan === 'enterprise' ? 'btnUpgradeEnterprise' : 'btnUpgradePro');
+            const prevText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Creating Razorpay Order...';
+            }
+            try {
+                const res = await fetch('/api/payments/plan/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    const detail = data && data.detail;
+                    const msg = (typeof detail === 'object' && detail && detail.message) ? detail.message : (detail || 'Could not initiate payment.');
+                    setUpgradeStatus(msg, true);
+                    return;
+                }
+                if (typeof Razorpay === 'undefined') {
+                    setUpgradeStatus('Razorpay checkout script failed to load. Please refresh and try again.', true);
+                    return;
+                }
+                const rzp = new Razorpay({
+                    key: data.key_id,
+                    amount: data.amount,
+                    currency: data.currency || 'INR',
+                    name: 'Watch Dog AI',
+                    description: `${plan === 'enterprise' ? 'Enterprise' : 'Professional'} Plan (${data.duration_days || 30} Days)`,
+                    order_id: data.order_id,
+                    prefill: {
+                        name: data.buyer_name || '',
+                        email: data.buyer_email || ''
+                    },
+                    theme: { color: '#2563eb' },
+                    handler: async function (response) {
+                        setUpgradeStatus('Verifying payment with server...', false);
+                        try {
+                            const vRes = await fetch('/api/payments/plan/verify', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    plan,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                })
+                            });
+                            const vData = await vRes.json();
+                            if (!vRes.ok || !vData.verified) {
+                                setUpgradeStatus(vData.detail || 'Payment verification failed. Contact support with your payment ID.', true);
+                                return;
+                            }
+                            if (vData.access_token) {
+                                localStorage.setItem('access_token', vData.access_token);
+                                sessionStorage.setItem('access_token', vData.access_token);
+                                localStorage.setItem('token', vData.access_token);
+                                sessionStorage.setItem('token', vData.access_token);
+                                document.cookie = 'access_token=' + encodeURIComponent(vData.access_token) + '; path=/; max-age=86400; SameSite=Lax';
+                            }
+                            currentUserSubscription = 'subscribed';
+                            window.currentUserSubscription = 'subscribed';
+                            window.currentUserPlanTier = vData.plan_tier || plan;
+                            setUpgradeStatus(`Success! ${plan === 'enterprise' ? 'Enterprise' : 'Professional'} plan is now active. Unlocking workspace...`, false);
+                            await initProfile();
+                            setTimeout(() => {
+                                closeUpgradeModal();
+                                const qInput = document.getElementById('nameInput');
+                                if (qInput && qInput.value.trim()) {
+                                    performSearch(false);
+                                }
+                            }, 1200);
+                        } catch (err) {
+                            setUpgradeStatus('Network error while verifying payment.', true);
+                        }
+                    },
+                    modal: {
+                        ondismiss: function () {
+                            setUpgradeStatus('Payment cancelled. You can retry anytime.', true);
+                        }
+                    }
+                });
+                rzp.open();
+            } catch (err) {
+                setUpgradeStatus('Network error connecting to payment gateway.', true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = prevText;
+                    syncUpgradeModalUi();
+                }
+            }
+        }
+
+        // Load live .env pricing config on page startup
+        loadPricingConfig();
 
         // ══════════════════════════════════════════════
         //  CASE REPORT MODAL (eCourts Partner Live Case)
@@ -6244,32 +6509,34 @@ searchCourtRecords();`;
                         </svg>ELEVATE YOUR LEGAL INTELLIGENCE</span>
                     <h2 style="font-size: 1.55rem; color: #fff; font-weight: 800; letter-spacing: -0.4px;">Upgrade
                         Watch Dog AI</h2>
-                    <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">Choose the tier that fits
-                        your litigation research and compliance audit workflow.</p>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">Start with a Free Trial account and upgrade to Professional or Enterprise to unlock full records &amp; certified reports.</p>
+                    <div id="upgradeQuotaBadge" style="display: none; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd;"></div>
                 </div>
                 <button onclick="closeUpgradeModal()"
                     style="background: none; border: none; font-size: 1.6rem; color: #94a3b8; cursor: pointer; padding: 4px 8px; line-height: 1;">&times;</button>
             </div>
 
+            <div id="upgradeModalStatus" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; font-size: 0.82rem; font-weight: 500;"></div>
+
             <div class="tier-grid">
-                <!-- Free Starter Tier -->
+                <!-- Free Trial Tier -->
                 <div class="tier-card">
                     <div>
                         <div
                             style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-                            Free Starter</div>
-                        <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">$0 <span
+                            Free Trial</div>
+                        <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹0 <span
                                 style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/
                                 forever</span></div>
                         <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px;">
-                            Basic judicial search for single queries.</p>
+                            Sign up free and preview redacted court match counts.</p>
                         <ul
                             style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>Top 5 search results</li>
+                                </svg>Redacted match preview</li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -6295,9 +6562,9 @@ searchCourtRecords();`;
                                 </svg>Certified PDF export</li>
                         </ul>
                     </div>
-                    <button disabled
+                    <button id="btnTierFree" disabled
                         style="margin-top: 20px; padding: 10px; background: rgba(255,255,255,0.06); color: #94a3b8; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; cursor: default;">
-                        Current Active Tier
+                        Current Active Tier (Free Trial)
                     </button>
                 </div>
 
@@ -6307,32 +6574,32 @@ searchCourtRecords();`;
                     <div>
                         <div style="font-size: 0.78rem; font-weight: 700; color: #93c5fd; text-transform: uppercase;">
                             Professional</div>
-                        <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">$49 <span
-                                style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ month</span></div>
+                        <div id="modalProPrice" style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹4,999 <span
+                                style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ 30 days</span></div>
                         <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; margin-bottom: 16px;">For
-                            individual lawyers, advocates, and investigators.</p>
+                            HR teams, lawyers, advocates, and investigators.</p>
                         <ul
                             style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #f8fafc; display: flex; flex-direction: column; gap: 8px;">
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>100% Unrestricted search records</strong></span></li>
+                                </svg><span><strong id="modalProQuotaText">50 full searches / month</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Instant Risk Profiling (High/Med/Low)</strong></span></li>
+                                </svg><span><strong>100% Unmasked records &amp; live CNRs</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Unlimited certified PDF report downloads</strong></span></li>
+                                </svg><span><strong>Certified PDF report downloads</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Fuzzy phonetics & alias matching</strong></span></li>
+                                </svg><span><strong>Fuzzy phonetics &amp; alias matching</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -6340,10 +6607,10 @@ searchCourtRecords();`;
                                 </svg><span><strong>Dedicated search audit ledger</strong></span></li>
                         </ul>
                     </div>
-                    <button class="btn-upgrade-glow"
-                        onclick="alert('Thank you for choosing Pro! Redirecting to secure checkout...'); closeUpgradeModal();"
+                    <button id="btnUpgradePro" class="btn-upgrade-glow"
+                        onclick="startPlanCheckout('professional')"
                         style="margin-top: 20px; justify-content: center; width: 100%;">
-                        Upgrade to Pro Access
+                        Upgrade to Pro — ₹4,999
                     </button>
                 </div>
 
@@ -6352,23 +6619,23 @@ searchCourtRecords();`;
                     <div>
                         <div style="font-size: 0.78rem; font-weight: 700; color: #34d399; text-transform: uppercase;">
                             Enterprise Workspace</div>
-                        <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">$199 <span
+                        <div id="modalEnterprisePrice" style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹19,999 <span
                                 style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/
-                                month</span></div>
+                                30 days</span></div>
                         <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px;">
-                            For law firms, compliance teams & institutions.</p>
+                            For banks, NBFCs, law firms &amp; compliance teams.</p>
                         <ul
                             style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>All Pro features included</strong></span></li>
+                                </svg><span><strong>Unlimited searches &amp; all Pro features</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Multi-seat member workspace & RBAC</strong></span></li>
+                                </svg><span><strong>Multi-seat member workspace &amp; RBAC</strong></span></li>
                             <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -6383,12 +6650,12 @@ searchCourtRecords();`;
                                     viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>REST API & Webhook integration</strong></span></li>
+                                </svg><span><strong>REST API &amp; Webhook integration</strong></span></li>
                         </ul>
                     </div>
-                    <button onclick="window.location.href='/dashboard'"
+                    <button id="btnUpgradeEnterprise" onclick="startPlanCheckout('enterprise')"
                         style="margin-top: 20px; padding: 10px; background: rgba(52, 211, 153, 0.15); color: #34d399; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.35); font-weight: 600; cursor: pointer; transition: all 0.2s;">
-                        Explore Organization Plans
+                        Upgrade to Enterprise — ₹19,999
                     </button>
                 </div>
             </div>
@@ -6406,7 +6673,7 @@ searchCourtRecords();`;
     </div>
 
     <!-- Auth & Profile Initializer -->
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/auth.js?v=3"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             if (typeof initProfile === "function") initProfile();

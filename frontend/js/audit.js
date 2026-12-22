@@ -167,7 +167,9 @@ function renderAuditLogsTable() {
             const matchAction = (log.query_type || '').toLowerCase().includes(searchTerm);
             const matchIp = (log.ip_address || '').toLowerCase().includes(searchTerm);
             const matchLoc = (log.location_label || '').toLowerCase().includes(searchTerm);
-            return matchUser || matchName || matchOrg || matchQuery || matchState || matchDetails || matchRisk || matchAction || matchIp || matchLoc;
+            const matchSearchId = (log.search_id || '').toLowerCase().includes(searchTerm);
+            const matchReportId = (log.report_id || '').toLowerCase().includes(searchTerm);
+            return matchUser || matchName || matchOrg || matchQuery || matchState || matchDetails || matchRisk || matchAction || matchIp || matchLoc || matchSearchId || matchReportId;
         }
         return true;
     });
@@ -281,7 +283,10 @@ function renderAuditLogsTable() {
                 actionLabel = 'DOWNLOAD';
                 actionBadgeClass = 'badge approved';
             }
-            actionTd.innerHTML = `<span class="${actionBadgeClass}">${actionLabel}</span>`;
+            const idBits = [];
+            if (log.search_id) idBits.push(`<div style="font-size:0.68rem;color:var(--text-muted);font-family:monospace;margin-top:3px;" title="Search ID">${String(log.search_id).replace(/</g, '&lt;')}</div>`);
+            if (log.report_id) idBits.push(`<div style="font-size:0.68rem;color:#60a5fa;font-family:monospace;margin-top:2px;" title="Report ID">${String(log.report_id).replace(/</g, '&lt;')}</div>`);
+            actionTd.innerHTML = `<span class="${actionBadgeClass}">${actionLabel}</span>${idBits.join('')}`;
 
             // 4. Query Target / Search Term
             const targetTd = document.createElement('td');
@@ -406,11 +411,13 @@ function exportAuditLogsCSV() {
     }
 
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "ID,Timestamp,User Email,Full Name,Organization,Action Type,Search Query,State,Details,IP Address,Location,Risk Level\n";
+    csvContent += "ID,Search ID,Report ID,Timestamp,User Email,Full Name,Organization,Action Type,Search Query,State,Details,IP Address,Location,Risk Level\n";
 
     rawAuditLogsList.forEach(log => {
         const row = [
             log.id || '',
+            `"${(log.search_id || '').replace(/"/g, '""')}"`,
+            `"${(log.report_id || '').replace(/"/g, '""')}"`,
             `"${log.created_at || ''}"`,
             `"${log.user_email || ''}"`,
             `"${(log.full_name || '').replace(/"/g, '""')}"`,

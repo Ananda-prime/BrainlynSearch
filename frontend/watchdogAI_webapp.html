@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/hero-tracker.css?v=12">
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="/js/content-guard.js?v=5"></script>
-    <script src="/js/hero-tracker.js?v=10" defer></script>
+    <script src="/js/hero-tracker.js?v=11" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -628,7 +628,7 @@
                             <button onclick="resetForm()" class="px-6 py-3 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition">Reset</button>
                             <button onclick="initiateSearch()" class="px-8 py-3 text-sm font-medium text-white bg-primary-700 hover:bg-primary-600 rounded-xl transition shadow-lg shadow-primary-700/30 flex items-center">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                Search & Verify — ₹299
+                                <span id="searchVerifyBtnLabel">Search &amp; Verify — ₹299</span>
                             </button>
                         </div>
                     </div>
@@ -639,7 +639,7 @@
 
     <!-- Processing / Payment Modal -->
     <div id="processingModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-overlay">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8 slide-up" style="max-height:92vh;overflow-y:auto;">
             <div id="processingContent">
                 <div class="text-center">
                     <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -683,6 +683,10 @@
 
                 <div class="bg-gray-50 rounded-xl p-4 mb-5 border border-gray-200">
                     <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Search ID</span>
+                        <span id="paySearchId" class="text-xs font-mono font-semibold text-primary-700">—</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
                         <span class="text-sm text-gray-600">Search Type</span>
                         <span id="paySearchType" class="text-sm font-semibold text-gray-800">Party Name Verification</span>
                     </div>
@@ -699,12 +703,16 @@
                         <span id="payMcaCount" class="text-sm font-semibold text-primary-700">0 Locked</span>
                     </div>
                     <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">RBI Defaulters &amp; Tribunals</span>
+                        <span id="payDefaulterCount" class="text-sm font-semibold text-primary-700">0 Locked</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
                         <span class="text-sm text-gray-600">Preliminary Risk Band</span>
                         <span id="payRiskBadge" class="risk-badge risk-low">Low</span>
                     </div>
                     <div class="border-t border-gray-200 mt-3 pt-3 flex justify-between items-center">
                         <span class="text-sm font-semibold text-gray-800">Full Certified Report</span>
-                        <span class="text-xl font-bold text-primary-700">₹299</span>
+                        <span id="payModalReportPrice" class="text-xl font-bold text-primary-700">₹299</span>
                     </div>
                 </div>
 
@@ -738,10 +746,29 @@
 
                     <div id="payStatusBanner" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800"></div>
 
-                    <!-- Step 2: Payment Button (enabled ONLY after OTP verification) -->
+                    <!-- Mandatory Pre-Payment Legal Disclaimer & Acceptance -->
+                    <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;text-align:left;">
+                        <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;">
+                            ⚠ Legal Disclaimer &amp; User Responsibility
+                        </div>
+                        <p style="font-size:11.5px;line-height:1.48;color:#78350f;margin:0 0 9px;">
+                            Watch Dog AI aggregates publicly available court, MCA, and regulatory watchlist records strictly for informational purposes on an <strong>"as-is"</strong> basis and does not provide legal advice or act as a consumer reporting agency. <strong>You bear sole legal and compliance responsibility</strong> for verifying, interpreting, and using this report (including obtaining lawful consent under the DPDP Act 2023). Watch Dog AI and its parent company shall not be held legally liable for any decisions, disputes, omissions, or actions taken based on this report.
+                        </p>
+                        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="payDisclaimerCheck" onchange="syncPpsUiState()" style="margin-top:2px;width:15px;height:15px;accent-color:#1e40af;flex-shrink:0;cursor:pointer;">
+                            <span style="font-size:11.5px;line-height:1.4;color:#1e293b;font-weight:600;">
+                                I Accept — I understand that all legal responsibility rests solely with me and the company is not legally liable. I agree to the
+                                <a href="/terms" target="_blank" rel="noopener" style="color:#1d4ed8;text-decoration:underline;">Terms</a>,
+                                <a href="/privacy" target="_blank" rel="noopener" style="color:#1d4ed8;text-decoration:underline;">Privacy Policy</a> &amp;
+                                <a href="/refund-policy" target="_blank" rel="noopener" style="color:#1d4ed8;text-decoration:underline;">Refund Policy</a>.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Step 2: Payment Button (enabled ONLY after OTP verification AND Disclaimer acceptance) -->
                     <button id="payRazorpayBtn" onclick="startRazorpayPayment()" disabled class="w-full flex items-center justify-center px-6 py-3 bg-primary-700 hover:bg-primary-600 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition text-sm shadow-lg shadow-primary-700/25">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        <span id="payRazorpayBtnLabel">Verify OTP First to Pay ₹299</span>
+                        <span id="payRazorpayBtnLabel">Verify OTP &amp; Accept Disclaimer to Pay ₹299</span>
                     </button>
                     <button onclick="proceedToUnlock('login')" class="w-full flex items-center justify-center px-6 py-2.5 bg-white hover:bg-gray-50 text-primary-700 border border-primary-200 font-semibold rounded-xl transition text-sm">
                         Professional / Enterprise User? Log In Here
@@ -843,7 +870,7 @@
                         <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Pay Per Search</h3>
                         <p class="text-sm text-gray-500 mb-6">For occasional verification needs</p>
                         <div class="mb-6">
-                            <span class="text-4xl font-bold text-gray-900 font-display">₹299</span>
+                            <span id="pricingReportAmount" class="text-4xl font-bold text-gray-900 font-display">₹299</span>
                             <span class="text-gray-500 text-sm">/search</span>
                         </div>
                     </div>
@@ -863,12 +890,12 @@
                         <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Professional</h3>
                         <p class="text-sm text-gray-500 mb-6">For HR teams & law firms</p>
                         <div class="mb-6">
-                            <span class="text-4xl font-bold text-gray-900 font-display">₹4,999</span>
+                            <span id="pricingProAmount" class="text-4xl font-bold text-gray-900 font-display">₹4,999</span>
                             <span class="text-gray-500 text-sm">/month</span>
                         </div>
                     </div>
                     <ul class="space-y-3 mb-8">
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong>50 searches</strong> per month</li>
+                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong id="pricingProQuota">50 searches</strong>&nbsp;per month</li>
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Priority processing</li>
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>API access for integration</li>
                         <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Branded PDF reports</li>
@@ -883,7 +910,8 @@
                         <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Enterprise</h3>
                         <p class="text-sm text-gray-500 mb-6">For banks & NBFCs</p>
                         <div class="mb-6">
-                            <span class="text-4xl font-bold text-gray-900 font-display">Custom</span>
+                            <span id="pricingEnterpriseAmount" class="text-4xl font-bold text-gray-900 font-display">Custom</span>
+                            <span id="pricingEnterprisePeriod" class="text-gray-500 text-sm hidden">/month</span>
                         </div>
                     </div>
                     <ul class="space-y-3 mb-8">
@@ -1105,19 +1133,19 @@
                 <div>
                     <h4 class="font-semibold text-sm uppercase tracking-wider text-gray-300 mb-4">Product</h4>
                     <ul class="space-y-2 text-sm text-gray-400">
-                        <li><a href="#" class="hover:text-white transition">Litigation Search</a></li>
-                        <li><a href="#" class="hover:text-white transition">Company Verification</a></li>
-                        <li><a href="#" class="hover:text-white transition">API Documentation</a></li>
-                        <li><a href="#" class="hover:text-white transition">Bulk Search</a></li>
+                        <li><a href="/litigation-search" target="_blank" rel="noopener" class="hover:text-white transition">Litigation Search</a></li>
+                        <li><a href="/company-verification" target="_blank" rel="noopener" class="hover:text-white transition">Company Verification</a></li>
+                        <li><a href="/api-documentation" target="_blank" rel="noopener" class="hover:text-white transition">API Documentation</a></li>
+                        <li><a href="/bulk-search" target="_blank" rel="noopener" class="hover:text-white transition">Bulk Search</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-semibold text-sm uppercase tracking-wider text-gray-300 mb-4">Company</h4>
                     <ul class="space-y-2 text-sm text-gray-400">
-                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
-                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
-                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
-                        <li><a href="mailto:support@watchdogai.in" class="hover:text-white transition">Contact Support</a></li>
+                        <li><a href="/about-us" target="_blank" rel="noopener" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="/careers" target="_blank" rel="noopener" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="/blog" target="_blank" rel="noopener" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="/contact-support" target="_blank" rel="noopener" class="hover:text-white transition">Contact Support</a></li>
                     </ul>
                 </div>
                 <div>
@@ -1125,8 +1153,8 @@
                     <ul class="space-y-2 text-sm text-gray-400">
                         <li><a href="/privacy" target="_blank" rel="noopener" class="hover:text-white transition">Privacy Policy</a></li>
                         <li><a href="/terms" target="_blank" rel="noopener" class="hover:text-white transition">Terms of Service</a></li>
-                        <li><a href="#" class="hover:text-white transition">DPDP Compliance</a></li>
-                        <li><a href="#" class="hover:text-white transition">Refund Policy</a></li>
+                        <li><a href="/dpdp-compliance" target="_blank" rel="noopener" class="hover:text-white transition">DPDP Compliance</a></li>
+                        <li><a href="/refund-policy" target="_blank" rel="noopener" class="hover:text-white transition">Refund Policy</a></li>
                     </ul>
                 </div>
             </div>
@@ -1468,10 +1496,14 @@
                 document.getElementById('step4').innerHTML = _stepDoneHtml('Preliminary risk assessment complete');
 
                 // Populate Locked Paywall Modal (aggregate counts ONLY — zero PII/details shown)
+                const paySidEl = document.getElementById('paySearchId');
+                if (paySidEl) paySidEl.textContent = data.search_id || '—';
                 document.getElementById('paySearchType').textContent = data.search_type_label || 'Verification';
                 document.getElementById('payCourtCount').textContent = c.courts > 0 ? `${c.courts} Found (Locked)` : '0 Found';
                 document.getElementById('payAmlCount').textContent = c.aml_pep > 0 ? `${c.aml_pep} Found (Locked)` : '0 Found';
                 document.getElementById('payMcaCount').textContent = c.mca > 0 ? `${c.mca} Found (Locked)` : '0 Found';
+                const payDefEl = document.getElementById('payDefaulterCount');
+                if (payDefEl) payDefEl.textContent = (c.defaulters_tribunals || 0) > 0 ? `${c.defaulters_tribunals} Found (Locked)` : '0 Found';
 
                 const badge = document.getElementById('payRiskBadge');
                 const rl = (data.risk_level || 'LOW').toUpperCase();
@@ -1482,6 +1514,8 @@
                     ? `${c.total} verified record${c.total !== 1 ? 's' : ''} matched and encrypted. Verify via OTP and complete payment to unlock full details.`
                     : 'No adverse hits detected across screened registries. Verify via OTP and unlock your certified clean verification report.';
 
+                const payDisclaimerEl = document.getElementById('payDisclaimerCheck');
+                if (payDisclaimerEl) payDisclaimerEl.checked = false;
                 syncPpsUiState();
                 setTimeout(() => {
                     processingContent.classList.add('hidden');
@@ -1565,18 +1599,26 @@
             const otpBlock = document.getElementById('payOtpBlock');
             const payBtn = document.getElementById('payRazorpayBtn');
             const payBtnLabel = document.getElementById('payRazorpayBtnLabel');
+            const disclaimerEl = document.getElementById('payDisclaimerCheck');
+            const disclaimerOk = Boolean(disclaimerEl && disclaimerEl.checked);
 
             if (token && email) {
                 if (badge) badge.classList.remove('hidden');
                 if (badgeText) badgeText.textContent = phone ? `Verified: ${email} • ${phone}` : `Verified: ${email}`;
                 if (otpBlock) otpBlock.classList.add('hidden');
-                if (payBtn) payBtn.disabled = false;
-                if (payBtnLabel) payBtnLabel.textContent = 'Pay ₹299 via UPI / Card / Razorpay';
+                if (payBtn) payBtn.disabled = !disclaimerOk;
+                if (payBtnLabel) {
+                    const _rp = window._reportPriceInr || 299;
+                    payBtnLabel.textContent = disclaimerOk
+                        ? `Pay ₹${Number(_rp).toLocaleString('en-IN')} via UPI / Card / Razorpay`
+                        : `Accept Legal Disclaimer to Pay ₹${Number(_rp).toLocaleString('en-IN')}`;
+                }
             } else {
                 if (badge) badge.classList.add('hidden');
                 if (otpBlock) otpBlock.classList.remove('hidden');
                 if (payBtn) payBtn.disabled = true;
-                if (payBtnLabel) payBtnLabel.textContent = 'Verify OTP First to Pay ₹299';
+                const _rp = window._reportPriceInr || 299;
+                if (payBtnLabel) payBtnLabel.textContent = `Verify OTP & Accept Disclaimer to Pay ₹${Number(_rp).toLocaleString('en-IN')}`;
             }
 
             // My Reports section state
@@ -1630,6 +1672,7 @@
                 const data = await res.json();
                 if (!res.ok) {
                     _showBanner(banner, data.detail || 'Could not send OTP. Please try again.', false);
+                    sendBtn.textContent = origText;
                     return;
                 }
                 if (otpRow) otpRow.classList.remove('hidden');
@@ -1726,9 +1769,15 @@
             const ppsToken = getPpsToken();
             const email = getPpsEmail();
             const phone = getPpsPhone();
+            const disclaimerEl = document.getElementById('payDisclaimerCheck');
 
             if (!ppsToken || !email) {
                 _showBanner(banner, 'Please verify your email and mobile number via OTP before making payment.', false);
+                return;
+            }
+            if (!disclaimerEl || !disclaimerEl.checked) {
+                _showBanner(banner, 'Please check "I Accept" on the Legal Disclaimer before proceeding to payment.', false);
+                if (disclaimerEl) disclaimerEl.focus();
                 return;
             }
             if (!_latestPreviewToken) {
@@ -1750,7 +1799,8 @@
                     body: JSON.stringify({
                         preview_token: _latestPreviewToken,
                         email,
-                        phone
+                        phone,
+                        disclaimer_accepted: true
                     })
                 });
                 const data = await res.json();
@@ -1873,7 +1923,7 @@
 
             const metaEl = document.getElementById('resultReportMeta');
             if (metaEl) {
-                metaEl.textContent = `Report ID: ${report.report_id || 'VERIFIED'} • Payment ID: ${report.payment_id || 'Verified'} • Generated on ${_formatDateShort(report.created_at || new Date().toISOString())}`;
+                metaEl.textContent = `Report ID: ${report.report_id || 'VERIFIED'} • Search ID: ${report.search_id || '—'} • Payment ID: ${report.payment_id || 'Verified'} • Generated on ${_formatDateShort(report.created_at || new Date().toISOString())}`;
             }
 
             const container = document.getElementById('resultCasesContainer');
@@ -1961,7 +2011,10 @@
                 emptyEl.classList.add('hidden');
                 tbody.innerHTML = reports.map(r => `
                     <tr class="hover:bg-gray-50 transition">
-                        <td class="px-6 py-4 text-sm font-mono text-primary-700">${_escHtml(r.report_id)}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-primary-700">
+                            <div>${_escHtml(r.report_id)}</div>
+                            <div class="text-xs text-gray-400">Search: ${_escHtml(r.search_id || '—')}</div>
+                        </td>
                         <td class="px-6 py-4 text-sm text-gray-800 font-medium">${_escHtml(r.query_name)}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">${_escHtml(_formatDateShort(r.created_at))}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">${Number(r.cases_count || 0)} Case${Number(r.cases_count || 0) === 1 ? '' : 's'}</td>
@@ -2279,10 +2332,55 @@
                 animateCompactCount(document.getElementById('statAmlCorpRecords'), amlCorpCount, 1600);
             }
 
+            async function loadPublicPricing() {
+                try {
+                    const res = await fetch('/api/pricing?_=' + Date.now(), { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const cfg = await res.json();
+                    if (!cfg || !cfg.success) return;
+                    const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
+                    window._reportPriceInr = cfg.report_price_inr || 299;
+
+                    const searchBtn = document.getElementById('searchVerifyBtnLabel');
+                    if (searchBtn) searchBtn.textContent = `Search & Verify — ${fmt(cfg.report_price_inr)}`;
+                    const modalPrice = document.getElementById('payModalReportPrice');
+                    if (modalPrice) modalPrice.textContent = fmt(cfg.report_price_inr);
+                    const repAmt = document.getElementById('pricingReportAmount');
+                    if (repAmt) repAmt.textContent = fmt(cfg.report_price_inr);
+
+                    const proAmt = document.getElementById('pricingProAmount');
+                    if (proAmt) proAmt.textContent = fmt(cfg.pro_price_inr);
+                    const proQuota = document.getElementById('pricingProQuota');
+                    if (proQuota) {
+                        proQuota.textContent = cfg.pro_monthly_quota > 0 ? `${cfg.pro_monthly_quota} searches` : 'Unlimited searches';
+                    }
+
+                    const entAmt = document.getElementById('pricingEnterpriseAmount');
+                    const entPeriod = document.getElementById('pricingEnterprisePeriod');
+                    if (entAmt) {
+                        if (cfg.enterprise_price_inr > 0) {
+                            entAmt.textContent = fmt(cfg.enterprise_price_inr);
+                            if (entPeriod) entPeriod.classList.remove('hidden');
+                        } else {
+                            entAmt.textContent = 'Custom';
+                            if (entPeriod) entPeriod.classList.add('hidden');
+                        }
+                    }
+
+                    if (typeof syncPpsUiState === 'function') syncPpsUiState();
+                } catch (_) {
+                    // Keep default fallback labels if backend is unreachable
+                }
+            }
+
             if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', loadLivePlatformStats);
+                document.addEventListener('DOMContentLoaded', () => {
+                    loadLivePlatformStats();
+                    loadPublicPricing();
+                });
             } else {
                 loadLivePlatformStats();
+                loadPublicPricing();
             }
         })();
     </script>

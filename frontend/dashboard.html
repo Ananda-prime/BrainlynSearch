@@ -1279,9 +1279,13 @@
             </div>
         </div>
 
-        <div class="secondary-nav">
+        <div class="secondary-nav" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
             <div class="nav-tabs">
                 <span class="active">Summary</span>
+            </div>
+            <div id="report-ids-bar" style="display: flex; align-items: center; gap: 10px; font-size: 0.78rem; font-family: monospace; color: var(--text-muted);">
+                <span id="dash-report-id-pill" style="padding: 4px 10px; border-radius: 8px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.28); color: #60a5fa; font-weight: 600;">Report ID: —</span>
+                <span id="dash-search-id-pill" style="padding: 4px 10px; border-radius: 8px; background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.25); color: var(--text-main); font-weight: 600;">Search ID: —</span>
             </div>
         </div>
 
@@ -1291,12 +1295,13 @@
         <div class="risk-overview-grid">
             <div class="chart-card" style="padding: 18px 20px; display: flex; flex-direction: column; justify-content: center;">
                 <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; font-size: 0.9rem;">
-                    Triple-Source Verification Summary (Courts + AML/PEP + MCA)
+                    Quad-Source Verification Summary (Courts + AML/PEP + MCA + Defaulters/Tribunals)
                 </div>
                 <table class="risk-summary-table" id="aml-quick-summary-table">
                     <tr><td>Indian Courts</td><td>Loading court analytics...</td></tr>
                     <tr><td>Global Sanctions &amp; AML/PEP</td><td style="color: var(--text-muted);">Screening Global Sanctions, PEPs, Crime &amp; Debarment watchlists...</td></tr>
                     <tr><td>MCA Corporate / DIN</td><td style="color: var(--text-muted);">Screening MCA Disqualified Director &amp; Corporate Defaulter registries...</td></tr>
+                    <tr><td>RBI Defaulters &amp; Tribunals</td><td style="color: var(--text-muted);">Screening RBI Credit/Wilful Defaulters &amp; Tribunal (NGT) registries...</td></tr>
                 </table>
             </div>
             <div class="chart-card" style="padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
@@ -1603,6 +1608,28 @@
                 <div id="aml-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening global watchlists...</div>
             </div>
             <div id="aml-table-wrapper"></div>
+        </div>
+
+        <!-- RBI Credit / Suit-Filed & All-Banks Wilful Defaulters Table -->
+        <div class="table-card" style="margin-top: 25px; border-color: rgba(239, 68, 68, 0.4);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 0; font-size: 0.95rem;">
+                    RBI Credit &amp; Wilful Defaulters Registry (Suit-Filed ₹25L+ &amp; All Banks)
+                </div>
+                <div id="defaulters-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening RBI &amp; bank defaulter registries...</div>
+            </div>
+            <div id="defaulters-table-wrapper"></div>
+        </div>
+
+        <!-- Tribunal Cases Table (National Green Tribunal & Statutory Tribunals) -->
+        <div class="table-card" style="margin-top: 25px; border-color: rgba(16, 185, 129, 0.4);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                <div class="chart-title" style="letter-spacing: 1px; font-weight: 700; text-transform: uppercase; margin-bottom: 0; font-size: 0.95rem;">
+                    Tribunal Cases Registry (National Green Tribunal — NGT)
+                </div>
+                <div id="tribunals-status-meta" style="font-size: 0.8rem; color: var(--text-muted);">Screening tribunal registries...</div>
+            </div>
+            <div id="tribunals-table-wrapper"></div>
         </div>
 
         <!-- Conclusion & Risk Indicator Guide -->
@@ -1918,7 +1945,21 @@
             if (metaStr) {
                 try {
                     const meta = JSON.parse(metaStr);
+                    const nowYmd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+                    const reportIdVal = meta.report_id || `RPT-${nowYmd}-${Math.random().toString(16).slice(2, 8).toUpperCase().padEnd(6, '0')}`;
+                    const searchIdVal = meta.search_id || sessionStorage.getItem('brainlynsearch_last_search_id') || '—';
+                    window._currentReportId = reportIdVal;
+                    window._currentSearchId = searchIdVal;
+                    const rPill = document.getElementById('dash-report-id-pill');
+                    const sPill = document.getElementById('dash-search-id-pill');
+                    if (rPill) rPill.textContent = `Report ID: ${reportIdVal}`;
+                    if (sPill) sPill.textContent = `Search ID: ${searchIdVal}`;
+
                     let metaRows = `
+                        <tr style="border-bottom:1.5px solid var(--card-border)">
+                            <td style="padding:15px 25px;color:var(--purple);font-weight:600;width:250px;background:var(--meta-label-bg)">Report ID / Search ID</td>
+                            <td style="padding:15px 25px;font-family:monospace;font-size:0.95rem;"><strong>${reportIdVal}</strong> &nbsp;•&nbsp; Search: <span>${searchIdVal}</span></td>
+                        </tr>
                         <tr style="border-bottom:1.5px solid var(--card-border)">
                             <td style="padding:15px 25px;color:var(--purple);font-weight:600;width:250px;background:var(--meta-label-bg)">Searched Name</td>
                             <td style="padding:15px 25px">${meta.query_name || 'N/A'}</td>
@@ -2281,9 +2322,10 @@
 
             let amlData = { total_matches: 0, aml_pep_status: 'No Adverse Match Found', category_counts: {}, matches: [] };
             let mcaData = { total_matches: 0, mca_status: 'No Adverse MCA Match Found', category_counts: {}, dins: [], matches: [] };
+            let dtData = { defaulter_count: 0, tribunal_count: 0, total: 0, defaulters: [], tribunals: [], risk_level: 'CLEAR' };
 
             try {
-                const [amlRes, mcaRes] = await Promise.all([
+                const [amlRes, mcaRes, dtRes] = await Promise.all([
                     fetch('/api/aml/screen', {
                         method: 'POST',
                         headers,
@@ -2293,33 +2335,41 @@
                         method: 'POST',
                         headers,
                         body: JSON.stringify({ name: queryName, size: 15 })
+                    }).then(r => r.ok ? r.json() : null).catch(() => null),
+                    fetch('/api/defaulters-tribunals/screen', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ name: queryName, pan: pan || null, limit: 25 })
                     }).then(r => r.ok ? r.json() : null).catch(() => null)
                 ]);
                 if (amlRes && amlRes.success) amlData = amlRes;
                 if (mcaRes && mcaRes.success) mcaData = mcaRes;
+                if (dtRes && dtRes.success) dtData = dtRes;
             } catch (e) {
                 console.error('Compliance enrichment error:', e);
             }
 
             const amlCount = amlData.total_matches || 0;
             const mcaCount = mcaData.total_matches || 0;
+            const defaulterCount = dtData.defaulter_count || 0;
+            const tribunalCount = dtData.tribunal_count || 0;
             const osCats = amlData.category_counts || {};
             const hasSanctionOrCrime = (osCats.sanctions || 0) > 0 || (osCats.crime || 0) > 0 || (osCats.debarment || 0) > 0;
             const hasPep = (osCats.peps || 0) > 0;
 
-            // Compute Composite Risk Score (0-100) across Courts + OpenSanctions + MCA
+            // Compute Composite Risk Score (0-100) across Courts + OpenSanctions + MCA + RBI Defaulters & Tribunals
             let score = 0;
-            if (courtStats.criminalCount > 0 || hasSanctionOrCrime) {
-                score = Math.min(98, 58 + courtStats.criminalCount * 7 + (hasSanctionOrCrime ? 18 : 0) + Math.min(12, mcaCount * 3) + (hasPep ? 5 : 0));
-            } else if (mcaCount > 0 || hasPep || courtStats.civilCount > 0) {
-                score = Math.min(60, 18 + courtStats.pending * 6 + Math.min(15, mcaCount * 4) + (hasPep ? 10 : 0));
+            if (courtStats.criminalCount > 0 || hasSanctionOrCrime || defaulterCount > 0) {
+                score = Math.min(98, 58 + courtStats.criminalCount * 7 + (hasSanctionOrCrime ? 18 : 0) + (defaulterCount > 0 ? Math.min(20, 12 + defaulterCount * 2) : 0) + Math.min(12, mcaCount * 3) + (hasPep ? 5 : 0));
+            } else if (mcaCount > 0 || hasPep || courtStats.civilCount > 0 || tribunalCount > 0) {
+                score = Math.min(60, 18 + courtStats.pending * 6 + Math.min(15, mcaCount * 4) + Math.min(12, tribunalCount * 4) + (hasPep ? 10 : 0));
             }
             const riskColor = score >= 61 ? '#ef4444' : score >= 26 ? '#f59e0b' : '#10b981';
             const riskLabel = score >= 61 ? 'HIGH RISK — RED' : score >= 26 ? 'MODERATE RISK — AMBER' : 'NO RISK — GREEN';
 
             renderLiveRiskGauge(score, riskLabel, riskColor);
 
-            // Sync the 5th KPI Card (#dash-risk-card) with the unified triple-source risk score
+            // Sync the 5th KPI Card (#dash-risk-card) with the unified quad-source risk score
             const riskCardEl = document.getElementById('dash-risk-card');
             const riskValEl = document.getElementById('dash-risk-val');
             const riskSubEl = document.getElementById('dash-risk-sub');
@@ -2331,6 +2381,7 @@
                     riskValEl.style.color = '#dc2626';
                     const reasons = [];
                     if (courtStats.criminalCount > 0) reasons.push(`${courtStats.criminalCount} Criminal`);
+                    if (defaulterCount > 0) reasons.push(`${defaulterCount} Defaulter`);
                     if (amlCount > 0) reasons.push(`${amlCount} AML/PEP`);
                     if (mcaCount > 0) reasons.push(`${mcaCount} MCA`);
                     riskSubEl.innerText = reasons.join(' · ') || 'Adverse Record';
@@ -2340,7 +2391,7 @@
                     riskCardEl.className = 'stat-card risk-mod';
                     riskValEl.innerText = 'MODERATE';
                     riskValEl.style.color = '#d97706';
-                    riskSubEl.innerText = `${courtStats.totalCases} Civil · ${amlCount} AML · ${mcaCount} MCA`;
+                    riskSubEl.innerText = `${courtStats.totalCases} Civil · ${tribunalCount} Tribunal · ${amlCount} AML · ${mcaCount} MCA`;
                     riskSubEl.style.color = '#b45309';
                 }
             }
@@ -2361,12 +2412,14 @@
 
                 const drivers = [];
                 if (courtStats.criminalCount > 0) drivers.push(`<strong>${courtStats.criminalCount} criminal court proceeding${courtStats.criminalCount > 1 ? 's' : ''}</strong>`);
+                if (defaulterCount > 0) drivers.push(`<strong>${defaulterCount} RBI Credit / Wilful Defaulter record${defaulterCount > 1 ? 's' : ''}</strong>`);
+                if (tribunalCount > 0) drivers.push(`<strong>${tribunalCount} Tribunal (NGT) case${tribunalCount > 1 ? 's' : ''}</strong>`);
                 if (amlCount > 0) drivers.push(`<strong>${amlCount} Global Sanctions / AML / PEP match${amlCount > 1 ? 'es' : ''}</strong>`);
                 if (mcaCount > 0) drivers.push(`<strong>${mcaCount} MCA Corporate compliance record${mcaCount > 1 ? 's' : ''}</strong>`);
 
                 const reasonSentence = drivers.length > 0
                     ? `due to ${drivers.join(' and ')} identified across verification sources.`
-                    : `as no criminal litigation, global sanctions/PEP hits, or MCA corporate disqualifications were identified.`;
+                    : `as no criminal litigation, RBI wilful defaults, tribunal hits, global sanctions/PEP hits, or MCA corporate disqualifications were identified.`;
 
                 const cTot = courtStats.totalCases;
                 const cPen = courtStats.pending;
@@ -2375,16 +2428,19 @@
                     ? `Across Indian Courts, <strong>${cTot}</strong> selected record${cTot !== 1 ? 's' : ''} (${courtStats.criminalCount} criminal, ${courtStats.civilCount} civil/other) ${cTot !== 1 ? 'were' : 'was'} reviewed across ${courtStats.courtListText || 'District Court'} — with <strong style="color:#d97706;">${cPen}</strong> pending and <strong style="color:#059669;">${cFin}</strong> disposed.`
                     : `No Indian Court records were selected for this subject.`;
 
-                const amlMcaLine = `Watchlist &amp; corporate screening returned <strong>${amlCount > 0 ? amlCount + ' potential AML/PEP match' + (amlCount > 1 ? 'es' : '') : 'no adverse AML/PEP hits'}</strong> and <strong>${mcaCount > 0 ? mcaCount + ' MCA corporate match' + (mcaCount > 1 ? 'es' : '') : 'no adverse MCA director/company records'}</strong>.`;
+                const amlMcaLine = `Watchlist, corporate &amp; defaulter screening returned <strong>${amlCount > 0 ? amlCount + ' AML/PEP hit' + (amlCount > 1 ? 's' : '') : 'no AML/PEP hits'}</strong>, <strong>${mcaCount > 0 ? mcaCount + ' MCA match' + (mcaCount > 1 ? 'es' : '') : 'no MCA hits'}</strong>, <strong>${defaulterCount > 0 ? defaulterCount + ' RBI Defaulter record' + (defaulterCount > 1 ? 's' : '') : 'no RBI Defaulter hits'}</strong>, and <strong>${tribunalCount > 0 ? tribunalCount + ' Tribunal case' + (tribunalCount > 1 ? 's' : '') : 'no Tribunal hits'}</strong>.`;
 
-                summaryEl.innerHTML = `This due-diligence report assesses <strong>${queryName || courtStats.nameList}</strong> across Indian Courts, Global Sanctions &amp; AML/PEP Watchlists, and MCA Corporate Registries. Based on combined findings, the subject is classified as ${unifiedBadge} ${reasonSentence} ${courtBreakdown} ${amlMcaLine}`;
+                summaryEl.innerHTML = `This due-diligence report assesses <strong>${queryName || courtStats.nameList}</strong> across Indian Courts, Global Sanctions &amp; AML/PEP Watchlists, MCA Corporate Registries, and RBI Defaulters &amp; Tribunals. Based on combined findings, the subject is classified as ${unifiedBadge} ${reasonSentence} ${courtBreakdown} ${amlMcaLine}`;
             }
 
             // Clean status text (strip internal record-count suffixes)
             const cleanAmlStatus = (amlData.aml_pep_status || 'No Adverse Match Found').replace(/\s*\([^)]*Records Screened\)/gi, '');
             const cleanMcaStatus = (mcaData.mca_status || 'No Adverse MCA Match Found').replace(/\s*\([^)]*Records Screened\)/gi, '');
+            const cleanDtStatus = (defaulterCount > 0 || tribunalCount > 0)
+                ? `${defaulterCount} Defaulter Record${defaulterCount !== 1 ? 's' : ''}, ${tribunalCount} Tribunal Case${tribunalCount !== 1 ? 's' : ''}`
+                : 'No Adverse Defaulter or Tribunal Match Found';
 
-            // Update Triple-Source Summary Table with clean institutional labels
+            // Update Quad-Source Summary Table with clean institutional labels
             const summaryTbl = document.getElementById('aml-quick-summary-table');
             if (summaryTbl) {
                 summaryTbl.innerHTML = `
@@ -2399,7 +2455,103 @@
                     <tr>
                         <td>MCA Corporate / DIN</td>
                         <td class="${mcaCount > 0 ? 'status-adverse' : 'status-clear'}">${cleanMcaStatus}</td>
+                    </tr>
+                    <tr>
+                        <td>RBI Defaulters &amp; Tribunals</td>
+                        <td class="${(defaulterCount > 0 || tribunalCount > 0) ? 'status-adverse' : 'status-clear'}">${cleanDtStatus}</td>
                     </tr>`;
+            }
+
+            // Helper to render a crisp Match Score badge (100% Exact vs Ranked Fuzzy Score)
+            function _renderMatchScoreBadge(pctVal) {
+                const pct = Math.round(Number(pctVal || 0));
+                if (pct >= 100) {
+                    return `<span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:0.74rem;font-weight:700;background:rgba(16,185,129,0.14);color:#059669;border:1px solid rgba(16,185,129,0.35);white-space:nowrap;">100% Exact</span>`;
+                }
+                const bg = pct >= 85 ? 'rgba(245,158,11,0.14)' : 'rgba(59,130,246,0.12)';
+                const fg = pct >= 85 ? '#d97706' : '#2563eb';
+                const bd = pct >= 85 ? 'rgba(245,158,11,0.35)' : 'rgba(59,130,246,0.3)';
+                return `<span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:0.74rem;font-weight:700;background:${bg};color:${fg};border:1px solid ${bd};white-space:nowrap;">${pct}% Match</span>`;
+            }
+
+            // Render RBI Credit & Wilful Defaulters Table
+            const defMetaEl = document.getElementById('defaulters-status-meta');
+            const defWrapEl = document.getElementById('defaulters-table-wrapper');
+            if (defMetaEl) defMetaEl.innerText = defaulterCount > 0 ? `${defaulterCount} Adverse Defaulter Match${defaulterCount > 1 ? 'es' : ''} Found` : 'No Adverse Defaulter Match Found';
+            if (defWrapEl) {
+                if (defaulterCount > 0) {
+                    defWrapEl.innerHTML = `
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:center;width:54px;">S.No.</th>
+                                    <th>Category</th>
+                                    <th>Borrower Name</th>
+                                    <th>Director / Guarantor</th>
+                                    <th>Bank &amp; State</th>
+                                    <th>Outstanding</th>
+                                    <th>Cycle</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(dtData.defaulters || []).map((d, idx) => `
+                                    <tr>
+                                        <td style="text-align:center;">${idx + 1}</td>
+                                        <td><span style="background:rgba(239,68,68,0.14);color:#ef4444;padding:3px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">${escapeHtml(d.category_label || 'Defaulter')}</span></td>
+                                        <td><strong>${escapeHtml(d.borrower_name || '—')}</strong>${d.borrower_pan ? `<div style="font-size:0.74rem;color:var(--text-muted);font-family:monospace;">PAN: ${escapeHtml(d.borrower_pan)}</div>` : ''}</td>
+                                        <td>${escapeHtml([d.director_promoter_name, d.guarantor_name].filter(Boolean).join(' / ') || '—')}${d.director_din ? `<div style="font-size:0.74rem;color:var(--text-muted);font-family:monospace;">DIN: ${escapeHtml(d.director_din)}</div>` : ''}</td>
+                                        <td>${escapeHtml(d.bank_name || '—')}${d.state ? `<div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(d.state)}</div>` : ''}</td>
+                                        <td style="font-weight:700;color:#ef4444;white-space:nowrap;">${escapeHtml(d.outstanding_display || '—')}</td>
+                                        <td style="white-space:nowrap;">${escapeHtml(d.reporting_cycle || '—')}</td>
+                                        <td>${_renderMatchScoreBadge(d.similarity_pct)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>`;
+                } else {
+                    defWrapEl.innerHTML = `<div style="padding:14px 16px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);color:#10b981;font-size:0.88rem;font-weight:600;">✓ No adverse matches found in RBI Suit-Filed (₹25L+) or All-Banks Wilful Defaulters (2014–2025) registries.</div>`;
+                }
+            }
+
+            // Render Tribunal Cases (NGT) Table
+            const tribMetaEl = document.getElementById('tribunals-status-meta');
+            const tribWrapEl = document.getElementById('tribunals-table-wrapper');
+            if (tribMetaEl) tribMetaEl.innerText = tribunalCount > 0 ? `${tribunalCount} Tribunal Match${tribunalCount > 1 ? 'es' : ''} Found` : 'No Adverse Tribunal Match Found';
+            if (tribWrapEl) {
+                if (tribunalCount > 0) {
+                    tribWrapEl.innerHTML = `
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:center;width:54px;">S.No.</th>
+                                    <th>Tribunal &amp; Bench</th>
+                                    <th>Case / Diary No.</th>
+                                    <th>Party Name</th>
+                                    <th>Filing Date</th>
+                                    <th>Next Hearing</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(dtData.tribunals || []).map((t, idx) => `
+                                    <tr>
+                                        <td style="text-align:center;">${idx + 1}</td>
+                                        <td><strong>${escapeHtml(t.tribunal_name || 'NGT')}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(t.zonal_bench || '')}</div></td>
+                                        <td style="font-family:monospace;font-size:0.82rem;">${escapeHtml(t.case_number || '—')}${t.diary_number ? `<div style="font-size:0.72rem;color:var(--text-muted);">Diary: ${escapeHtml(t.diary_number)}</div>` : ''}</td>
+                                        <td>${escapeHtml(t.party_name || '—')}</td>
+                                        <td style="white-space:nowrap;">${escapeHtml(t.filing_date || '—')}</td>
+                                        <td style="white-space:nowrap;">${escapeHtml(t.next_hearing_date || '—')}</td>
+                                        <td><span style="background:rgba(245,158,11,0.14);color:#d97706;padding:3px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;">${escapeHtml(t.case_status || 'Pending')}</span></td>
+                                        <td>${_renderMatchScoreBadge(t.similarity_pct)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>`;
+                } else {
+                    tribWrapEl.innerHTML = `<div style="padding:14px 16px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);color:#10b981;font-size:0.88rem;font-weight:600;">✓ No adverse matches found in National Green Tribunal (NGT) case records.</div>`;
+                }
             }
 
             // Render MCA Table
@@ -2417,6 +2569,7 @@
                                 <th>ROC</th>
                                 <th>Category / Reason</th>
                                 <th>Period</th>
+                                <th>Score</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -2429,6 +2582,7 @@
                                     <td>${escapeHtml(m.roc || '—')}</td>
                                     <td><span class="badge matched">${escapeHtml(m.category)}</span>${m.reason ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(m.reason)}</div>` : ''}</td>
                                     <td style="white-space:nowrap;">${escapeHtml(m.period || '—')}</td>
+                                    <td>${_renderMatchScoreBadge(m.similarity_pct != null ? m.similarity_pct : Math.round((m.match_score || 0) * 100))}</td>
                                 </tr>`).join('')}
                         </tbody>
                     </table>`;
@@ -2462,7 +2616,7 @@
                                     <td>${(h.categories || []).map(c => `<span class="badge matched" style="margin:2px;">${escapeHtml(String(c).toUpperCase())}</span>`).join('')}</td>
                                     <td style="color:var(--text-main);">${escapeHtml((h.datasets || []).join('; ') || 'Global Watchlists')}</td>
                                     <td style="font-family:monospace;font-size:0.76rem;">${escapeHtml((h.identifiers || []).join(', ') || '—')}${h.birth_date && h.birth_date.length ? `<br>DOB: ${escapeHtml(h.birth_date[0])}` : ''}</td>
-                                    <td style="font-weight:700;color:var(--text-main);">${Math.round((h.match_score || 0) * 100)}%</td>
+                                    <td>${_renderMatchScoreBadge(h.similarity_pct != null ? h.similarity_pct : Math.round((h.match_score || 0) * 100))}</td>
                                 </tr>`).join('')}
                         </tbody>
                     </table>`;
@@ -2472,7 +2626,7 @@
 
             // Conclusion Callout
             const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
-            document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${todayStr}</strong>, triple-source due diligence for <strong>${queryName}</strong> produced a Composite Risk Score of <strong style="color:${riskColor};">${score}/100 (${riskLabel})</strong> across Indian Courts (<strong>${courtStats.totalCases}</strong> selected record${courtStats.totalCases !== 1 ? 's' : ''}, <strong>${courtStats.criminalCount}</strong> criminal), Global Sanctions &amp; AML/PEP Watchlists (<strong>${amlCount}</strong> match${amlCount !== 1 ? 'es' : ''}), and MCA Corporate Compliance (<strong>${mcaCount}</strong> match${mcaCount !== 1 ? 'es' : ''}).`;
+            document.getElementById('conclusion-text').innerHTML = `<strong>Conclusion:</strong> As on <strong>${todayStr}</strong>, quad-source due diligence for <strong>${queryName}</strong> produced a Composite Risk Score of <strong style="color:${riskColor};">${score}/100 (${riskLabel})</strong> across Indian Courts (<strong>${courtStats.totalCases}</strong> selected record${courtStats.totalCases !== 1 ? 's' : ''}, <strong>${courtStats.criminalCount}</strong> criminal), Global Sanctions &amp; AML/PEP Watchlists (<strong>${amlCount}</strong> match${amlCount !== 1 ? 'es' : ''}), MCA Corporate Compliance (<strong>${mcaCount}</strong> match${mcaCount !== 1 ? 'es' : ''}), and RBI Defaulters &amp; Tribunals (<strong>${defaulterCount}</strong> defaulter${defaulterCount !== 1 ? 's' : ''}, <strong>${tribunalCount}</strong> tribunal case${tribunalCount !== 1 ? 's' : ''}).`;
 
             // Render Coverage Matrix
             const covRows = [

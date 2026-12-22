@@ -1,0 +1,22 @@
+TITLE: Careers
+CATEGORY: Company
+SUBTITLE: Join the team transforming Indian legal data, AI entity resolution, and enterprise compliance technology.
+UPDATED: December 2026
+
+## 1. Why Work at Watch Dog AI
+At Watch Dog AI, you will solve hard engineering and data challenges at massive scale—indexing tens of millions of judicial records, building high-precision fuzzy name & identity matching engines, and designing ultra-clean enterprise security products.
+
+## 2. Open Roles
+- Senior Backend Engineer (Python, FastAPI, PostgreSQL, Elasticsearch) — Hybrid / Remote (India)
+- AI / NLP Entity Resolution Engineer (Phonetic Matching, Risk Scoring, LLMs) — Hybrid / Remote (India)
+- Frontend & Design Systems Engineer (Modern Web UI, Data Visualization, Performance) — Hybrid / Remote (India)
+- Enterprise Solutions & Legal Compliance Specialist (BFSI / LegalTech) — Bengaluru / Chennai / Mumbai
+
+## 3. Our Engineering Culture
+- High ownership, fast iteration, and zero tolerance for security or data-privacy shortcuts
+- Direct impact on products used by banks, law firms, HR teams, and thousands of daily verifiers
+- Competitive compensation, flexible work arrangements, and continuous learning support
+
+## 4. How to Apply
+Send your resume, GitHub/portfolio link, and a short note on what excites you about legal intelligence to careers@watchdogai.in or reach out via support@watchdogai.in with the subject line "Career Application — [Role Name]".
+

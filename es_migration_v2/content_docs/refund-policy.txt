@@ -1,0 +1,23 @@
+TITLE: Refund & Cancellation Policy
+CATEGORY: Legal
+SUBTITLE: Transparent, fair refund and cancellation terms for Pay-Per-Search reports and Professional/Enterprise subscriptions.
+UPDATED: December 2026
+
+## 1. Pay-Per-Search Reports (₹299 / Search)
+Because Watch Dog AI performs real-time computational lookups across judicial, MCA, and global AML/PEP registries and immediately delivers an unlocked digital verification report:
+- Once a payment is verified and the certified report (Report ID) is generated and made available in your account / My Reports, the transaction is generally non-refundable
+- Please note that a "Clean / 0 Cases Found" report is a complete, valid verification result and is not eligible for a refund
+
+## 2. Eligible Refund Scenarios
+We will gladly issue a full 100% refund in the following cases:
+- Duplicate Charge: You were accidentally charged twice for the exact same Search ID / verification order
+- Technical Delivery Failure: Payment was deducted via Razorpay, but due to a verified platform error no report was generated or unlocked within 24 hours
+- Unauthorized Transaction: Verified fraudulent charge reported promptly with supporting payment reference details
+
+## 3. Professional & Enterprise Subscriptions
+- Monthly Professional plans may be cancelled at any time before the next billing renewal date; access remains active through the end of the current paid billing cycle
+- Enterprise annual or custom contracts are governed by the Master Services Agreement (MSA) executed with your organization
+
+## 4. How to Request a Refund
+Email support@watchdogai.in within 7 calendar days of the transaction with your registered Email ID, Search ID / Report ID, and Razorpay Payment ID. Approved refunds are processed back to the original payment method within 5–7 business days.
+

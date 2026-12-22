@@ -135,7 +135,9 @@ def _search_pg(
 
                 # 2. Single round-trip UNION ALL using GIN trigram indexes (~1.7ms vs 5,331ms Seq Scan!)
                 if name and len(name.strip()) >= 2 and len(rows) < size:
-                    term = f"%{name.strip()}%"
+                    import re as _re
+                    clean_q = _re.sub(r"\s+", " ", name.strip())
+                    term = f"%{clean_q}%"
                     rem = size - len(rows)
                     cur.execute(
                         """
@@ -159,6 +161,65 @@ def _search_pg(
                         (term, rem, term, rem, rem),
                     )
                     rows.extend([dict(r) for r in cur.fetchall()])
+
+                    # 3. Fuzzy token-pair / prefix fallback to catch spelling variants (e.g. Poyamozhi vs Poyyamozhi)
+                    if len(rows) < 5:
+                        tokens = [t for t in _re.findall(r"[A-Za-z0-9]+", clean_q) if len(t) >= 3]
+                        if len(tokens) >= 3:
+                            t0, t1, t2 = f"%{tokens[0]}%", f"%{tokens[1]}%", f"%{tokens[-1]}%"
+                            cur.execute(
+                                """
+                                (
+                                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                                    FROM lexisearch.mca_records
+                                    WHERE (director_name ILIKE %s AND director_name ILIKE %s)
+                                       OR (director_name ILIKE %s AND director_name ILIKE %s)
+                                       OR (director_name ILIKE %s AND director_name ILIKE %s)
+                                    LIMIT %s
+                                )
+                                UNION ALL
+                                (
+                                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                                    FROM lexisearch.mca_records
+                                    WHERE (company_name ILIKE %s AND company_name ILIKE %s)
+                                       OR (company_name ILIKE %s AND company_name ILIKE %s)
+                                       OR (company_name ILIKE %s AND company_name ILIKE %s)
+                                    LIMIT %s
+                                )
+                                LIMIT %s;
+                                """,
+                                (t0, t1, t0, t2, t1, t2, rem, t0, t1, t0, t2, t1, t2, rem, rem),
+                            )
+                            rows.extend([dict(r) for r in cur.fetchall()])
+                        elif len(tokens) == 2:
+                            p0 = f"%{tokens[0][:max(3, min(4, len(tokens[0])))]}%"
+                            p1 = f"%{tokens[1][:max(3, min(4, len(tokens[1])))]}%"
+                            cur.execute(
+                                """
+                                (
+                                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                                    FROM lexisearch.mca_records
+                                    WHERE (director_name ILIKE %s AND director_name ILIKE %s)
+                                       OR (director_name ILIKE %s AND director_name ILIKE %s)
+                                    LIMIT %s
+                                )
+                                UNION ALL
+                                (
+                                    SELECT category, source_file, entity_type, din, cin_llpin, director_name,
+                                           company_name, roc, state_name, status, reason, period_from, period_till, defaulting_year
+                                    FROM lexisearch.mca_records
+                                    WHERE (company_name ILIKE %s AND company_name ILIKE %s)
+                                       OR (company_name ILIKE %s AND company_name ILIKE %s)
+                                    LIMIT %s
+                                )
+                                LIMIT %s;
+                                """,
+                                (f"%{tokens[0]}%", p1, p0, f"%{tokens[1]}%", rem, f"%{tokens[0]}%", p1, p0, f"%{tokens[1]}%", rem, rem),
+                            )
+                            rows.extend([dict(r) for r in cur.fetchall()])
 
         return rows
     except Exception as e:
@@ -262,9 +323,27 @@ def screen_mca(
 
     deduped.sort(key=lambda x: x["match_score"], reverse=True)
 
+    # Exact-Match Priority Rule: if 100% exact matches exist, list ONLY those;
+    # otherwise list all fuzzy matches above threshold with their match score for user review.
+    exact_matches = [m for m in deduped if m["match_score"] >= 0.995]
+    exact_only = bool(exact_matches)
+    if exact_only:
+        deduped = exact_matches
+        category_counts = {}
+        dins_found = set()
+        for m in deduped:
+            c = m.get("category") or "MCA Record"
+            category_counts[c] = category_counts.get(c, 0) + 1
+            if m.get("din"):
+                dins_found.add(m["din"])
+
+    for m in deduped:
+        m["similarity_pct"] = round(float(m["match_score"]) * 100.0, 1)
+
     if deduped:
         top_cats = ", ".join(f"{k} ({v})" for k, v in category_counts.items())
-        mca_status = f"{len(deduped)} MCA Match(es) Found — {top_cats}"
+        match_kind = "Exact MCA Match(es)" if exact_only else "MCA Match(es)"
+        mca_status = f"{len(deduped)} {match_kind} Found — {top_cats}"
     else:
         mca_status = "No Adverse MCA Match Found (2.01M Records Screened)"
 
@@ -272,6 +351,7 @@ def screen_mca(
         "success": True,
         "source": source_used,
         "query_name": clean_name,
+        "exact_match_only": exact_only,
         "total_matches": len(deduped),
         "mca_status": mca_status,
         "category_counts": category_counts,

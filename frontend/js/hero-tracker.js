@@ -313,26 +313,42 @@
             });
         }
 
+        function restartFromStart() {
+            destroyed = false;
+            clearAll();
+            if (globeArt) globeArt.classList.remove('is-global-stage');
+            setSniffingState(false, null);
+            cpNodes.forEach(n => n.classList.remove('is-active', 'is-visited'));
+            if (cpBadgeEl) cpBadgeEl.classList.remove('is-visible');
+            activeSlide = -1;
+            setArcProgress(0.0);
+            runStage(0);
+        }
+
         function onVisibilityChange() {
             if (document.hidden) {
                 clearAll();
-            } else if (!destroyed) {
-                clearAll();
-                cpNodes.forEach(n => n.classList.remove('is-active', 'is-visited'));
-                setArcProgress(0.0);
-                runStage(0);
+            } else {
+                restartFromStart();
             }
         }
 
-        function cleanup() {
+        function onPageHide() {
+            // Pause timers when navigating away (browser may store page in bfcache)
             destroyed = true;
             clearAll();
-            document.removeEventListener('visibilitychange', onVisibilityChange);
-            window.removeEventListener('pagehide', cleanup);
+        }
+
+        function onPageShow(event) {
+            // Resume animation cleanly when returning via browser Back/Forward (bfcache restore)
+            if (event.persisted || destroyed) {
+                restartFromStart();
+            }
         }
 
         document.addEventListener('visibilitychange', onVisibilityChange);
-        window.addEventListener('pagehide', cleanup);
+        window.addEventListener('pagehide', onPageHide);
+        window.addEventListener('pageshow', onPageShow);
 
         // Start Stage 1 cleanly so arc, checkpoint badge, and yellow typewriter stay in sync
         setArcProgress(0.0);

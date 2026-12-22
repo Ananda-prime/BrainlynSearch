@@ -1,0 +1,17 @@
+TITLE: Watch Dog AI Blog & Insights
+CATEGORY: Company
+SUBTITLE: Research, compliance guides, and product updates on Indian litigation checks, DPDP Act 2023, and KYC automation.
+UPDATED: December 2026
+
+## 1. Navigating India's DPDP Act 2023 for Background Verification
+Learn how enterprises, HR teams, and NBFCs can run lawful, purpose-limited judicial and corporate verification while honoring data minimization, consent notices, and auditability under India's Digital Personal Data Protection Act 2023.
+
+## 2. Why Fuzzy Phonetic Matching Matters in Indian Court Records
+Indian names frequently appear with transliteration variants, initials, middle-name swaps, and regional spelling differences across District and High Courts. Discover how Watch Dog AI's multi-factor identity scoring reduces false positives while catching true high-risk matches.
+
+## 3. Triple-Source Due Diligence: Combining eCourts, MCA & Global AML/PEP
+Checking only one database leaves blind spots. A director may have a clean district court record while appearing on an MCA Disqualified Directors list or an international sanctions watchlist. Here is how unified triple-source screening closes the gap.
+
+## 4. Automating Pre-Disbursement KYC with Watch Dog AI Partner APIs
+A technical walkthrough for FinTech and NBFC engineering teams on integrating Watch Dog AI's REST API v1 and webhooks into Loan Origination Systems (LOS) to get sub-second litigation risk scores at scale.
+
