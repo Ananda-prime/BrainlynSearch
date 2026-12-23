@@ -5686,13 +5686,7 @@ searchCourtRecords();`;
                                 setUpgradeStatus(vData.detail || 'Payment verification failed. Contact support with your payment ID.', true);
                                 return;
                             }
-                            if (vData.access_token) {
-                                localStorage.setItem('access_token', vData.access_token);
-                                sessionStorage.setItem('access_token', vData.access_token);
-                                localStorage.setItem('token', vData.access_token);
-                                sessionStorage.setItem('token', vData.access_token);
-                                document.cookie = 'access_token=' + encodeURIComponent(vData.access_token) + '; path=/; max-age=86400; SameSite=Lax';
-                            }
+                            // Server refreshes HttpOnly access_token cookie automatically
                             currentUserSubscription = 'subscribed';
                             window.currentUserSubscription = 'subscribed';
                             window.currentUserPlanTier = vData.plan_tier || plan;

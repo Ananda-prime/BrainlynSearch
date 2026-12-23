@@ -844,11 +844,13 @@
 
                 const data = await response.json();
                 if (response.ok) {
-                    sessionStorage.setItem('access_token', data.access_token);
-                    localStorage.setItem('access_token', data.access_token);
-                    sessionStorage.setItem('token', data.access_token);
-                    localStorage.setItem('token', data.access_token);
-                    document.cookie = "access_token=" + encodeURIComponent(data.access_token) + "; path=/; max-age=86400; SameSite=Lax";
+                    // Server sets HttpOnly access_token cookie; clear any legacy browser storage tokens
+                    try {
+                        sessionStorage.removeItem('access_token');
+                        localStorage.removeItem('access_token');
+                        sessionStorage.removeItem('token');
+                        localStorage.removeItem('token');
+                    } catch (_) {}
                     showMessage('Login successful! Redirecting...', false);
                     const _urlParams = new URLSearchParams(window.location.search);
                     const _previewTok = _urlParams.get('preview');

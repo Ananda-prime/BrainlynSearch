@@ -258,9 +258,28 @@ def _myneta_daily_sync_loop():
             break
 
 
+def _clear_app_pycache() -> int:
+    """Removes all __pycache__ directories inside the application directory on startup (skips .venv/.git)."""
+    import shutil
+    app_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    removed = 0
+    skip_dirs = {".venv", "venv", ".git", "node_modules"}
+    for dirpath, dirnames, _ in os.walk(app_root):
+        dirnames[:] = [d for d in dirnames if d not in skip_dirs]
+        if "__pycache__" in dirnames:
+            target = os.path.join(dirpath, "__pycache__")
+            shutil.rmtree(target, ignore_errors=True)
+            removed += 1
+            dirnames.remove("__pycache__")
+    if removed:
+        print(f"[Startup] Cleared {removed} __pycache__ director{'y' if removed == 1 else 'ies'} in {app_root}.", flush=True)
+    return removed
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _os_sync_thread, _myneta_sync_thread
+    _clear_app_pycache()
     _os_sync_stop_event.clear()
     if os.getenv("OPENSANCTIONS_DAILY_SYNC_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on"):
         _os_sync_thread = threading.Thread(
@@ -284,7 +303,31 @@ async def lifespan(app: FastAPI):
         _os_sync_stop_event.set()
 
 
-app = FastAPI(title="Watch Dog AI Verification API", lifespan=lifespan)
+_is_prod_env = (os.getenv("NODE_ENV", "development") or "").strip().lower() in ("production", "prod")
+app = FastAPI(
+    title="Watch Dog AI Verification API",
+    lifespan=lifespan,
+    docs_url=None if _is_prod_env else "/docs",
+    redoc_url=None if _is_prod_env else "/redoc",
+    openapi_url=None if _is_prod_env else "/openapi.json",
+)
+
+# SEC-006: Production-safe 500 error sanitization (never leak raw Python/DB errors in prod)
+from starlette.exceptions import HTTPException as _StarletteHTTPException
+from fastapi.responses import JSONResponse as _JSONResponse
+
+@app.exception_handler(_StarletteHTTPException)
+async def _safe_http_exception_handler(request: Request, exc: _StarletteHTTPException):
+    if exc.status_code >= 500 and _is_prod_env:
+        print(f"[ProdError500] {request.method} {request.url.path}: {exc.detail}", flush=True)
+        return _JSONResponse(status_code=exc.status_code, content={"detail": "Internal server error. Please try again later."})
+    return _JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=getattr(exc, "headers", None))
+
+@app.exception_handler(Exception)
+async def _safe_unhandled_exception_handler(request: Request, exc: Exception):
+    print(f"[UnhandledError] {request.method} {request.url.path}: {exc}", flush=True)
+    msg = "Internal server error. Please try again later." if _is_prod_env else f"Internal error: {exc}"
+    return _JSONResponse(status_code=500, content={"detail": msg})
 
 # SEC-005: Restrict CORS origins via env (never wildcard in production)
 _raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000")
@@ -335,6 +378,17 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' data: https://fonts.gstatic.com; "
+        "img-src 'self' data: blob: https:; "
+        "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; "
+        "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
+        "object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+    )
     if request.url.scheme == "https" or os.getenv("NODE_ENV", "development").strip().lower() in ("production", "prod"):
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
@@ -808,6 +862,31 @@ def init_sqlite_db():
                 payment_id TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 paid_at TIMESTAMP
+            );
+        """)
+
+        # Create support_inquiries table for Landing Page Assistant leads & support tickets
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS support_inquiries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticket_id TEXT UNIQUE NOT NULL,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT,
+                topic TEXT DEFAULT 'general',
+                message TEXT NOT NULL,
+                client_ip TEXT,
+                status TEXT DEFAULT 'open',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+
+        # Create ecourts_query_sync_log table for cost-saving Hybrid Sync-TTL tracking
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS ecourts_query_sync_log (
+                query_key TEXT PRIMARY KEY,
+                last_synced_at TEXT NOT NULL,
+                hits_count INTEGER DEFAULT 0
             );
         """)
             
@@ -1285,6 +1364,137 @@ def _require_paid_user(email: str):
             status_code=402,
             detail="Payment required. Upgrade to Watch Dog AI Pro or purchase a certified report to access full records."
         )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Anti-Scraping Per-Minute Burst Rate Limiter (Search & Case Report endpoints)
+# ──────────────────────────────────────────────────────────────────────────────
+from collections import deque as _deque
+_API_BURST_LOCK = threading.Lock()
+_API_BURST_WINDOWS: Dict[str, Any] = {}
+
+
+def _check_api_burst_rate_limit(actor: Optional[str], bucket: str, max_hits: int, window_sec: float = 60.0):
+    """Thread-safe sliding-window per-minute burst limiter to block automated scraping."""
+    if max_hits <= 0:
+        return
+    em = (actor or "anon").strip().lower()
+    if em in _PAID_ADMIN_EMAILS or em == "public_preview@watchdog.ai":
+        return
+    client_ip = _CURRENT_REQUEST_IP.get() or "unknown"
+    key = f"{bucket}:{em}:{client_ip}"
+    now = time.time()
+    with _API_BURST_LOCK:
+        dq = _API_BURST_WINDOWS.get(key)
+        if dq is None:
+            dq = _deque()
+            _API_BURST_WINDOWS[key] = dq
+        cutoff = now - window_sec
+        while dq and dq[0] < cutoff:
+            dq.popleft()
+        if len(dq) >= max_hits:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many requests. Please wait a moment before running more {bucket.replace('_', ' ')} queries (limit: {max_hits}/min)."
+            )
+        dq.append(now)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Cost-Saving Hybrid eCourts Sync-TTL Helpers (Paid-Only + Automatic TTL Refresh)
+# ──────────────────────────────────────────────────────────────────────────────
+def _normalize_sync_query_key(query_term: str, is_petitioner: bool = False, is_respondent: bool = False) -> str:
+    clean = re.sub(r"\s+", " ", (query_term or "").strip().lower())
+    return f"{clean}|p{int(bool(is_petitioner))}r{int(bool(is_respondent))}"
+
+
+def _is_historical_only_date_filter(registration_date: Optional[str]) -> bool:
+    """Returns True if registration_date explicitly targets older years (< current_year - 1)."""
+    if not registration_date:
+        return False
+    years = [int(y) for y in re.findall(r"\b(19\d{2}|20\d{2})\b", str(registration_date))]
+    if not years:
+        return False
+    from datetime import datetime as _dt, timezone as _tz
+    cutoff_year = _dt.now(_tz.utc).year - 1
+    return max(years) < cutoff_year
+
+
+def _should_trigger_ecourts_live_sync(
+    query_term: Optional[str],
+    current_user: Optional[str],
+    log_query_type: Optional[str],
+    is_petitioner: bool = False,
+    is_respondent: bool = False,
+    registration_date: Optional[str] = None,
+):
+    """
+    Decides whether to call live eCourts Partner API for this search:
+      1. Paid-only gate (when ECOURTS_SYNC_PAID_USERS_ONLY=true): skips Landing Preview & Free Trial.
+      2. Historical-year shortcut: skips live API for old historical year filters (< current_year - 1).
+      3. Automatic Sync-TTL: skips live API if this normalized query was already synced within
+         ECOURTS_QUERY_SYNC_TTL_DAYS (default 7 days); refreshes automatically once expired.
+    Returns (should_sync: bool, reason: str, query_key: Optional[str]).
+    """
+    if not LIVE_SYNC_ENABLED or not query_term:
+        return False, "disabled", None
+
+    paid_only = (os.getenv("ECOURTS_SYNC_PAID_USERS_ONLY", "true") or "true").strip().lower() in ("1", "true", "yes")
+    if paid_only:
+        is_paid_unlock = (log_query_type == "paid_report_unlock")
+        if not is_paid_unlock and (current_user == "public_preview@watchdog.ai" or not _is_paid_user(current_user)):
+            return False, "unpaid_tier_db_only", None
+
+    if _is_historical_only_date_filter(registration_date):
+        return False, "historical_year_filter", None
+
+    query_key = _normalize_sync_query_key(query_term, is_petitioner, is_respondent)
+    ttl_days = max(0, _env_int("ECOURTS_QUERY_SYNC_TTL_DAYS", 7))
+    if ttl_days > 0:
+        conn = get_sqlite_conn()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT last_synced_at FROM ecourts_query_sync_log WHERE query_key = ?;", (query_key,))
+            row = cur.fetchone()
+            if row and row["last_synced_at"]:
+                from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+                last_dt = _dt.fromisoformat(str(row["last_synced_at"]).replace("Z", "+00:00"))
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=_tz.utc)
+                if (_dt.now(_tz.utc) - last_dt) < _td(days=ttl_days):
+                    return False, f"within_ttl_{ttl_days}d", query_key
+        except Exception:
+            pass
+        finally:
+            conn.close()
+
+    return True, "sync_due", query_key
+
+
+def _record_ecourts_query_sync(query_key: Optional[str], hits_count: int = 0):
+    """Records successful eCourts live sync timestamp in SQLite for automatic Sync-TTL."""
+    if not query_key:
+        return
+    from datetime import datetime as _dt, timezone as _tz
+    now_iso = _dt.now(_tz.utc).isoformat()
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO ecourts_query_sync_log (query_key, last_synced_at, hits_count)
+            VALUES (?, ?, ?)
+            ON CONFLICT(query_key) DO UPDATE SET
+                last_synced_at = excluded.last_synced_at,
+                hits_count = excluded.hits_count;
+            """,
+            (query_key, now_iso, int(hits_count or 0)),
+        )
+        conn.commit()
+    except Exception as e:
+        print(f"[eCourts Sync-TTL] Failed to record sync timestamp: {e}")
+    finally:
+        conn.close()
 
 def _mask_text_hint(val: Optional[str]) -> str:
     if not val:
@@ -2186,15 +2396,6 @@ def favicon():
     from fastapi.responses import Response
     return Response(content=b"", media_type="image/x-icon")
 
-# Add CORS Middleware to allow connections from your browser
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"], # Allows your local file to connect
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 # Configuration
 ES_URL = os.getenv("ES_URL", "http://localhost:9201")
 PG_URL = os.getenv("DATABASE_URL")
@@ -2607,6 +2808,7 @@ def search_records(
             )
 
     if log_query_type == "interactive_search":
+        _check_api_burst_rate_limit(current_user, "search", _env_int("SEARCH_RATE_LIMIT_PER_MIN", 30))
         _check_monthly_search_quota(current_user)
         
     try:
@@ -2682,13 +2884,25 @@ def search_records(
         elif req.court_type == "supreme":
             target_index = "supreme_court_records"
 
-        # 0.5 Kick off eCourts API fetch AND silent background identity resolution in parallel (page 1)
+        # 0.5 Kick off eCourts API fetch (gated by Paid-Only + Automatic Sync-TTL) AND silent background identity resolution in parallel (page 1)
         _ecourts_future = None
+        _ecourts_sync_key = None
         search_query_term = req.name.strip() if req.name and len(req.name.strip()) >= 2 else (req.cnr.strip() if req.cnr and len(req.cnr.strip()) >= 5 else None)
         if req.page == 1 and search_query_term and LIVE_SYNC_ENABLED:
-            _ecourts_future = _ecourts_executor.submit(
-                sync_fetch_ecourts, search_query_term, is_petitioner_active, is_respondent_active
+            _should_sync, _sync_reason, _ecourts_sync_key = _should_trigger_ecourts_live_sync(
+                query_term=search_query_term,
+                current_user=current_user,
+                log_query_type=log_query_type,
+                is_petitioner=is_petitioner_active,
+                is_respondent=is_respondent_active,
+                registration_date=req.registration_date,
             )
+            if _should_sync:
+                _ecourts_future = _ecourts_executor.submit(
+                    sync_fetch_ecourts, search_query_term, is_petitioner_active, is_respondent_active
+                )
+            else:
+                print(f"[eCourts Sync-TTL] Skipped live API for '{search_query_term[:40]}' (reason={_sync_reason})")
 
         _bg_identity_future = None
         _has_identity_clue = bool(
@@ -3048,6 +3262,8 @@ def search_records(
         if _ecourts_future:
             try:
                 raw_live_hits = _ecourts_future.result(timeout=3.0)
+                if _ecourts_sync_key:
+                    _record_ecourts_query_sync(_ecourts_sync_key, len(raw_live_hits or []))
                 if raw_live_hits:
                     min_sim = float(os.getenv("ECOURTS_SIMILARITY_MIN_THRESHOLD", "75.0"))
                     scored_live_hits = filter_and_score_ecourts_records(
@@ -3390,6 +3606,8 @@ def get_case_report_endpoint(
     clean_cnr = (cnr or "").strip().upper()
     if not clean_cnr or len(clean_cnr) < 5:
         raise HTTPException(status_code=400, detail="Invalid CNR format")
+
+    _check_api_burst_rate_limit(current_user, "case_report", _env_int("CASE_REPORT_RATE_LIMIT_PER_MIN", 20))
 
     # Check caller subscription_status (any unpurchased role is blocked from viewing case reports)
     is_platform_admin = False
@@ -4934,6 +5152,67 @@ def get_public_pricing():
     }
 
 
+class SupportInquiryRequest(BaseModel):
+    name: str
+    email: str
+    phone: Optional[str] = None
+    topic: Optional[str] = "general"  # "enterprise" | "support" | "billing" | "general"
+    message: str
+
+
+@app.post("/api/public/support-inquiry")
+def submit_public_support_inquiry(req: SupportInquiryRequest, request: Request):
+    """
+    Captures Enterprise demo requests or Support tickets from the landing page guided assistant.
+    Stores cleanly in SQLite (support_inquiries) and logs a security/audit event.
+    """
+    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    _check_public_preview_rate_limit(client_ip)
+
+    name = (req.name or "").strip()[:120]
+    email = (req.email or "").strip().lower()[:160]
+    phone = (req.phone or "").strip()[:24]
+    topic = (req.topic or "general").strip().lower()[:40]
+    message = (req.message or "").strip()[:1500]
+
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter your name.")
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(message) < 5:
+        raise HTTPException(status_code=400, detail="Please include a short message so our team can help.")
+
+    ticket_id = f"WD-{_secrets.token_hex(3).upper()}"
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO support_inquiries (ticket_id, name, email, phone, topic, message, client_ip, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'open');
+            """,
+            (ticket_id, name, email, phone or None, topic, message, client_ip),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    try:
+        try:
+            from api.services.security_logger import log_security_event
+        except ImportError:
+            from services.security_logger import log_security_event
+        log_security_event("support_inquiry_created", "INFO", actor=email, detail=f"ticket={ticket_id} topic={topic} ip={client_ip}")
+    except Exception:
+        pass
+
+    return {
+        "success": True,
+        "ticket_id": ticket_id,
+        "message": f"Thank you, {name}! Ticket {ticket_id} has been logged. Our team will reach out to {email} shortly.",
+    }
+
+
 class CreatePlanOrderRequest(BaseModel):
     plan: str  # "professional" | "enterprise"
 
@@ -5048,9 +5327,36 @@ def create_plan_razorpay_order(
     }
 
 
+def _set_auth_cookie(response, token: str, request: Optional[Request] = None):
+    """Sets JWT access_token in an HttpOnly, SameSite=Lax cookie (Secure in prod/HTTPS)."""
+    try:
+        from api.auth import ACCESS_TOKEN_EXPIRE_MINUTES
+    except ImportError:
+        from auth import ACCESS_TOKEN_EXPIRE_MINUTES
+    is_https = bool(request and (request.url.scheme == "https" or (request.headers.get("x-forwarded-proto") or "").lower() == "https"))
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        max_age=int(ACCESS_TOKEN_EXPIRE_MINUTES) * 60,
+        httponly=True,
+        samesite="lax",
+        secure=(is_https or _is_prod_env),
+        path="/",
+    )
+
+
+@app.post("/api/auth/logout")
+def logout():
+    """Clears the HttpOnly access_token cookie cleanly."""
+    resp = _JSONResponse(content={"success": True, "message": "Logged out successfully."})
+    resp.delete_cookie(key="access_token", path="/", samesite="lax")
+    return resp
+
+
 @app.post("/api/payments/plan/verify")
 def verify_plan_razorpay_payment(
     req: VerifyPlanPaymentRequest,
+    request: Request,
     current_user: str = Depends(get_current_user),
 ):
     """
@@ -5123,15 +5429,16 @@ def verify_plan_razorpay_payment(
         "plan_tier": activated["plan_tier"],
     })
 
-    return {
+    resp = _JSONResponse(content={
         "success": True,
         "verified": True,
         "plan_tier": activated["plan_tier"],
         "subscription_status": activated["subscription_status"],
         "subscription_expires_at": activated["subscription_expires_at"],
         "monthly_search_quota": activated["monthly_search_quota"],
-        "access_token": new_token,
-    }
+    })
+    _set_auth_cookie(resp, new_token, request)
+    return resp
 
 
 @app.post("/api/payments/webhook")
@@ -6321,7 +6628,9 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
         update_user_last_login=True,
         check_new_country=True,
     )
-    return {"access_token": access_token, "token_type": "bearer"}
+    resp = _JSONResponse(content={"access_token": access_token, "token_type": "bearer"})
+    _set_auth_cookie(resp, access_token, request)
+    return resp
 
 @app.get("/api/me")
 @app.get("/api/auth/me")
@@ -8047,6 +8356,7 @@ def db_check(current_user: str = Depends(get_current_super_admin)):
 
 if __name__ == "__main__":
     import uvicorn
+    _clear_app_pycache()
     # Bind to 127.0.0.1 (localhost) for local security instead of 0.0.0.0 (which exposes to all network interfaces)
     # Use import string to support auto-reload
     current_dir = os.path.dirname(os.path.abspath(__file__))

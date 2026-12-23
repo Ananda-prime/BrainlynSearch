@@ -29,6 +29,9 @@
     function wdaiLogout(reason) {
         clearAllAuthState();
         try {
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
+        } catch (e) {}
+        try {
             localStorage.setItem(LOGOUT_SYNC_KEY, String(Date.now()));
         } catch (e) {}
         const dest = reason === 'expired' ? '/?session=expired' : '/';
@@ -41,6 +44,8 @@
 
     function hasActiveToken() {
         return Boolean(
+            window.currentUserEmail ||
+            window.currentUserProfile ||
             localStorage.getItem('access_token') ||
             sessionStorage.getItem('access_token') ||
             localStorage.getItem('token') ||

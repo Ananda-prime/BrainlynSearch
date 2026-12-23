@@ -10,29 +10,29 @@ async function initProfile() {
 
     try {
         const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token") || localStorage.getItem("token") || sessionStorage.getItem("token");
-        if (token) {
-            const res = await fetch('/api/me', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.success && data.user) {
-                    currentUserProfile = data.user;
-                    const u = data.user;
-                    name = u.full_name || u.email.split('@')[0];
-                    role = u.role || 'individual';
-                    const sub = (u.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased');
-                    window.currentUserRole = role;
-                    window.currentUserEmail = u.email || '';
-                    window.currentUserSubscription = sub;
-                    if (typeof currentUserRole !== 'undefined') currentUserRole = role;
-                    if (typeof currentUserEmail !== 'undefined') currentUserEmail = u.email || '';
-                    if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = sub;
-                    applyProfileToUI(name, role);
-                    if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
-                    if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
-                    return currentUserProfile;
-                }
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const res = await fetch('/api/me', {
+            credentials: 'same-origin',
+            headers
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.user) {
+                currentUserProfile = data.user;
+                const u = data.user;
+                name = u.full_name || u.email.split('@')[0];
+                role = u.role || 'individual';
+                const sub = (u.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased');
+                window.currentUserRole = role;
+                window.currentUserEmail = u.email || '';
+                window.currentUserSubscription = sub;
+                if (typeof currentUserRole !== 'undefined') currentUserRole = role;
+                if (typeof currentUserEmail !== 'undefined') currentUserEmail = u.email || '';
+                if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = sub;
+                applyProfileToUI(name, role);
+                if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
+                if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
+                return currentUserProfile;
             }
         }
     } catch (e) {
@@ -114,7 +114,10 @@ function applyProfileToUI(name, role) {
     }
 }
 
-function handleLogout() {
+async function handleLogout() {
+    try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (_) {}
     if (typeof window.wdaiLogout === 'function') {
         window.wdaiLogout('manual');
         return;

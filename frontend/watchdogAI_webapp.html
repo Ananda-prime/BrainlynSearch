@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch Dog AI - Legal &amp; Case Search Verification Portal</title>
     <link rel="stylesheet" href="/css/landing-tailwind.css?v=2">
-    <link rel="stylesheet" href="/css/hero-tracker.css?v=12">
+    <link rel="stylesheet" href="/css/hero-tracker.css?v=14">
+    <link rel="stylesheet" href="/css/landing-chatbot.css?v=2">
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="/js/content-guard.js?v=5"></script>
     <script src="/js/hero-tracker.js?v=11" defer></script>
+    <script src="/js/landing-chatbot.js?v=3" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -16,6 +18,8 @@
         * { scroll-behavior: smooth; }
         body { font-family: 'Inter', sans-serif; }
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        /* Full-fit wide desktop container (eliminates excessive left/right margins on 1366px–1920px screens) */
+        .max-w-7xl { max-width: min(95vw, 1560px) !important; }
         .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
         .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 40%, #2563eb 100%); }
         .card-hover { transition: all 0.3s ease; }
@@ -247,7 +251,7 @@
                             <span class="wd-step-pill"></span>
                         </div>
                     </div>
-                    <p class="text-blue-100 text-lg leading-relaxed max-w-lg" style="margin-bottom: 18px;">
+                    <p class="text-blue-100 text-lg leading-relaxed max-w-2xl" style="margin-bottom: 18px;">
                         Run automated litigation background checks across District Courts, High Courts, Supreme Court &amp; Tribunals via Watch Dog AI. Get verified reports in seconds.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4">
@@ -259,7 +263,7 @@
                             View Pricing
                         </a>
                     </div>
-                    <div class="text-sm text-blue-200" style="margin-top: 20px; max-width: 520px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;">
+                    <div class="text-sm text-blue-200" style="margin-top: 20px; max-width: 640px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;">
                         <div class="flex items-center space-x-2">
                             <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             <span>RBI Compliant</span>
