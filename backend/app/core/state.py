@@ -1310,7 +1310,8 @@ TABLE_MAPPING = {
     "ecourts_live_records": "lexisearch.ecourts_live_records"
 }
 
-es = Elasticsearch(ES_URL, request_timeout=0.2, max_retries=0)
+_ES_REQUEST_TIMEOUT = float(os.getenv("ES_REQUEST_TIMEOUT", "10.0"))
+es = Elasticsearch(ES_URL, request_timeout=_ES_REQUEST_TIMEOUT, max_retries=1)
 
 def get_db_connection():
     conn_str = PG_URL

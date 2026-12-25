@@ -364,8 +364,11 @@ def search_records(
                 all_hits = es_response["hits"]["hits"]
                 total_hits = es_response["hits"]["total"]["value"]
             except Exception as es_search_err:
-                _LOCAL_ES_OFFLINE_UNTIL = time.time() + 600.0
-                print(f"[Local ES Note] Local ES offline (circuit breaker 600s): {es_search_err}")
+                err_txt = str(es_search_err).lower()
+                is_timeout = "timed out" in err_txt or "timeout" in err_txt
+                cooldown = 30.0 if is_timeout else 120.0
+                _LOCAL_ES_OFFLINE_UNTIL = time.time() + cooldown
+                print(f"[Local ES Note] Local ES {'timed out' if is_timeout else 'offline'} (cooldown {int(cooldown)}s): {es_search_err}")
                 es_is_available = False
 
         if not es_is_available or not all_hits:

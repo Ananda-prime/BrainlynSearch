@@ -39,7 +39,8 @@ _CACHE_TTL = 900  # 15 minutes
 def _get_es() -> Elasticsearch:
     global _es_client
     if _es_client is None:
-        _es_client = Elasticsearch(ES_URL, request_timeout=0.2, retry_on_timeout=False, max_retries=0)
+        _es_timeout = float(os.getenv("ES_REQUEST_TIMEOUT", "10.0"))
+        _es_client = Elasticsearch(ES_URL, request_timeout=_es_timeout, retry_on_timeout=False, max_retries=1)
     return _es_client
 
 
