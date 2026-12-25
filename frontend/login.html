@@ -38,72 +38,244 @@
         }
 
         body {
-            background-color: var(--bg-dark);
-            background-image:
-                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
-                url('/legal_bg.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
+            background-color: #0b1120;
             color: var(--text-main);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            margin: 0;
+            padding: 0;
             overflow-y: auto;
-            padding: 20px 16px;
             position: relative;
         }
 
-        /* Ambient Glow Backgrounds (fixed so they never expand scroll height/width) */
-        .glow-orange {
-            position: fixed;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
-            top: -100px;
-            right: -100px;
-            filter: blur(80px);
-            z-index: 0;
+        [data-theme="light"] body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Split-Screen B2B SaaS Layout */
+        .auth-split-shell {
+            display: grid;
+            grid-template-columns: minmax(420px, 46%) 1fr;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Left Brand Panel (matches landing page royal-blue hero gradient) */
+        .auth-brand-panel {
+            position: relative;
+            background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+            color: #f8fafc;
+            padding: 36px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .auth-brand-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
             pointer-events: none;
         }
 
-        .glow-blue {
-            position: fixed;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
-            bottom: -150px;
-            left: -150px;
-            filter: blur(100px);
-            z-index: 0;
+        .auth-brand-panel::after {
+            content: "";
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.28) 0%, transparent 70%);
+            bottom: -140px;
+            right: -120px;
+            filter: blur(40px);
             pointer-events: none;
         }
 
-        /* Glass Container Card */
+        .brand-panel-top,
+        .brand-panel-center,
+        .brand-panel-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-panel-center {
+            max-width: 440px;
+            margin: auto 0;
+            padding: 28px 0;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #dbeafe;
+            margin-bottom: 20px;
+        }
+
+        .brand-badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+        }
+
+        .brand-hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .brand-hero-sub {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.96rem;
+            line-height: 1.6;
+            color: rgba(226, 232, 240, 0.88);
+            margin-bottom: 28px;
+        }
+
+        .brand-trust-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .brand-trust-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-trust-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #93c5fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-trust-item strong {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .brand-trust-item span {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            color: rgba(219, 234, 254, 0.82);
+            line-height: 1.45;
+        }
+
+        .brand-panel-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            color: rgba(219, 234, 254, 0.72);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding-top: 18px;
+        }
+
+        .brand-panel-footer a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            margin-left: 14px;
+        }
+
+        .brand-panel-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Right Form Panel */
+        .auth-form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            background:
+                radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 45%),
+                #0b1120;
+            position: relative;
+        }
+
+        [data-theme="light"] .auth-form-panel {
+            background:
+                radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(30, 64, 175, 0.05) 0px, transparent 45%),
+                #f8fafc;
+        }
+
+        /* Card Container inside Right Panel */
         .card-container {
-            background: var(--bg-glass);
-            border: 1px solid var(--border-glass);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.16);
             border-radius: 22px;
             width: 100%;
-            max-width: 430px;
-            padding: 26px 32px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 440px;
+            padding: 32px 34px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45);
             z-index: 1;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             margin: auto;
         }
 
         /* Light Theme Alignment for Login Card */
         [data-theme="light"] .card-container {
-            background: rgba(255, 255, 255, 0.94);
+            background: #ffffff;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+            box-shadow: 0 20px 45px -16px rgba(15, 23, 42, 0.12);
             color: #0f172a;
+        }
+
+        @media (max-width: 920px) {
+            .auth-split-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-brand-panel {
+                display: none;
+            }
+
+            .auth-form-panel {
+                min-height: 100vh;
+                padding: 76px 16px 28px;
+            }
         }
 
         [data-theme="light"] .header h1 {
@@ -504,148 +676,246 @@
 
 <body>
     <a href="/" class="back-home-btn" title="Back to Landing Page" aria-label="Back to Landing Page">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
         <span>Back to Home</span>
     </a>
-    <div class="glow-orange"></div>
-    <div class="glow-blue"></div>
 
-    <div class="card-container" id="auth-card">
-        <!-- Message Banner -->
-        <div class="msg-banner" id="msg-banner"></div>
+    <div class="auth-split-shell">
+        <!-- Left Brand Panel -->
+        <aside class="auth-brand-panel" aria-label="Watch Dog AI Platform Highlights">
+            <div class="brand-panel-top"></div>
 
-        <!-- Brand Title -->
-        <div class="header">
-            <img src="/assets/watchdog-icon.png" alt="Watch Dog AI" style="width: 68px; height: 72px; margin: 0 auto 0.65rem; display: block; object-fit: contain;">
-            <h1>WATCH DOG <span class="brand-ai">AI</span></h1>
-            <p id="card-desc">Secure access to litigation records</p>
-        </div>
-
-        <!-- TAB NAVIGATION -->
-        <div class="tabs" id="auth-tabs">
-            <button class="tab-btn active" onclick="switchTab('login')">Log In</button>
-            <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
-            <div class="tab-indicator" id="tab-indicator"></div>
-        </div>
-
-        <!-- LOGIN FORM -->
-        <div class="form-section active" id="login-section">
-            <form onsubmit="handleLogin(event)">
-                <div class="input-group">
-                    <label for="login-email">Email Address</label>
-                    <input type="email" id="login-email" required placeholder="name@company.com">
+            <div class="brand-panel-center">
+                <div class="brand-badge">
+                    <span class="brand-badge-dot"></span>
+                    <span>Live eCourts &amp; Compliance Engine</span>
                 </div>
-                <div class="input-group">
-                    <label for="login-password">Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="login-password" required placeholder="••••••••">
-                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" title="Show Password" aria-label="Toggle Password Visibility">
-                            <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
+                <h2 class="brand-hero-title">India's Legal &amp; Risk Intelligence Platform</h2>
+                <p class="brand-hero-sub">
+                    Screen individuals and companies across Supreme Court, High Courts, District Courts, MCA, and global
+                    sanctions in seconds.
+                </p>
+
+                <div class="brand-trust-list">
+                    <div class="brand-trust-item">
+                        <div class="brand-trust-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <polyline points="9 12 11 14 15 10"></polyline>
                             </svg>
-                        </button>
+                        </div>
+                        <div>
+                            <strong>Live eCourts Verification</strong>
+                            <span>Real-time case status, orders, hearing dates &amp; CNR dossiers.</span>
+                        </div>
                     </div>
-                </div>
-                <button type="submit" class="submit-btn" id="login-submit-btn">Log In</button>
-            </form>
-        </div>
 
-        <!-- SIGNUP FORM -->
-        <div class="form-section" id="signup-section">
-            <form onsubmit="handleSignup(event)">
-                <div class="input-group">
-                    <label for="signup-name">Full Name</label>
-                    <input type="text" id="signup-name" required placeholder="John Doe">
-                </div>
-                <div class="input-group">
-                    <label for="signup-email">Email Address</label>
-                    <input type="email" id="signup-email" required placeholder="name@company.com">
-                </div>
-                <div class="input-group">
-                    <label for="signup-password">Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="signup-password" required minlength="6" placeholder="At least 6 characters">
-                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signup-password', this)" title="Show Password" aria-label="Toggle Password Visibility">
-                            <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
+                    <div class="brand-trust-item">
+                        <div class="brand-trust-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                        </button>
+                        </div>
+                        <div>
+                            <strong>AML, PEP, MCA &amp; Tribunals</strong>
+                            <span>Unified screening across OpenSanctions, corporate filings &amp; defaulters.</span>
+                        </div>
+                    </div>
+
+                    <div class="brand-trust-item">
+                        <div class="brand-trust-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>DPDP Act 2023 Compliant</strong>
+                            <span>Encrypted PII, role-based access control &amp; tamper-proof audit logs.</span>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="input-group">
-                    <label>Account Type</label>
-                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                        <button type="button" id="type-ind" style="border: 1px solid var(--primary); border-radius: 12px; padding: 10px; background: rgba(37, 99, 235, 0.15); color: var(--text-main); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setSignupType('individual')">Individual</button>
-                        <button type="button" id="type-org" style="border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setSignupType('org')">Organization</button>
-                    </div>
-                </div>
-
-                <div id="org-options" style="display: none; margin-bottom: 20px; background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-glass); border-radius: 14px; padding: 18px; animation: fadeIn 0.3s ease;">
-                    <label style="display: block; color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">Organization Setup</label>
-                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                        <button type="button" id="flow-create" style="border: 1px solid var(--primary); border-radius: 8px; padding: 8px; background: rgba(37, 99, 235, 0.1); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setOrgFlow('create')">Create Org</button>
-                        <button type="button" id="flow-join" style="border: 1px solid var(--border-glass); border-radius: 8px; padding: 8px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;" onclick="setOrgFlow('join')">Join Org</button>
-                    </div>
-                    
-                    <div class="input-group" id="org-name-group" style="margin-bottom: 0;">
-                        <label for="signup-org-name">Organization Name</label>
-                        <input type="text" id="signup-org-name" placeholder="Acme Corporation">
-                    </div>
-
-                    <div id="org-join-info" style="display: none; font-size: 0.82rem; color: var(--text-sub); line-height: 1.45;">
-                        <span style="color: #38bdf8; font-weight: 600;">Auto-Detect:</span> We will automatically link your account to your organization based on your work email domain (e.g., name@<b>company.com</b>).
-                    </div>
-                </div>
-
-                <button type="submit" class="submit-btn" id="signup-submit-btn">Create Account</button>
-            </form>
-        </div>
-
-        <!-- OTP VERIFICATION VIEW -->
-        <div class="form-section" id="otp-section">
-            <div class="otp-timer-container">
-                <p>We've sent a 6-digit verification code to <br><strong id="otp-target-email"
-                        style="color: var(--text-main);"></strong></p>
             </div>
-            <form onsubmit="handleVerifyOtp(event)">
-                <div class="otp-container">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 1)"
-                        onkeydown="otpKeydown(event, 1)">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 2)"
-                        onkeydown="otpKeydown(event, 2)">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 3)"
-                        onkeydown="otpKeydown(event, 3)">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 4)"
-                        onkeydown="otpKeydown(event, 4)">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 5)"
-                        onkeydown="otpKeydown(event, 5)">
-                    <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 6)"
-                        onkeydown="otpKeydown(event, 6)">
+
+            <div class="brand-panel-footer">
+                <span>&copy; Watch Dog AI</span>
+                <div>
+                    <a href="/privacy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Auth Form Panel -->
+        <main class="auth-form-panel">
+            <div class="card-container" id="auth-card">
+                <!-- Message Banner -->
+                <div class="msg-banner" id="msg-banner"></div>
+
+                <!-- Brand Title -->
+                <div class="header">
+                    <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
+                        style="width: 68px; height: 72px; margin: 0 auto 0.65rem; display: block; object-fit: contain;">
+                    <h1>WATCH DOG <span class="brand-ai">AI</span></h1>
+                    <p id="card-desc">Secure access to litigation records</p>
                 </div>
 
-                <div class="otp-timer-container">
-                    <span id="otp-timer-message">Resend code in <span class="timer-accent"
-                            id="countdown-timer">120</span> seconds</span>
-                    <button type="button" class="resend-btn" id="resend-btn" disabled onclick="resendOtp()">Resend
-                        OTP</button>
+                <!-- TAB NAVIGATION -->
+                <div class="tabs" id="auth-tabs">
+                    <button class="tab-btn active" onclick="switchTab('login')">Log In</button>
+                    <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+                    <div class="tab-indicator" id="tab-indicator"></div>
                 </div>
 
-                <button type="submit" class="submit-btn" id="otp-submit-btn">Verify & Activate</button>
-            </form>
-        </div>
+                <!-- LOGIN FORM -->
+                <div class="form-section active" id="login-section">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <label for="login-email">Email Address</label>
+                            <input type="email" id="login-email" required placeholder="name@company.com">
+                        </div>
+                        <div class="input-group">
+                            <label for="login-password">Password</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="login-password" required placeholder="••••••••">
+                                <button type="button" class="password-toggle-btn"
+                                    onclick="togglePasswordVisibility('login-password', this)" title="Show Password"
+                                    aria-label="Toggle Password Visibility">
+                                    <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="login-submit-btn">Log In</button>
+                    </form>
+                </div>
+
+                <!-- SIGNUP FORM -->
+                <div class="form-section" id="signup-section">
+                    <form onsubmit="handleSignup(event)">
+                        <div class="input-group">
+                            <label for="signup-name">Full Name</label>
+                            <input type="text" id="signup-name" required placeholder="John Doe">
+                        </div>
+                        <div class="input-group">
+                            <label for="signup-email">Email Address</label>
+                            <input type="email" id="signup-email" required placeholder="name@company.com">
+                        </div>
+                        <div class="input-group">
+                            <label for="signup-password">Password</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="signup-password" required minlength="6"
+                                    placeholder="At least 6 characters">
+                                <button type="button" class="password-toggle-btn"
+                                    onclick="togglePasswordVisibility('signup-password', this)" title="Show Password"
+                                    aria-label="Toggle Password Visibility">
+                                    <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Account Type</label>
+                            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                <button type="button" id="type-ind"
+                                    style="border: 1px solid var(--primary); border-radius: 12px; padding: 10px; background: rgba(37, 99, 235, 0.15); color: var(--text-main); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;"
+                                    onclick="setSignupType('law_professional')">Law Professional</button>
+                                <button type="button" id="type-org"
+                                    style="border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;"
+                                    onclick="setSignupType('org')">Organization</button>
+                            </div>
+                        </div>
+
+                        <div id="org-options"
+                            style="display: none; margin-bottom: 20px; background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-glass); border-radius: 14px; padding: 18px; animation: fadeIn 0.3s ease;">
+                            <label
+                                style="display: block; color: var(--primary); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;">Organization
+                                Setup</label>
+                            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                <button type="button" id="flow-create"
+                                    style="border: 1px solid var(--primary); border-radius: 8px; padding: 8px; background: rgba(37, 99, 235, 0.1); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;"
+                                    onclick="setOrgFlow('create')">Create Org</button>
+                                <button type="button" id="flow-join"
+                                    style="border: 1px solid var(--border-glass); border-radius: 8px; padding: 8px; background: rgba(255,255,255,0.02); color: var(--text-sub); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; flex: 1; font-family: inherit;"
+                                    onclick="setOrgFlow('join')">Join Org</button>
+                            </div>
+
+                            <div class="input-group" id="org-name-group" style="margin-bottom: 0;">
+                                <label for="signup-org-name">Organization Name</label>
+                                <input type="text" id="signup-org-name" placeholder="Acme Corporation">
+                            </div>
+
+                            <div id="org-join-info"
+                                style="display: none; font-size: 0.82rem; color: var(--text-sub); line-height: 1.45;">
+                                <span style="color: #38bdf8; font-weight: 600;">Auto-Detect:</span> We will
+                                automatically link your account to your organization based on your work email domain
+                                (e.g., name@<b>company.com</b>).
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="signup-submit-btn">Create Account</button>
+                    </form>
+                </div>
+
+                <!-- OTP VERIFICATION VIEW -->
+                <div class="form-section" id="otp-section">
+                    <div class="otp-timer-container">
+                        <p>We've sent a 6-digit verification code to <br><strong id="otp-target-email"
+                                style="color: var(--text-main);"></strong></p>
+                    </div>
+                    <form onsubmit="handleVerifyOtp(event)">
+                        <div class="otp-container">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 1)"
+                                onkeydown="otpKeydown(event, 1)">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 2)"
+                                onkeydown="otpKeydown(event, 2)">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 3)"
+                                onkeydown="otpKeydown(event, 3)">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 4)"
+                                onkeydown="otpKeydown(event, 4)">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 5)"
+                                onkeydown="otpKeydown(event, 5)">
+                            <input type="text" class="otp-input" maxlength="1" required oninput="otpInput(this, 6)"
+                                onkeydown="otpKeydown(event, 6)">
+                        </div>
+
+                        <div class="otp-timer-container">
+                            <span id="otp-timer-message">Resend code in <span class="timer-accent"
+                                    id="countdown-timer">120</span> seconds</span>
+                            <button type="button" class="resend-btn" id="resend-btn" disabled
+                                onclick="resendOtp()">Resend
+                                OTP</button>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="otp-submit-btn">Verify & Activate</button>
+                    </form>
+                </div>
+            </div>
+        </main>
     </div>
 
     <script>
         let currentTab = 'login';
         let countdownInterval = null;
         let pendingSignupEmail = '';
-        let signupCategory = 'individual';
+        let signupCategory = 'law_professional';
         let orgFlow = 'create';
 
         function setSignupType(type) {
@@ -653,27 +923,27 @@
             const btnInd = document.getElementById('type-ind');
             const btnOrg = document.getElementById('type-org');
             const orgOpts = document.getElementById('org-options');
-            
-            if (type === 'individual') {
+
+            if (type === 'law_professional' || type === 'individual') {
                 btnInd.style.border = '1px solid var(--primary)';
                 btnInd.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnInd.style.color = 'var(--text-main)';
-                
+
                 btnOrg.style.border = '1px solid var(--border-glass)';
                 btnOrg.style.background = 'rgba(255, 255, 255, 0.02)';
                 btnOrg.style.color = 'var(--text-sub)';
-                
+
                 orgOpts.style.display = 'none';
                 document.getElementById('signup-org-name').required = false;
             } else {
                 btnOrg.style.border = '1px solid var(--primary)';
                 btnOrg.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnOrg.style.color = 'var(--text-main)';
-                
+
                 btnInd.style.border = '1px solid var(--border-glass)';
                 btnInd.style.background = 'rgba(255, 255, 255, 0.02)';
                 btnInd.style.color = 'var(--text-sub)';
-                
+
                 orgOpts.style.display = 'block';
                 setOrgFlow(orgFlow);
             }
@@ -686,16 +956,16 @@
             const orgNameGroup = document.getElementById('org-name-group');
             const orgNameInput = document.getElementById('signup-org-name');
             const orgJoinInfo = document.getElementById('org-join-info');
-            
+
             if (flow === 'create') {
                 btnCreate.style.border = '1px solid var(--primary)';
                 btnCreate.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnCreate.style.color = 'var(--text-main)';
-                
+
                 btnJoin.style.border = '1px solid var(--border-glass)';
                 btnJoin.style.background = 'rgba(255, 255, 255, 0.02)';
                 btnJoin.style.color = 'var(--text-sub)';
-                
+
                 orgNameGroup.style.display = 'block';
                 orgNameInput.required = true;
                 if (orgJoinInfo) orgJoinInfo.style.display = 'none';
@@ -703,11 +973,11 @@
                 btnJoin.style.border = '1px solid var(--primary)';
                 btnJoin.style.background = 'rgba(37, 99, 235, 0.15)';
                 btnJoin.style.color = 'var(--text-main)';
-                
+
                 btnCreate.style.border = '1px solid var(--border-glass)';
                 btnCreate.style.background = 'rgba(255, 255, 255, 0.02)';
                 btnCreate.style.color = 'var(--text-sub)';
-                
+
                 orgNameGroup.style.display = 'none';
                 orgNameInput.required = false;
                 orgNameInput.value = '';
@@ -850,7 +1120,7 @@
                         localStorage.removeItem('access_token');
                         sessionStorage.removeItem('token');
                         localStorage.removeItem('token');
-                    } catch (_) {}
+                    } catch (_) { }
                     showMessage('Login successful! Redirecting...', false);
                     const _urlParams = new URLSearchParams(window.location.search);
                     const _previewTok = _urlParams.get('preview');
@@ -892,7 +1162,7 @@
             const password = document.getElementById('signup-password').value;
             const submitBtn = document.getElementById('signup-submit-btn');
 
-            const signupType = signupCategory === 'individual' ? 'individual' : `org_${orgFlow}`;
+            const signupType = (signupCategory === 'law_professional' || signupCategory === 'individual') ? 'law_professional' : `org_${orgFlow}`;
             const orgName = document.getElementById('signup-org-name').value;
 
             submitBtn.disabled = true;
@@ -902,9 +1172,9 @@
                 const response = await fetch('/api/auth/signup', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        name, 
-                        email, 
+                    body: JSON.stringify({
+                        name,
+                        email,
                         password,
                         signup_type: signupType,
                         org_name: orgName

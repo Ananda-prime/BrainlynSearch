@@ -6,7 +6,7 @@ let currentUserProfile = null;
 
 async function initProfile() {
     let name = "User";
-    let role = "individual";
+    let role = "law_professional";
 
     try {
         const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token") || localStorage.getItem("token") || sessionStorage.getItem("token");
@@ -21,7 +21,7 @@ async function initProfile() {
                 currentUserProfile = data.user;
                 const u = data.user;
                 name = u.full_name || u.email.split('@')[0];
-                role = u.role || 'individual';
+                role = u.role || 'law_professional';
                 const sub = (u.subscription_status || '').toLowerCase() || (['super_admin', 'org_admin', 'org_user'].includes(role) ? 'purchased' : 'unpurchased');
                 window.currentUserRole = role;
                 window.currentUserEmail = u.email || '';
@@ -31,7 +31,6 @@ async function initProfile() {
                 if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = sub;
                 applyProfileToUI(name, role);
                 if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
-                if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
                 return currentUserProfile;
             }
         }
@@ -45,7 +44,7 @@ async function initProfile() {
         try {
             const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
             name = payload.name || payload.sub?.split('@')[0] || "User";
-            role = payload.role || "individual";
+            role = payload.role || "law_professional";
             currentUserProfile = {
                 email: payload.sub,
                 full_name: payload.name,
@@ -62,7 +61,6 @@ async function initProfile() {
             if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = currentUserProfile.subscription_status;
             applyProfileToUI(name, role);
             if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
-            if (role === 'user' && typeof activateGuidedUserMode === 'function') activateGuidedUserMode();
             return currentUserProfile;
         } catch (e) {
             console.error("Token decode error:", e);
@@ -74,11 +72,12 @@ async function initProfile() {
 }
 
 function applyProfileToUI(name, role) {
-    let prettyRole = "Individual";
+    let prettyRole = "Law Professional";
     if (role === "super_admin") prettyRole = "Super Admin";
     else if (role === "org_admin") prettyRole = "Org Admin";
     else if (role === "org_user") prettyRole = "Org User";
-    else if (role === "user") prettyRole = "User";
+    else if (role === "law_professional") prettyRole = "Law Professional";
+    else if (role === "pay_per_search") prettyRole = "Pay-Per-Search";
 
     const nameEl = document.getElementById("profile-name-val") || document.getElementById("profile-name");
     const roleEl = document.getElementById("profile-role-val") || document.getElementById("profile-role");

@@ -15,12 +15,12 @@
 
     <!-- Modular CSS Stylesheets -->
     <link rel="stylesheet" href="css/base.css?v=5">
-    <link rel="stylesheet" href="css/components.css?v=5">
+    <link rel="stylesheet" href="css/components.css?v=6">
     <link rel="stylesheet" href="css/modals.css?v=6">
     <link rel="stylesheet" href="css/user_dashboard.css?v=6">
     <script src="/js/content-guard.js?v=5"></script>
     <script src="/js/session-manager.js?v=2"></script>
-    <script src="/js/theme.js?v=6"></script>
+    <script src="/js/theme.js?v=7"></script>
     <style>
         /* ── Unified Legal Pillars Backdrop Across All Views ── */
         html {
@@ -203,7 +203,7 @@
             margin-left: 68px !important;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=17">
+    <link rel="stylesheet" href="/css/theme.css?v=19">
 </head>
 
 <body>
@@ -385,7 +385,7 @@
                         style="font-size: 0.82rem; padding: 5px 12px; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg
                             width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>INDIVIDUAL TIER</span>
+                        </svg>LAW PROFESSIONAL TIER</span>
                     <a href="/app" class="action-btn primary-glow"
                         style="padding: 7px 14px; font-size: 0.85rem;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -849,8 +849,8 @@
                         <option value="super_admin">Super Admin</option>
                         <option value="org_admin">Org Admin</option>
                         <option value="org_user">Org Member</option>
-                        <option value="individual">Individual</option>
-                        <option value="user">User (Guided Search)</option>
+                        <option value="law_professional">Law Professional</option>
+                        <option value="pay_per_search">Pay-Per-Search</option>
                     </select>
                     <select id="filter-subscription" class="form-input" onchange="filterUsersUI()"
                         style="flex: 1; min-width: 130px;">
@@ -1061,8 +1061,7 @@
                         style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Assigned
                         Role</label>
                     <select id="modal-role-select" class="form-input">
-                        <option value="individual">Individual</option>
-                        <option value="user">User (Guided Search)</option>
+                        <option value="law_professional">Law Professional</option>
                         <option value="org_user">Organization Member</option>
                         <option value="org_admin">Organization Admin</option>
                         <option value="super_admin">Super Admin</option>
@@ -1145,7 +1144,7 @@
                             <span class="modal-title" id="u-modal-name"
                                 style="color: #f8fafc; font-size: 1.15rem; font-weight: 700;">User Analytics
                                 Dashboard</span>
-                            <span id="u-modal-role-badge" class="badge individual">Individual</span>
+                            <span id="u-modal-role-badge" class="badge law_professional">Law Professional</span>
                             <span id="u-modal-status-badge" class="badge approved">Approved</span>
                         </div>
                         <div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 2px;" id="u-modal-email-org">
@@ -1456,7 +1455,7 @@
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-dept">Enterprise
                             Billing Operations</div>
                         <div style="font-size: 0.78rem; color: var(--text-muted);" id="inv-issuer-email">
-                            billing@watchdog.ai</div>
+                            billing@watchdogai.in</div>
                     </div>
                     <div style="text-align: right;">
                         <div style="font-size: 1.15rem; font-weight: 800; color: #60a5fa; letter-spacing: 0.5px;"
@@ -1647,15 +1646,14 @@
                         </svg>
                         Export CSV
                     </button>
-                    <button class="action-btn" onclick="printInvoiceReport()"
-                        style="background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); font-weight: 600; padding: 7px 14px;">
+                    <button id="btn-send-invoice" class="action-btn" onclick="sendInvoiceEmail()"
+                        style="background: rgba(30, 64, 175, 0.14); border-color: rgba(30, 64, 175, 0.35); color: #1e40af; font-weight: 600; padding: 7px 14px;">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
                             viewBox="0 0 24 24">
-                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                            <rect x="6" y="14" width="12" height="8"></rect>
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                         </svg>
-                        Print Invoice
+                        Send Invoice
                     </button>
                     <button class="action-btn success" onclick="downloadInvoicePDF()"
                         style="font-weight: 600; padding: 7px 16px;">
@@ -1670,6 +1668,24 @@
                     <button class="action-btn" onclick="closeBillingReportModal()"
                         style="padding: 7px 16px;">Close</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branded Billing Status Popup Modal (Replaces native browser alert) -->
+    <div id="billing-notice-modal" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#ffffff;color:#0f172a;border-radius:18px;box-shadow:0 24px 56px -12px rgba(15,23,42,0.34);border:1px solid #e2e8f0;width:100%;max-width:440px;padding:26px 26px 22px;position:relative;font-family:'Outfit','Inter',sans-serif;">
+            <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div id="billing-notice-icon" style="width:44px;height:44px;border-radius:12px;background:#ecfdf5;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <h3 id="billing-notice-title" style="margin:0 0 6px 0;font-size:1.12rem;font-weight:700;color:#0f172a;">Invoice Sent Successfully</h3>
+                    <p id="billing-notice-msg" style="margin:0;font-size:0.88rem;line-height:1.55;color:#475569;word-break:break-word;"></p>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:22px;">
+                <button type="button" onclick="closeBillingNoticeModal()" style="padding:9px 22px;border-radius:10px;border:none;background:#1e40af;color:#ffffff;font-size:0.86rem;font-weight:600;cursor:pointer;box-shadow:0 6px 16px -4px rgba(30,64,175,0.4);">Done</button>
             </div>
         </div>
     </div>
@@ -1759,11 +1775,11 @@
 
     <!-- Modular JavaScript Scripts -->
     <script src="/js/api.js?v=2"></script>
-    <script src="/js/auth.js?v=2"></script>
-    <script src="js/user_analytics.js?v=3"></script>
-    <script src="js/billing.js?v=2"></script>
+    <script src="/js/auth.js?v=3"></script>
+    <script src="js/user_analytics.js?v=4"></script>
+    <script src="js/billing.js?v=5"></script>
     <script src="js/audit.js?v=4"></script>
-    <script src="js/user_dashboard.js?v=8"></script>
+    <script src="js/user_dashboard.js?v=9"></script>
 
     <!-- Page Lifecycle Listener -->
     <script>

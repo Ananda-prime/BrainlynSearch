@@ -37,7 +37,7 @@ async function fetchStats() {
 function renderDashboard() {
     if (!dashboardData) return;
 
-    const role = dashboardData.role || 'individual';
+    const role = dashboardData.role || 'law_professional';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
@@ -125,7 +125,7 @@ function switchMainTab(tab) {
     const onboardingCard = document.getElementById('onboarding-welcome-card');
     const locationsSec = document.getElementById('locations-console-section');
 
-    const role = (dashboardData && dashboardData.role) || 'individual';
+    const role = (dashboardData && dashboardData.role) || 'law_professional';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
@@ -183,7 +183,7 @@ function switchMainTab(tab) {
 function switchScope(scope) {
     currentScope = scope;
 
-    const role = (dashboardData && dashboardData.role) || 'individual';
+    const role = (dashboardData && dashboardData.role) || 'law_professional';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
@@ -246,7 +246,7 @@ function switchScope(scope) {
 function updateTopMetrics() {
     if (!dashboardData) return;
 
-    const role = dashboardData.role || 'individual';
+    const role = dashboardData.role || 'law_professional';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
 
@@ -831,7 +831,7 @@ function populateOrgFilterDropdown() {
     orgSelect.innerHTML = '<option value="all">All Organizations / Domains</option>';
     const orgSet = new Set();
     adminUsersList.forEach(u => {
-        const orgName = u.organization_name || 'Individual';
+        const orgName = u.organization_name || 'Law Professional';
         orgSet.add(orgName);
     });
 
@@ -864,8 +864,8 @@ function populateRoleFilterDropdown() {
             <option value="super_admin">Super Admin</option>
             <option value="org_admin">Org Admin</option>
             <option value="org_user">Org Member</option>
-            <option value="individual">Individual</option>
-            <option value="user">User (Guided Search)</option>
+            <option value="law_professional">Law Professional</option>
+            <option value="pay_per_search">Pay-Per-Search</option>
         `;
     }
 
@@ -897,7 +897,7 @@ function renderAdminUsersTable() {
     const subVal = subFilter ? subFilter.value : 'all';
 
     let filtered = adminUsersList.filter(u => {
-        const orgName = u.organization_name || 'Individual';
+        const orgName = u.organization_name || 'Law Professional';
         if (orgVal !== 'all' && orgName !== orgVal) return false;
         if (roleVal !== 'all' && u.role !== roleVal) return false;
         if (statusVal !== 'all') {
@@ -931,7 +931,7 @@ function renderAdminUsersTable() {
     // Group filtered users by organization
     const orgGroups = {};
     filtered.forEach(u => {
-        const orgName = u.organization_name || 'INDIVIDUAL ACCOUNTS';
+        const orgName = u.organization_name || 'LAW PROFESSIONALS';
         if (!orgGroups[orgName]) {
             orgGroups[orgName] = {
                 domain: u.organization_domain || '',
@@ -1011,14 +1011,14 @@ function renderAdminUsersTable() {
             const roleTd = document.createElement('td');
             roleTd.style.whiteSpace = 'nowrap';
             const rBadge = document.createElement('span');
-            rBadge.className = `badge ${u.role || 'individual'}`;
-            rBadge.innerText = (u.role || 'individual').replace(/_/g, ' ').toUpperCase();
+            rBadge.className = `badge ${u.role || 'law_professional'}`;
+            rBadge.innerText = (u.role || 'law_professional').replace(/_/g, ' ').toUpperCase();
             roleTd.appendChild(rBadge);
 
             const orgTd = document.createElement('td');
             orgTd.className = 'org-cell';
-            orgTd.innerText = u.organization_name || 'Individual';
-            orgTd.title = u.organization_name || 'Individual';
+            orgTd.innerText = u.organization_name || 'Law Professional';
+            orgTd.title = u.organization_name || 'Law Professional';
 
             const subTd = document.createElement('td');
             subTd.style.whiteSpace = 'nowrap';
@@ -1204,20 +1204,19 @@ function openRoleModal(userId, email, currentRole, orgName, orgDomain, currentSu
         document.getElementById('modal-org-domain').disabled = true;
     } else {
         roleSelect.innerHTML = `
-            <option value="individual">Individual (Free Tier)</option>
-            <option value="user">User (Guided Search)</option>
+            <option value="law_professional">Law Professional (law_professional)</option>
             <option value="org_user">Organization Member (org_user)</option>
             <option value="org_admin">Organization Administrator (org_admin)</option>
             <option value="super_admin">Platform Super Admin (super_admin)</option>
         `;
         document.getElementById('modal-org-name').disabled = false;
         document.getElementById('modal-org-domain').disabled = false;
-        document.getElementById('modal-org-name').value = (orgName === 'Individual' || orgName === 'INDIVIDUAL ACCOUNTS') ? '' : (orgName || '');
+        document.getElementById('modal-org-name').value = (orgName === 'Individual' || orgName === 'INDIVIDUAL ACCOUNTS' || orgName === 'Law Professional' || orgName === 'LAW PROFESSIONALS') ? '' : (orgName || '');
         document.getElementById('modal-org-domain').value = orgDomain || '';
     }
 
-    roleSelect.value = currentRole || 'org_user';
-    document.getElementById('modal-subscription-select').value = currentSubscription || (currentRole === 'individual' ? 'unpurchased' : 'purchased');
+    roleSelect.value = (currentRole === 'individual' ? 'law_professional' : currentRole) || 'org_user';
+    document.getElementById('modal-subscription-select').value = currentSubscription || ((currentRole === 'individual' || currentRole === 'law_professional') ? 'unpurchased' : 'purchased');
     document.getElementById('role-modal').classList.add('active');
 }
 
@@ -1274,7 +1273,7 @@ async function updateUserSubscription(userId, newStatus) {
     try {
         const user = adminUsersList.find(u => u.id === userId);
         const res = await apiPut(`/api/admin/users/${userId}/role`, {
-            role: user ? user.role : 'individual',
+            role: user ? user.role : 'law_professional',
             subscription_status: newStatus,
             organization_name: user ? user.organization_name : '',
             organization_domain: user ? user.organization_domain : ''

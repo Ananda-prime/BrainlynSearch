@@ -1,0 +1,28 @@
+TITLE: Contact Support
+CATEGORY: Company
+SUBTITLE: Need help with a Pay-Per-Search report, Razorpay payment, OTP verification, or Enterprise onboarding? We are here to help.
+UPDATED: December 2026
+
+## 1. Support & Department Channels
+- Support Enquiry: support@watchdogai.in
+- Sales Enquiry (Professional & Enterprise): sales@watchdogai.in
+- Billing, Payments & GST Invoices: billing@watchdogai.in
+- AI & API Integration Services: ai.service@watchdogai.in
+- Legal, Privacy & DPDP Compliance: legal.compliance@watchdogai.in
+- Partnership & Multi-Tenant Support: multi.support@watchdogai.in
+- Website: https://watchdogai.in
+
+## 2. Support Hours & Response SLA
+- Standard Pay-Per-Search & Professional Support: Monday – Saturday, 9:00 AM – 7:00 PM IST (typical response within 4 business hours)
+- Enterprise Priority & Dedicated Account Manager: 24x7 critical incident escalation with custom SLA
+
+## 3. Faster Resolution Checklist
+When contacting support regarding a search, payment, or report, please include:
+- Your registered Email ID and Mobile Number
+- Your Search ID (SRCH-...) and/or Report ID (RPT-...)
+- Your Razorpay Payment ID (if reporting a billing or unlock issue)
+- A brief description or screenshot of the issue
+
+## 4. Office & Compliance Inquiries
+For formal legal notices, law-enforcement requests, or enterprise security questionnaires (ISO 27001 / SOC 2 Type II / VAPT reports), please email legal.compliance@watchdogai.in from your official organization domain.
+

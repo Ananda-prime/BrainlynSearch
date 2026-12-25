@@ -35,14 +35,22 @@
         'Entity Discovery',
     ];
 
-    const CHAR_TYPE_MS = 48; // Smooth character-by-character print speed for yellow tagline
+    const MORPH_SLIDES = [
+        '<span class="wd-morph-line">Beyond Search.</span><span class="wd-morph-line">Into <span class="wd-morph-gold">Legal Intelligence.</span></span>',
+        '<span class="wd-morph-line">Every Record. Every Connection.</span><span class="wd-morph-line"><span class="wd-morph-gold">One Search.</span></span>',
+        '<span class="wd-morph-line">Smarter Legal Search.</span><span class="wd-morph-line"><span class="wd-morph-gold">Deeper Insights.</span></span>',
+        '<span class="wd-morph-line">Your Gateway to</span><span class="wd-morph-line"><span class="wd-morph-gold">Global Legal Intelligence.</span></span>',
+        '<span class="wd-morph-line">Search People. Investigate Entities.</span><span class="wd-morph-line"><span class="wd-morph-gold">Discover the Records.</span></span>',
+    ];
+
+    const MORPH_DURATION_MS = 980; // Smooth liquid-light coalescence duration
 
     const STAGES = [
-        { arcProg: 0.03, moveMs: 900,  sniffMs: 420, readHoldMs: 1350, globeGlow: false },
-        { arcProg: 0.27, moveMs: 1050, sniffMs: 420, readHoldMs: 1350, globeGlow: false },
-        { arcProg: 0.51, moveMs: 1050, sniffMs: 450, readHoldMs: 1350, globeGlow: false },
-        { arcProg: 0.75, moveMs: 1050, sniffMs: 420, readHoldMs: 1450, globeGlow: true  },
-        { arcProg: 1.00, moveMs: 1050, sniffMs: 480, readHoldMs: 1800, globeGlow: false },
+        { arcProg: 0.03, moveMs: 850, sniffMs: 360, readHoldMs: 2100, globeGlow: false },
+        { arcProg: 0.27, moveMs: 950, sniffMs: 360, readHoldMs: 2100, globeGlow: false },
+        { arcProg: 0.51, moveMs: 950, sniffMs: 380, readHoldMs: 2100, globeGlow: false },
+        { arcProg: 0.75, moveMs: 950, sniffMs: 360, readHoldMs: 2200, globeGlow: true  },
+        { arcProg: 1.00, moveMs: 950, sniffMs: 400, readHoldMs: 2400, globeGlow: false },
     ];
 
     function easeInOutCubic(t) {
@@ -61,23 +69,15 @@
         const trackBeam = document.getElementById('wdTrackBeam');
         const noseRipple1 = document.getElementById('wdNoseRipple1');
         const noseRipple2 = document.getElementById('wdNoseRipple2');
-        const stageLabelEl = document.getElementById('wdStageLabel');
+        const morphStageEl = document.getElementById('wdMorphStage');
+        const morphOutEl = document.getElementById('wdMorphOut');
+        const morphInEl = document.getElementById('wdMorphIn');
         const cpBadgeEl = document.getElementById('wdCpBadge');
 
         const cpNodes = Array.from(root.querySelectorAll('.wd-cp-node'));
-        const slides = Array.from(root.querySelectorAll('.wd-tagline-slide'));
         const pills = Array.from(root.querySelectorAll('.wd-step-pill'));
 
-        // Cache original yellow phrase text for deterministic character-by-character typing
-        slides.forEach((slide) => {
-            const goldEl = slide.querySelector('.wd-tagline-gold');
-            if (goldEl && !goldEl.dataset.fullText) {
-                goldEl.dataset.fullText = goldEl.textContent || '';
-                goldEl.textContent = '';
-            }
-        });
-
-        if (!arcPath || !arcActive || cpNodes.length < 5 || slides.length < 5) {
+        if (!arcPath || !arcActive || cpNodes.length < 5) {
             return;
         }
 
@@ -141,87 +141,109 @@
             }
         }
 
-        function typeGoldText(slideEl, instant, onComplete) {
-            const goldEl = slideEl ? slideEl.querySelector('.wd-tagline-gold') : null;
-            if (!goldEl) {
-                if (onComplete) onComplete();
-                return;
-            }
-            const fullText = goldEl.dataset.fullText || goldEl.textContent || '';
-            if (instant || !fullText) {
-                goldEl.classList.remove('is-typing');
-                goldEl.textContent = fullText;
-                if (onComplete) onComplete();
-                return;
-            }
+        let morphRafId = null;
 
-            goldEl.textContent = '';
-            goldEl.classList.add('is-typing');
-            let charIdx = 0;
-
-            function step() {
-                if (destroyed) return;
-                charIdx += 1;
-                goldEl.textContent = fullText.slice(0, charIdx);
-                if (charIdx < fullText.length) {
-                    setSafeTimeout(step, CHAR_TYPE_MS);
-                } else {
-                    goldEl.classList.remove('is-typing');
-                    if (onComplete) onComplete();
-                }
+        function cancelMorph() {
+            if (morphRafId !== null) {
+                cancelAnimationFrame(morphRafId);
+                morphRafId = null;
             }
-            setSafeTimeout(step, 140);
         }
 
         function showStageTagline(idx, options) {
             const opts = options || {};
             const instant = Boolean(opts.instant);
             const onTyped = opts.onTyped;
+            const nextHtml = MORPH_SLIDES[idx] || MORPH_SLIDES[0];
 
-            if (activeSlide === idx && !opts.force) {
-                if (onTyped) onTyped();
-                return;
-            }
-            const hadActive = activeSlide !== -1;
-            slides.forEach((el) => {
-                const g = el.querySelector('.wd-tagline-gold');
-                if (g) g.classList.remove('is-typing');
-                if (el.classList.contains('is-active')) {
-                    el.classList.remove('is-active');
-                    el.classList.add('is-exiting');
-                    el.setAttribute('aria-hidden', 'true');
-                }
-            });
             pills.forEach((p, i) => {
                 p.classList.toggle('is-visited', i < idx);
                 p.classList.toggle('is-active', i === idx);
             });
-            if (stageLabelEl && STAGE_LABELS[idx]) {
-                stageLabelEl.textContent = STAGE_LABELS[idx];
+
+            cancelMorph();
+
+            if (!morphStageEl || !morphOutEl || !morphInEl) {
+                activeSlide = idx;
+                if (onTyped) onTyped();
+                return;
             }
+
+            if (instant || activeSlide === -1 || activeSlide === idx) {
+                morphStageEl.classList.remove('is-morphing');
+                morphInEl.innerHTML = nextHtml;
+                morphInEl.style.filter = '';
+                morphInEl.style.opacity = '1';
+                morphOutEl.innerHTML = '';
+                morphOutEl.style.filter = '';
+                morphOutEl.style.opacity = '0';
+                activeSlide = idx;
+                if (onTyped) onTyped();
+                return;
+            }
+
+            // Prepare liquid-light optical morph from current active text -> next text
+            morphOutEl.innerHTML = MORPH_SLIDES[activeSlide] || morphInEl.innerHTML;
+            morphInEl.innerHTML = nextHtml;
+            morphStageEl.classList.add('is-morphing');
             activeSlide = idx;
 
-            const reveal = () => {
-                slides.forEach((el, i) => {
-                    el.classList.remove('is-exiting');
-                    if (i === idx) {
-                        const g = el.querySelector('.wd-tagline-gold');
-                        if (g && !instant) g.textContent = '';
-                        el.classList.add('is-active');
-                        el.setAttribute('aria-hidden', 'false');
-                        typeGoldText(el, instant, onTyped);
-                    } else {
-                        el.classList.remove('is-active');
-                        el.setAttribute('aria-hidden', 'true');
-                    }
-                });
-            };
-            if (hadActive && !instant) {
-                setSafeTimeout(reveal, 260);
-            } else {
-                reveal();
+            const start = performance.now();
+            function stepMorph(now) {
+                if (destroyed) {
+                    morphRafId = null;
+                    return;
+                }
+                const rawT = Math.min(1, (now - start) / MORPH_DURATION_MS);
+                // Smooth ease-in-out curve for organic coalescence
+                const f = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+                const inv = 1 - f;
+
+                const inBlur = f > 0.001 ? Math.min(8 / f - 8, 22) : 22;
+                const outBlur = inv > 0.001 ? Math.min(8 / inv - 8, 22) : 22;
+
+                morphInEl.style.filter = `blur(${inBlur.toFixed(2)}px)`;
+                morphInEl.style.opacity = `${Math.pow(f, 0.42).toFixed(3)}`;
+
+                morphOutEl.style.filter = `blur(${outBlur.toFixed(2)}px)`;
+                morphOutEl.style.opacity = `${Math.pow(inv, 0.42).toFixed(3)}`;
+
+                if (rawT < 1) {
+                    morphRafId = requestAnimationFrame(stepMorph);
+                } else {
+                    morphRafId = null;
+                    morphStageEl.classList.remove('is-morphing');
+                    morphInEl.style.filter = '';
+                    morphInEl.style.opacity = '1';
+                    morphOutEl.style.filter = '';
+                    morphOutEl.style.opacity = '0';
+                    morphOutEl.innerHTML = '';
+                    if (onTyped) onTyped();
+                }
             }
+            morphRafId = requestAnimationFrame(stepMorph);
         }
+
+        // Allow clicking any pill to trigger an immediate liquid morph to that stage
+        pills.forEach((pill, i) => {
+            pill.addEventListener('click', () => {
+                clearAll();
+                cancelMorph();
+                if (globeArt) globeArt.classList.toggle('is-global-stage', Boolean(STAGES[i].globeGlow));
+                setArcProgress(STAGES[i].arcProg);
+                setSniffingState(true, i);
+                activateCheckpoint(i);
+                showStageTagline(i, {
+                    force: true,
+                    onTyped: () => {
+                        setSafeTimeout(() => {
+                            setSniffingState(false, null);
+                            runStage(i < STAGES.length - 1 ? i + 1 : 0);
+                        }, STAGES[i].readHoldMs);
+                    },
+                });
+            });
+        });
 
         function activateCheckpoint(idx) {
             cpNodes.forEach((node, i) => {

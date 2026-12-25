@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch Dog AI - Legal &amp; Case Search Verification Portal</title>
     <link rel="stylesheet" href="/css/landing-tailwind.css?v=2">
-    <link rel="stylesheet" href="/css/hero-tracker.css?v=14">
+    <link rel="stylesheet" href="/css/hero-tracker.css?v=19">
     <link rel="stylesheet" href="/css/landing-chatbot.css?v=2">
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="/js/content-guard.js?v=5"></script>
-    <script src="/js/hero-tracker.js?v=11" defer></script>
+    <script src="/js/hero-tracker.js?v=16" defer></script>
     <script src="/js/landing-chatbot.js?v=3" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,413 @@
         .wd-cert-badge:hover { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.45); transform: translateY(-1px); }
         .wd-cert-title { font-size: 12px; font-weight: 700; color: #f1f5f9; letter-spacing: 0.02em; line-height: 1.15; }
         .wd-cert-sub { font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.03em; line-height: 1.2; margin-top: 2px; }
+
+        /* Pricing Cards (explicit CSS so layout is immune to Tailwind utility purge) */
+        .wd-pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 28px;
+            max-width: 1120px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) {
+            .wd-pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+            }
+        }
+        .wd-plan-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px 28px 24px;
+            box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .wd-plan-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px -12px rgba(30, 58, 138, 0.16);
+        }
+        .wd-plan-card.wd-plan-featured {
+            border: 2px solid #1e40af;
+            box-shadow: 0 20px 40px -14px rgba(30, 64, 175, 0.22);
+        }
+        .wd-plan-badge {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e40af;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 5px 16px;
+            border-radius: 9999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+        .wd-plan-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .wd-plan-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .wd-plan-price {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .wd-plan-include {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .wd-plan-list {
+            list-style: none;
+            margin: 0 0 26px 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            flex: 1 1 auto;
+        }
+        .wd-plan-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: #334155;
+        }
+        .wd-plan-list li svg {
+            width: 19px;
+            height: 19px;
+            color: #22c55e;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .wd-plan-footer {
+            margin-top: auto;
+            padding-top: 6px;
+        }
+        .wd-plan-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .wd-plan-btn-outline {
+            border: 1.5px solid #1e40af;
+            color: #1e40af;
+            background: #ffffff;
+        }
+        .wd-plan-btn-outline:hover {
+            background: #eff6ff;
+        }
+        .wd-plan-btn-solid {
+            border: 1.5px solid #1e40af;
+            color: #ffffff;
+            background: #1e40af;
+            box-shadow: 0 8px 20px -6px rgba(30, 64, 175, 0.45);
+        }
+        .wd-plan-btn-solid:hover {
+            background: #1e3a8a;
+        }
+        .wd-plan-sub {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        /* Contact Directory Card (Watch Dog AI royal-blue SaaS style) */
+        .wd-contact-section {
+            padding: 56px 0 76px;
+            background: #f8fafc;
+        }
+        .wd-contact-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 20px 45px -16px rgba(15, 23, 42, 0.12);
+        }
+        .wd-contact-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%);
+            padding: 28px 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        .wd-contact-banner h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.01em;
+        }
+        .wd-contact-banner p {
+            font-size: 13.5px;
+            color: rgba(219, 234, 254, 0.9);
+            margin: 0;
+        }
+        .wd-contact-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #1e3a8a;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .wd-contact-cta:hover {
+            transform: translateY(-1px);
+            background: #eff6ff;
+        }
+        .wd-contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            padding: 26px 28px 28px;
+            background: #ffffff;
+        }
+        @media (max-width: 960px) {
+            .wd-contact-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 620px) {
+            .wd-contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .wd-contact-tile {
+            padding: 18px 20px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .wd-contact-tile:hover {
+            background: #ffffff;
+            border-color: #93c5fd;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -10px rgba(30, 64, 175, 0.18);
+        }
+        .wd-contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .wd-contact-body {
+            min-width: 0;
+            flex: 1;
+        }
+        .wd-contact-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .wd-contact-email-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        .wd-contact-email {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-decoration: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .wd-contact-email:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        .wd-contact-copy {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 3px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+        .wd-contact-copy:hover {
+            color: #1e40af;
+            background: #eff6ff;
+        }
+        .wd-contact-note {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        /* Custom Downward Searchable Dropdown (Request Callback Industry) */
+        .wd-dropdown {
+            position: relative;
+            width: 100%;
+        }
+        .wd-dropdown-trigger {
+            width: 100%;
+            padding: 11px 38px 11px 40px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #64748b;
+            background: #ffffff;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            outline: none;
+        }
+        .wd-dropdown-trigger.has-value {
+            color: #0f172a;
+        }
+        .wd-dropdown-trigger:focus,
+        .wd-dropdown.open .wd-dropdown-trigger {
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+        }
+        .wd-dropdown-chevron {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+            transition: transform 0.18s ease;
+        }
+        .wd-dropdown.open .wd-dropdown-chevron {
+            transform: translateY(-50%) rotate(180deg);
+            color: #1e40af;
+        }
+        .wd-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 90;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+        }
+        .wd-dropdown.open .wd-dropdown-menu {
+            display: block;
+        }
+        .wd-dropdown-search-wrap {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            background: #f8fafc;
+        }
+        .wd-dropdown-search {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+        }
+        .wd-dropdown-search:focus {
+            border-color: #1e40af;
+        }
+        .wd-dropdown-list {
+            max-height: 185px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .wd-dropdown-item {
+            width: 100%;
+            text-align: left;
+            padding: 8px 11px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #334155;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .wd-dropdown-item:hover {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+        .wd-dropdown-item.selected {
+            background: #eff6ff;
+            color: #1e40af;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -84,9 +491,16 @@
                     <a href="#reports" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">My Reports</a>
                     <a href="#about" class="nav-link text-gray-700 hover:text-primary-700 font-medium text-sm">About</a>
                 </div>
-                <div class="flex items-center space-x-3">
+                <div id="navAuthGuest" class="flex items-center space-x-3">
                     <button onclick="showLoginModal()" class="text-sm font-medium text-primary-700 hover:text-primary-600 px-4 py-2 rounded-lg border border-primary-200 hover:border-primary-300 transition">Login</button>
                     <button onclick="showSignupModal()" class="text-sm font-medium text-white bg-primary-700 hover:bg-primary-600 px-4 py-2 rounded-lg transition shadow-sm">Sign Up</button>
+                </div>
+                <div id="navAuthUser" class="hidden items-center space-x-2.5">
+                    <a href="#reports" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-200 hover:bg-primary-100 transition" title="View My Reports">
+                        <span id="navUserAvatar" class="w-6 h-6 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center uppercase flex-shrink-0">U</span>
+                        <span id="navUserEmail" class="text-xs font-semibold text-slate-800 max-w-[165px] truncate"></span>
+                    </a>
+                    <button onclick="logoutPps()" class="text-xs font-semibold text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-red-200 hover:bg-red-50 transition">Sign Out</button>
                 </div>
                 <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -112,29 +526,25 @@
                 <div class="text-white slide-up">
                     <!-- Watch Dog AI Studio HD Hero Tracking Experience -->
                     <div id="wdHeroTracker" class="wd-hero-scene" aria-live="polite">
-                        <!-- Full-Width Sequential Single-Tagline Header -->
+                        <!-- Liquid Light-Morph Optical Headline (SVG Gooey Threshold Filter) -->
                         <div class="wd-tagline-header">
-                            <div class="wd-tagline-viewport">
-                                <h1 class="wd-tagline-slide is-active" data-stage="0">
-                                    <span class="wd-tagline-line">Beyond Search.</span>
-                                    <span class="wd-tagline-line">Into <span class="wd-tagline-gold">Legal Intelligence.</span></span>
+                            <svg class="wd-morph-svg-defs" aria-hidden="true">
+                                <defs>
+                                    <filter id="wdLiquidMorph">
+                                        <feColorMatrix in="SourceGraphic" type="matrix"
+                                            values="1 0 0 0 0
+                                                    0 1 0 0 0
+                                                    0 0 1 0 0
+                                                    0 0 0 255 -135" />
+                                    </filter>
+                                </defs>
+                            </svg>
+                            <div id="wdMorphStage" class="wd-morph-stage">
+                                <div id="wdMorphOut" class="wd-morph-layer" style="opacity:0;" aria-hidden="true"></div>
+                                <h1 id="wdMorphIn" class="wd-morph-layer" style="opacity:1;">
+                                    <span class="wd-morph-line">Beyond Search.</span>
+                                    <span class="wd-morph-line">Into <span class="wd-morph-gold">Legal Intelligence.</span></span>
                                 </h1>
-                                <p class="wd-tagline-slide" data-stage="1" aria-hidden="true">
-                                    <span class="wd-tagline-line">Every Record. Every Connection.</span>
-                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">One Search.</span></span>
-                                </p>
-                                <p class="wd-tagline-slide" data-stage="2" aria-hidden="true">
-                                    <span class="wd-tagline-line">Smarter Legal Search.</span>
-                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Deeper Insights.</span></span>
-                                </p>
-                                <p class="wd-tagline-slide" data-stage="3" aria-hidden="true">
-                                    <span class="wd-tagline-line">Your Gateway to</span>
-                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Global Legal Intelligence.</span></span>
-                                </p>
-                                <p class="wd-tagline-slide" data-stage="4" aria-hidden="true">
-                                    <span class="wd-tagline-line">Search the People. Investigate the Entities.</span>
-                                    <span class="wd-tagline-line"><span class="wd-tagline-gold">Discover the Records.</span></span>
-                                </p>
                             </div>
                         </div>
 
@@ -243,12 +653,12 @@
                             </svg>
                             <div id="wdCpBadge" class="wd-cp-badge" aria-hidden="true">Signal Detection</div>
                         </div>
-                        <div class="wd-step-pills wd-step-pills-bottom" aria-hidden="true">
-                            <span class="wd-step-pill is-active"></span>
-                            <span class="wd-step-pill"></span>
-                            <span class="wd-step-pill"></span>
-                            <span class="wd-step-pill"></span>
-                            <span class="wd-step-pill"></span>
+                        <div class="wd-step-pills wd-step-pills-bottom" aria-label="Intelligence Stages">
+                            <button type="button" class="wd-step-pill is-active" aria-label="Stage 1"></button>
+                            <button type="button" class="wd-step-pill" aria-label="Stage 2"></button>
+                            <button type="button" class="wd-step-pill" aria-label="Stage 3"></button>
+                            <button type="button" class="wd-step-pill" aria-label="Stage 4"></button>
+                            <button type="button" class="wd-step-pill" aria-label="Stage 5"></button>
                         </div>
                     </div>
                     <p class="text-blue-100 text-lg leading-relaxed max-w-2xl" style="margin-bottom: 18px;">
@@ -790,142 +1200,255 @@
         </div>
     </div>
 
-    <!-- Results Section (Populated ONLY after OTP + Payment Verification or from Paid My Reports) -->
-    <section id="results" class="hidden py-16 lg:py-20 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Results Header -->
-            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8">
-                <div>
-                    <div class="inline-flex items-center space-x-2 text-xs font-semibold text-green-700 bg-green-100 px-3 py-1 rounded-full mb-2">
-                        <span>✓ Paid &amp; Verified Certified Report</span>
-                    </div>
-                    <h2 class="font-display text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Verification Report</h2>
-                    <p class="text-gray-600">Showing verified records for <span id="resultName" class="font-semibold text-gray-800">—</span></p>
+    <!-- Verification Report Popup Modal (Embeds the Standard Watch Dog AI /report Executive Format) -->
+    <div id="results" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4" style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,0.68);padding:14px;">
+        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full flex flex-col overflow-hidden" style="max-width:1280px;height:92vh;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;" onclick="event.stopPropagation()">
+            <!-- Compact Modal Top Bar -->
+            <div class="bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between gap-3" style="flex-shrink:0;">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <span class="inline-flex items-center text-xs font-semibold text-green-700 bg-green-100 px-2.5 py-1 rounded-full flex-shrink-0">✓ Paid &amp; Verified Report</span>
+                    <span id="resultName" class="font-display font-bold text-gray-900 text-sm sm:text-base truncate">—</span>
                 </div>
-                <div class="flex items-center space-x-3 mt-4 lg:mt-0">
-                    <button onclick="downloadReport()" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        Download PDF
-                    </button>
-                    <button onclick="printReport()" class="px-4 py-2.5 bg-primary-700 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        Print Report
+                <div class="flex items-center space-x-2 flex-shrink-0">
+                    <button onclick="_openStandardCertifiedReport('')" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition" title="Open in New Tab">Open Full Tab ↗</button>
+                    <button onclick="closeReportModal()" class="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition" title="Close Report" aria-label="Close Report">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             </div>
+            <!-- Embedded Standard Certified Report (/report) -->
+            <iframe id="reportEmbedFrame" src="about:blank" title="Watch Dog AI Certified Verification Report" style="width:100%;flex:1 1 auto;min-height:0;border:0;background:#0f172a;"></iframe>
+        </div>
+    </div>
 
-            <!-- Risk Summary Card -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-                <div class="grid md:grid-cols-4 gap-6">
-                    <div class="text-center p-4 bg-red-50 rounded-xl">
-                        <div id="resultTotalCases" class="text-3xl font-bold text-red-600 font-display">0</div>
-                        <div class="text-sm text-gray-600 mt-1">Total Cases Found</div>
-                    </div>
-                    <div class="text-center p-4 bg-amber-50 rounded-xl">
-                        <div id="resultCriminalCases" class="text-3xl font-bold text-amber-600 font-display">0</div>
-                        <div class="text-sm text-gray-600 mt-1">Criminal / High Severity</div>
-                    </div>
-                    <div class="text-center p-4 bg-green-50 rounded-xl">
-                        <div id="resultCivilCases" class="text-3xl font-bold text-green-600 font-display">0</div>
-                        <div class="text-sm text-gray-600 mt-1">Civil / Other Records</div>
-                    </div>
-                    <div id="resultRiskCard" class="text-center p-4 rounded-xl bg-gray-50">
-                        <div id="resultRiskBadge" class="risk-badge risk-low text-base">Low Risk</div>
-                        <div class="text-sm text-gray-600 mt-2">Overall Risk Rating</div>
-                    </div>
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="hidden" style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#ffffff;border-radius:18px;box-shadow:0 24px 48px -12px rgba(15,23,42,0.28);border:1px solid #e2e8f0;width:100%;max-width:420px;padding:24px;animation:fadeIn 0.2s ease;" onclick="event.stopPropagation()">
+            <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div style="width:44px;height:44px;border-radius:12px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </div>
+                <div style="flex:1;">
+                    <h3 id="deleteConfirmTitle" style="font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 6px 0;">Delete Report?</h3>
+                    <p id="deleteConfirmDesc" style="font-size:0.875rem;color:#475569;line-height:1.5;margin:0;">Are you sure you want to permanently delete this report? This action cannot be undone.</p>
                 </div>
             </div>
-
-            <!-- Dynamic Case Cards -->
-            <div id="resultCasesContainer" class="space-y-4"></div>
-
-            <!-- Report Footer -->
-            <div class="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <div class="flex flex-col md:flex-row items-center justify-between">
-                    <div class="flex items-center space-x-4 mb-4 md:mb-0">
-                        <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
-                            <svg class="w-6 h-6 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        </div>
-                        <div>
-                            <h4 class="font-semibold text-gray-900">Verified Report</h4>
-                            <p id="resultReportMeta" class="text-sm text-gray-500">Report ID: —</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <span class="text-xs text-gray-400">Data sourced from eCourts API, MCA &amp; Global AML/PEP Registries</span>
-                        <button onclick="newSearch()" class="px-5 py-2.5 bg-primary-700 text-white rounded-xl text-sm font-medium hover:bg-primary-600 transition">New Search</button>
-                    </div>
-                </div>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px;">
+                <button type="button" id="deleteCancelBtn" onclick="closeDeleteConfirmModal()" style="padding:9px 16px;border-radius:10px;font-size:0.85rem;font-weight:600;color:#334155;background:#f1f5f9;border:1px solid #cbd5e1;cursor:pointer;">Cancel</button>
+                <button type="button" id="deleteConfirmBtn" onclick="confirmDeleteSelectedReports()" style="padding:9px 18px;border-radius:10px;font-size:0.85rem;font-weight:600;color:#ffffff;background:#dc2626;border:1px solid #b91c1c;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,0.28);">Delete Permanently</button>
             </div>
         </div>
-    </section>
+    </div>
+
+    <!-- Request Callback / Contact Sales Modal -->
+    <div id="salesCallbackModal" class="hidden" style="position:fixed;inset:0;z-index:75;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#ffffff;border-radius:18px;box-shadow:0 24px 56px -12px rgba(15,23,42,0.32);border:1px solid #e2e8f0;width:100%;max-width:470px;max-height:92vh;overflow-y:auto;padding:28px 28px 24px;position:relative;" onclick="event.stopPropagation(); if (!event.target.closest('#salesIndustryDropdown')) closeSalesIndustryMenu();">
+            <button type="button" onclick="closeSalesCallbackModal()" aria-label="Close" style="position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:9999px;background:#f1f5f9;border:none;color:#475569;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+
+            <div style="text-align:center;margin-bottom:20px;">
+                <h3 style="font-family:'Outfit',sans-serif;font-size:1.55rem;font-weight:800;color:#0f172a;margin:0 0 6px 0;">Request Callback</h3>
+                <span id="salesPlanBadge" style="display:inline-block;padding:3px 12px;border-radius:9999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1e40af;border:1px solid #dbeafe;text-transform:uppercase;letter-spacing:0.05em;">Enterprise Plan</span>
+            </div>
+
+            <div id="salesStatusBanner" class="hidden" style="padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;margin-bottom:14px;"></div>
+
+            <form id="salesCallbackForm" onsubmit="submitSalesCallback(event)" style="display:flex;flex-direction:column;gap:13px;">
+                <input type="hidden" id="salesPlanInput" value="enterprise">
+
+                <!-- Company Name -->
+                <div style="position:relative;display:flex;align-items:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;pointer-events:none;">
+                        <path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path>
+                    </svg>
+                    <input type="text" id="salesCompanyName" required placeholder="Company Name *" style="width:100%;padding:11px 14px 11px 40px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;background:#ffffff;">
+                </div>
+
+                <!-- Work Email -->
+                <div style="position:relative;display:flex;align-items:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;pointer-events:none;">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <input type="email" id="salesWorkEmail" required placeholder="Work Email *" style="width:100%;padding:11px 14px 11px 40px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;background:#ffffff;">
+                </div>
+
+                <!-- Phone Number with +91 -->
+                <div style="position:relative;display:flex;align-items:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;pointer-events:none;">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span style="position:absolute;left:38px;font-size:14px;font-weight:600;color:#334155;pointer-events:none;">+91</span>
+                    <input type="tel" id="salesPhone" required maxlength="15" placeholder="Phone Number *" style="width:100%;padding:11px 14px 11px 72px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;background:#ffffff;">
+                </div>
+
+                <!-- Industry Type (Custom Downward Searchable Dropdown) -->
+                <div id="salesIndustryDropdown" class="wd-dropdown">
+                    <input type="hidden" id="salesIndustry" value="">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;z-index:2;">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <button type="button" id="salesIndustryTrigger" class="wd-dropdown-trigger" onclick="toggleSalesIndustryMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="salesIndustryLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Select Industry Type *</span>
+                    </button>
+                    <svg class="wd-dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <div id="salesIndustryMenu" class="wd-dropdown-menu" role="listbox">
+                        <div class="wd-dropdown-search-wrap">
+                            <input type="text" id="salesIndustrySearch" class="wd-dropdown-search" placeholder="Search industry..." oninput="filterSalesIndustries(this.value)" onclick="event.stopPropagation()">
+                        </div>
+                        <div id="salesIndustryList" class="wd-dropdown-list"></div>
+                    </div>
+                </div>
+
+                <!-- Requirements Textarea -->
+                <textarea id="salesMessage" rows="3" required placeholder="Elaborate the verification &amp; compliance requirements you are looking to solve *" style="width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;resize:vertical;background:#ffffff;font-family:inherit;"></textarea>
+
+                <!-- Captcha Row -->
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <input type="text" id="salesCaptchaInput" required autocomplete="off" placeholder="Enter the captcha" style="flex:1;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;color:#0f172a;outline:none;background:#ffffff;">
+                    <canvas id="salesCaptchaCanvas" width="128" height="42" style="border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;flex-shrink:0;"></canvas>
+                    <button type="button" onclick="refreshSalesCaptcha()" title="Refresh Captcha" aria-label="Refresh Captcha" style="width:36px;height:36px;border-radius:8px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                </div>
+
+                <p style="font-size:12.5px;color:#475569;margin:2px 0 4px;">
+                    By submitting this form, you agree to our <a href="/privacy" target="_blank" style="color:#1e40af;font-weight:600;text-decoration:none;">Privacy Policy</a>.
+                </p>
+
+                <button type="submit" id="salesSubmitBtn" style="width:100%;padding:12px 20px;border-radius:10px;border:none;background:#1e40af;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -6px rgba(30,64,175,0.45);transition:background 0.2s ease;">Submit</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Pricing Section -->
     <section id="pricing" class="py-16 lg:py-20 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
-                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Simple, Transparent Pricing</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">Choose the plan that fits your needs. From one-time searches to enterprise bulk verification.</p>
+                <h2 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Flexible Plans. Powerful Possibilities.</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Choose a solution that fits your verification needs, from individual searches to enterprise-scale operations.</p>
             </div>
-            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <div class="wd-pricing-grid">
                 <!-- Pay Per Search -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 card-hover">
-                    <div class="text-center">
-                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Pay Per Search</h3>
-                        <p class="text-sm text-gray-500 mb-6">For occasional verification needs</p>
-                        <div class="mb-6">
-                            <span id="pricingReportAmount" class="text-4xl font-bold text-gray-900 font-display">₹299</span>
-                            <span class="text-gray-500 text-sm">/search</span>
+                <div class="wd-plan-card">
+                    <div class="wd-plan-head">
+                        <div class="wd-plan-icon" style="background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-gray-900 leading-tight">Pay Per Search</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">For occasional verification needs</p>
                         </div>
                     </div>
-                    <ul class="space-y-3 mb-8">
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Single party/company search</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>PDF report download</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Risk assessment included</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>All court types covered</li>
+                    <div class="wd-plan-price">
+                        <span id="pricingReportAmount" class="text-3xl font-bold text-gray-900 font-display">₹299</span>
+                        <span class="text-gray-500 text-sm">/search</span>
+                    </div>
+                    <ul class="wd-plan-list">
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Single party/company search</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>PDF report download</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Risk assessment included</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>All court types covered</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>GST invoice</span></li>
                     </ul>
-                    <a href="#search" class="block text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Get Started</a>
+                    <div class="wd-plan-footer">
+                        <a href="#search" class="wd-plan-btn wd-plan-btn-outline">Get Started</a>
+                    </div>
                 </div>
 
                 <!-- Professional -->
-                <div class="bg-white rounded-2xl shadow-xl border-2 border-primary-700 p-8 card-hover relative">
-                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-700 text-white text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</div>
-                    <div class="text-center">
-                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Professional</h3>
-                        <p class="text-sm text-gray-500 mb-6">For HR teams & law firms</p>
-                        <div class="mb-6">
-                            <span id="pricingProAmount" class="text-4xl font-bold text-gray-900 font-display">₹4,999</span>
-                            <span class="text-gray-500 text-sm">/month</span>
+                <div class="wd-plan-card wd-plan-featured">
+                    <div class="wd-plan-badge">MOST POPULAR</div>
+                    <div class="wd-plan-head">
+                        <div class="wd-plan-icon" style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-gray-900 leading-tight">Professional</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">For HR teams, law firms &amp; HNI</p>
                         </div>
                     </div>
-                    <ul class="space-y-3 mb-8">
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong id="pricingProQuota">50 searches</strong>&nbsp;per month</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Priority processing</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>API access for integration</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Branded PDF reports</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Email & chat support</li>
+                    <div class="wd-plan-include" style="background:#eff6ff;border:1px solid #dbeafe;color:#1e3a8a;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <span>Includes everything in Pay Per Search +</span>
+                    </div>
+                    <ul class="wd-plan-list">
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Monthly search quota as per tier selection</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Priority processing</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Self attested PDF reports</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Email &amp; chat support</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>GST invoice</span></li>
                     </ul>
-                    <button onclick="window.location.href='/login?mode=signup&plan=professional'" class="block w-full text-center px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30">Start Free Trial</button>
+                    <div class="wd-plan-footer">
+                        <button type="button" onclick="openSalesCallbackModal('professional')" class="wd-plan-btn wd-plan-btn-solid" style="gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span>Contact Sales</span>
+                        </button>
+                        <p class="wd-plan-sub">Get a customized plan for your team.</p>
+                    </div>
                 </div>
 
                 <!-- Enterprise -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 card-hover">
-                    <div class="text-center">
-                        <h3 class="font-display text-lg font-bold text-gray-900 mb-2">Enterprise</h3>
-                        <p class="text-sm text-gray-500 mb-6">For banks & NBFCs</p>
-                        <div class="mb-6">
-                            <span id="pricingEnterpriseAmount" class="text-4xl font-bold text-gray-900 font-display">Custom</span>
-                            <span id="pricingEnterprisePeriod" class="text-gray-500 text-sm hidden">/month</span>
+                <div class="wd-plan-card">
+                    <div class="wd-plan-head">
+                        <div class="wd-plan-icon" style="background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 21h18"></path>
+                                <path d="M5 21V7l8-4v18"></path>
+                                <path d="M19 21V11l-6-4"></path>
+                                <path d="M9 9h.01"></path>
+                                <path d="M9 13h.01"></path>
+                                <path d="M9 17h.01"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-gray-900 leading-tight">Enterprise</h3>
+                            <p class="text-xs text-gray-500 mt-0.5">For banks &amp; NBFCs</p>
                         </div>
                     </div>
-                    <ul class="space-y-3 mb-8">
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><strong>Unlimited</strong> searches</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Dedicated account manager</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Custom SLA & compliance</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Webhook & bulk API</li>
-                        <li class="flex items-center text-sm text-gray-700"><svg class="w-5 h-5 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>On-premise deployment option</li>
+                    <div class="wd-plan-include" style="background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <span>Includes everything in Professional +</span>
+                    </div>
+                    <ul class="wd-plan-list" style="gap:8px;">
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Custom monthly search quota</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Custom SLA &amp; compliance</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Webhook &amp; bulk API</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>High volume customers and transactions</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Advanced usage-based billing controls</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Flexible configurations</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Analytics with forecasting and AI insights</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>In-depth customization for reports and modules</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Priority support and dedicated account manager</span></li>
+                        <li><svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>GST invoice</span></li>
                     </ul>
-                    <button onclick="window.location.href='/login?mode=signup&plan=enterprise'" class="block w-full text-center px-6 py-3 border-2 border-primary-700 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition">Enterprise Login / Sign Up</button>
+                    <div class="wd-plan-footer">
+                        <button type="button" onclick="openSalesCallbackModal('enterprise')" class="wd-plan-btn wd-plan-btn-outline" style="gap:8px;border-color:#1e3a8a;color:#1e3a8a;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            <span>Contact Sales</span>
+                        </button>
+                        <p class="wd-plan-sub">Discuss your requirements with our sales team.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1036,6 +1559,7 @@
                         <span>Signed in as <strong id="mrSignedInEmail">—</strong> <span id="mrSignedInPhone" class="text-primary-700"></span></span>
                     </div>
                     <div class="flex items-center space-x-2">
+                        <button type="button" id="mrDeleteSelectedBtn" onclick="deleteSelectedReports()" class="hidden px-3.5 py-1.5 text-xs font-semibold rounded-lg transition shadow-sm" style="background-color:#dc2626;color:#ffffff;border:1px solid #b91c1c;">Delete Selected (0)</button>
                         <button type="button" onclick="loadMyReports(1)" class="px-3.5 py-1.5 text-xs font-semibold text-primary-700 bg-white border border-primary-200 rounded-lg hover:bg-primary-100 transition">Refresh</button>
                         <button type="button" onclick="logoutPps(false)" class="px-3.5 py-1.5 text-xs font-semibold text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition">Sign Out</button>
                     </div>
@@ -1044,6 +1568,9 @@
                     <table class="w-full">
                         <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
+                                <th class="w-12 px-4 py-4 text-center">
+                                    <input type="checkbox" id="mrSelectAll" onchange="toggleSelectAllReports(this.checked)" class="w-4 h-4 rounded border-gray-300 text-primary-700 focus:ring-primary-500 cursor-pointer" title="Select all reports">
+                                </th>
                                 <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Report ID</th>
                                 <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Search Entity</th>
                                 <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
@@ -1121,6 +1648,126 @@
             </div>
         </div>
     </section>
+
+    <!-- Contact Directory Section -->
+    <section id="contact" class="wd-contact-section">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="wd-contact-card">
+                <div class="wd-contact-banner">
+                    <div>
+                        <h3>Have more questions? We're here to help.</h3>
+                        <p>Reach the right Watch Dog AI team directly — typical response within 4 business hours.</p>
+                    </div>
+                    <button type="button" onclick="openSalesCallbackModal('enterprise')" class="wd-contact-cta">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        <span>Request Callback</span>
+                    </button>
+                </div>
+
+                <div class="wd-contact-grid">
+                    <!-- Support Enquiry -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">Support Enquiry</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:support@watchdogai.in" class="wd-contact-email" title="support@watchdogai.in">support@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('support@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">General product help, OTP &amp; report assistance</div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Enquiry -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">Sales Enquiry</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:sales@watchdogai.in" class="wd-contact-email" title="sales@watchdogai.in">sales@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('sales@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">Professional &amp; Enterprise custom plans</div>
+                        </div>
+                    </div>
+
+                    <!-- Billing & Invoices -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">Billing &amp; Invoices</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:billing@watchdogai.in" class="wd-contact-email" title="billing@watchdogai.in">billing@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('billing@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">Payments, GST invoices &amp; refund requests</div>
+                        </div>
+                    </div>
+
+                    <!-- AI & API Services -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">AI &amp; API Services</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:ai.service@watchdogai.in" class="wd-contact-email" title="ai.service@watchdogai.in">ai.service@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('ai.service@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">REST API keys, webhooks &amp; AI integration</div>
+                        </div>
+                    </div>
+
+                    <!-- Legal & Compliance -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">Legal &amp; Compliance</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:legal.compliance@watchdogai.in" class="wd-contact-email" title="legal.compliance@watchdogai.in">legal.compliance@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('legal.compliance@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">DPDP Act 2023, privacy &amp; regulatory compliance</div>
+                        </div>
+                    </div>
+
+                    <!-- Partnership & Multi-Support -->
+                    <div class="wd-contact-tile">
+                        <div class="wd-contact-icon">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <div class="wd-contact-body">
+                            <div class="wd-contact-label">Partnership &amp; Multi-Support</div>
+                            <div class="wd-contact-email-row">
+                                <a href="mailto:multi.support@watchdogai.in" class="wd-contact-email" title="multi.support@watchdogai.in">multi.support@watchdogai.in</a>
+                                <button type="button" class="wd-contact-copy" onclick="copyContactEmail('multi.support@watchdogai.in')" title="Copy email"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                            </div>
+                            <div class="wd-contact-note">Enterprise multi-org onboarding &amp; partner accounts</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function copyContactEmail(email) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(() => {
+                    if (typeof showToast === 'function') showToast(`Copied ${email}`);
+                }).catch(() => {});
+            }
+        }
+    </script>
 
     <!-- Footer -->
     <footer class="bg-gray-900 text-white py-12">
@@ -1568,9 +2215,10 @@
             localStorage.removeItem('pps_access_token');
             localStorage.removeItem('pps_user_email');
             localStorage.removeItem('pps_user_phone');
+            document.cookie = 'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+            fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
             _activeReportId = null;
-            const resultsSec = document.getElementById('results');
-            if (resultsSec) resultsSec.classList.add('hidden');
+            if (typeof closeReportModal === 'function') closeReportModal();
             const payOtpRow = document.getElementById('payOtpInputRow');
             if (payOtpRow) payOtpRow.classList.add('hidden');
             const mrOtpRow = document.getElementById('mrOtpRow');
@@ -1623,6 +2271,28 @@
                 if (payBtn) payBtn.disabled = true;
                 const _rp = window._reportPriceInr || 299;
                 if (payBtnLabel) payBtnLabel.textContent = `Verify OTP & Accept Disclaimer to Pay ₹${Number(_rp).toLocaleString('en-IN')}`;
+            }
+
+            // Top-right navbar auth state (replace Login / Sign Up with signed-in user pill)
+            const navGuest = document.getElementById('navAuthGuest');
+            const navUser = document.getElementById('navAuthUser');
+            const navEmail = document.getElementById('navUserEmail');
+            const navAvatar = document.getElementById('navUserAvatar');
+
+            if (token && email) {
+                if (navGuest) navGuest.classList.add('hidden');
+                if (navUser) {
+                    navUser.classList.remove('hidden');
+                    navUser.classList.add('flex');
+                }
+                if (navEmail) navEmail.textContent = email;
+                if (navAvatar) navAvatar.textContent = (email[0] || 'U').toUpperCase();
+            } else {
+                if (navGuest) navGuest.classList.remove('hidden');
+                if (navUser) {
+                    navUser.classList.add('hidden');
+                    navUser.classList.remove('flex');
+                }
             }
 
             // My Reports section state
@@ -1823,6 +2493,34 @@
                     return;
                 }
 
+                // Dev-only simulated payment checkout (only active locally when ENABLE_DEV_TEST_PAYMENT=true)
+                if (data.dev_simulated) {
+                    _showBanner(banner, 'Dev Test Mode: Simulating payment & unlocking your full report...', true);
+                    const vRes = await fetch('/api/payments/verify', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${getPpsToken()}`
+                        },
+                        body: JSON.stringify({
+                            preview_token: _latestPreviewToken,
+                            razorpay_order_id: data.order_id,
+                            razorpay_payment_id: data.payment_id,
+                            razorpay_signature: data.signature
+                        })
+                    });
+                    const vData = await vRes.json();
+                    if (!vRes.ok || !vData.verified) {
+                        _showBanner(banner, vData.detail || 'Dev payment verification failed.', false);
+                        return;
+                    }
+                    closeModal();
+                    renderInlineReport(vData);
+                    loadMyReports(1);
+                    showToast('Dev test payment completed! Your full report is unlocked and saved to My Reports.');
+                    return;
+                }
+
                 if (typeof window.Razorpay !== 'function') {
                     _showBanner(banner, 'Razorpay Checkout script failed to load. Please check your internet connection.', false);
                     return;
@@ -1905,79 +2603,81 @@
             return 'Low / Clear';
         }
 
-        // Render Unlocked Paid Report Inline on Landing Page
+        // Render Unlocked Paid Report in Popup Modal using the exact Standard Certified Report (/report) Format
+        let _activeReportObj = null;
         function renderInlineReport(report) {
             const section = document.getElementById('results');
             if (!section || !report) return;
 
             _activeReportId = report.report_id || null;
+            _activeReportObj = report;
+
             const records = Array.isArray(report.records) ? report.records : [];
-            const crimCount = records.filter(r => r.is_criminal || String(r.case_type || '').toUpperCase().includes('CRIM')).length;
-            const civilCount = Math.max(0, records.length - crimCount);
-            const rl = String(report.risk_level || (crimCount > 0 ? 'HIGH' : records.length >= 3 ? 'MODERATE' : 'LOW')).toUpperCase();
-
-            document.getElementById('resultName').textContent = report.query_name || 'Subject';
-            document.getElementById('resultTotalCases').textContent = String(records.length);
-            document.getElementById('resultCriminalCases').textContent = String(crimCount);
-            document.getElementById('resultCivilCases').textContent = String(civilCount);
-
-            const badge = document.getElementById('resultRiskBadge');
-            badge.className = 'risk-badge text-base ' + _riskBadgeClass(rl);
-            badge.textContent = _riskLabel(rl);
-
-            const metaEl = document.getElementById('resultReportMeta');
-            if (metaEl) {
-                metaEl.textContent = `Report ID: ${report.report_id || 'VERIFIED'} • Search ID: ${report.search_id || '—'} • Payment ID: ${report.payment_id || 'Verified'} • Generated on ${_formatDateShort(report.created_at || new Date().toISOString())}`;
+            const nameEl = document.getElementById('resultName');
+            if (nameEl) {
+                nameEl.textContent = `${report.query_name || 'Subject'} (${report.report_id || 'VERIFIED'})`;
             }
 
-            const container = document.getElementById('resultCasesContainer');
-            if (records.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl shadow-sm border border-green-200 p-8 text-center">
-                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        </div>
-                        <h4 class="font-display font-bold text-gray-900 text-lg mb-1">Clean Verification — 0 Adverse Court Cases Found</h4>
-                        <p class="text-sm text-gray-600">No matching litigation records were identified for <strong>${_escHtml(report.query_name || 'this subject')}</strong> across screened registries.</p>
-                    </div>`;
-            } else {
-                container.innerHTML = records.map((rec, idx) => {
-                    const isCrim = Boolean(rec.is_criminal) || String(rec.case_type || '').toUpperCase().includes('CRIM');
-                    const party = rec.party_name || rec.name || rec.petitioner || 'Matched Record';
-                    const cnr = rec.cnr || rec.case_number || 'N/A';
-                    const caseType = rec.case_type || (isCrim ? 'Criminal' : 'Civil');
-                    const court = [rec.court_name, rec.district_name, rec.state_name].filter(Boolean).join(', ') || 'Indian Court Registry';
-                    const regDate = rec.registration_date || rec.filing_date || 'N/A';
-                    const status = rec.case_status || rec.status || 'Recorded';
-                    const sim = rec.similarity != null ? `${rec.similarity}%` : 'Verified';
-                    return `
-                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
-                            <div class="p-6">
-                                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-4">
-                                    <div class="flex items-center space-x-3">
-                                        <div class="w-10 h-10 ${isCrim ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'} rounded-lg flex items-center justify-center font-bold text-sm">
-                                            #${idx + 1}
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-gray-900">${_escHtml(party)}</h4>
-                                            <p class="text-sm text-gray-500">CNR / Case: <span class="font-mono">${_escHtml(cnr)}</span> • ${_escHtml(court)}</p>
-                                        </div>
-                                    </div>
-                                    <span class="risk-badge ${isCrim ? 'risk-high' : 'risk-medium'} mt-2 lg:mt-0">${_escHtml(caseType)}</span>
-                                </div>
-                                <div class="grid md:grid-cols-3 gap-4 text-sm">
-                                    <div><span class="text-gray-500">Filing / Reg Date:</span><span class="ml-2 font-medium text-gray-800">${_escHtml(regDate)}</span></div>
-                                    <div><span class="text-gray-500">Status:</span><span class="ml-2 font-medium text-gray-800">${_escHtml(status)}</span></div>
-                                    <div><span class="text-gray-500">Match Confidence:</span><span class="ml-2 font-medium text-primary-700">${_escHtml(sim)}</span></div>
-                                </div>
-                            </div>
-                        </div>`;
-                }).join('');
+            // Stage report data into sessionStorage so /report renders the identical executive report
+            const meta = {
+                query_name: report.query_name || 'Legal Search',
+                pan: '',
+                region: '',
+                match_count: records.length,
+                search_id: report.search_id || '',
+                report_id: report.report_id || '',
+                payment_id: report.payment_id || ''
+            };
+            try {
+                sessionStorage.setItem('brainlynsearch_screener_meta', JSON.stringify(meta));
+                sessionStorage.setItem('brainlynsearch_report_data', JSON.stringify(records));
+                if (report.search_id) {
+                    sessionStorage.setItem('brainlynsearch_last_search_id', report.search_id);
+                }
+            } catch (e) {
+                console.error('Failed to stage report data:', e);
+            }
+
+            // Ensure /report iframe has the verified Pay-Per-Search session cookie
+            const ppsTok = getPpsToken();
+            if (ppsTok) {
+                document.cookie = `access_token=${encodeURIComponent(ppsTok)}; path=/; max-age=86400; SameSite=Lax`;
+            }
+
+            const frame = document.getElementById('reportEmbedFrame');
+            if (frame) {
+                frame.src = `/report?embed=1&t=${Date.now()}`;
             }
 
             section.classList.remove('hidden');
-            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            section.classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
+
+        function closeReportModal() {
+            const section = document.getElementById('results');
+            if (section) {
+                section.classList.add('hidden');
+                section.classList.remove('flex');
+            }
+            const frame = document.getElementById('reportEmbedFrame');
+            if (frame) frame.src = 'about:blank';
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const delModal = document.getElementById('deleteConfirmModal');
+                if (delModal && !delModal.classList.contains('hidden')) {
+                    closeDeleteConfirmModal();
+                    return;
+                }
+                const section = document.getElementById('results');
+                if (section && !section.classList.contains('hidden')) {
+                    closeReportModal();
+                }
+            }
+        });
 
         // Load Paid Reports into "My Reports" Section on Landing Page
         async function loadMyReports(page) {
@@ -2009,12 +2709,16 @@
                     emptyEl.classList.remove('hidden');
                     countEl.textContent = 'Showing 0 reports';
                     pagEl.innerHTML = '';
+                    syncSelectedReportsUi();
                     return;
                 }
 
                 emptyEl.classList.add('hidden');
                 tbody.innerHTML = reports.map(r => `
                     <tr class="hover:bg-gray-50 transition">
+                        <td class="w-12 px-4 py-4 text-center">
+                            <input type="checkbox" class="mr-row-checkbox w-4 h-4 rounded border-gray-300 text-primary-700 focus:ring-primary-500 cursor-pointer" value="${_escHtml(r.report_id)}" onchange="syncSelectedReportsUi()">
+                        </td>
                         <td class="px-6 py-4 text-sm font-mono text-primary-700">
                             <div>${_escHtml(r.report_id)}</div>
                             <div class="text-xs text-gray-400">Search: ${_escHtml(r.search_id || '—')}</div>
@@ -2023,12 +2727,12 @@
                         <td class="px-6 py-4 text-sm text-gray-600">${_escHtml(_formatDateShort(r.created_at))}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">${Number(r.cases_count || 0)} Case${Number(r.cases_count || 0) === 1 ? '' : 's'}</td>
                         <td class="px-6 py-4"><span class="risk-badge ${_riskBadgeClass(r.risk_level)}">${_escHtml(_riskLabel(r.risk_level))}</span></td>
-                        <td class="px-6 py-4 flex items-center space-x-3">
+                        <td class="px-6 py-4">
                             <button onclick="viewPaidReport('${_escHtml(r.report_id)}')" class="text-sm text-primary-700 hover:text-primary-600 font-semibold">View →</button>
-                            <button onclick="downloadPaidReportPdf('${_escHtml(r.report_id)}')" class="text-xs px-2.5 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 font-medium">PDF</button>
                         </td>
                     </tr>
                 `).join('');
+                syncSelectedReportsUi();
 
                 const startIdx = (_myReportsPage - 1) * 10 + 1;
                 const endIdx = Math.min(total, startIdx + reports.length - 1);
@@ -2048,6 +2752,132 @@
                 pagEl.innerHTML = pagHtml;
             } catch (e) {
                 console.error('Failed to load My Reports:', e);
+            }
+        }
+
+        function toggleSelectAllReports(checked) {
+            document.querySelectorAll('.mr-row-checkbox').forEach(cb => {
+                cb.checked = Boolean(checked);
+            });
+            syncSelectedReportsUi();
+        }
+
+        function syncSelectedReportsUi() {
+            const boxes = Array.from(document.querySelectorAll('.mr-row-checkbox'));
+            const checked = boxes.filter(cb => cb.checked);
+            const selectAll = document.getElementById('mrSelectAll');
+            const delBtn = document.getElementById('mrDeleteSelectedBtn');
+
+            if (selectAll) {
+                selectAll.checked = boxes.length > 0 && checked.length === boxes.length;
+                selectAll.indeterminate = checked.length > 0 && checked.length < boxes.length;
+            }
+            if (delBtn) {
+                if (checked.length > 0) {
+                    delBtn.classList.remove('hidden');
+                    delBtn.textContent = checked.length === 1 ? 'Delete (1)' : `Delete Selected (${checked.length})`;
+                } else {
+                    delBtn.classList.add('hidden');
+                    delBtn.textContent = 'Delete Selected (0)';
+                }
+            }
+        }
+
+        let _pendingDeleteReportIds = [];
+
+        function deleteSelectedReports() {
+            const token = getPpsToken();
+            if (!token) {
+                showToast('Please sign in via OTP first.');
+                return;
+            }
+            const selectedIds = Array.from(document.querySelectorAll('.mr-row-checkbox:checked')).map(cb => cb.value).filter(Boolean);
+            if (!selectedIds.length) return;
+
+            _pendingDeleteReportIds = selectedIds;
+            const titleEl = document.getElementById('deleteConfirmTitle');
+            const descEl = document.getElementById('deleteConfirmDesc');
+            const confirmBtn = document.getElementById('deleteConfirmBtn');
+            if (titleEl) {
+                titleEl.textContent = selectedIds.length === 1 ? 'Delete Report?' : `Delete ${selectedIds.length} Reports?`;
+            }
+            if (descEl) {
+                descEl.textContent = selectedIds.length === 1
+                    ? 'Are you sure you want to permanently delete this verification report? This action cannot be undone.'
+                    : `Are you sure you want to permanently delete these ${selectedIds.length} selected verification reports? This action cannot be undone.`;
+            }
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Delete Permanently';
+            }
+            const modal = document.getElementById('deleteConfirmModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeDeleteConfirmModal() {
+            const modal = document.getElementById('deleteConfirmModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+            _pendingDeleteReportIds = [];
+        }
+
+        async function confirmDeleteSelectedReports() {
+            const token = getPpsToken();
+            const selectedIds = _pendingDeleteReportIds.slice();
+            if (!token || !selectedIds.length) {
+                closeDeleteConfirmModal();
+                return;
+            }
+
+            const confirmBtn = document.getElementById('deleteConfirmBtn');
+            const delBtn = document.getElementById('mrDeleteSelectedBtn');
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Deleting...';
+            }
+            if (delBtn) delBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/pay-per-search/reports/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ report_ids: selectedIds })
+                });
+                if (res.status === 401) {
+                    closeDeleteConfirmModal();
+                    logoutPps(true);
+                    return;
+                }
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.detail || 'Unable to delete selected report(s).');
+                    return;
+                }
+                closeDeleteConfirmModal();
+                if (_activeReportId && selectedIds.includes(_activeReportId)) {
+                    closeReportModal();
+                    _activeReportId = null;
+                }
+                const n = Number(data.deleted_count || selectedIds.length);
+                showToast(`Deleted ${n} report${n === 1 ? '' : 's'}.`);
+                loadMyReports(1);
+            } catch (e) {
+                showToast('Error deleting selected report(s). Please try again.');
+            } finally {
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Delete Permanently';
+                }
+                if (delBtn) delBtn.disabled = false;
+                syncSelectedReportsUi();
             }
         }
 
@@ -2150,9 +2980,44 @@
             document.getElementById('search').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // Download / Print Active Paid Report on Landing Page
+        // Open Active Paid Report in the Standard Watch Dog AI Certified Report (/report) Format
+        function _openStandardCertifiedReport(mode) {
+            if (!_activeReportObj) {
+                showToast('Please open a paid report from My Reports first.');
+                return;
+            }
+            const rep = _activeReportObj;
+            const records = Array.isArray(rep.records) ? rep.records : [];
+            const meta = {
+                query_name: rep.query_name || 'Legal Search',
+                pan: '',
+                region: '',
+                match_count: records.length,
+                search_id: rep.search_id || '',
+                report_id: rep.report_id || '',
+                payment_id: rep.payment_id || ''
+            };
+            try {
+                sessionStorage.setItem('brainlynsearch_screener_meta', JSON.stringify(meta));
+                sessionStorage.setItem('brainlynsearch_report_data', JSON.stringify(records));
+                if (rep.search_id) {
+                    sessionStorage.setItem('brainlynsearch_last_search_id', rep.search_id);
+                }
+            } catch (e) {
+                console.error('Failed to stage report data:', e);
+            }
+            const ppsTok = getPpsToken();
+            if (ppsTok) {
+                document.cookie = `access_token=${encodeURIComponent(ppsTok)}; path=/; max-age=86400; SameSite=Lax`;
+            }
+            const suffix = mode === 'pdf' ? '?autodownload=1' : (mode === 'print' ? '?autoprint=1' : '');
+            window.open(`/report${suffix}`, '_blank');
+        }
+
         function downloadReport() {
-            if (_activeReportId) {
+            if (_activeReportObj) {
+                _openStandardCertifiedReport('pdf');
+            } else if (_activeReportId) {
                 downloadPaidReportPdf(_activeReportId);
             } else {
                 showToast('Please open a paid report from My Reports first.');
@@ -2160,7 +3025,9 @@
         }
 
         function printReport() {
-            if (_activeReportId) {
+            if (_activeReportObj) {
+                _openStandardCertifiedReport('print');
+            } else if (_activeReportId) {
                 window.print();
             } else {
                 showToast('Please open a paid report first.');
@@ -2198,13 +3065,268 @@
         }
 
         function verifyLoginModalOtp() {
-            return _verifyOtpCommon('lmEmail', 'lmPhone', 'lmOtpCode', 'lmVerifyOtpBtn', 'lmStatusBanner', () => {
+            return _verifyOtpCommon('lmEmail', 'lmPhone', 'lmOtpCode', 'lmVerifyOtpBtn', 'lmStatusBanner', (data) => {
                 closeLoginModal();
                 loadMyReports(1);
-                showToast('Signed in! Showing your purchased reports.');
-                const repSec = document.getElementById('reports');
-                if (repSec) repSec.scrollIntoView({ behavior: 'smooth' });
+                showToast(`Signed in as ${data.email}! Run a search below or open My Reports.`);
+                const searchSec = document.getElementById('search');
+                if (searchSec) searchSec.scrollIntoView({ behavior: 'smooth' });
             });
+        }
+
+        let _salesCaptchaCode = '';
+
+        function refreshSalesCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            _salesCaptchaCode = code;
+
+            const canvas = document.getElementById('salesCaptchaCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle noise lines
+            for (let i = 0; i < 4; i++) {
+                ctx.strokeStyle = 'rgba(30, 64, 175, 0.16)';
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.stroke();
+            }
+
+            ctx.font = 'bold 24px "Outfit", sans-serif';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < code.length; i++) {
+                ctx.save();
+                const x = 16 + i * 22;
+                const y = 22 + (Math.random() * 6 - 3);
+                const angle = (Math.random() * 0.34) - 0.17;
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.fillStyle = i % 2 === 0 ? '#1e40af' : '#16a34a';
+                ctx.fillText(code[i], 0, 0);
+                ctx.restore();
+            }
+        }
+
+        const _salesIndustries = [
+            'Automotive',
+            'Computer Software',
+            'Consumer Goods',
+            'Consumer Services',
+            'Education Management',
+            'Entertainment',
+            'Financial Services',
+            'Health, Wellness and Fitness',
+            'Hospital & Health Care',
+            'Hospitality',
+            'Information Technology and Services',
+            'Leisure, Travel & Tourism',
+            'Marketing and Advertising',
+            'Media Production',
+            'Non-Profit Organization Management',
+            'Performing Arts',
+            'Publishing',
+            'Real Estate',
+            'Retail',
+            'Telecommunications',
+            'Others'
+        ];
+
+        function _renderSalesIndustryList(filterText) {
+            const listEl = document.getElementById('salesIndustryList');
+            const selectedVal = document.getElementById('salesIndustry')?.value || '';
+            if (!listEl) return;
+            const q = (filterText || '').trim().toLowerCase();
+            const items = q ? _salesIndustries.filter(ind => ind.toLowerCase().includes(q)) : _salesIndustries;
+            if (!items.length) {
+                listEl.innerHTML = '<div style="padding:10px 12px;font-size:13px;color:#94a3b8;text-align:center;">No matching industry</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(ind => {
+                const isSel = ind === selectedVal;
+                const safe = ind.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const safeAttr = ind.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `<button type="button" class="wd-dropdown-item${isSel ? ' selected' : ''}" onclick="selectSalesIndustry('${safeAttr}')">
+                    <span>${safe}</span>
+                    ${isSel ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function toggleSalesIndustryMenu(event) {
+            if (event) event.stopPropagation();
+            const wrap = document.getElementById('salesIndustryDropdown');
+            const trigger = document.getElementById('salesIndustryTrigger');
+            const searchEl = document.getElementById('salesIndustrySearch');
+            if (!wrap) return;
+            const willOpen = !wrap.classList.contains('open');
+            wrap.classList.toggle('open', willOpen);
+            if (trigger) trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                if (searchEl) searchEl.value = '';
+                _renderSalesIndustryList('');
+                setTimeout(() => { if (searchEl) searchEl.focus(); }, 20);
+            }
+        }
+
+        function closeSalesIndustryMenu() {
+            const wrap = document.getElementById('salesIndustryDropdown');
+            const trigger = document.getElementById('salesIndustryTrigger');
+            if (wrap) wrap.classList.remove('open');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function filterSalesIndustries(val) {
+            _renderSalesIndustryList(val);
+        }
+
+        function selectSalesIndustry(value) {
+            const input = document.getElementById('salesIndustry');
+            const label = document.getElementById('salesIndustryLabel');
+            const trigger = document.getElementById('salesIndustryTrigger');
+            if (input) input.value = value;
+            if (label) label.textContent = value || 'Select Industry Type *';
+            if (trigger) {
+                trigger.classList.toggle('has-value', Boolean(value));
+                trigger.style.borderColor = '';
+            }
+            closeSalesIndustryMenu();
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('salesIndustryDropdown');
+            if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
+                closeSalesIndustryMenu();
+            }
+        });
+
+        function openSalesCallbackModal(plan) {
+            const cleanPlan = (plan || 'enterprise').toLowerCase();
+            const planInput = document.getElementById('salesPlanInput');
+            const planBadge = document.getElementById('salesPlanBadge');
+            const banner = document.getElementById('salesStatusBanner');
+            const form = document.getElementById('salesCallbackForm');
+            if (form) form.reset();
+            selectSalesIndustry('');
+            if (planInput) planInput.value = cleanPlan;
+            if (planBadge) planBadge.textContent = cleanPlan === 'professional' ? 'Professional Plan' : 'Enterprise Plan';
+            if (banner) banner.classList.add('hidden');
+            refreshSalesCaptcha();
+
+            const modal = document.getElementById('salesCallbackModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeSalesCallbackModal() {
+            closeSalesIndustryMenu();
+            const modal = document.getElementById('salesCallbackModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+            document.body.style.overflow = '';
+        }
+
+        async function submitSalesCallback(event) {
+            event.preventDefault();
+            const banner = document.getElementById('salesStatusBanner');
+            const submitBtn = document.getElementById('salesSubmitBtn');
+            const industryVal = (document.getElementById('salesIndustry')?.value || '').trim();
+            if (!industryVal) {
+                if (banner) {
+                    banner.textContent = 'Please select your Industry Type.';
+                    banner.style.background = '#fef2f2';
+                    banner.style.color = '#b91c1c';
+                    banner.style.border = '1px solid #fecaca';
+                    banner.classList.remove('hidden');
+                }
+                const trigger = document.getElementById('salesIndustryTrigger');
+                if (trigger) trigger.style.borderColor = '#dc2626';
+                return;
+            }
+            const captchaVal = (document.getElementById('salesCaptchaInput')?.value || '').trim();
+
+            if (!captchaVal || captchaVal.toLowerCase() !== _salesCaptchaCode.toLowerCase()) {
+                if (banner) {
+                    banner.textContent = 'Incorrect captcha. Please try again.';
+                    banner.style.background = '#fef2f2';
+                    banner.style.color = '#b91c1c';
+                    banner.style.border = '1px solid #fecaca';
+                    banner.classList.remove('hidden');
+                }
+                refreshSalesCaptcha();
+                const capEl = document.getElementById('salesCaptchaInput');
+                if (capEl) { capEl.value = ''; capEl.focus(); }
+                return;
+            }
+
+            const payload = {
+                plan: document.getElementById('salesPlanInput')?.value || 'enterprise',
+                company_name: (document.getElementById('salesCompanyName')?.value || '').trim(),
+                work_email: (document.getElementById('salesWorkEmail')?.value || '').trim(),
+                phone: (document.getElementById('salesPhone')?.value || '').trim(),
+                industry: (document.getElementById('salesIndustry')?.value || '').trim(),
+                message: (document.getElementById('salesMessage')?.value || '').trim(),
+            };
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+            }
+            if (banner) banner.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/public/sales-callback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (banner) {
+                        banner.textContent = data.detail || 'Unable to submit request. Please check your details.';
+                        banner.style.background = '#fef2f2';
+                        banner.style.color = '#b91c1c';
+                        banner.style.border = '1px solid #fecaca';
+                        banner.classList.remove('hidden');
+                    }
+                    refreshSalesCaptcha();
+                    return;
+                }
+                if (banner) {
+                    banner.textContent = data.message || 'Callback request submitted! Our sales team will reach out shortly.';
+                    banner.style.background = '#f0fdf4';
+                    banner.style.color = '#15803d';
+                    banner.style.border = '1px solid #bbf7d0';
+                    banner.classList.remove('hidden');
+                }
+                showToast(`Callback request ${data.ticket_id || ''} submitted!`);
+                setTimeout(() => { closeSalesCallbackModal(); }, 1800);
+            } catch (err) {
+                if (banner) {
+                    banner.textContent = 'Network error submitting request. Please try again.';
+                    banner.style.background = '#fef2f2';
+                    banner.style.color = '#b91c1c';
+                    banner.style.border = '1px solid #fecaca';
+                    banner.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit';
+                }
+            }
         }
 
         function closeLoginModal() {
@@ -2253,16 +3375,7 @@
             }
         });
 
-        // Close modals on overlay click
-        document.getElementById('loginModal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('loginModal')) closeLoginModal();
-        });
-        document.getElementById('signupModal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('signupModal')) closeSignupModal();
-        });
-        document.getElementById('processingModal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('processingModal')) closeModal();
-        });
+        // Modals only close via explicit Close (×) or Cancel buttons (prevent accidental backdrop dismissal)
         // Show session-expired notice if redirected from idle timeout
         (function () {
             const params = new URLSearchParams(window.location.search);

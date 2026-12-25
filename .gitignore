@@ -32,6 +32,8 @@ wheels/
 *.sqlite
 *.sqlite3
 users.db
+backend/data/*.db
+backend/logs/
 .redis/
 
 # Generated Data & Large Exports

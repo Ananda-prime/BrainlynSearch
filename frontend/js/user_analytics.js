@@ -99,8 +99,8 @@ function renderUserAnalyticsModal(data, userEmail, userName) {
     const profile = data.target_profile || {};
     const displayName = profile.full_name || userName || userEmail.split('@')[0];
     const displayEmail = profile.email || userEmail;
-    const orgText = profile.organization_name ? (profile.organization_name + (profile.organization_domain ? ` (${profile.organization_domain})` : '')) : 'Individual Account';
-    const role = profile.role || 'individual';
+    const orgText = profile.organization_name ? (profile.organization_name + (profile.organization_domain ? ` (${profile.organization_domain})` : '')) : 'Law Professional Account';
+    const role = profile.role || 'law_professional';
     const isApproved = profile.is_approved !== undefined ? profile.is_approved : true;
     
     const char = displayName.trim().charAt(0).toUpperCase();

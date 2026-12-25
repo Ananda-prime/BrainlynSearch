@@ -41,36 +41,72 @@
     user-select: none;
 }
 
-/* Top Full-Width Single-Tagline Header (Zero Layout Shift) */
+/* Liquid Light-Morph Typography (SVG Optical Gooey Filter — Ultra-Clean & Unique) */
 .wd-tagline-header {
+    position: relative;
     margin-bottom: 0.75rem;
 }
 
-.wd-stage-meta {
+.wd-morph-svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.wd-morph-stage {
+    position: relative;
+    min-height: 92px;
+    width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 0.5rem;
 }
 
-.wd-stage-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #93c5fd;
+@media (min-width: 1024px) {
+    .wd-morph-stage {
+        min-height: 106px;
+    }
 }
 
-.wd-stage-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 9999px;
-    background: #f59e0b;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+.wd-morph-stage.is-morphing {
+    filter: url(#wdLiquidMorph);
+}
+
+.wd-morph-layer {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.9rem;
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    color: #ffffff;
+    will-change: filter, opacity;
+}
+
+@media (min-width: 1024px) {
+    .wd-morph-layer {
+        font-size: 2.25rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    .wd-morph-layer {
+        font-size: 2.52rem;
+    }
+}
+
+.wd-morph-line {
+    display: block;
+}
+
+.wd-morph-gold {
+    color: #fbbf24;
+    text-shadow: 0 0 22px rgba(251, 191, 36, 0.28);
 }
 
 .wd-step-pills {
@@ -88,10 +124,13 @@
 }
 
 .wd-step-pill {
-    height: 4px;
+    height: 5px;
     width: 16px;
     border-radius: 9999px;
     background: rgba(191, 219, 254, 0.25);
+    border: none;
+    padding: 0;
+    cursor: pointer;
     transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
 }
 
@@ -101,97 +140,8 @@
 
 .wd-step-pill.is-active {
     width: 32px;
-    background: #f59e0b;
-}
-
-.wd-tagline-viewport {
-    position: relative;
-    min-height: 82px;
-}
-
-@media (min-width: 1024px) {
-    .wd-tagline-viewport {
-        min-height: 96px;
-    }
-}
-
-.wd-tagline-slide {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    font-size: 1.85rem;
-    line-height: 1.16;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: #ffffff;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-    will-change: opacity, transform;
-}
-
-@media (min-width: 1024px) {
-    .wd-tagline-slide {
-        font-size: 2.2rem;
-    }
-}
-
-@media (min-width: 1280px) {
-    .wd-tagline-slide {
-        font-size: 2.45rem;
-    }
-}
-
-.wd-tagline-slide.is-active {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-}
-
-.wd-tagline-slide.is-exiting {
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.34s ease-in, transform 0.34s ease-in;
-}
-
-.wd-tagline-line {
-    display: block;
-}
-
-.wd-tagline-gold {
-    color: #f59e0b;
-    display: inline;
-}
-
-.wd-tagline-gold.is-typing::after {
-    content: '';
-    display: inline-block;
-    width: 2.5px;
-    height: 0.88em;
-    margin-left: 3px;
-    vertical-align: -0.08em;
     background: #fbbf24;
-    border-radius: 1px;
-    animation: wdCaretBlink 0.65s steps(1, end) infinite;
-}
-
-@keyframes wdCaretBlink {
-
-    0%,
-    49% {
-        opacity: 1;
-    }
-
-    50%,
-    100% {
-        opacity: 0;
-    }
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
 }
 
 /* Main HD Visual Stage: Studio German Shepherd + Holographic Globe + 5 Crisp Vector Checkpoints */

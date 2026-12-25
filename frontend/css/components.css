@@ -119,10 +119,16 @@
     border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
-.badge.org_user, .badge.individual {
+.badge.org_user, .badge.individual, .badge.law_professional {
     background: rgba(16, 185, 129, 0.18);
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.badge.pay_per_search {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.38);
 }
 
 .badge.approved {

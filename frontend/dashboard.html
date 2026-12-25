@@ -2090,9 +2090,20 @@
                 }
             }
 
-            // Generate Text Summary
+            // Generate Text Summary — always prefer the actual Searched Name (meta.query_name)
             let partyNames = new Set();
-            let primaryPartyName = 'User';
+            let searchedQueryName = '';
+            try {
+                const _mStr = sessionStorage.getItem('brainlynsearch_screener_meta');
+                if (_mStr) {
+                    const _mObj = JSON.parse(_mStr);
+                    if (_mObj && _mObj.query_name && String(_mObj.query_name).trim()) {
+                        searchedQueryName = String(_mObj.query_name).trim();
+                    }
+                }
+            } catch (_) {}
+
+            let primaryPartyName = searchedQueryName || 'User';
 
             records.forEach(r => {
                 if (r.party_name) {
@@ -2101,22 +2112,31 @@
                 }
             });
 
-            // Update Profile Name dynamically
-            let displayName = primaryPartyName.length > 20 ? primaryPartyName.substring(0, 20) + '...' : primaryPartyName;
-            document.getElementById('profile-name').innerHTML = `${displayName} <svg style="width: 12px; height: 12px; display: inline;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
-            document.getElementById('profile-avatar').innerText = primaryPartyName.substring(0, 2).toUpperCase();
+            // Update Profile Name & Avatar dynamically with Searched Name
+            let displayName = primaryPartyName.length > 26 ? primaryPartyName.substring(0, 26) + '...' : primaryPartyName;
+            const profileNameEl = document.getElementById('profile-name');
+            if (profileNameEl) {
+                profileNameEl.title = primaryPartyName;
+                profileNameEl.innerHTML = `${escapeHtml(displayName)} <svg style="width: 12px; height: 12px; display: inline;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
+            }
+            const nameParts = primaryPartyName.split(/\s+/).filter(Boolean);
+            const initials = nameParts.length >= 2
+                ? (nameParts[0][0] + nameParts[1][0]).toUpperCase()
+                : primaryPartyName.substring(0, 2).toUpperCase();
+            document.getElementById('profile-avatar').innerText = initials;
 
-            let nameList = Array.from(partyNames).slice(0, 2).join(', ');
-            if (partyNames.size > 2) nameList += ' and others';
+            let nameList = searchedQueryName || Array.from(partyNames).slice(0, 2).join(', ');
+            if (!searchedQueryName && partyNames.size > 2) nameList += ' and others';
             if (!nameList) nameList = 'various parties';
 
             const courtListText = Object.keys(courts).filter(c => courts[c] > 0).join(', ') || 'Indian Courts';
-            const initialSummaryText = `Compiling unified due-diligence assessment for <strong>${nameList}</strong> across <strong>${records.length}</strong> selected court record${records.length !== 1 ? 's' : ''}, Global Sanctions &amp; AML/PEP watchlists, and MCA Corporate registries...`;
+            const initialSummaryText = `Compiling unified due-diligence assessment for <strong>${escapeHtml(nameList)}</strong> across <strong>${records.length}</strong> selected court record${records.length !== 1 ? 's' : ''}, Global Sanctions &amp; AML/PEP watchlists, and MCA Corporate registries...`;
             document.getElementById('summary-text').innerHTML = initialSummaryText;
 
-            // Set document title so PDF downloads with "name_BrainlynsearchAI"
-            if (records.length > 0 && records[0].party_name) {
-                let sanitizedName = records[0].party_name.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30).replace(/_+$/, '');
+            // Set document title so PDF downloads with searched name
+            const titleBase = searchedQueryName || (records.length > 0 && records[0].party_name ? records[0].party_name : '');
+            if (titleBase) {
+                let sanitizedName = titleBase.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30).replace(/_+$/, '');
                 document.title = `${sanitizedName}_WatchDogAI`;
             } else {
                 document.title = `Verification_Report_WatchDogAI`;
@@ -2970,6 +2990,21 @@
             btn.style.pointerEvents = '';
             btn.style.opacity = '';
         }
+
+        // Embedded popup & auto-trigger support (?embed=1, ?autodownload=1, ?autoprint=1)
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('embed') === '1') {
+                document.querySelectorAll('.back-btn, a[href="/app"], a[href="/index.html"]').forEach(el => {
+                    el.style.display = 'none';
+                });
+            }
+            if (params.get('autodownload') === '1' && typeof downloadPDF === 'function') {
+                setTimeout(() => { downloadPDF(); }, 1100);
+            } else if (params.get('autoprint') === '1') {
+                setTimeout(() => { window.print(); }, 900);
+            }
+        });
     </script>
 </body>
 
