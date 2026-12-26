@@ -357,7 +357,10 @@ async def protect_report_pdf(
         finally:
             conn.close()
 
-    raw_pdf = await file.read()
+    MAX_PDF_BYTES = 25 * 1024 * 1024  # 25 MB safety cap against OOM DoS
+    raw_pdf = await file.read(MAX_PDF_BYTES + 1)
+    if len(raw_pdf) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="PDF file exceeds maximum allowed size (25 MB).")
     if not raw_pdf or not raw_pdf.startswith(b"%PDF"):
         raise HTTPException(status_code=400, detail="Invalid PDF payload.")
 

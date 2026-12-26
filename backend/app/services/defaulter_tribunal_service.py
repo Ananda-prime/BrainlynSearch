@@ -35,7 +35,21 @@ _CACHE_TTL = 900  # 15 minutes
 def _sim(a: str, b: str) -> float:
     if not a or not b:
         return 0.0
-    return round(difflib.SequenceMatcher(None, a.lower().strip(), b.lower().strip()).ratio(), 3)
+    al = a.lower().strip()
+    bl = b.lower().strip()
+    base = difflib.SequenceMatcher(None, al, bl).ratio()
+
+    q_toks = [t for t in "".join(c if c.isalnum() else " " for c in al).split() if len(t) >= 2]
+    t_toks = [t for t in "".join(c if c.isalnum() else " " for c in bl).split() if len(t) >= 2]
+    if len(q_toks) >= 2 and t_toks:
+        t_set = set(t_toks)
+        if all(qt in t_set for qt in q_toks):
+            coverage = min(1.0, len(q_toks) / max(len(t_toks), len(q_toks)))
+            base = max(base, 0.86 + 0.12 * coverage)
+        elif all(any(difflib.SequenceMatcher(None, qt, tt).ratio() >= 0.88 for tt in t_toks) for qt in q_toks):
+            coverage = min(1.0, len(q_toks) / max(len(t_toks), len(q_toks)))
+            base = max(base, 0.80 + 0.10 * coverage)
+    return round(min(1.0, base), 3)
 
 
 def _format_amount(lakhs: Optional[float]) -> str:

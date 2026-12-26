@@ -34,6 +34,13 @@ LEGAL_BG_PATH = os.path.join(FRONTEND_DIR, "assets", "legal_bg.png")
 NODE_ENV = (os.getenv("NODE_ENV", "development") or "development").strip().lower()
 IS_PROD_ENV = NODE_ENV in ("production", "prod")
 
-_raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000")
+_raw_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173",
+)
 ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+if not IS_PROD_ENV:
+    for _dev_origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+        if _dev_origin not in ALLOWED_ORIGINS:
+            ALLOWED_ORIGINS.append(_dev_origin)
 

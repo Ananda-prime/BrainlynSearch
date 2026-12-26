@@ -48,7 +48,23 @@ def _get_es() -> Elasticsearch:
 def _name_similarity(q: str, target: str) -> float:
     if not q or not target:
         return 0.0
-    return round(difflib.SequenceMatcher(None, q.lower().strip(), target.lower().strip()).ratio(), 3)
+    ql = q.lower().strip()
+    tl = target.lower().strip()
+    base = difflib.SequenceMatcher(None, ql, tl).ratio()
+
+    # Token-subset match: if a 2+ word query matches all its tokens inside a longer full name
+    # (e.g. "anbil mahesh" inside "Anbil Mahesh Poyyamozhi"), score it strongly.
+    q_toks = [t for t in "".join(c if c.isalnum() else " " for c in ql).split() if len(t) >= 2]
+    t_toks = [t for t in "".join(c if c.isalnum() else " " for c in tl).split() if len(t) >= 2]
+    if len(q_toks) >= 2 and t_toks:
+        t_set = set(t_toks)
+        if all(qt in t_set for qt in q_toks):
+            coverage = min(1.0, len(q_toks) / max(len(t_toks), len(q_toks)))
+            base = max(base, 0.86 + 0.12 * coverage)
+        elif all(any(difflib.SequenceMatcher(None, qt, tt).ratio() >= 0.88 for tt in t_toks) for qt in q_toks):
+            coverage = min(1.0, len(q_toks) / max(len(t_toks), len(q_toks)))
+            base = max(base, 0.80 + 0.10 * coverage)
+    return round(min(1.0, base), 3)
 
 
 def _best_match_score(query_name: str, name: str, aliases: List[str], dob: Optional[str], doc_dobs: List[str]) -> float:

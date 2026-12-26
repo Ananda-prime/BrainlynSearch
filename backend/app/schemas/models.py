@@ -184,11 +184,15 @@ class ScreenerRequest(BaseModel):
     threshold: float = 0.90
 
 class ReportRequest(BaseModel):
-    query_name: str
-    pan:        Optional[str] = ""
-    address:    Optional[str] = ""
-    region:     Optional[str] = ""
-    matches:    List[dict]    = []
+    query_name:      str
+    pan:             Optional[str] = ""
+    address:         Optional[str] = ""
+    region:          Optional[str] = ""
+    matches:         List[dict]    = []
+    aml_count:       Optional[int] = 0
+    mca_count:       Optional[int] = 0
+    defaulter_count: Optional[int] = 0
+    tribunal_count:  Optional[int] = 0
 
 
 class CompleteReportRequest(BaseModel):

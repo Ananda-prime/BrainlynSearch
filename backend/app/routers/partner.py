@@ -321,11 +321,15 @@ def partner_quad_report_pdf(
     _require_enterprise_api_access(client.get("user_email", ""))
     report = _build_quad_source_partner_report(req, background_tasks, client)
 
+    import html as _html
     from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image as RLImage
     from app.routers.branding import get_effective_branding_for_email
+
+    def _rl_esc(val) -> str:
+        return _html.escape(str(val or ""), quote=False)
 
     branding_cfg = get_effective_branding_for_email(client.get("user_email", ""), include_data_urls=False)
     b_data = branding_cfg.get("branding") or {}
@@ -345,8 +349,8 @@ def partner_quad_report_pdf(
 
     story = []
     if is_whitelabel:
-        header_brand = b_data.get("brand_name") or report["partner"].get("organization") or "Enterprise Verification"
-        header_sub = b_data.get("brand_subtitle") or "Person &amp; Global Verification Report"
+        header_brand = _rl_esc(b_data.get("brand_name") or report["partner"].get("organization") or "Enterprise Verification")
+        header_sub = _rl_esc(b_data.get("brand_subtitle") or "Person & Global Verification Report")
         logo_path = b_data.get("logo_path")
         if logo_path and os.path.isfile(logo_path):
             try:
@@ -372,7 +376,7 @@ def partner_quad_report_pdf(
 
     story.extend([
         Paragraph(
-            f"Report ID: <b>{report['report_id']}</b> &nbsp;|&nbsp; Generated: {report['generated_at'].replace('T', ' ')} &nbsp;|&nbsp; Partner Org: <b>{report['partner'].get('organization') or 'Enterprise'}</b>",
+            f"Report ID: <b>{_rl_esc(report['report_id'])}</b> &nbsp;|&nbsp; Generated: {_rl_esc(report['generated_at'].replace('T', ' '))} &nbsp;|&nbsp; Partner Org: <b>{_rl_esc(report['partner'].get('organization') or 'Enterprise')}</b>",
             sub_style,
         ),
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")),
@@ -454,7 +458,7 @@ def partner_quad_report_pdf(
         story.append(Spacer(1, 8))
         sig_elements = [
             Paragraph("<b>DIGITALLY SIGNED &amp; ATTESTED</b>", ParagraphStyle("WDSigHdr", parent=styles["Normal"], fontSize=8.5, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)),
-            Paragraph(str(b_data.get("attestation_text") or ""), cell_style),
+            Paragraph(_rl_esc(b_data.get("attestation_text") or ""), cell_style),
             Spacer(1, 6),
         ]
         sig_path = b_data.get("signature_path")
@@ -464,14 +468,14 @@ def partner_quad_report_pdf(
                 sig_elements.append(Spacer(1, 4))
             except Exception:
                 pass
-        sig_name = b_data.get("signatory_name") or "Authorized Signatory"
-        sig_title = b_data.get("signatory_title") or ""
+        sig_name = _rl_esc(b_data.get("signatory_name") or "Authorized Signatory")
+        sig_title = _rl_esc(b_data.get("signatory_title") or "")
         sig_elements.append(Paragraph(f"<b>{sig_name}</b>" + (f" &nbsp;|&nbsp; {sig_title}" if sig_title else ""), cell_style))
         story.extend(sig_elements)
 
     story.append(Spacer(1, 14))
     if is_whitelabel:
-        footer_parts = [b_data.get("footer_text") or f"{b_data.get('brand_name') or report['partner'].get('organization') or 'Enterprise'} — Confidential Verification Report."]
+        footer_parts = [_rl_esc(b_data.get("footer_text") or f"{b_data.get('brand_name') or report['partner'].get('organization') or 'Enterprise'} — Confidential Verification Report.")]
         if b_data.get("show_powered_by"):
             footer_parts.append("Verification Engine powered by Watch Dog AI.")
         story.append(Paragraph(" ".join(footer_parts), sub_style))

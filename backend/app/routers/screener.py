@@ -5,6 +5,7 @@ import os
 import re
 import time
 import difflib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
@@ -237,12 +238,16 @@ async def upload_screener(
 
     results = []
     
-    # Process queries (using sequential for stability)
+    # Process each entity across ALL 4 verification sources in parallel
     overall_has_criminal = False
+    total_aml_matches = 0
+    total_mca_matches = 0
+    total_dt_matches = 0
+
     for entity in entities:
         name = entity["name"]
-        
-        # Call Interactive Search internally with optional disambiguation clues (silent background matching)
+        pan_val = entity.get("pan") or None
+
         req = SearchRequest(
             name=name,
             state=entity.get("state") or None,
@@ -255,7 +260,47 @@ async def upload_screener(
             age=entity.get("age"),
             location_hint=entity.get("pin_code") or None,
         )
-        search_res = search_records(req, current_user=current_user, log_query_type=None)
+
+        def _run_courts():
+            try:
+                return search_records(req, current_user=current_user, log_query_type=None)
+            except Exception as e:
+                print(f"[BatchScreener] Courts warning for '{name}': {e}")
+                return {"success": False, "data": []}
+
+        def _run_aml():
+            try:
+                from app.services.opensanctions_service import screen_subject
+                return screen_subject(name=name, identifier=pan_val, country="in", min_score=0.75, size=10)
+            except Exception as e:
+                print(f"[BatchScreener] AML warning for '{name}': {e}")
+                return {"success": True, "total_matches": 0, "category_counts": {}, "matches": []}
+
+        def _run_mca():
+            try:
+                from app.services.mca_service import screen_mca
+                return screen_mca(name=name, min_score=0.78, size=10)
+            except Exception as e:
+                print(f"[BatchScreener] MCA warning for '{name}': {e}")
+                return {"success": True, "total_matches": 0, "category_counts": {}, "matches": []}
+
+        def _run_dt():
+            try:
+                from app.services.defaulter_tribunal_service import screen_defaulters_and_tribunals
+                return screen_defaulters_and_tribunals(name=name, pan=pan_val, threshold=0.75, limit=15)
+            except Exception as e:
+                print(f"[BatchScreener] Defaulters/Tribunals warning for '{name}': {e}")
+                return {"success": True, "defaulter_count": 0, "tribunal_count": 0, "defaulters": [], "tribunals": []}
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            f_courts = pool.submit(_run_courts)
+            f_aml = pool.submit(_run_aml)
+            f_mca = pool.submit(_run_mca)
+            f_dt = pool.submit(_run_dt)
+            search_res = f_courts.result()
+            aml_res = f_aml.result()
+            mca_res = f_mca.result()
+            dt_res = f_dt.result()
         
         matches = []
         max_entity_sim = 0.0
@@ -294,27 +339,57 @@ async def upload_screener(
                         "disposal_nature":   rec.get("disposal_nature", ""),
                         "case_number":       rec.get("case_number", ""),
                     })
-        
-        # Risk assessment: High Risk if at least 1 criminal case found; Low Risk otherwise
-        entity_risk = "high" if has_criminal else "low"
-        entity_status = ("pending" if has_pending_crim else "disposed") if has_criminal else "clear"
-            
+
+        aml_matches = aml_res.get("matches") or []
+        aml_count = int(aml_res.get("total_matches", len(aml_matches)) or 0)
+        os_cats = aml_res.get("category_counts") or {}
+        has_sanction_or_crime = (os_cats.get("sanctions", 0) > 0) or (os_cats.get("crime", 0) > 0) or (os_cats.get("debarment", 0) > 0)
+
+        mca_matches = mca_res.get("matches") or []
+        mca_count = int(mca_res.get("total_matches", len(mca_matches)) or 0)
+
+        dt_defaulters = dt_res.get("defaulters") or []
+        dt_tribunals = dt_res.get("tribunals") or []
+        defaulter_count = int(dt_res.get("defaulter_count", len(dt_defaulters)) or 0)
+        tribunal_count = int(dt_res.get("tribunal_count", len(dt_tribunals)) or 0)
+
+        total_aml_matches += aml_count
+        total_mca_matches += mca_count
+        total_dt_matches += (defaulter_count + tribunal_count)
+
+        # Quad-source risk assessment: High Risk if criminal case, global sanction/crime, or RBI willful defaulter
+        is_high_risk = has_criminal or has_sanction_or_crime or (defaulter_count > 0)
+        if is_high_risk:
+            overall_has_criminal = True
+        entity_risk = "high" if is_high_risk else "low"
+        entity_status = ("pending" if (has_pending_crim or has_sanction_or_crime or defaulter_count > 0) else "disposed") if is_high_risk else "clear"
+        total_quad = len(matches) + aml_count + mca_count + defaulter_count + tribunal_count
+
         # Log this specific query under screener_query
         log_query(current_user, "screener_query", state_name, entity_risk, search_query=name, details=f"Batch File: {file.filename}, Row {entity['sl_no']}", case_status=entity_status)
         
         results.append({
-            "sl_no":        entity["sl_no"],
-            "query_name":   name,
-            "pan":          entity["pan"],
-            "address":      entity["address"],
-            "region":       entity["region"],
-            "match_count":  len(matches),
-            "matches":      matches,
-            "has_criminal": has_criminal,
-            "risk_level":   entity_risk
+            "sl_no":           entity["sl_no"],
+            "query_name":      name,
+            "pan":             entity["pan"],
+            "address":         entity["address"],
+            "region":          entity["region"],
+            "match_count":     len(matches),
+            "matches":         matches,
+            "aml_count":       aml_count,
+            "aml_matches":     aml_matches[:10],
+            "mca_count":       mca_count,
+            "mca_matches":     mca_matches[:10],
+            "defaulter_count": defaulter_count,
+            "tribunal_count":  tribunal_count,
+            "defaulters":      dt_defaulters[:10],
+            "tribunals":       dt_tribunals[:10],
+            "total_quad_matches": total_quad,
+            "has_criminal":    is_high_risk,
+            "risk_level":      entity_risk
         })
         
-    # Log the complete batch upload summary (High Risk if any criminal case found in batch, else Low Risk)
+    # Log the complete batch upload summary (High Risk if any criminal/sanction/defaulter found in batch, else Low Risk)
     overall_risk = "high" if overall_has_criminal else "low"
     overall_status = "pending" if overall_has_criminal else "clear"
     log_query(current_user, "screener_upload", None, overall_risk, case_status=overall_status)
@@ -323,7 +398,10 @@ async def upload_screener(
         "success":          True,
         "file_name":        file.filename,
         "total_entities":   len(entities),
-        "total_matched":    sum(1 for r in results if r["match_count"] > 0),
+        "total_matched":    sum(1 for r in results if r["total_quad_matches"] > 0),
+        "total_aml_matches": total_aml_matches,
+        "total_mca_matches": total_mca_matches,
+        "total_dt_matches":  total_dt_matches,
         "results":          results,
         "court_type":       court_type,
         "threshold_pct":    round(threshold * 100, 1),
@@ -482,15 +560,15 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
     thin = Side(style="thin", color="374151")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
-    ws.merge_cells("A1:J1")
-    ws["A1"] = "WATCH DOG AI — Complete Batch Screening Summary"
+    ws.merge_cells("A1:M1")
+    ws["A1"] = "WATCH DOG AI — Complete Quad-Source Batch Screening Summary"
     cell_style(ws["A1"], bold=True, fg=WHITE, bg=PURPLE, size=14, align="center")
     ws.row_dimensions[1].height = 32
 
     header_row = 3
     headers = ["#", "Searched Name", "Party Name (DB)", "CNR", "Case Type", "Similarity %",
-               "Registration Date", "State", "District", "Court Name"]
-    col_widths = [5, 28, 38, 22, 16, 14, 18, 16, 18, 22]
+               "Registration Date", "State", "District", "Court Name", "AML / PEP", "MCA", "Defaulters / Tribunals"]
+    col_widths = [5, 28, 38, 22, 16, 14, 18, 16, 18, 22, 12, 10, 20]
 
     for col_idx, (h, w) in enumerate(zip(headers, col_widths), start=1):
         cell = ws.cell(row=header_row, column=col_idx, value=h)
@@ -504,15 +582,19 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
     for r_idx, entity in enumerate(req.results, start=1):
         row_bg = DARK_BG if r_idx % 2 == 0 else LIGHT_GREY
         searched_name = entity.query_name
+        aml_c = entity.aml_count or 0
+        mca_c = entity.mca_count or 0
+        dt_c = (entity.defaulter_count or 0) + (entity.tribunal_count or 0)
         
         if not entity.matches:
-            # Add a single row indicating No Match
+            # Add a single row indicating No Court Match (with quad-source counts)
             values = [
-                r_idx, searched_name, "No Match Found", "—", "—", "—", "—", "—", "—", "—"
+                r_idx, searched_name, "No Court Match", "—", "—", "—", "—", "—", "—", "—",
+                aml_c, mca_c, dt_c
             ]
             for col_idx, val in enumerate(values, start=1):
                 cell = ws.cell(row=current_row, column=col_idx, value=val)
-                cell_style(cell, fg=WHITE, bg=row_bg, align="center" if col_idx in (1, 5, 6) else "left", wrap=True)
+                cell_style(cell, fg=WHITE, bg=row_bg, align="center" if col_idx in (1, 5, 6, 11, 12, 13) else "left", wrap=True)
                 cell.border = border
             ws.row_dimensions[current_row].height = 18
             current_row += 1
@@ -532,8 +614,8 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
                 case_type_val = match.get("case_type") or ("CRIMINAL" if is_crim_row else "CIVIL")
 
                 values = [
-                    r_idx if m_idx == 0 else "",  # Only show index on first match
-                    searched_name if m_idx == 0 else "", # Only show searched name on first match
+                    r_idx if m_idx == 0 else "",
+                    searched_name if m_idx == 0 else "",
                     match.get("party_name", ""),
                     match.get("cnr", ""),
                     case_type_val,
@@ -542,11 +624,14 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
                     match.get("state_name", ""),
                     match.get("district_name", ""),
                     cType,
+                    aml_c if m_idx == 0 else "",
+                    mca_c if m_idx == 0 else "",
+                    dt_c if m_idx == 0 else "",
                 ]
                 for col_idx, val in enumerate(values, start=1):
                     cell = ws.cell(row=current_row, column=col_idx, value=val)
                     fg = "F87171" if col_idx == 5 and is_crim_row else (sim_color if col_idx == 6 else WHITE)
-                    cell_style(cell, fg=fg, bg=row_bg, align="center" if col_idx in (1, 5, 6) else "left", wrap=(col_idx in (2, 3)))
+                    cell_style(cell, fg=fg, bg=row_bg, align="center" if col_idx in (1, 5, 6, 11, 12, 13) else "left", wrap=(col_idx in (2, 3)))
                     cell.border = border
                 ws.row_dimensions[current_row].height = 18
                 current_row += 1

@@ -12,11 +12,13 @@ if _BACKEND_DIR not in sys.path:
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import (
+    APP_DIR,
     BACKEND_DIR,
     FRONTEND_DIR,
     SQLITE_DB_PATH,
@@ -68,7 +70,8 @@ def _clear_app_pycache() -> int:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    _clear_app_pycache()
+    if os.getenv("CLEAR_PYCACHE_ON_STARTUP", "false").strip().lower() in ("1", "true", "yes"):
+        _clear_app_pycache()
     start_background_schedulers()
     try:
         yield
@@ -107,6 +110,8 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Razorpay-Signature"],
 )
+# Compress HTML, JSON, CSS, JS responses >= 500 bytes (6-7x smaller transfers)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 _TRACKED_PAGE_PATHS = {
     "/", "/app", "/login", "/login.html", "/index.html",
@@ -131,6 +136,22 @@ async def add_security_headers(request: Request, call_next):
     if is_tracked_page and not visitor_id:
         visitor_id = uuid.uuid4().hex
         new_vid_generated = True
+
+    # CSRF defense-in-depth: validate Origin header on cookie-authenticated state-changing requests
+    if (
+        request.method in ("POST", "PUT", "DELETE", "PATCH")
+        and request.cookies.get("access_token")
+        and not request.headers.get("x-api-key")
+        and not path.startswith("/api/payments/webhook")
+    ):
+        origin = (request.headers.get("origin") or "").strip().rstrip("/")
+        if origin:
+            host_origin_http = f"http://{request.headers.get('host', '')}".rstrip("/")
+            host_origin_https = f"https://{request.headers.get('host', '')}".rstrip("/")
+            allowed_set = {o.rstrip("/") for o in ALLOWED_ORIGINS} | {host_origin_http, host_origin_https}
+            if origin not in allowed_set:
+                _CURRENT_REQUEST_IP.reset(ip_token)
+                return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
 
     try:
         response = await call_next(request)
@@ -199,16 +220,44 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-# Mount static asset directories (never expose raw HTML templates)
-if os.path.exists(os.path.join(FRONTEND_DIR, "css")):
-    app.mount("/css", StaticFiles(directory=os.path.join(FRONTEND_DIR, "css")), name="css")
-if os.path.exists(os.path.join(FRONTEND_DIR, "js")):
-    app.mount("/js", StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")), name="js")
+class CachedStaticFiles(StaticFiles):
+    """StaticFiles with browser cache headers for versioned CSS/JS/images."""
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers.setdefault(
+                "Cache-Control",
+                "public, max-age=604800" if IS_PROD_ENV else "public, max-age=300",
+            )
+        return response
+
+
+SERVE_LEGACY_UI = os.getenv("SERVE_LEGACY_UI", "false").strip().lower() in ("1", "true", "yes")
+
+# Mount static asset directories only when legacy UI mode is enabled
+# (In standard decoupled mode, Vite :5173 / Nginx serves all UI & static assets; :8000 is API-only)
+if SERVE_LEGACY_UI:
+    if os.path.exists(os.path.join(FRONTEND_DIR, "css")):
+        app.mount("/css", CachedStaticFiles(directory=os.path.join(FRONTEND_DIR, "css")), name="css")
+    if os.path.exists(os.path.join(FRONTEND_DIR, "js")):
+        app.mount("/js", CachedStaticFiles(directory=os.path.join(FRONTEND_DIR, "js")), name="js")
 if os.path.exists(os.path.join(FRONTEND_DIR, "assets")):
-    app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIR, "assets")), name="assets")
+    # Kept mounted for PDF/email branding assets & favicon
+    app.mount("/assets", CachedStaticFiles(directory=os.path.join(FRONTEND_DIR, "assets")), name="assets")
 
 # Register domain routers (preserve exact route priority order)
-app.include_router(pages.router)
+if SERVE_LEGACY_UI:
+    app.include_router(pages.router)
+else:
+    @app.get("/", tags=["System"])
+    def api_root_status():
+        return {
+            "service": "Watch Dog AI Verification API",
+            "mode": "api_only",
+            "status": "ok",
+            "ui_hint": "Access UI on http://localhost:5173 (dev) or https://www.watchdogai.in (prod)",
+        }
+
 app.include_router(auth.router)
 app.include_router(stats.router)
 app.include_router(admin.router)
@@ -226,4 +275,11 @@ app.include_router(search.router)  # Mounted last because of /{filename}.pdf rou
 if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", 8000))
-    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=not IS_PROD_ENV)
+    reload_enabled = not IS_PROD_ENV
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=port,
+        reload=reload_enabled,
+        reload_dirs=[APP_DIR] if reload_enabled else None,
+    )

@@ -17,6 +17,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 
+# Guard against decompression-bomb images (e.g. tiny PNG expanding to gigabytes in RAM)
+Image.MAX_IMAGE_PIXELS = 4_000_000
+
 from app.core.state import DATA_DIR, SQLITE_DB_PATH, get_current_user, get_current_user_or_pps
 
 router = APIRouter(tags=["Report Branding & Digital Signature"])
@@ -527,7 +530,8 @@ async def upload_branding_asset(
             detail="Company Logo white-label branding is available exclusively for Enterprise Admin accounts.",
         )
 
-    raw_bytes = await file.read()
+    max_bytes = IMAGE_SPECS[asset_key]["max_bytes"]
+    raw_bytes = await file.read(max_bytes + 1)
     clean_png, width, height = _validate_and_normalize_image(raw_bytes, asset_key)
 
     scope_type = access["scope_type"]

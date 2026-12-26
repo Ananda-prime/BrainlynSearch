@@ -80,6 +80,23 @@ def _has_valid_session_cookie(request: Request) -> bool:
     return bool(payload and payload.get("sub"))
 
 
+_PROTECTED_HTML_CACHE: dict[str, tuple[float, str]] = {}
+
+
+def _get_protected_html_cached(file_path: str) -> str:
+    """In-memory HTML template cache keyed by file mtime to eliminate repeat disk reads."""
+    mtime = os.path.getmtime(file_path)
+    cached = _PROTECTED_HTML_CACHE.get(file_path)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    with open(file_path, "r", encoding="utf-8") as f:
+        html_content = f.read()
+    html_content = html_content.replace("<head>", f"<head>{_BFCACHE_AUTH_SCRIPT}", 1)
+    html_content = html_content.replace("</body>", f"{INTERCEPTOR_SCRIPT}</body>", 1)
+    _PROTECTED_HTML_CACHE[file_path] = (mtime, html_content)
+    return html_content
+
+
 def _serve_protected_page(request: Request, file_path: str, not_found_msg: str):
     if not _has_valid_session_cookie(request):
         qs = request.url.query
@@ -89,11 +106,7 @@ def _serve_protected_page(request: Request, file_path: str, not_found_msg: str):
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail=not_found_msg)
 
-    with open(file_path, "r", encoding="utf-8") as f:
-        html_content = f.read()
-
-    html_content = html_content.replace("<head>", f"<head>{_BFCACHE_AUTH_SCRIPT}", 1)
-    html_content = html_content.replace("</body>", f"{INTERCEPTOR_SCRIPT}</body>", 1)
+    html_content = _get_protected_html_cached(file_path)
 
     headers = {
         "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",

@@ -5152,14 +5152,16 @@ runVerification();`;
                 </div>
             </div>`;
 
-            // ── Summary chips ──
+            // ── Summary chips (Quad-Source) ──
             html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
                 <div class="screener-summary" style="margin-bottom: 0;">
                     <div class="summ-chip">Total Names: <span>${data.total_entities}</span></div>
                     <div class="summ-chip">Matched: <span>${data.total_matched}</span></div>
                     <div class="summ-chip">No Match: <span>${data.total_entities - data.total_matched}</span></div>
+                    <div class="summ-chip">AML / PEP: <span>${data.total_aml_matches || 0}</span></div>
+                    <div class="summ-chip">MCA: <span>${data.total_mca_matches || 0}</span></div>
+                    <div class="summ-chip">Defaulters / Tribunals: <span>${data.total_dt_matches || 0}</span></div>
                     <div class="summ-chip">Threshold: <span>${data.threshold_pct}%</span></div>
-                    <div class="summ-chip">Court: <span>${data.court_type.toUpperCase()}</span></div>
                 </div>
                 <button class="dl-btn excel" onclick="downloadCompleteExcel()" style="display:flex; align-items:center; gap:0.4rem;">
                     <svg class="ui-icon" style="margin-right: 0; width: 0.95rem; height: 0.95rem; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -5172,9 +5174,18 @@ runVerification();`;
             </div>`;
 
             data.results.forEach((r, idx) => {
-                const hasMatch = r.match_count > 0;
+                const amlCnt = r.aml_count || 0;
+                const mcaCnt = r.mca_count || 0;
+                const dtCnt = (r.defaulter_count || 0) + (r.tribunal_count || 0);
+                const totalQuad = (typeof r.total_quad_matches === 'number') ? r.total_quad_matches : (r.match_count + amlCnt + mcaCnt + dtCnt);
+                const hasMatch = totalQuad > 0;
                 const badgeCls = hasMatch ? '' : 'none';
-                const badgeTxt = hasMatch ? `${r.match_count} match${r.match_count > 1 ? 'es' : ''}` : 'No match';
+                const badgeTxt = hasMatch ? `${totalQuad} match${totalQuad > 1 ? 'es' : ''}` : 'No match';
+                const quadPills = [
+                    amlCnt > 0 ? `<span style="background:rgba(220,38,38,0.14);color:#dc2626;border:1px solid rgba(220,38,38,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">AML/PEP: ${amlCnt}</span>` : '',
+                    mcaCnt > 0 ? `<span style="background:rgba(124,58,237,0.14);color:#7c3aed;border:1px solid rgba(124,58,237,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">MCA: ${mcaCnt}</span>` : '',
+                    dtCnt > 0 ? `<span style="background:rgba(217,119,6,0.14);color:#d97706;border:1px solid rgba(217,119,6,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">Def/Trib: ${dtCnt}</span>` : '',
+                ].filter(Boolean).join(' ');
                 const riskBadge = hasMatch
                     ? (r.has_criminal
                         ? '<span style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px;">HIGH RISK</span>'
@@ -5218,7 +5229,8 @@ runVerification();`;
                             <span class="result-name">${r.query_name}</span>
                             ${r.pan ? `<span style="font-size:.78rem;color:var(--text-muted)">${r.pan}</span>` : ''}
                         </div>
-                        <div style="display:flex;align-items:center;gap:.75rem">
+                        <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;">
+                            ${quadPills}
                             ${riskBadge}
                             <span class="match-badge ${badgeCls}">${badgeTxt}</span>
                             <span style="color:var(--text-muted);display:flex;align-items:center;" id="chevron-${idx}">
