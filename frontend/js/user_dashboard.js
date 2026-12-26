@@ -55,9 +55,17 @@ function renderDashboard() {
 
     // Show API & Developers ONLY for super_admin or purchased/subscribed Enterprise org_admin
     const subStatus = String(dashboardData.subscription_status || (isAdmin ? 'purchased' : 'unpurchased')).toLowerCase();
-    const canUseApi = isSuperAdmin || (isOrgAdmin && (subStatus === 'purchased' || subStatus === 'subscribed'));
+    const isPaidSub = (subStatus === 'purchased' || subStatus === 'subscribed');
+    const canUseApi = isSuperAdmin || (isOrgAdmin && isPaidSub);
     const menuDev = document.getElementById('menu-developer');
     if (menuDev) menuDev.style.display = canUseApi ? 'block' : 'none';
+
+    // Show Report Settings ONLY for super_admin, purchased Enterprise org_admin, or purchased Professional
+    const canUseBranding = isSuperAdmin
+        || (isOrgAdmin && isPaidSub)
+        || ((role === 'law_professional' || role === 'individual') && isPaidSub);
+    const menuBranding = document.getElementById('menu-branding');
+    if (menuBranding) menuBranding.style.display = canUseBranding ? 'block' : 'none';
 
     // Setup Scope Switching Tabs vs Single Workspace Header
     const tabsContainer = document.getElementById('scope-tabs-container');

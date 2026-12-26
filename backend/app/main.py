@@ -41,6 +41,7 @@ from app.routers import (
     pay_per_search,
     payments,
     partner,
+    branding,
     screener,
     health,
     auth,
@@ -216,6 +217,7 @@ app.include_router(pay_per_search.router)
 app.include_router(payments.router)
 app.include_router(screening.router)
 app.include_router(partner.router)
+app.include_router(branding.router)
 app.include_router(screener.router)
 app.include_router(health.router)
 app.include_router(search.router)  # Mounted last because of /{filename}.pdf route

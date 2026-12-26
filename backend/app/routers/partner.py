@@ -1,6 +1,7 @@
 """Partner REST API v1 and Developer Portal API key management."""
 
 import io
+import os
 import re
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -307,21 +308,6 @@ def partner_search(
 
 
 @router.post(
-    "/api/v1/partner/report",
-    tags=["Partner REST API v1"],
-    summary="Generate Quad-Source Verification Report (JSON)",
-    description="Runs Indian Courts, Global Sanctions/AML/PEP, MCA Corporate/Directors, and RBI Defaulters/Tribunals in parallel and returns a complete JSON report with Composite Risk Score (0-100). Enterprise org_admin / super_admin keys only.",
-)
-def partner_quad_report_json(
-    req: PartnerReportRequest,
-    background_tasks: BackgroundTasks,
-    client: dict = Depends(get_api_key_client),
-):
-    _require_enterprise_api_access(client.get("user_email", ""))
-    return _build_quad_source_partner_report(req, background_tasks, client)
-
-
-@router.post(
     "/api/v1/partner/report/pdf",
     tags=["Partner REST API v1"],
     summary="Download Certified Quad-Source Verification Report (PDF)",
@@ -338,7 +324,12 @@ def partner_quad_report_pdf(
     from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image as RLImage
+    from app.routers.branding import get_effective_branding_for_email
+
+    branding_cfg = get_effective_branding_for_email(client.get("user_email", ""), include_data_urls=False)
+    b_data = branding_cfg.get("branding") or {}
+    is_whitelabel = bool(branding_cfg.get("is_enterprise_whitelabel"))
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=36)
@@ -352,15 +343,41 @@ def partner_quad_report_pdf(
     summ = ra["summary"]
     subj = report["subject"]
 
-    story = [
-        Paragraph("WATCH DOG AI — Person &amp; Global Check", title_style),
+    story = []
+    if is_whitelabel:
+        header_brand = b_data.get("brand_name") or report["partner"].get("organization") or "Enterprise Verification"
+        header_sub = b_data.get("brand_subtitle") or "Person &amp; Global Verification Report"
+        logo_path = b_data.get("logo_path")
+        if logo_path and os.path.isfile(logo_path):
+            try:
+                rl_logo = RLImage(logo_path, width=110, height=36, kind="proportional")
+                hdr_tbl = Table(
+                    [[rl_logo, Paragraph(f"<b>{header_brand}</b><br/><font size='8.5' color='#475569'>{header_sub}</font>", title_style)]],
+                    colWidths=[125, 395],
+                )
+                hdr_tbl.setStyle(TableStyle([
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]))
+                story.append(hdr_tbl)
+            except Exception:
+                story.append(Paragraph(f"{header_brand} — {header_sub}", title_style))
+        else:
+            story.append(Paragraph(f"{header_brand} — {header_sub}", title_style))
+    else:
+        story.append(Paragraph("WATCH DOG AI — Person &amp; Global Check", title_style))
+
+    story.extend([
         Paragraph(
             f"Report ID: <b>{report['report_id']}</b> &nbsp;|&nbsp; Generated: {report['generated_at'].replace('T', ' ')} &nbsp;|&nbsp; Partner Org: <b>{report['partner'].get('organization') or 'Enterprise'}</b>",
             sub_style,
         ),
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")),
         Spacer(1, 10),
-    ]
+    ])
 
     summary_data = [
         ["Searched Subject", str(subj.get("name") or subj.get("cnr") or "N/A"), "Composite Risk Score", f"{ra['composite_score']}/100 ({ra['risk_level']})"],
@@ -430,8 +447,36 @@ def partner_quad_report_pdf(
         for t in dt_tribs[:15]:
             story.append(Paragraph(f"• <b>[Tribunal]</b> {t.get('party_name') or t.get('case_title') or 'Record'} — {t.get('tribunal_name') or 'Tribunal'}", cell_style))
 
+    # Digital Signature & Self-Attestation Block (if configured for this Enterprise org)
+    if branding_cfg.get("enabled") and b_data.get("enable_signature") and (b_data.get("signature_path") or b_data.get("signatory_name")):
+        story.append(Spacer(1, 14))
+        story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#cbd5e1")))
+        story.append(Spacer(1, 8))
+        sig_elements = [
+            Paragraph("<b>DIGITALLY SIGNED &amp; ATTESTED</b>", ParagraphStyle("WDSigHdr", parent=styles["Normal"], fontSize=8.5, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)),
+            Paragraph(str(b_data.get("attestation_text") or ""), cell_style),
+            Spacer(1, 6),
+        ]
+        sig_path = b_data.get("signature_path")
+        if sig_path and os.path.isfile(sig_path):
+            try:
+                sig_elements.append(RLImage(sig_path, width=130, height=48, kind="proportional"))
+                sig_elements.append(Spacer(1, 4))
+            except Exception:
+                pass
+        sig_name = b_data.get("signatory_name") or "Authorized Signatory"
+        sig_title = b_data.get("signatory_title") or ""
+        sig_elements.append(Paragraph(f"<b>{sig_name}</b>" + (f" &nbsp;|&nbsp; {sig_title}" if sig_title else ""), cell_style))
+        story.extend(sig_elements)
+
     story.append(Spacer(1, 14))
-    story.append(Paragraph("Generated via Watch Dog AI Enterprise Partner API (watchdogai.in). Strictly confidential.", sub_style))
+    if is_whitelabel:
+        footer_parts = [b_data.get("footer_text") or f"{b_data.get('brand_name') or report['partner'].get('organization') or 'Enterprise'} — Confidential Verification Report."]
+        if b_data.get("show_powered_by"):
+            footer_parts.append("Verification Engine powered by Watch Dog AI.")
+        story.append(Paragraph(" ".join(footer_parts), sub_style))
+    else:
+        story.append(Paragraph("Generated via Watch Dog AI Enterprise Partner API (watchdogai.in). Strictly confidential.", sub_style))
     doc.build(story)
     raw_pdf = buf.getvalue()
 

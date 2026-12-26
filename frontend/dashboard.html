@@ -1243,11 +1243,11 @@
     <div class="container">
         <!-- Exact Header Layout -->
         <div class="top-nav">
-            <div class="logo" style="display: flex; align-items: center; gap: 10px;">
-                <img src="/assets/watchdog-icon.png" alt="Watch Dog AI" style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
+            <div class="logo" id="reportBrandLogoWrap" style="display: flex; align-items: center; gap: 10px;">
+                <img id="reportBrandImg" src="/assets/watchdog-icon.png" alt="Watch Dog AI" style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
                 <div style="display: flex; flex-direction: column; line-height: 1.15;">
-                    <span style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH DOG <span style="color: var(--purple);">AI</span></span>
-                    <span style="font-size: 0.62rem; font-weight: 600; letter-spacing: 1.1px; color: var(--text-muted); text-transform: uppercase;">Person &amp; Global Check</span>
+                    <span id="reportBrandName" style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.6px;">WATCH DOG <span style="color: var(--purple);">AI</span></span>
+                    <span id="reportBrandSubtitle" style="font-size: 0.62rem; font-weight: 600; letter-spacing: 1.1px; color: var(--text-muted); text-transform: uppercase;">Person &amp; Global Check</span>
                 </div>
             </div>
             <div class="main-title">LEGAL CASE ANALYTICS REPORT</div>
@@ -1683,12 +1683,12 @@
         </div>
 
         <!-- Legal Disclaimer & Signatory Footer -->
-        <div class="disclaimer-card">
-            <div class="disclaimer-text">
+        <div class="disclaimer-card" id="reportDisclaimerCard">
+            <div class="disclaimer-text" id="reportDisclaimerText">
                 <strong style="font-style: normal; color: var(--text-main);">Disclaimer:</strong>
                 This report is generated from public judicial records (Supreme Court, High Courts, District/Magistrate Courts), global Sanctions &amp; AML/PEP watchlists, and Ministry of Corporate Affairs (MCA) compliance registries. Searches exclude Juvenile Justice Courts as records are not public. Sources marked <em>Not Integrated</em> are outside current automated scope.
             </div>
-            <div class="signatory-box">
+            <div class="signatory-box" id="reportSignatoryBox">
                 <div class="signatory-stamp">Watch Dog AI Verified</div>
                 <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Verification &amp; Compliance Desk</div>
                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Watch Dog AI — Legal, AML &amp; MCA Intelligence</div>
@@ -1924,6 +1924,7 @@
             localStorage.setItem('theme', theme);
             localStorage.setItem('brainlyn_theme', theme);
             document.querySelectorAll('img[src*="watchdog-icon"]').forEach(img => {
+                if (img.getAttribute('data-custom-brand') === '1') return;
                 img.src = theme === 'light' ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
             });
 
@@ -2958,8 +2959,11 @@
                 const footerMaskStart = topMargin + sliceHMm;
                 pdf.rect(0, footerMaskStart, pageW, pageH - footerMaskStart, 'F');
 
-                // 4B. Draw Centered Watch Dog AI Shield Watermark on every page
-                if (watermarkPng) {
+                // 4B. Draw Centered Watch Dog AI Shield Watermark on every page (skip for Enterprise white-label reports)
+                const _rb = window._reportBrandingConfig || {};
+                const _rbData = _rb.branding || {};
+                const _isWhiteLabel = Boolean(_rb.is_enterprise_whitelabel);
+                if (watermarkPng && !_isWhiteLabel) {
                     const wmW = 92;
                     const wmH = 98;
                     pdf.addImage(watermarkPng, 'PNG', (pageW - wmW) / 2, (pageH - wmH) / 2, wmW, wmH);
@@ -2972,10 +2976,13 @@
                 pdf.line(margin, topMargin - 4, pageW - margin, topMargin - 4); // Line at y = 16mm
 
                 // Header Text
+                const _pdfHeaderLeft = _isWhiteLabel
+                    ? ((_rbData.brand_name || _rb.organization_name || 'Enterprise Verification') + (_rbData.brand_subtitle ? ' — ' + _rbData.brand_subtitle : ''))
+                    : 'WATCH DOG AI — Person & Global Check';
                 pdf.setFont('helvetica', 'bold');
                 pdf.setFontSize(8);
                 pdf.setTextColor(isLightTheme ? 30 : 96, isLightTheme ? 64 : 165, isLightTheme ? 175 : 250); // Watch Dog AI Royal Blue
-                pdf.text('WATCH DOG AI — Person & Global Check', margin, topMargin - 7);
+                pdf.text(_pdfHeaderLeft.slice(0, 80), margin, topMargin - 7);
 
                 pdf.setFont('helvetica', 'normal');
                 pdf.setFontSize(7);
@@ -2985,7 +2992,15 @@
                 // 6. Draw Footer Elements (Footer text, line & page numbers)
                 pdf.line(margin, pageH - bottomMargin + 4, pageW - margin, pageH - bottomMargin + 4); // Line at y = 281mm
 
-                pdf.text('Confidential - Legal Case Report', margin, pageH - bottomMargin + 9);
+                let _pdfFooterLeft = 'Confidential - Legal Case Report';
+                if (_isWhiteLabel) {
+                    const _fParts = [];
+                    if (_rbData.footer_text) _fParts.push(_rbData.footer_text);
+                    else _fParts.push((_rbData.brand_name || _rb.organization_name || 'Enterprise') + ' — Confidential Verification Report');
+                    if (_rbData.show_powered_by) _fParts.push('Powered by Watch Dog AI');
+                    _pdfFooterLeft = _fParts.join(' • ');
+                }
+                pdf.text(_pdfFooterLeft.slice(0, 95), margin, pageH - bottomMargin + 9);
                 pdf.text(`Page ${currentPage} of ${totalPages}`, pageW - margin, pageH - bottomMargin + 9, { align: 'right' });
             });
 
@@ -3087,8 +3102,71 @@
             modal.style.display = 'flex';
         }
 
+        // Apply Enterprise White-Label Branding & Professional/Enterprise Digital Signature
+        async function applyReportBranding() {
+            try {
+                const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token') || sessionStorage.getItem('token') || localStorage.getItem('pps_access_token') || '';
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                const res = await fetch('/api/settings/report-branding', {
+                    credentials: 'same-origin',
+                    headers
+                });
+                if (!res.ok) return;
+                const cfg = await res.json();
+                window._reportBrandingConfig = cfg;
+                if (!cfg || !cfg.enabled || !cfg.branding) return;
+
+                const b = cfg.branding;
+                // 1. Enterprise White-Label Header & Logo
+                if (cfg.is_enterprise_whitelabel) {
+                    const imgEl = document.getElementById('reportBrandImg');
+                    const nameEl = document.getElementById('reportBrandName');
+                    const subEl = document.getElementById('reportBrandSubtitle');
+                    if (imgEl && b.has_logo && b.logo_data_url) {
+                        imgEl.src = b.logo_data_url;
+                        imgEl.alt = b.brand_name || cfg.organization_name || 'Company Logo';
+                        imgEl.setAttribute('data-custom-brand', '1');
+                        imgEl.style.width = 'auto';
+                        imgEl.style.maxWidth = '160px';
+                        imgEl.style.height = '40px';
+                    }
+                    if (nameEl && (b.brand_name || b.has_logo)) {
+                        nameEl.textContent = b.brand_name || cfg.organization_name || 'Enterprise Verification';
+                    }
+                    if (subEl && (b.brand_subtitle || b.brand_name || b.has_logo)) {
+                        subEl.textContent = b.brand_subtitle || 'Verification & Due Diligence Report';
+                    }
+                }
+
+                // 2. Digital Signature & Attestation (Professional + Enterprise)
+                const sigBox = document.getElementById('reportSignatoryBox');
+                if (sigBox && b.enable_signature && (b.has_signature || b.signatory_name || b.signatory_title)) {
+                    const sigImgHtml = (b.has_signature && b.signature_data_url)
+                        ? `<img src="${b.signature_data_url}" alt="Digital Signature" style="max-height:54px; max-width:190px; object-fit:contain; display:block; margin:6px 0 6px auto;">`
+                        : '';
+                    const attestHtml = b.attestation_text
+                        ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px; max-width:260px; margin-left:auto; line-height:1.35;">${escapeHtml(b.attestation_text)}</div>`
+                        : '';
+                    const orgLine = cfg.is_enterprise_whitelabel
+                        ? escapeHtml(b.brand_name || cfg.organization_name || '')
+                        : 'Watch Dog AI — Self-Attested Report';
+                    sigBox.innerHTML = `
+                        <div class="signatory-stamp">Digitally Signed &amp; Attested</div>
+                        ${sigImgHtml}
+                        <div style="font-size:0.86rem; font-weight:700; color:var(--text-main);">${escapeHtml(b.signatory_name || 'Authorized Signatory')}</div>
+                        ${b.signatory_title ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(b.signatory_title)}</div>` : ''}
+                        ${orgLine ? `<div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">${orgLine}</div>` : ''}
+                        ${attestHtml}
+                    `;
+                }
+            } catch (e) {
+                console.warn('[ReportBranding] Could not apply custom branding:', e);
+            }
+        }
+
         // Embedded popup & auto-trigger support (?embed=1, ?autodownload=1, ?autoprint=1)
-        window.addEventListener('load', () => {
+        window.addEventListener('load', async () => {
+            await applyReportBranding();
             const params = new URLSearchParams(window.location.search);
             if (params.get('embed') === '1') {
                 document.querySelectorAll('.back-btn, a[href="/app"], a[href="/index.html"]').forEach(el => {

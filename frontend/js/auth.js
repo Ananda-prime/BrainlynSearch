@@ -29,7 +29,7 @@ async function initProfile() {
                 if (typeof currentUserRole !== 'undefined') currentUserRole = role;
                 if (typeof currentUserEmail !== 'undefined') currentUserEmail = u.email || '';
                 if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = sub;
-                applyProfileToUI(name, role);
+                applyProfileToUI(name, role, sub, u.plan_tier || 'free');
                 if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
                 return currentUserProfile;
             }
@@ -59,7 +59,7 @@ async function initProfile() {
             if (typeof currentUserRole !== 'undefined') currentUserRole = role;
             if (typeof currentUserEmail !== 'undefined') currentUserEmail = payload.sub || '';
             if (typeof currentUserSubscription !== 'undefined') currentUserSubscription = currentUserProfile.subscription_status;
-            applyProfileToUI(name, role);
+            applyProfileToUI(name, role, currentUserProfile.subscription_status, payload.plan_tier || 'free');
             if (typeof updateRawDocketVisibility === 'function') updateRawDocketVisibility();
             return currentUserProfile;
         } catch (e) {
@@ -71,7 +71,7 @@ async function initProfile() {
     return null;
 }
 
-function applyProfileToUI(name, role) {
+function applyProfileToUI(name, role, subscriptionStatus, planTier) {
     let prettyRole = "Law Professional";
     if (role === "super_admin") prettyRole = "Super Admin";
     else if (role === "org_admin") prettyRole = "Org Admin";
@@ -104,13 +104,32 @@ function applyProfileToUI(name, role) {
         topUserAvatar.innerText = char || 'A';
     }
 
+    const r = String(role || '').toLowerCase().trim();
+    const sub = String(subscriptionStatus || window.currentUserSubscription || '').toLowerCase().trim();
+    const plan = String(planTier || '').toLowerCase().trim();
+    const isPaid = (sub === 'purchased' || sub === 'subscribed');
+
     // Unhide user management & user locations in sidebar if Super Admin or Org Admin
-    if (role === 'super_admin' || role === 'org_admin') {
+    if (r === 'super_admin' || r === 'org_admin') {
         const uNav = document.getElementById("menu-users") || document.getElementById("nav-item-users");
         if (uNav) uNav.style.display = "block";
         const locNav = document.getElementById("menu-locations") || document.getElementById("nav-item-locations");
         if (locNav) locNav.style.display = "block";
     }
+
+    // API & Developers: ONLY super_admin or purchased Enterprise org_admin
+    const canDevApi = (r === 'super_admin') || (r === 'org_admin' && (isPaid || plan === 'enterprise'));
+    window._canAccessDeveloperApi = canDevApi;
+    const devNav = document.getElementById("menu-developer");
+    if (devNav) devNav.style.display = canDevApi ? "block" : "none";
+
+    // Report Settings (Digital Sign / White-Label): super_admin, purchased org_admin, or purchased Professional
+    const canBranding = (r === 'super_admin')
+        || (r === 'org_admin' && (isPaid || plan === 'enterprise'))
+        || ((r === 'law_professional' || r === 'individual') && (isPaid || plan === 'professional' || plan === 'enterprise'));
+    window._canAccessReportBranding = canBranding;
+    const brandNav = document.getElementById("menu-branding");
+    if (brandNav) brandNav.style.display = canBranding ? "block" : "none";
 }
 
 async function handleLogout() {
