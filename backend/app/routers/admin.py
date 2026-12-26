@@ -42,10 +42,10 @@ def get_all_users(admin_user: str = Depends(get_current_admin_user)):
         where_clause = ""
         params = []
         if caller_role == "org_admin":
-            if not caller_tenant and not caller_org_name:
+            if not (caller_tenant or "").strip():
                 raise HTTPException(status_code=400, detail="Org Admin is not assigned to an organization.")
-            where_clause = "WHERE (u.tenant_id = ? OR LOWER(u.organization_name) = LOWER(?)) AND u.role IN ('org_admin', 'org_user')"
-            params = [caller_tenant or "", (caller_org_name or "").lower()]
+            where_clause = "WHERE u.tenant_id = ? AND u.role IN ('org_admin', 'org_user')"
+            params = [(caller_tenant or "").strip()]
 
         cur.execute(f"""
             SELECT 
@@ -230,10 +230,15 @@ def get_admin_user_locations(
             # org_admin: restrict strictly to authenticated members of their own organization
             audience = "authenticated"
             where_clauses.append("a.is_authenticated = 1")
-            where_clauses.append(
-                "(a.tenant_id = ? OR LOWER(COALESCE(u.organization_name, '')) = LOWER(?)) AND COALESCE(u.role, '') IN ('org_admin', 'org_user')"
-            )
-            params.extend([caller_tenant or "", (caller_org_name or "").lower()])
+            caller_tid = (caller_tenant or "").strip()
+            if not caller_tid:
+                where_clauses.append("LOWER(a.user_email) = LOWER(?)")
+                params.append(admin_user)
+            else:
+                where_clauses.append(
+                    "(a.tenant_id = ? OR u.tenant_id = ?) AND COALESCE(u.role, '') IN ('org_admin', 'org_user')"
+                )
+                params.extend([caller_tid, caller_tid])
         else:
             if audience == "authenticated":
                 where_clauses.append("a.is_authenticated = 1")
@@ -429,10 +434,9 @@ def get_user_access_history(
         if not is_super:
             if target["role"] == "super_admin":
                 raise HTTPException(status_code=403, detail="Org Admin cannot inspect Super Admin access history.")
-            if target["tenant_id"] != caller["tenant_id"] and (
-                not target["organization_name"]
-                or target["organization_name"].lower() != (caller["organization_name"] or "").lower()
-            ):
+            caller_tid = (caller["tenant_id"] or "").strip()
+            target_tid = (target["tenant_id"] or "").strip()
+            if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied outside your organization.")
 
         target_email = target["email"]
@@ -509,14 +513,24 @@ def get_billing_report(
         }
 
         user_emails = []
+        caller_tid = (caller_rec["tenant_id"] or "").strip() if caller_rec else ""
+        if caller_role == "org_admin" and not caller_tid:
+            raise HTTPException(status_code=403, detail="Org Admin is not assigned to an organization.")
+
         if entity_type == "organization" and target_id:
-            clean_target = target_id.strip()
+            clean_target = caller_tid if caller_role == "org_admin" else target_id.strip()
             role_filter = "AND role IN ('org_admin', 'org_user')" if caller_role == "org_admin" else ""
-            cur.execute(f"""
-                SELECT email, organization_name, organization_domain, tenant_id, full_name, role 
-                FROM users 
-                WHERE (tenant_id = ? OR LOWER(organization_domain) = LOWER(?) OR LOWER(organization_name) = LOWER(?)) {role_filter};
-            """, (clean_target, clean_target, clean_target))
+            if caller_role == "org_admin":
+                cur.execute(
+                    f"SELECT email, organization_name, organization_domain, tenant_id, full_name, role FROM users WHERE tenant_id = ? {role_filter};",
+                    (clean_target,),
+                )
+            else:
+                cur.execute(f"""
+                    SELECT email, organization_name, organization_domain, tenant_id, full_name, role 
+                    FROM users 
+                    WHERE (tenant_id = ? OR LOWER(organization_domain) = LOWER(?) OR LOWER(organization_name) = LOWER(?)) {role_filter};
+                """, (clean_target, clean_target, clean_target))
             org_users = cur.fetchall()
             for u_r in org_users:
                 user_emails.append(u_r["email"].lower())
@@ -545,16 +559,22 @@ def get_billing_report(
             cur.execute("SELECT email, full_name, role, organization_name, organization_domain, tenant_id FROM users WHERE LOWER(email) = ?;", (clean_target,))
             u_row = cur.fetchone()
             if u_row:
-                if caller_role == "org_admin" and u_row["role"] == "super_admin":
-                    raise HTTPException(status_code=403, detail="Permission denied: Org Admin cannot view Super Admin billing.")
+                if caller_role == "org_admin":
+                    if u_row["role"] == "super_admin" or (u_row["tenant_id"] or "").strip() != caller_tid:
+                        raise HTTPException(status_code=403, detail="Permission denied: Org Admin cannot view billing outside their organization.")
                 billed_to["admin_email"] = u_row["email"]
                 billed_to["full_name"] = u_row["full_name"] or u_row["email"]
                 billed_to["organization_name"] = u_row["organization_name"] or "Law Professional Account"
                 billed_to["organization_domain"] = u_row["organization_domain"]
                 billed_to["tenant_id"] = u_row["tenant_id"]
+            elif caller_role == "org_admin":
+                raise HTTPException(status_code=403, detail="Permission denied: Target user not found in your organization.")
             
             where_clauses.append("LOWER(q.user_email) = ?")
             params.append(clean_target)
+        elif caller_role == "org_admin":
+            where_clauses.append("q.tenant_id = ?")
+            params.append(caller_tid)
 
         # Billing Month Filter
         if billing_month and billing_month != "all":
@@ -866,7 +886,9 @@ def update_user_role(user_id: int, req: UpdateRoleRequest, admin_user: str = Dep
         
         if caller_role == "org_admin":
             # Org admin can only manage users in their own tenant
-            if target["tenant_id"] != caller["tenant_id"] and target["organization_name"] != caller["organization_name"]:
+            caller_tid = (caller["tenant_id"] or "").strip()
+            target_tid = (target["tenant_id"] or "").strip()
+            if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied to modify users outside your organization.")
             if target_role == "super_admin" or role == "super_admin":
                 raise HTTPException(status_code=403, detail="Org admins cannot modify Super Admin permissions.")
@@ -930,7 +952,9 @@ def update_user_status(user_id: int, req: UpdateStatusRequest, admin_user: str =
             raise HTTPException(status_code=404, detail="User not found.")
             
         if caller_role == "org_admin":
-            if target["tenant_id"] != caller["tenant_id"] and target["organization_name"] != caller["organization_name"]:
+            caller_tid = (caller["tenant_id"] or "").strip()
+            target_tid = (target["tenant_id"] or "").strip()
+            if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied to modify users outside your organization.")
             if target["role"] == "super_admin":
                 raise HTTPException(status_code=403, detail="Cannot alter Super Admin status.")

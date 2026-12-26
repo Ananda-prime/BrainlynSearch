@@ -68,9 +68,9 @@ def create_razorpay_order(
     Requires OTP-verified Pay-Per-Search session (pps_user).
     Returns 503 with code PAYMENT_GATEWAY_NOT_CONFIGURED if keys are not yet populated in .env.
     """
-    from app.core.state import _check_auth_rate_limit
+    from app.core.state import _check_auth_rate_limit, get_trusted_client_ip
     _check_auth_rate_limit(request, "payment_create_order", max_hits=10, window_sec=60.0)
-    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    client_ip = get_trusted_client_ip(request)
     _check_public_preview_rate_limit(client_ip)
 
     email_clean = pps_user["email"]
@@ -227,6 +227,8 @@ def verify_razorpay_payment(
             raise HTTPException(status_code=404, detail="Order or preview session not found.")
         if order.get("email") != pps_user["email"]:
             raise HTTPException(status_code=403, detail="Payment order does not match your verified session.")
+        if order.get("status") == "paid" and order.get("cached_response"):
+            return order["cached_response"]
         order["status"] = "paid"
         order["payment_id"] = req.razorpay_payment_id
         order["paid_at"] = time.time()
@@ -369,7 +371,7 @@ def verify_razorpay_payment(
         search_id=entry.get("search_id"),
     )
 
-    return {
+    response_payload = {
         "success": True,
         "verified": True,
         "report_id": saved_report["report_id"],
@@ -383,6 +385,10 @@ def verify_razorpay_payment(
         "records": records,
         "counts": entry["counts"],
     }
+    with _PREVIEW_LOCK:
+        if req.razorpay_order_id in _PAYMENT_ORDERS:
+            _PAYMENT_ORDERS[req.razorpay_order_id]["cached_response"] = response_payload
+    return response_payload
 
 
 @router.get("/api/pricing")

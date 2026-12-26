@@ -5142,7 +5142,7 @@ runVerification();`;
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                         <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    Excel Parsed Successfully — ${data.file_name || 'file'}
+                    Excel Parsed Successfully — ${escapeHtml(data.file_name || 'file')}
                 </div>
                 <div style="color:var(--text-muted)">Auto-detected columns: ${colBadges || '<i>none detected</i>'}</div>
                 <div style="color:var(--text-muted);margin-top:.3rem">
@@ -5204,13 +5204,13 @@ runVerification();`;
                         : '<span style="background: rgba(59,130,246,0.18); color: #60a5fa; font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">CIVIL</span>';
 
                     rows += `<tr>
-                        <td>${m.party_name}</td>
-                        <td>${m.cnr || '—'}</td>
+                        <td>${escapeHtml(m.party_name)}</td>
+                        <td>${escapeHtml(m.cnr || '—')}</td>
                         <td>${caseTypeBadge}</td>
-                        <td><span class="sim-badge ${simCls}">${m.similarity}%</span></td>
-                        <td>${m.registration_date || '—'}</td>
-                        <td>${m.state_name || '—'}</td>
-                        <td>${cType}</td>
+                        <td><span class="sim-badge ${simCls}">${escapeHtml(String(m.similarity))}%</span></td>
+                        <td>${escapeHtml(m.registration_date || '—')}</td>
+                        <td>${escapeHtml(m.state_name || '—')}</td>
+                        <td>${escapeHtml(cType)}</td>
                     </tr>`;
                 });
 
@@ -5225,9 +5225,9 @@ runVerification();`;
                 html += `<div class="result-card">
                     <div class="result-card-header" onclick="toggleCard(${idx})">
                         <div style="display:flex;align-items:center;gap:.75rem">
-                            <span style="color:var(--text-muted);font-size:.85rem">${r.sl_no || idx + 1}</span>
-                            <span class="result-name">${r.query_name}</span>
-                            ${r.pan ? `<span style="font-size:.78rem;color:var(--text-muted)">${r.pan}</span>` : ''}
+                            <span style="color:var(--text-muted);font-size:.85rem">${escapeHtml(String(r.sl_no || idx + 1))}</span>
+                            <span class="result-name">${escapeHtml(r.query_name)}</span>
+                            ${r.pan ? `<span style="font-size:.78rem;color:var(--text-muted)">${escapeHtml(r.pan)}</span>` : ''}
                         </div>
                         <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;">
                             ${quadPills}
@@ -5242,9 +5242,9 @@ runVerification();`;
                     </div>
                     <div class="result-card-body" id="body-${idx}">
                         <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.5rem">
-                            ${r.pan ? `<b>PAN:</b> ${r.pan} &nbsp;|&nbsp;` : ''}
-                            ${r.region ? `<b>Region:</b> ${r.region} &nbsp;|&nbsp;` : ''}
-                            ${r.address ? `<b>Address:</b> ${r.address}` : ''}
+                            ${r.pan ? `<b>PAN:</b> ${escapeHtml(r.pan)} &nbsp;|&nbsp;` : ''}
+                            ${r.region ? `<b>Region:</b> ${escapeHtml(r.region)} &nbsp;|&nbsp;` : ''}
+                            ${r.address ? `<b>Address:</b> ${escapeHtml(r.address)}` : ''}
                         </div>
                         ${tableHtml}
                         <div class="dl-btns">

@@ -1255,6 +1255,7 @@ def get_case_report_endpoint(
 
 @router.post("/suggest")
 def suggest_names(req: SuggestRequest, current_user: str = Depends(get_current_user)):
+    _check_api_burst_rate_limit(current_user, "suggest", 60)
     if not req.name or len(req.name.strip()) < 2:
         return {"success": True, "data": []}
         

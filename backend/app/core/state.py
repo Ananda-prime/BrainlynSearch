@@ -70,10 +70,45 @@ def _check_public_preview_rate_limit(client_ip: str):
 
 
 _AUTH_RATE_HITS: Dict[str, List[float]] = {}
+_OTP_FAIL_COUNTS: Dict[str, int] = {}
+
+
+def get_trusted_client_ip(request: Request) -> str:
+    """
+    Returns the trusted client IP for rate-limiting & security telemetry.
+    Prefers Nginx's X-Real-IP ($remote_addr) over attacker-spoofable leftmost X-Forwarded-For.
+    """
+    real_ip = (request.headers.get("x-real-ip") or "").strip()
+    if real_ip:
+        return real_ip
+    cf_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf_ip:
+        return cf_ip
+    if request.client and request.client.host:
+        return str(request.client.host).strip()
+    return "unknown"
+
+
+def _record_otp_failure(otp_key: str, max_attempts: int = 5) -> int:
+    """Increments failed OTP guesses for otp_key; burns the OTP immediately at max_attempts."""
+    with _PREVIEW_LOCK:
+        count = _OTP_FAIL_COUNTS.get(otp_key, 0) + 1
+        if count >= max_attempts:
+            _OTP_FAIL_COUNTS.pop(otp_key, None)
+            _delete_otp(otp_key)
+            return count
+        _OTP_FAIL_COUNTS[otp_key] = count
+        return count
+
+
+def _clear_otp_failures(otp_key: str):
+    with _PREVIEW_LOCK:
+        _OTP_FAIL_COUNTS.pop(otp_key, None)
+
 
 def _check_auth_rate_limit(request: Request, bucket: str, max_hits: int, window_sec: float = 60.0):
     """SEC-006: Per-IP sliding-window brute-force limiter for authentication endpoints."""
-    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    client_ip = get_trusted_client_ip(request)
     key = f"{bucket}:{client_ip}"
     now = time.time()
     with _PREVIEW_LOCK:

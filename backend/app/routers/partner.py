@@ -413,7 +413,7 @@ def partner_quad_report_pdf(
             ctype = str(rec.get("case_type") or ("CRIMINAL" if _is_criminal_record_py(rec) else "CIVIL"))[:20]
             court = " / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court"
             status_str = f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"
-            rows.append([str(idx), Paragraph(party, cell_style), Paragraph(cnr, cell_style), Paragraph(ctype, cell_style), Paragraph(court[:90], cell_style), Paragraph(status_str[:60], cell_style)])
+            rows.append([str(idx), Paragraph(_rl_esc(party), cell_style), Paragraph(_rl_esc(cnr), cell_style), Paragraph(_rl_esc(ctype), cell_style), Paragraph(_rl_esc(court[:90]), cell_style), Paragraph(_rl_esc(status_str[:60]), cell_style)])
         rec_tbl = Table(rows, colWidths=[22, 130, 95, 58, 125, 90], repeatRows=1)
         rec_tbl.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
@@ -434,7 +434,7 @@ def partner_quad_report_pdf(
         story.append(Paragraph("No adverse Global Sanctions, AML, or PEP matches found.", styles["Normal"]))
     else:
         for m in aml_matches[:15]:
-            story.append(Paragraph(f"• <b>{m.get('name') or 'Entity'}</b> — {m.get('category') or m.get('dataset') or 'Watchlist'} (Score: {m.get('score') or 'Matched'})", cell_style))
+            story.append(Paragraph(f"• <b>{_rl_esc(m.get('name') or 'Entity')}</b> — {_rl_esc(m.get('category') or m.get('dataset') or 'Watchlist')} (Score: {_rl_esc(m.get('score') or 'Matched')})", cell_style))
 
     # MCA & Defaulters Section
     story.append(Paragraph("3. MCA Corporate &amp; RBI Defaulters / Tribunals", h2_style))
@@ -445,11 +445,11 @@ def partner_quad_report_pdf(
         story.append(Paragraph("No adverse MCA Corporate, RBI Defaulter, or Tribunal matches found.", styles["Normal"]))
     else:
         for m in mca_matches[:15]:
-            story.append(Paragraph(f"• <b>[MCA]</b> {m.get('name') or m.get('company_name') or 'Record'} — {m.get('category') or 'MCA Registry'}", cell_style))
+            story.append(Paragraph(f"• <b>[MCA]</b> {_rl_esc(m.get('name') or m.get('company_name') or 'Record')} — {_rl_esc(m.get('category') or 'MCA Registry')}", cell_style))
         for d in dt_defs[:15]:
-            story.append(Paragraph(f"• <b>[RBI Defaulter]</b> {d.get('borrower_name') or d.get('name') or 'Record'} — {d.get('bank_name') or ''}", cell_style))
+            story.append(Paragraph(f"• <b>[RBI Defaulter]</b> {_rl_esc(d.get('borrower_name') or d.get('name') or 'Record')} — {_rl_esc(d.get('bank_name') or '')}", cell_style))
         for t in dt_tribs[:15]:
-            story.append(Paragraph(f"• <b>[Tribunal]</b> {t.get('party_name') or t.get('case_title') or 'Record'} — {t.get('tribunal_name') or 'Tribunal'}", cell_style))
+            story.append(Paragraph(f"• <b>[Tribunal]</b> {_rl_esc(t.get('party_name') or t.get('case_title') or 'Record')} — {_rl_esc(t.get('tribunal_name') or 'Tribunal')}", cell_style))
 
     # Digital Signature & Self-Attestation Block (if configured for this Enterprise org)
     if branding_cfg.get("enabled") and b_data.get("enable_signature") and (b_data.get("signature_path") or b_data.get("signatory_name")):

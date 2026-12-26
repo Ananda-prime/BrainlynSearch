@@ -191,7 +191,14 @@ def verify_otp(req: VerifyOtpRequest, request: Request):
         raise HTTPException(status_code=400, detail="OTP has expired or does not exist. Please request a new code.")
         
     if not _hmac.compare_digest(str(stored_otp), str(otp)):
-        raise HTTPException(status_code=400, detail="Incorrect verification code. Please try again.")
+        from app.core.state import _record_otp_failure
+        attempts = _record_otp_failure(email, max_attempts=5)
+        if attempts >= 5:
+            raise HTTPException(status_code=429, detail="Too many incorrect OTP attempts. This code has been invalidated — please request a new code.")
+        raise HTTPException(status_code=400, detail=f"Incorrect verification code ({5 - attempts} attempt(s) remaining).")
+
+    from app.core.state import _clear_otp_failures
+    _clear_otp_failures(email)
         
     conn = get_sqlite_conn()
     try:

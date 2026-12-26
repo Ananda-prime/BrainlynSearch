@@ -1,7 +1,7 @@
 """Pydantic request/response schemas for all API domains."""
 
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # Authentication Schemas
 class UserSignup(BaseModel):
@@ -56,8 +56,8 @@ class SearchRequest(BaseModel):
     registration_date: Optional[str] = None
     cnr: Optional[str] = None
     court_type: Optional[str] = "all"
-    page: int = 1
-    size: Optional[int] = 20
+    page: int = Field(default=1, ge=1, le=500)
+    size: Optional[int] = Field(default=20, ge=1, le=100)
     petitioner: Optional[bool] = False
     respondent: Optional[bool] = False
     threshold: Optional[float] = None
@@ -76,14 +76,14 @@ class AMLScreenRequest(BaseModel):
     country: Optional[str] = "in"
     identifier: Optional[str] = None
     min_score: Optional[float] = 0.72
-    size: Optional[int] = 25
+    size: Optional[int] = Field(default=25, ge=1, le=100)
 
 class MCAScreenRequest(BaseModel):
     name: str
     din: Optional[str] = None
     cin: Optional[str] = None
     min_score: Optional[float] = 0.78
-    size: Optional[int] = 25
+    size: Optional[int] = Field(default=25, ge=1, le=100)
 
 class DefaulterTribunalScreenRequest(BaseModel):
     name: str
@@ -91,7 +91,7 @@ class DefaulterTribunalScreenRequest(BaseModel):
     din: Optional[str] = None
     cin: Optional[str] = None
     threshold: Optional[float] = 0.72
-    limit: Optional[int] = 30
+    limit: Optional[int] = Field(default=30, ge=1, le=100)
 
 class PublicPreviewRequest(BaseModel):
     search_type: str = "party"  # "party" | "case" | "cnr" | "company"
@@ -157,8 +157,8 @@ class PartnerSearchRequest(BaseModel):
     threshold: Optional[float] = 0.75
     petitioner: Optional[bool] = False
     respondent: Optional[bool] = False
-    page: int = 1
-    page_size: int = 20
+    page: int = Field(default=1, ge=1, le=500)
+    page_size: int = Field(default=20, ge=1, le=100)
 
 class PartnerReportRequest(BaseModel):
     name: str

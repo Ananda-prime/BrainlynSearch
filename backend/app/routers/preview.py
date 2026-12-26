@@ -194,7 +194,8 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
     but strictly strips ALL PII and case details—returning ONLY aggregate counts,
     a high-level risk band, and an opaque preview_token for post-login unlock.
     """
-    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    from app.core.state import get_trusted_client_ip
+    client_ip = get_trusted_client_ip(request)
     _check_public_preview_rate_limit(client_ip)
 
     stype = (req.search_type or "party").strip().lower()
@@ -443,7 +444,8 @@ def submit_public_support_inquiry(req: SupportInquiryRequest, request: Request):
     Captures Enterprise demo requests or Support tickets from the landing page guided assistant.
     Stores cleanly in SQLite (support_inquiries) and logs a security/audit event.
     """
-    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    from app.core.state import get_trusted_client_ip
+    client_ip = get_trusted_client_ip(request)
     _check_public_preview_rate_limit(client_ip)
 
     name = (req.name or "").strip()[:120]
@@ -505,7 +507,8 @@ def submit_sales_callback(req: SalesCallbackRequest, request: Request):
     Captures Contact Sales / Request Callback leads from Professional & Enterprise pricing cards.
     Stores in SQLite (support_inquiries) and emails details to SALES_INQUIRY_EMAIL.
     """
-    client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+    from app.core.state import get_trusted_client_ip
+    client_ip = get_trusted_client_ip(request)
     _check_public_preview_rate_limit(client_ip)
 
     company = (req.company_name or "").strip()[:140]

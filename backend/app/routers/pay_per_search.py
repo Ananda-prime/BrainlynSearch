@@ -112,11 +112,19 @@ def pps_verify_otp(req: PayPerSearchVerifyOtpRequest, request: Request):
     phone_digits = "".join(ch for ch in (req.phone or "") if ch.isdigit())
     otp_clean = (req.otp or "").strip()
 
-    stored_otp = _get_otp(f"pps:{email_clean}")
+    otp_key = f"pps:{email_clean}"
+    stored_otp = _get_otp(otp_key)
     if not stored_otp:
         raise HTTPException(status_code=400, detail="OTP has expired or was not requested. Please request a new OTP.")
     if not _hmac.compare_digest(str(stored_otp), otp_clean):
-        raise HTTPException(status_code=400, detail="Incorrect OTP. Please check and try again.")
+        from app.core.state import _record_otp_failure
+        attempts = _record_otp_failure(otp_key, max_attempts=5)
+        if attempts >= 5:
+            raise HTTPException(status_code=429, detail="Too many incorrect OTP attempts. This code has been invalidated — please request a new OTP.")
+        raise HTTPException(status_code=400, detail=f"Incorrect OTP ({5 - attempts} attempt(s) remaining).")
+
+    from app.core.state import _clear_otp_failures
+    _clear_otp_failures(otp_key)
 
     meta = _PPS_OTP_META.pop(email_clean, None) or {}
     verified_phone = (phone_digits[-10:] if len(phone_digits) >= 10 else "") or meta.get("phone", "")
@@ -256,20 +264,21 @@ def pps_download_report_pdf(report_id: str, pps_user: dict = Depends(get_pps_use
     if not records:
         story.append(Paragraph("No adverse court litigation records were matched for this query across screened registries.", styles["Normal"]))
     else:
+        import html as _html
         rows = [["#", "Party / Subject", "CNR / Case No", "Type", "Court / Location", "Filing / Status"]]
         for idx, rec in enumerate(records[:100], start=1):
-            party = str(rec.get("party_name") or rec.get("name") or rec.get("petitioner") or "N/A")[:80]
-            cnr = str(rec.get("cnr") or rec.get("case_number") or "N/A")[:30]
-            ctype = str(rec.get("case_type") or ("CRIMINAL" if rec.get("is_criminal") else "CIVIL"))[:20]
-            court = " / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court"
-            status_str = f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"
+            party = _html.escape(str(rec.get("party_name") or rec.get("name") or rec.get("petitioner") or "N/A")[:80], quote=False)
+            cnr = _html.escape(str(rec.get("cnr") or rec.get("case_number") or "N/A")[:30], quote=False)
+            ctype = _html.escape(str(rec.get("case_type") or ("CRIMINAL" if rec.get("is_criminal") else "CIVIL"))[:20], quote=False)
+            court = _html.escape((" / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court")[:90], quote=False)
+            status_str = _html.escape(f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"[:60], quote=False)
             rows.append([
                 str(idx),
                 Paragraph(party, cell_style),
                 Paragraph(cnr, cell_style),
                 Paragraph(ctype, cell_style),
-                Paragraph(court[:90], cell_style),
-                Paragraph(status_str[:60], cell_style),
+                Paragraph(court, cell_style),
+                Paragraph(status_str, cell_style),
             ])
         rec_tbl = Table(rows, colWidths=[22, 130, 95, 58, 125, 90], repeatRows=1)
         rec_tbl.setStyle(TableStyle([

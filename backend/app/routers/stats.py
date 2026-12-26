@@ -120,7 +120,9 @@ def get_audit_logs(
                 t_user = cur.fetchone()
                 if not t_user or t_user["role"] == "super_admin":
                     raise HTTPException(status_code=403, detail="Permission denied: Org Admin cannot view Super Admin audit logs.")
-                if t_user["tenant_id"] != user_tenant and (not t_user["organization_name"] or t_user["organization_name"].lower() != (org_name or "").lower()):
+                caller_tid = (user_tenant or "").strip()
+                target_tid = (t_user["tenant_id"] or "").strip()
+                if not caller_tid or target_tid != caller_tid:
                     raise HTTPException(status_code=403, detail="Permission denied to view audit logs outside your organization.")
             elif user_role != "super_admin" and target_user.strip().lower() != current_user.lower():
                 raise HTTPException(status_code=403, detail="Permission denied to view another user's audit logs.")
@@ -130,9 +132,14 @@ def get_audit_logs(
             if user_role == "super_admin":
                 pass
             elif user_role == "org_admin":
-                where_clauses.append("(q.tenant_id = ? OR LOWER(u.organization_name) = LOWER(?) OR LOWER(u.organization_domain) = LOWER(?))")
-                where_clauses.append("u.role IN ('org_admin', 'org_user')")
-                params.extend([user_tenant or "", (org_name or "").lower(), (org_dom or "").lower()])
+                caller_tid = (user_tenant or "").strip()
+                if not caller_tid:
+                    where_clauses.append("LOWER(q.user_email) = LOWER(?)")
+                    params.append(current_user)
+                else:
+                    where_clauses.append("(q.tenant_id = ? OR u.tenant_id = ?)")
+                    where_clauses.append("u.role IN ('org_admin', 'org_user')")
+                    params.extend([caller_tid, caller_tid])
             else:
                 raise HTTPException(status_code=403, detail="Super Admin permission required for platform audit logs.")
         elif scope == "org":
@@ -251,7 +258,7 @@ def get_usage_stats(
 
         if is_targeted:
             clean_target = target_user.strip().lower()
-            if caller_role not in ["super_admin", "org_admin"] and current_user.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+            if caller_role not in ("super_admin", "org_admin"):
                 raise HTTPException(status_code=403, detail="Permission denied to inspect other user analytics")
             
             cur.execute("""
@@ -263,9 +270,11 @@ def get_usage_stats(
             if not t_row:
                 raise HTTPException(status_code=404, detail=f"Target user '{target_user}' not found.")
             
-            # If org_admin, ensure target belongs to their tenant
+            # If org_admin, ensure target strictly belongs to their non-empty tenant_id
             if caller_role == "org_admin":
-                if t_row["tenant_id"] != caller_tenant_id and (not t_row["organization_name"] or (caller_row["organization_name"] and t_row["organization_name"].lower() != caller_row["organization_name"].lower())):
+                caller_tid = (caller_tenant_id or "").strip()
+                target_tid = (t_row["tenant_id"] or "").strip()
+                if not caller_tid or target_tid != caller_tid:
                     raise HTTPException(status_code=403, detail="Permission denied to inspect users outside your organization.")
                 if t_row["role"] == "super_admin":
                     raise HTTPException(status_code=403, detail="Permission denied: Org Admin cannot view Super Admin data.")
