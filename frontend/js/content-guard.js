@@ -165,39 +165,50 @@
         const rl = document.getElementById('resultsList');
         const br = document.getElementById('batchResultsContainer');
         const cm = document.getElementById('caseReportModal');
+        const ppsModal = document.getElementById('results');
         const isReportPage = window.location.pathname === '/report' || window.location.pathname === '/dashboard';
         const hasCards = isReportPage
             || (rl && rl.children.length > 0 && rl.innerText.trim().length > 40)
             || (br && br.offsetParent !== null && br.innerText.trim().length > 40)
-            || (cm && cm.style.display && cm.style.display !== 'none');
+            || (cm && cm.style.display && cm.style.display !== 'none')
+            || (ppsModal && !ppsModal.classList.contains('hidden') && ppsModal.style.display !== 'none');
         return Boolean(hasCards);
     }
 
-    function engageCurtain(reason) {
+    let _curtainLockUntil = 0;
+
+    function engageCurtain(reason, minLockMs = 0) {
         const path = window.location.pathname;
         const isAppScreen = ['/app', '/report', '/dashboard', '/index.html', '/dashboard.html', '/user_dashboard.html'].includes(path);
         if (!isAppScreen && !hasVisibleResults()) return;
+        if (minLockMs > 0) {
+            _curtainLockUntil = Math.max(_curtainLockUntil, Date.now() + minLockMs);
+        }
         document.body.classList.add('wdai-privacy-curtain');
         const sub = document.getElementById('wdai-curtain-sub');
         if (sub && reason) sub.textContent = reason;
     }
 
-    function releaseCurtain() {
+    function releaseCurtain(force = false) {
+        if (!force && Date.now() < _curtainLockUntil) return;
         document.body.classList.remove('wdai-privacy-curtain');
     }
 
     document.addEventListener('DOMContentLoaded', async function () {
-        // Respect .env CONTENT_GUARD_ENABLED flag (disabled in dev, enabled in prod)
+        // Respect .env CONTENT_GUARD_ENABLED flag; fail-closed in production if /api/public/client-config is blocked
+        const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
         try {
-            const cfgRes = await fetch('/api/public/client-config');
+            const cfgRes = await fetch('/api/public/client-config', { cache: 'no-store' });
             if (cfgRes.ok) {
                 const cfg = await cfgRes.json();
-                if (!cfg.content_guard_enabled) {
-                    return; // Development mode: allow screenshots, copy, print & DevTools freely
+                if (cfg && cfg.content_guard_enabled === false) {
+                    return; // Explicitly disabled in .env
                 }
+            } else if (isLocalHost) {
+                return;
             }
         } catch (e) {
-            return;
+            if (isLocalHost) return; // On production domains, fail-closed so blocking client-config cannot bypass guard
         }
 
         injectGuardStyles();
@@ -212,7 +223,7 @@
                 <div id="wdai-curtain-sub" style="font-size:0.86rem;color:#cbd5e1;line-height:1.55;">Screen capture, copying, and browser PDF export are restricted. Click back inside this window to resume, or use <strong>Generate Report</strong> for a certified PDF.</div>
             </div>
         `;
-        curtain.addEventListener('click', releaseCurtain);
+        curtain.addEventListener('click', () => releaseCurtain(true));
         document.body.appendChild(curtain);
 
         // 2. Forensic Watermark Overlay
@@ -264,24 +275,48 @@
             });
         });
 
-        // Block Print / Save / View-Source / DevTools / PrintScreen keys
-        document.addEventListener('keydown', function (e) {
+        function isMetaOrWinKey(e) {
+            const key = (e.key || '').toLowerCase();
+            const code = (e.code || '').toLowerCase();
+            return (
+                key === 'meta' ||
+                key === 'os' ||
+                e.metaKey ||
+                code === 'metaleft' ||
+                code === 'metaright' ||
+                e.keyCode === 91 ||
+                e.keyCode === 92
+            );
+        }
+
+        // Block Print / Save / View-Source / DevTools / PrintScreen / Win keys (capture phase on window)
+        window.addEventListener('keydown', function (e) {
             const key = (e.key || '').toLowerCase();
             const ctrl = e.ctrlKey || e.metaKey;
 
             // Windows / Meta key (pre-emptively blanks screen BEFORE Win+PrtSc or Win+Shift+S triggers!)
-            if (key === 'meta' || e.metaKey) {
-                engageCurtain('System capture shortcut detected. Screen content is hidden to prevent screenshots.');
+            if (isMetaOrWinKey(e)) {
+                e.preventDefault();
+                engageCurtain('System capture shortcut detected. Screen content is hidden to prevent screenshots.', 1200);
+                return;
             }
 
             // PrintScreen
             if (key === 'printscreen' || e.keyCode === 44) {
                 e.preventDefault();
-                engageCurtain('Screenshot attempt detected. Screen capture is disabled on Watch Dog AI.');
+                engageCurtain('Screenshot attempt detected. Screen capture is disabled on Watch Dog AI.', 1500);
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText('Watch Dog AI — Protected Content (Screenshot Disabled)').catch(() => {});
                 }
                 showGuardToast('🔒 Screenshot blocked — Use Generate Report for official PDF export.');
+                return;
+            }
+
+            // Edge/Firefox Web Capture (Ctrl+Shift+S) & macOS Screenshots (Cmd+Shift+3/4/5)
+            if ((ctrl && e.shiftKey && (key === 's' || key === '3' || key === '4' || key === '5'))) {
+                e.preventDefault();
+                engageCurtain('Browser screenshot shortcut blocked. Use Generate Report for certified PDF export.', 1500);
+                showGuardToast('🔒 Browser capture is disabled. Use Generate Report for certified PDF export.');
                 return;
             }
 
@@ -292,8 +327,8 @@
                 return;
             }
 
-            // Ctrl+C / Ctrl+A / Ctrl+X outside editable inputs
-            if (ctrl && (key === 'c' || key === 'a' || key === 'x') && !isEditableTarget(e.target)) {
+            // Ctrl+C / Ctrl+A / Ctrl+X / Ctrl+Insert (Windows alternate Copy) outside editable inputs
+            if (ctrl && (key === 'c' || key === 'a' || key === 'x' || key === 'insert') && !isEditableTarget(e.target)) {
                 e.preventDefault();
                 showGuardToast('🔒 Copying screen data is disabled. Generate a Certified Report instead.');
                 return;
@@ -304,19 +339,23 @@
                 e.preventDefault();
                 showGuardToast('🔒 Developer inspection is restricted on protected verification screens.');
             }
-        });
+        }, true);
 
-        // Also catch PrintScreen on keyup (Windows often fires keyup only for PrtSc)
-        document.addEventListener('keyup', function (e) {
+        // Also catch PrintScreen & Win/Meta on keyup (Windows often fires keyup only after shortcut combos)
+        window.addEventListener('keyup', function (e) {
+            if (isMetaOrWinKey(e)) {
+                engageCurtain('System capture shortcut detected. Screen content is hidden to prevent screenshots.');
+                return;
+            }
             if ((e.key || '').toLowerCase() === 'printscreen' || e.keyCode === 44) {
                 engageCurtain('Screenshot attempt detected. Screen capture is disabled on Watch Dog AI previews.');
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText('Watch Dog AI — Protected Content (Screenshot Disabled)').catch(() => {});
                 }
             }
-        });
+        }, true);
 
-        // Instant Privacy Curtain on window blur / tab switch (blocks Win+Shift+S & Snipping Tool!)
+        // Instant Privacy Curtain on window blur / OS focus loss / tab switch (blocks Win, Win+Shift+S & Snipping Tool reliably even after Ctrl+C!)
         window.addEventListener('blur', function () {
             engageCurtain('Window unfocused — protected records are hidden to prevent screen capture. Click back to continue.');
         });
@@ -328,12 +367,31 @@
                 releaseCurtain();
             }
         });
+        // Lightweight OS focus watchdog (catches Start Menu / Snipping Tool even if browser suppresses keydown/blur after Ctrl+C)
+        let _lastHadFocus = document.hasFocus();
+        setInterval(() => {
+            const hasNow = document.hasFocus();
+            if (!hasNow && _lastHadFocus) {
+                engageCurtain('Window unfocused — protected records are hidden to prevent screen capture. Click back to continue.');
+            } else if (hasNow && !_lastHadFocus) {
+                releaseCurtain();
+            }
+            _lastHadFocus = hasNow;
+        }, 250);
 
-        // Extra defense for browser print dialog
+        // Extra defense for browser print dialog (except /dashboard where admin invoice Download PDF uses window.print)
+        if (window.location.pathname !== '/dashboard') {
+            window.print = function () {
+                engageCurtain('Direct browser printing is disabled.', 1200);
+                showGuardToast('🔒 Direct printing is disabled. Use Save PDF / Generate Report for certified export.');
+            };
+        }
         window.addEventListener('beforeprint', function () {
-            engageCurtain('Direct browser printing is disabled.');
+            if (window.location.pathname !== '/dashboard') {
+                engageCurtain('Direct browser printing is disabled.');
+            }
         });
-        window.addEventListener('afterprint', releaseCurtain);
+        window.addEventListener('afterprint', () => releaseCurtain(false));
     });
 })();
 

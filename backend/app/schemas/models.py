@@ -8,6 +8,7 @@ class UserSignup(BaseModel):
     name: str
     email: str
     password: str
+    phone: Optional[str] = None
     signup_type: str = "law_professional"  # "law_professional", "org_create", "org_join"
     org_name: Optional[str] = None
 
@@ -158,6 +159,20 @@ class PartnerSearchRequest(BaseModel):
     respondent: Optional[bool] = False
     page: int = 1
     page_size: int = 20
+
+class PartnerReportRequest(BaseModel):
+    name: str
+    cnr: Optional[str] = None
+    state: Optional[str] = None
+    district: Optional[str] = None
+    court_type: Optional[str] = "all"
+    registration_date: Optional[str] = None
+    pan: Optional[str] = None
+    cin: Optional[str] = None
+    din: Optional[str] = None
+    threshold: Optional[float] = 0.75
+    max_records: int = 50
+    pdf_password: Optional[str] = None
 
 class CreateApiKeyRequest(BaseModel):
     key_name: str

@@ -639,7 +639,7 @@ def get_billing_report(
             "billing_month": billing_month,
             "billed_to": billed_to,
             "issuer": {
-                "company": "Watch Dog AI — Person Check & Verification",
+                "company": "Watch Dog AI — Person & Global Check",
                 "department": "Enterprise Billing Operations",
                 "email": os.getenv("BILLING_EMAIL") or "billing@watchdogai.in",
                 "website": "https://watchdogai.in"

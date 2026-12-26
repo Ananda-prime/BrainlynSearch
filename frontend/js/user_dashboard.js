@@ -53,6 +53,12 @@ function renderDashboard() {
     if (menuLocations) menuLocations.style.display = isAdmin ? 'block' : 'none';
     if (navLocations) navLocations.style.display = isAdmin ? 'flex' : 'none';
 
+    // Show API & Developers ONLY for super_admin or purchased/subscribed Enterprise org_admin
+    const subStatus = String(dashboardData.subscription_status || (isAdmin ? 'purchased' : 'unpurchased')).toLowerCase();
+    const canUseApi = isSuperAdmin || (isOrgAdmin && (subStatus === 'purchased' || subStatus === 'subscribed'));
+    const menuDev = document.getElementById('menu-developer');
+    if (menuDev) menuDev.style.display = canUseApi ? 'block' : 'none';
+
     // Setup Scope Switching Tabs vs Single Workspace Header
     const tabsContainer = document.getElementById('scope-tabs-container');
     const indHeader = document.getElementById('individual-header');

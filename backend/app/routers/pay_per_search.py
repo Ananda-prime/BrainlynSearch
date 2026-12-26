@@ -8,7 +8,7 @@ import hmac as _hmac
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, HTTPException, Depends, Request, UploadFile, File, Form
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -291,11 +291,96 @@ def pps_download_report_pdf(report_id: str, pps_user: dict = Depends(get_pps_use
     ))
     doc.build(story)
     buf.seek(0)
+    raw_pdf = buf.getvalue()
+
+    from app.core.security import build_report_pdf_password, encrypt_pdf_bytes_aes256
+    pw_info = build_report_pdf_password(
+        email=pps_user["email"],
+        phone=pps_user.get("phone"),
+        report_id=rep["report_id"],
+    )
+    protected_pdf = encrypt_pdf_bytes_aes256(raw_pdf, pw_info["password"])
+
     safe_rid = re.sub(r"[^A-Za-z0-9_-]", "", rep["report_id"]) or "WatchDogAI_Report"
     return StreamingResponse(
-        buf,
+        io.BytesIO(protected_pdf),
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{safe_rid}.pdf"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_rid}.pdf"',
+            "X-PDF-Protected": "true",
+            "X-PDF-Password-Mode": pw_info["mode"],
+            "X-PDF-Password-Rule": pw_info["rule_text"],
+            "X-PDF-Password-Hint": pw_info["masked_example"],
+        },
+    )
+
+
+@router.post("/api/reports/protect-pdf")
+async def protect_report_pdf(
+    request: Request,
+    file: UploadFile = File(...),
+    filename: Optional[str] = Form(None),
+    report_id: Optional[str] = Form(None),
+):
+    """
+    Encrypts a generated Watch Dog AI executive report PDF with AES-256 password protection
+    (e-Aadhaar style: First 4 letters of Email in UPPERCASE + Last 4 digits of Mobile Number).
+    Works for both Portal users (users table) and Pay-Per-Search OTP users (pps_users table).
+    """
+    from app.core.security import decode_access_token, build_report_pdf_password, encrypt_pdf_bytes_aes256
+    from app.core.state import get_sqlite_conn
+
+    auth_hdr = request.headers.get("authorization") or ""
+    token = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else (request.cookies.get("access_token") or "")
+    payload = decode_access_token(token) if token else None
+    if not payload or not payload.get("sub"):
+        raise HTTPException(status_code=401, detail="Authentication required to download protected report PDF.")
+
+    user_email = str(payload.get("sub") or "").strip().lower()
+    user_phone = str(payload.get("phone") or "").strip()
+
+    if not user_phone:
+        conn = get_sqlite_conn()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT phone FROM pps_users WHERE LOWER(email) = LOWER(?) LIMIT 1;", (user_email,))
+            row = cur.fetchone()
+            if row and row["phone"]:
+                user_phone = str(row["phone"]).strip()
+            else:
+                cur.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1;", (user_email,))
+                urow = cur.fetchone()
+                if urow and urow["phone"]:
+                    user_phone = str(urow["phone"]).strip()
+        except Exception:
+            pass
+        finally:
+            conn.close()
+
+    raw_pdf = await file.read()
+    if not raw_pdf or not raw_pdf.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="Invalid PDF payload.")
+
+    pw_info = build_report_pdf_password(email=user_email, phone=user_phone, report_id=report_id)
+    try:
+        protected_pdf = encrypt_pdf_bytes_aes256(raw_pdf, pw_info["password"])
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"PDF encryption failed: {e}")
+
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", (filename or file.filename or "WatchDogAI_Report.pdf").strip())
+    if not safe_name.lower().endswith(".pdf"):
+        safe_name += ".pdf"
+
+    return StreamingResponse(
+        io.BytesIO(protected_pdf),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "X-PDF-Protected": "true",
+            "X-PDF-Password-Mode": pw_info["mode"],
+            "X-PDF-Password-Rule": pw_info["rule_text"],
+            "X-PDF-Password-Hint": pw_info["masked_example"],
+        },
     )
 
 

@@ -458,6 +458,8 @@ def init_sqlite_db():
             cur.execute("ALTER TABLE users ADD COLUMN subscription_expires_at TEXT;")
         if 'monthly_search_quota' not in columns:
             cur.execute("ALTER TABLE users ADD COLUMN monthly_search_quota INTEGER;")
+        if 'phone' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN phone TEXT;")
 
         # Create plan_payment_orders table for Professional & Enterprise Razorpay upgrades
         cur.execute("""
@@ -737,6 +739,33 @@ def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_sch
         pass
     return email
 
+
+def get_current_user_or_pps(request: Request, token: Optional[str] = Depends(oauth2_scheme)):
+    """Allows both standard portal users and verified Pay-Per-Search sessions (for /report compliance enrichment)."""
+    actual_token = token
+    if not actual_token:
+        actual_token = request.cookies.get("access_token")
+        if not actual_token:
+            auth_hdr = request.headers.get("Authorization") or request.headers.get("authorization")
+            if auth_hdr and auth_hdr.lower().startswith("bearer "):
+                actual_token = auth_hdr.split(" ", 1)[1].strip()
+    if not actual_token:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication token is missing",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    from app.core.security import decode_access_token
+    payload = decode_access_token(actual_token)
+    if payload is None or not payload.get("sub"):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return str(payload.get("sub"))
+
+
 def get_current_super_admin(email: str = Depends(get_current_user)):
     conn = get_sqlite_conn()
     try:
@@ -972,6 +1001,22 @@ def _is_paid_user(email: Optional[str]) -> bool:
                 with _PREVIEW_LOCK:
                     if any(str(r.get("email") or "").strip().lower() == em for r in _PAID_REPORTS_STORE.values()):
                         return True
+                # Also check PostgreSQL lexisearch.paid_reports (survives server restarts & fresh SQLite DBs)
+                try:
+                    from app.db.postgres import get_pg_conn
+                    from app.core.crypto import blind_index
+
+                    with get_pg_conn() as pg_conn:
+                        if pg_conn is not None:
+                            with pg_conn.cursor() as pg_cur:
+                                pg_cur.execute(
+                                    "SELECT 1 FROM lexisearch.paid_reports WHERE buyer_email_idx = %s LIMIT 1;",
+                                    (blind_index(em),),
+                                )
+                                if pg_cur.fetchone():
+                                    return True
+                except Exception:
+                    pass
             return False
         role = (row["role"] or "law_professional").lower()
         sub = (row["subscription_status"] or "").strip().lower()

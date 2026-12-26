@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch Dog AI — Secure Login</title>
+    <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
+    <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
         rel="stylesheet">
@@ -814,6 +816,10 @@
                             <input type="email" id="signup-email" required placeholder="name@company.com">
                         </div>
                         <div class="input-group">
+                            <label for="signup-phone">Mobile Number</label>
+                            <input type="tel" id="signup-phone" required maxlength="15" placeholder="10-digit mobile number">
+                        </div>
+                        <div class="input-group">
                             <label for="signup-password">Password</label>
                             <div class="password-wrapper">
                                 <input type="password" id="signup-password" required minlength="6"
@@ -1159,6 +1165,7 @@
 
             const name = document.getElementById('signup-name').value;
             const email = document.getElementById('signup-email').value;
+            const phone = (document.getElementById('signup-phone')?.value || '').trim();
             const password = document.getElementById('signup-password').value;
             const submitBtn = document.getElementById('signup-submit-btn');
 
@@ -1175,6 +1182,7 @@
                     body: JSON.stringify({
                         name,
                         email,
+                        phone,
                         password,
                         signup_type: signupType,
                         org_name: orgName

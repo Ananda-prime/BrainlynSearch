@@ -505,6 +505,8 @@ def _build_landing_doc_html(title: str, category: str, subtitle: str, updated: s
         .wd-cert-sub {{ font-size: 10px; font-weight: 500; color: #94a3b8; letter-spacing: 0.03em; line-height: 1.2; margin-top: 2px; }}
         .wd-footer-bottom {{ max-width: 1120px; margin: 0 auto; padding-top: 22px; border-top: 1px solid #1f2937; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: #6b7280; }}
     </style>
+    <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
+    <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">
 </head>
 <body>
     <nav class="wd-nav">
@@ -513,7 +515,7 @@ def _build_landing_doc_html(title: str, category: str, subtitle: str, updated: s
                 <img src="/assets/watchdog-icon-sm.png" alt="Watch Dog AI">
                 <div>
                     <div class="wd-brand-name">WATCH DOG <span>AI</span></div>
-                    <span class="wd-brand-sub">Person Check &amp; Verification</span>
+                    <span class="wd-brand-sub">Person &amp; Global Check</span>
                 </div>
             </a>
             <div class="wd-nav-links">
@@ -685,6 +687,9 @@ def page_refund_policy():
 
 @router.get("/favicon.ico", include_in_schema=False)
 def favicon():
+    icon_path = os.path.join(FRONTEND_DIR, "assets", "watchdog-icon-sm.png")
+    if os.path.exists(icon_path):
+        return FileResponse(icon_path, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
     from fastapi.responses import Response
     return Response(content=b"", media_type="image/x-icon")
 

@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watch Dog AI | Person Check &amp; Verification</title>
+    <title>Watch Dog AI | Person &amp; Global Check</title>
+    <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
+    <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -182,6 +184,7 @@
             margin-bottom: 0.75rem;
             background: linear-gradient(to right, #60a5fa, #60a5fa);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 0 40px rgba(96, 165, 250, 0.35);
             letter-spacing: -0.5px;
@@ -1299,6 +1302,7 @@
         .brand-ai-gradient {
             background: linear-gradient(135deg, #60a5fa, #2563eb);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 800;
         }
@@ -1774,6 +1778,7 @@
         .hero-ai-gradient {
             background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 55%, #f59e0b 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 900;
         }
@@ -2642,7 +2647,7 @@
         }
     </style>
     <link rel="stylesheet" href="/css/theme.css?v=19">
-    <script src="/js/content-guard.js?v=5"></script>
+    <script src="/js/content-guard.js?v=7"></script>
     <script src="/js/session-manager.js?v=2"></script>
 </head>
 
@@ -2678,12 +2683,12 @@
          FIXED TOP GLOBAL NAVIGATION BAR
          ═══════════════════════════════════════════════════════════════ -->
     <header class="top-navbar">
-        <a class="top-nav-brand" href="/app" title="Watch Dog AI — Person Check &amp; Verification">
+        <a class="top-nav-brand" href="/app" title="Watch Dog AI — Person &amp; Global Check">
             <img src="/assets/watchdog-icon.png" alt="Watch Dog AI"
                 style="width: 38px; height: 40px; object-fit: contain; flex-shrink: 0;">
             <div class="brand-text-col">
                 <div class="brand-title">WATCH DOG <span class="brand-ai-gradient">AI</span></div>
-                <div class="brand-sub">PERSON CHECK &amp; VERIFICATION</div>
+                <div class="brand-sub">PERSON &amp; GLOBAL CHECK</div>
             </div>
         </a>
 
@@ -2775,7 +2780,7 @@
                         <span class="menu-text">User Locations &amp; IPs</span>
                     </a>
                 </li>
-                <li class="sidebar-menu-item" id="menu-developer" data-tooltip="API &amp; Developers">
+                <li class="sidebar-menu-item" id="menu-developer" data-tooltip="API &amp; Developers" style="display: none;">
                     <a onclick="switchSidebarTab('developer')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -3019,7 +3024,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Enter a name above to begin searching <strong>7.9M+</strong> legal court records</span>
+                        <span>Enter a name above to begin searching <strong>86M+</strong> legal court records</span>
                     </div>
                 </div>
 
@@ -3145,7 +3150,7 @@
                                 <span class="dev-badge dev-badge-amber">99.9% High Availability</span>
                             </div>
                             <p style="color: #94a3b8; font-size: 0.95rem; margin: 0; line-height: 1.5;">
-                                Programmatically query 7.9M+ court records and real-time live eCourts verification
+                                Programmatically query 86M+ court records and real-time live eCourts verification
                                 directly from your enterprise applications.
                             </p>
                         </div>
@@ -3519,6 +3524,16 @@
                         if (role === 'super_admin') {
                             const uNav = document.getElementById("menu-users");
                             if (uNav) uNav.style.display = "block";
+                        }
+                        const _canDevApi = (role === 'super_admin') || (role === 'org_admin' && (currentUserSubscription === 'purchased' || currentUserSubscription === 'subscribed'));
+                        window._canAccessDeveloperApi = _canDevApi;
+                        const _devNav = document.getElementById("menu-developer");
+                        if (_devNav) _devNav.style.display = _canDevApi ? "block" : "none";
+                        if (!_canDevApi) {
+                            const _devPanel = document.getElementById('panel-developer');
+                            if (_devPanel && _devPanel.classList.contains('active')) {
+                                switchSidebarTab('search');
+                            }
                         }
 
                         updateRawDocketVisibility();
@@ -4142,7 +4157,7 @@
             const paginationDiv = document.getElementById('pagination');
 
             if (name.length < 3 && state.length < 3 && district.length < 3 && cnr.length < 5) {
-                resultsDiv.innerHTML = '<div class="loading">Enter a name or CNR to begin searching 7.9M+ records...</div>';
+                resultsDiv.innerHTML = '<div class="loading">Enter a name or CNR to begin searching 86M+ records...</div>';
                 statsDiv.style.display = 'none';
                 paginationDiv.style.display = 'none';
                 return;
@@ -4546,16 +4561,18 @@
 
         async function loadDeveloperKeys() {
             const wrapper = document.getElementById('devKeysTableWrapper');
-            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-            if (!token) {
-                wrapper.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: #ef4444;">Please login to view and manage your Developer API keys.</div>`;
-                return;
-            }
+            const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
             try {
                 const res = await fetch('/api/v1/developer/keys', {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    credentials: 'same-origin',
+                    headers
                 });
+                if (res.status === 401) {
+                    wrapper.innerHTML = `<div style="text-align: center; padding: 2.5rem; color: #ef4444;">Please login to view and manage your Developer API keys.</div>`;
+                    return;
+                }
                 const json = await res.json();
                 if (json.success && Array.isArray(json.data)) {
                     developerKeysList = json.data;
@@ -4652,11 +4669,9 @@
                 return;
             }
 
-            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-            if (!token) {
-                alert('Please login first.');
-                return;
-            }
+            const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
 
             btn.disabled = true;
             btn.innerText = 'Creating key...';
@@ -4664,10 +4679,8 @@
             try {
                 const res = await fetch('/api/v1/developer/keys', {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
+                    credentials: 'same-origin',
+                    headers,
                     body: JSON.stringify({
                         key_name: keyName,
                         organization_name: orgInput.value.trim() || undefined
@@ -4713,11 +4726,13 @@
                 return;
             }
 
-            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token') || localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             try {
                 const res = await fetch(`/api/v1/developer/keys/${keyId}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    credentials: 'same-origin',
+                    headers
                 });
                 const json = await res.json();
                 if (json.success) {
@@ -4745,65 +4760,72 @@
                 : 'bls_live_9a87d3e218fc84b6188448d3c22';
 
             if (lang === 'curl') {
-                pre.innerText = `curl -X POST https://api.brainlyn.com/api/v1/partner/search \\
+                pre.innerText = `# 1. Search Indian Courts (86M+ records + Live eCourts)
+curl -X POST https://www.watchdogai.in/api/v1/partner/search \\
   -H "X-API-Key: ${sampleKey}" \\
   -H "Content-Type: application/json" \\
-  -d '{
-    "name": "Rajasekar",
-    "state": "Tamil Nadu",
-    "court_type": "all",
-    "threshold": 0.75,
-    "page": 1,
-    "page_size": 20
-  }'`;
+  -d '{"name":"Rajasekar","state":"Tamil Nadu","court_type":"all","threshold":0.75,"page":1,"page_size":20}'
+
+# 2. Full Quad-Source Verification Report (JSON: Courts + AML/PEP + MCA + Defaulters + Risk Score)
+curl -X POST https://www.watchdogai.in/api/v1/partner/report \\
+  -H "X-API-Key: ${sampleKey}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"Rajasekar","state":"Tamil Nadu"}'
+
+# 3. Download Certified Verification Report PDF (optional AES-256 pdf_password)
+curl -X POST https://www.watchdogai.in/api/v1/partner/report/pdf \\
+  -H "X-API-Key: ${sampleKey}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"Rajasekar","state":"Tamil Nadu","pdf_password":"YOURPASSWORD"}' \\
+  --output WatchDogAI_Report.pdf`;
             } else if (lang === 'python') {
                 pre.innerText = `import requests
 
 API_KEY = "${sampleKey}"
+HEADERS = {"X-API-Key": API_KEY, "Content-Type": "application/json"}
 
-response = requests.post(
-    "https://api.brainlyn.com/api/v1/partner/search",
-    headers={
-        "X-API-Key": API_KEY,
-        "Content-Type": "application/json"
-    },
-    json={
-        "name": "Rajasekar",
-        "state": "Tamil Nadu",
-        "threshold": 0.75,
-        "page": 1,
-        "page_size": 10
-    }
+# 1. Quad-Source Verification Report (JSON: Courts + AML/PEP + MCA + Defaulters)
+rep = requests.post(
+    "https://www.watchdogai.in/api/v1/partner/report",
+    headers=HEADERS,
+    json={"name": "Rajasekar", "state": "Tamil Nadu"}
+).json()
+print("Report ID:", rep["report_id"], "| Risk:", rep["risk_assessment"]["composite_score"], rep["risk_assessment"]["risk_level"])
+
+# 2. Download Certified PDF Report (optionally AES-256 password-protected)
+pdf_res = requests.post(
+    "https://www.watchdogai.in/api/v1/partner/report/pdf",
+    headers=HEADERS,
+    json={"name": "Rajasekar", "state": "Tamil Nadu", "pdf_password": "YOURPASSWORD"}
 )
-
-data = response.json()
-print(f"Total Matches: {data['total']}")
-for case in data['data']:
-    print(f"[{case['cnr']}] {case['party_name']} - Confidence: {case['confidence']}%")`;
+with open("WatchDogAI_Report.pdf", "wb") as f:
+    f.write(pdf_res.content)`;
             } else if (lang === 'node') {
                 pre.innerText = `const axios = require('axios');
+const fs = require('fs');
 
 const API_KEY = '${sampleKey}';
+const headers = { 'X-API-Key': API_KEY, 'Content-Type': 'application/json' };
 
-async function searchCourtRecords() {
-  const response = await axios.post('https://api.brainlyn.com/api/v1/partner/search', {
-    name: 'Rajasekar',
-    state: 'Tamil Nadu',
-    threshold: 0.75,
-    page: 1,
-    page_size: 10
-  }, {
-    headers: {
-      'X-API-Key': API_KEY,
-      'Content-Type': 'application/json'
-    }
-  });
+async function runVerification() {
+  // 1. Quad-Source JSON Report (Courts + AML/PEP + MCA + Defaulters + Risk Score)
+  const { data } = await axios.post(
+    'https://www.watchdogai.in/api/v1/partner/report',
+    { name: 'Rajasekar', state: 'Tamil Nadu' },
+    { headers }
+  );
+  console.log(data.report_id, data.risk_assessment);
 
-  console.log('Matches:', response.data.total);
-  console.log(response.data.data);
+  // 2. Download Certified PDF Report
+  const pdfRes = await axios.post(
+    'https://www.watchdogai.in/api/v1/partner/report/pdf',
+    { name: 'Rajasekar', state: 'Tamil Nadu' },
+    { headers, responseType: 'arraybuffer' }
+  );
+  fs.writeFileSync('WatchDogAI_Report.pdf', pdfRes.data);
 }
 
-searchCourtRecords();`;
+runVerification();`;
             }
         }
 

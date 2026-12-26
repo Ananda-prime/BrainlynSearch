@@ -336,6 +336,76 @@ def send_billing_invoice_email(
         return {"sent": False, "error": str(e1), "sender": billing_from}
 
 
+def build_report_pdf_password(email: str, phone: Optional[str] = None, report_id: Optional[str] = None) -> dict:
+    """
+    Generates an e-Aadhaar-style 8-character PDF open password:
+      - Primary: First 4 alphanumeric chars of user's email (UPPERCASE) + Last 4 digits of registered mobile.
+        Example: anandavelan0@gmail.com + 8438380222 -> ANAN0222
+      - Fallback (if legacy account has no mobile stored yet): First 4 chars of email (UPPERCASE)
+        + Last 4 alphanumeric chars of Report ID (or current year YYYY).
+    """
+    import datetime as _dt
+    import re as _re
+
+    local_part = (email or "USER").split("@")[0]
+    letters = _re.sub(r"[^A-Za-z0-9]", "", local_part).upper()
+    prefix = (letters[:4] if len(letters) >= 4 else (letters + "XXXX")[:4])
+
+    phone_digits = _re.sub(r"\D", "", str(phone or ""))
+    if len(phone_digits) >= 4:
+        suffix = phone_digits[-4:]
+        rule_mode = "email_mobile"
+        rule_text = "First 4 letters of your registered Email (UPPERCASE) + Last 4 digits of your Mobile Number"
+        masked_example = f"{prefix}**** (e.g. {prefix} + last 4 digits of mobile ending in {suffix[-2:]})"
+    else:
+        rid_clean = _re.sub(r"[^A-Za-z0-9]", "", str(report_id or "")).upper()
+        if len(rid_clean) >= 4:
+            suffix = rid_clean[-4:]
+            rule_mode = "email_report_id"
+            rule_text = "First 4 letters of your registered Email (UPPERCASE) + Last 4 characters of the Report ID"
+            masked_example = f"{prefix}{suffix} (First 4 letters of email + last 4 of Report ID)"
+        else:
+            suffix = str(_dt.datetime.utcnow().year)
+            rule_mode = "email_year"
+            rule_text = "First 4 letters of your registered Email (UPPERCASE) + Current Year (YYYY)"
+            masked_example = f"{prefix}{suffix}"
+
+    return {
+        "password": f"{prefix}{suffix}",
+        "mode": rule_mode,
+        "rule_text": rule_text,
+        "masked_example": masked_example,
+        "prefix": prefix,
+    }
+
+
+def encrypt_pdf_bytes_aes256(pdf_bytes: bytes, user_password: str) -> bytes:
+    """
+    Applies AES-256 password encryption to a PDF byte stream using PyMuPDF (e-Aadhaar standard).
+    Requires user_password to open/view; locks editing/modification with a random owner password.
+    """
+    import secrets as _secrets
+    import pymupdf
+
+    owner_pw = _secrets.token_urlsafe(24)
+    perms = int(
+        pymupdf.PDF_PERM_ACCESSIBILITY
+        | pymupdf.PDF_PERM_PRINT
+    )
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        encrypted = doc.tobytes(
+            encryption=pymupdf.PDF_ENCRYPT_AES_256,
+            owner_pw=owner_pw,
+            user_pw=user_password,
+            permissions=perms,
+            deflate=True,
+        )
+        return encrypted
+    finally:
+        doc.close()
+
+
 def _normalize_indian_phone(phone: str) -> str:
     digits = "".join(ch for ch in (phone or "") if ch.isdigit())
     if len(digits) == 10:

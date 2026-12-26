@@ -4,9 +4,9 @@
 
     let pricing = {
         report_price_inr: 299,
-        pro_price_inr: 4999,
+        pro_price_inr: 0,
         pro_monthly_quota: 50,
-        enterprise_price_inr: 19999,
+        enterprise_price_inr: 0,
         enterprise_monthly_quota: 0,
         plan_duration_days: 30
     };
@@ -40,22 +40,25 @@
 
         // 1. Pricing & Plans
         if (/(price|pricing|cost|plan|fee|charge|299|4999|4,999|19999|trial|subscription|razorpay|upi)/.test(q)) {
-            const entText = pricing.enterprise_price_inr > 0
-                ? `${fmtInr(pricing.enterprise_price_inr)} / ${pricing.plan_duration_days} days (Unlimited searches)`
-                : 'Custom pricing (Unlimited searches + Net 30 invoicing)';
             return {
                 html: `
-                    <strong>Watch Dog AI Plans (INR):</strong>
+                    <strong>Watch Dog AI Plans:</strong>
                     <ul>
-                        <li><strong>Pay Per Search:</strong> ${fmtInr(pricing.report_price_inr)} / report — instant single verification via UPI / Card / Razorpay.</li>
-                        <li><strong>Professional:</strong> ${fmtInr(pricing.pro_price_inr)} / ${pricing.plan_duration_days} days — ${pricing.pro_monthly_quota > 0 ? pricing.pro_monthly_quota + ' full searches/month' : 'unlimited searches'}, certified PDF reports &amp; audit ledger.</li>
-                        <li><strong>Enterprise:</strong> ${entText} — multi-seat RBAC, 10k batch screener &amp; REST API.</li>
+                        <li><strong>Pay Per Search (${fmtInr(pricing.report_price_inr)} / search):</strong> Instant single party/company verification, AES-256 protected PDF report, risk assessment, all court types &amp; GST invoice. No subscription required.</li>
+                        <li><strong>Professional (Contact Sales):</strong> Built for HR teams, law firms &amp; HNIs — includes everything in Pay Per Search + custom monthly search quota, priority processing, self-attested PDF reports &amp; email/chat support.</li>
+                        <li><strong>Enterprise (Contact Sales):</strong> Built for banks &amp; NBFCs — custom monthly quota, SLA &amp; compliance, webhook &amp; bulk API, advanced usage-based billing, AI insights &amp; dedicated account manager.</li>
                     </ul>
-                    You can sign up for a <strong>Free Trial</strong> account first and upgrade anytime inside the workspace.
                 `,
                 actions: [
                     { label: 'View Pricing', primary: false, onClick: () => scrollToSection('#pricing') },
-                    { label: 'Start Free Trial', primary: true, href: '/login?mode=signup&plan=professional' }
+                    {
+                        label: 'Request Callback',
+                        primary: true,
+                        onClick: () => {
+                            if (typeof window.openSalesCallbackModal === 'function') window.openSalesCallbackModal('general');
+                            else scrollToSection('#pricing');
+                        }
+                    }
                 ]
             };
         }
@@ -66,9 +69,9 @@
                 html: `
                     <strong>Live Verification Sources Covered:</strong>
                     <ul>
-                        <li><strong>Indian Courts (86.4M+ records):</strong> Supreme Court, High Courts &amp; District Courts (Civil &amp; Criminal).</li>
-                        <li><strong>Tribunals &amp; Defaulters:</strong> NGT Tribunal records &amp; RBI Wilful Defaulters.</li>
-                        <li><strong>Corporate &amp; Global Watchlists (3.27M+):</strong> MCA Disqualified Directors (u/s 164) &amp; OpenSanctions AML/PEP watchlists.</li>
+                        <li><strong>Indian Courts (86M+ records):</strong> Supreme Court, High Courts, District Courts (Civil &amp; Criminal) &amp; live eCourts sync.</li>
+                        <li><strong>Tribunals &amp; Defaulters:</strong> NGT Tribunal records &amp; RBI/CIBIL Suit-Filed &amp; Wilful Defaulters.</li>
+                        <li><strong>Corporate &amp; Global Watchlists (3.2M+):</strong> MCA Disqualified Directors (u/s 164), Strike-Off/Dormant entities &amp; Global Sanctions / AML / PEP watchlists.</li>
                     </ul>
                     <em>Note:</em> Offline police station FIRs (CCTNS) and private credit bureau scores (CIBIL/Equifax) are not included.
                 `,
@@ -85,9 +88,9 @@
                     <strong>How to Get the Most Accurate Results:</strong>
                     <ul>
                         <li><strong>Party Name:</strong> Enter full legal name + State (and District/Year if known) for individuals.</li>
+                        <li><strong>Case Number:</strong> Search directly by Case Type, Case Number, Year &amp; Court.</li>
                         <li><strong>CNR Number:</strong> Enter the 16-character Case Number Record for an exact single-case lookup.</li>
-                        <li><strong>Company / CIN:</strong> Search corporate entities across courts, MCA &amp; defaulters.</li>
-                        <li><strong>Advocate:</strong> Lookup cases by advocate name.</li>
+                        <li><strong>Company / CIN:</strong> Search corporate entities across Indian courts, MCA &amp; defaulters.</li>
                     </ul>
                     Pick a search mode below to jump right in:
                 `,
@@ -105,8 +108,8 @@
                 html: `
                     <strong>Compliance, Security &amp; Policies:</strong>
                     <ul>
-                        <li><strong>Security:</strong> 256-bit TLS 1.3 in transit, AES-256-GCM PII encryption &amp; immutable audit logs.</li>
-                        <li><strong>DPDP Act 2023:</strong> Watch Dog AI aggregates public court &amp; regulatory records on an informational basis; users are responsible for lawful purpose &amp; consent.</li>
+                        <li><strong>Security:</strong> 256-bit TLS 1.3 in transit, AES-256-GCM PII encryption, AES-256 password-protected PDF reports &amp; immutable audit logs.</li>
+                        <li><strong>DPDP Act 2023:</strong> Watch Dog AI aggregates public court &amp; regulatory records strictly for informational purposes; users bear sole responsibility for lawful purpose &amp; consent.</li>
                         <li><strong>Refunds:</strong> Covered under our transparent Refund Policy for failed/duplicate transactions.</li>
                     </ul>
                 `,
@@ -118,31 +121,41 @@
             };
         }
 
-        // 5. OTP, Login, Reports Troubleshooting
-        if (/(otp|email|sms|report|download|pdf|login|sign in|paid|payment failed|receipt|invoice)/.test(q)) {
+        // 5. OTP, Login, Reports & PDF Password Help
+        if (/(otp|email|sms|report|download|pdf|password|unlock|open|login|sign in|paid|payment failed|receipt|invoice)/.test(q)) {
             return {
                 html: `
-                    <strong>Reports, OTP &amp; Login Help:</strong>
+                    <strong>Reports, PDF Password &amp; OTP Help:</strong>
                     <ul>
-                        <li><strong>Pay-Per-Search Buyers:</strong> Click <em>Login</em> → <strong>Pay-Per-Search (OTP)</strong> to verify your email and access all purchased PDF reports in <strong>My Reports</strong>.</li>
-                        <li><strong>Professional / Enterprise Users:</strong> Use the <em>Pro / Enterprise Login</em> button to open the full workspace.</li>
-                        <li><strong>OTP not received?</strong> Check your Spam/Promotions folder or wait 60 seconds to resend.</li>
+                        <li><strong>PDF Password Format:</strong> Downloaded reports are AES-256 protected (e-Aadhaar style) — enter the <strong>first 4 letters of your registered Email (UPPERCASE) + last 4 digits of your Mobile Number</strong> (e.g. <code>ANAN0222</code>).</li>
+                        <li><strong>Pay-Per-Search Buyers:</strong> Click <em>Login</em> → <strong>Pay Per Search (OTP)</strong> with your email &amp; mobile to access, view, or delete your purchased reports under <strong>My Reports</strong>.</li>
+                        <li><strong>Law Professional / Enterprise Users:</strong> Use <strong>Login</strong> → <em>Pro / Enterprise</em> to open the full workspace.</li>
+                        <li><strong>OTP not received?</strong> Check Spam/Promotions or wait 60 seconds to resend.</li>
                     </ul>
                 `,
                 actions: [
                     { label: 'Go to My Reports', primary: false, onClick: () => scrollToSection('#reports') },
-                    { label: 'Pro / Enterprise Login', primary: true, href: '/login' },
-                    { label: 'Contact Support', primary: false, onClick: () => renderLeadForm('support') }
+                    { label: 'Contact Support', primary: true, onClick: () => renderLeadForm('support') }
                 ]
             };
         }
 
         // 6. Enterprise / Sales / Demo / API / Human Support
-        if (/(enterprise|api|bulk|demo|sales|contact|human|agent|support|ticket|talk|help|custom|net 30|team|bank|nbfc)/.test(q)) {
+        if (/(enterprise|professional|law firm|api|bulk|demo|sales|callback|contact|human|agent|support|ticket|talk|help|custom|net 30|team|bank|nbfc)/.test(q)) {
             return {
-                html: `I can connect you directly with our <strong>Enterprise &amp; Support team</strong> (API access, bulk 10k screening, Net 30 invoicing, or payment assistance). Fill out the quick form below and you'll get a ticket ID right away:`,
+                html: `Our <strong>Sales &amp; Support team</strong> can help with Professional/Enterprise plans, custom monthly quotas, REST APIs, or report assistance. You can request an instant callback or submit a quick ticket below:`,
+                actions: [
+                    {
+                        label: 'Request Callback',
+                        primary: true,
+                        onClick: () => {
+                            if (typeof window.openSalesCallbackModal === 'function') window.openSalesCallbackModal('general');
+                            else scrollToSection('#contact');
+                        }
+                    }
+                ],
                 showForm: true,
-                formTopic: /(enterprise|api|bulk|demo|sales|net 30|bank|nbfc)/.test(q) ? 'enterprise' : 'support'
+                formTopic: /(enterprise|professional|law firm|api|bulk|demo|sales|callback|net 30|bank|nbfc)/.test(q) ? 'enterprise' : 'support'
             };
         }
 

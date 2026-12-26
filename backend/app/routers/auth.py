@@ -124,12 +124,13 @@ def signup(req: UserSignup, request: Request):
             role = "org_user"
             
         pwd_hash = hash_password(req.password)
+        clean_phone = "".join(ch for ch in (req.phone or "") if ch.isdigit()) or None
         cur.execute(
             """
-            INSERT INTO users (email, password_hash, full_name, is_approved, role, tenant_id, organization_name, organization_domain)
-            VALUES (?, ?, ?, 0, ?, ?, ?, ?);
+            INSERT INTO users (email, password_hash, full_name, phone, is_approved, role, tenant_id, organization_name, organization_domain)
+            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?);
             """,
-            (email, pwd_hash, req.name, role, tenant_id, organization_name, organization_domain)
+            (email, pwd_hash, req.name, clean_phone, role, tenant_id, organization_name, organization_domain)
         )
         conn.commit()
     except HTTPException:

@@ -192,7 +192,7 @@ function renderBillingInvoiceModal(data) {
     safeSetText('inv-billed-admin', billedTo.admin_email ? `Contact: ${billedTo.admin_email}` : '');
     
     const issuer = data.issuer || {};
-    safeSetText('inv-issuer-company', issuer.company || 'Watch Dog AI — Person Check & Verification');
+    safeSetText('inv-issuer-company', issuer.company || 'Watch Dog AI — Person & Global Check');
     safeSetText('inv-issuer-dept', issuer.department || 'Enterprise Billing Operations');
     safeSetText('inv-issuer-email', issuer.email || 'billing@watchdogai.in');
     safeSetText('inv-issuer-website', issuer.website || 'https://watchdogai.in');

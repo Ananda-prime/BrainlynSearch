@@ -242,7 +242,7 @@ def public_preview_search(req: PublicPreviewRequest, request: Request):
                 log_query_type=None,
             )
             if isinstance(res, dict):
-                rows = res.get("results") or []
+                rows = res.get("data") or res.get("results") or []
                 if stype == "case" and norm_case_type:
                     rows = [r for r in rows if norm_case_type in str(r.get("case_type") or "").upper()]
                 if stype == "case" and norm_court_name:

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends
 
-from app.core.state import get_current_user, _require_paid_user
+from app.core.state import get_current_user_or_pps, _require_paid_user
 from app.schemas.models import AMLScreenRequest, MCAScreenRequest, DefaulterTribunalScreenRequest
 
 router = APIRouter()
@@ -10,7 +10,7 @@ router = APIRouter()
 @router.post("/api/aml/screen")
 def aml_screen_subject(
     req: AMLScreenRequest,
-    current_user: str = Depends(get_current_user)
+    current_user: str = Depends(get_current_user_or_pps)
 ):
     """
     Screen a subject against locally synced OpenSanctions datasets
@@ -35,7 +35,7 @@ def aml_screen_subject(
 @router.post("/api/mca/screen")
 def mca_screen_subject(
     req: MCAScreenRequest,
-    current_user: str = Depends(get_current_user)
+    current_user: str = Depends(get_current_user_or_pps)
 ):
     """
     Screen a subject or company against locally synced MCA Disqualified Directors,
@@ -59,7 +59,7 @@ def mca_screen_subject(
 @router.post("/api/defaulters-tribunals/screen")
 def defaulter_tribunal_screen_subject(
     req: DefaulterTribunalScreenRequest,
-    current_user: str = Depends(get_current_user),
+    current_user: str = Depends(get_current_user_or_pps),
 ):
     """
     Screen a person or company against RBI/CIBIL ₹25L+ Suit-Filed Defaulters,
