@@ -68,6 +68,8 @@ def create_razorpay_order(
     Requires OTP-verified Pay-Per-Search session (pps_user).
     Returns 503 with code PAYMENT_GATEWAY_NOT_CONFIGURED if keys are not yet populated in .env.
     """
+    from app.core.state import _check_auth_rate_limit
+    _check_auth_rate_limit(request, "payment_create_order", max_hits=10, window_sec=60.0)
     client_ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
     _check_public_preview_rate_limit(client_ip)
 

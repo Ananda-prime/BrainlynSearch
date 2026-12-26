@@ -26,6 +26,13 @@ from app.schemas.models import SearchRequest, ScreenerRequest, ReportRequest, Co
 router = APIRouter()
 
 
+def _excel_safe(val: Any) -> Any:
+    """Neutralize Excel/CSV Formula Injection (DDE) for strings starting with =, +, -, @, tab, or CR."""
+    if isinstance(val, str) and val and val[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + val
+    return val
+
+
 @router.post("/upload-screener")
 async def upload_screener(
     file: UploadFile = File(...),
@@ -461,7 +468,7 @@ def download_screener_report(req: ReportRequest, current_user: str = Depends(get
     ]
     for i, (label, value) in enumerate(info_rows, start=2):
         ws[f"A{i}"] = label
-        ws[f"B{i}"] = value
+        ws[f"B{i}"] = _excel_safe(value)
         cell_style(ws[f"A{i}"], bold=True, fg="A78BFA", bg=LIGHT_GREY)
         val_fg = "F87171" if label == "Risk Profile" and has_crim else ("34D399" if label == "Risk Profile" else WHITE)
         cell_style(ws[f"B{i}"], bold=(label == "Risk Profile"), fg=val_fg, bg=DARK_BG)
@@ -509,7 +516,7 @@ def download_screener_report(req: ReportRequest, current_user: str = Depends(get
             cType,
         ]
         for col_idx, val in enumerate(values, start=1):
-            cell = ws.cell(row=row, column=col_idx, value=val)
+            cell = ws.cell(row=row, column=col_idx, value=_excel_safe(val))
             fg = "F87171" if col_idx == 4 and is_crim_row else (sim_color if col_idx == 5 else WHITE)
             cell_style(cell, fg=fg, bg=row_bg, align="center" if col_idx in (1, 4, 5, 6) else "left", wrap=(col_idx == 2))
             cell.border = border
@@ -593,7 +600,7 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
                 aml_c, mca_c, dt_c
             ]
             for col_idx, val in enumerate(values, start=1):
-                cell = ws.cell(row=current_row, column=col_idx, value=val)
+                cell = ws.cell(row=current_row, column=col_idx, value=_excel_safe(val))
                 cell_style(cell, fg=WHITE, bg=row_bg, align="center" if col_idx in (1, 5, 6, 11, 12, 13) else "left", wrap=True)
                 cell.border = border
             ws.row_dimensions[current_row].height = 18
@@ -629,7 +636,7 @@ def download_complete_screener_report(req: CompleteReportRequest, current_user: 
                     dt_c if m_idx == 0 else "",
                 ]
                 for col_idx, val in enumerate(values, start=1):
-                    cell = ws.cell(row=current_row, column=col_idx, value=val)
+                    cell = ws.cell(row=current_row, column=col_idx, value=_excel_safe(val))
                     fg = "F87171" if col_idx == 5 and is_crim_row else (sim_color if col_idx == 6 else WHITE)
                     cell_style(cell, fg=fg, bg=row_bg, align="center" if col_idx in (1, 5, 6, 11, 12, 13) else "left", wrap=(col_idx in (2, 3)))
                     cell.border = border

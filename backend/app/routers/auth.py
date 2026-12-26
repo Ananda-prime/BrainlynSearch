@@ -35,8 +35,18 @@ from app.services.geoip_service import (
 router = APIRouter()
 
 @router.post("/api/auth/logout")
-def logout():
-    """Clears the HttpOnly access_token cookie cleanly."""
+def logout(request: Request):
+    """Revokes the active JWT server-side and clears the HttpOnly access_token cookie."""
+    from app.core.security import revoke_access_token
+
+    raw_token = request.cookies.get("access_token")
+    if not raw_token:
+        auth_hdr = request.headers.get("authorization") or ""
+        if auth_hdr.lower().startswith("bearer "):
+            raw_token = auth_hdr[7:].strip()
+    if raw_token:
+        revoke_access_token(raw_token)
+
     resp = _JSONResponse(content={"success": True, "message": "Logged out successfully."})
     resp.delete_cookie(key="access_token", path="/", samesite="lax")
     return resp
@@ -47,8 +57,17 @@ def logout():
 @router.post("/api/auth/signup")
 def signup(req: UserSignup, request: Request):
     _check_auth_rate_limit(request, "signup", max_hits=6, window_sec=60.0)
-    if not req.password or len(req.password) < 8:
-        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
+    pw = req.password or ""
+    if (
+        len(pw) < 8
+        or not any(c.isupper() for c in pw)
+        or not any(c.islower() for c in pw)
+        or not any(c.isdigit() for c in pw)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a number.",
+        )
     from app.core.security import hash_password, generate_otp, send_otp_email
         
     email = req.email.strip().lower()

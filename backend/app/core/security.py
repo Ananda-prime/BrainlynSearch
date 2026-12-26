@@ -21,7 +21,74 @@ if len(SECRET_KEY) < 32:
         "FATAL SECURITY ERROR: SECRET_KEY environment variable must be set to at least 32 characters in .env."
     )
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))
+
+# Server-side JWT revocation denylist (Redis with thread-safe in-memory fallback)
+import threading as _threading
+import time as _time
+import uuid as _uuid
+
+_REVOKED_JTIS_LOCK = _threading.Lock()
+_REVOKED_JTIS_MEM: dict[str, float] = {}
+
+
+def _get_revocation_redis():
+    try:
+        from app.core.cache import redis_client
+        return redis_client
+    except Exception:
+        return None
+
+
+def revoke_access_token(token: Optional[str]) -> bool:
+    """Revokes a JWT server-side by its jti claim until its natural expiration."""
+    if not token:
+        return False
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return False
+    jti = payload.get("jti")
+    if not jti:
+        return False
+    exp = payload.get("exp")
+    now = _time.time()
+    ttl = max(60, int(exp - now)) if isinstance(exp, (int, float)) else ACCESS_TOKEN_EXPIRE_MINUTES * 60
+
+    rc = _get_revocation_redis()
+    if rc is not None:
+        try:
+            rc.setex(f"revoked_jti:{jti}", ttl, "1")
+        except Exception:
+            pass
+    with _REVOKED_JTIS_LOCK:
+        _REVOKED_JTIS_MEM[str(jti)] = now + ttl
+        # Opportunistic cleanup of expired in-memory entries
+        if len(_REVOKED_JTIS_MEM) > 5000:
+            expired_keys = [k for k, v in _REVOKED_JTIS_MEM.items() if v <= now]
+            for k in expired_keys:
+                _REVOKED_JTIS_MEM.pop(k, None)
+    return True
+
+
+def _is_jti_revoked(jti: Optional[str]) -> bool:
+    if not jti:
+        return False
+    now = _time.time()
+    with _REVOKED_JTIS_LOCK:
+        exp_ts = _REVOKED_JTIS_MEM.get(str(jti))
+        if exp_ts is not None:
+            if exp_ts > now:
+                return True
+            _REVOKED_JTIS_MEM.pop(str(jti), None)
+    rc = _get_revocation_redis()
+    if rc is not None:
+        try:
+            if rc.exists(f"revoked_jti:{jti}"):
+                return True
+        except Exception:
+            pass
+    return False
 
 # SMTP Configuration
 SMTP_HOST = os.getenv("SMTP_HOST")
@@ -52,13 +119,15 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
+    to_encode.update({"exp": expire, "jti": to_encode.get("jti") or _uuid.uuid4().hex})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
 def decode_access_token(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if _is_jti_revoked(payload.get("jti")):
+            return None
         return payload
     except JWTError:
         return None

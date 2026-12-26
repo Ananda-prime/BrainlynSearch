@@ -6,7 +6,7 @@ import uuid
 import time
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 
 from app.core.state import (
     SQLITE_DB_PATH,
@@ -658,27 +658,57 @@ def get_billing_report(
 
 
 @router.post("/api/admin/billing-report/send-email")
-def send_billing_invoice_report_email(payload: Dict[str, Any], admin_user: str = Depends(get_current_admin_user)):
-    """Emails the current Executive SaaS Billing & Reconciliation Statement to the client from billing@watchdogai.in."""
-    recipient = str(payload.get("recipient_email") or "").strip()
-    if not recipient or "@" not in recipient:
+def send_billing_invoice_report_email(
+    request: Request,
+    payload: Dict[str, Any],
+    admin_user: str = Depends(get_current_admin_user),
+):
+    """Emails the current Executive SaaS Billing & Reconciliation Statement from billing@watchdogai.in."""
+    import html as _html
+    from app.core.state import _check_auth_rate_limit
+    from app.core.security import send_billing_invoice_email
+
+    _check_auth_rate_limit(request, "send_invoice_email", max_hits=5, window_sec=60.0)
+
+    recipient = str(payload.get("recipient_email") or "").strip().lower()
+    if not recipient or "@" not in recipient or "\n" in recipient or "\r" in recipient:
         raise HTTPException(status_code=400, detail="A valid recipient email address is required.")
 
-    from app.core.security import send_billing_invoice_email
+    # Enforce strict RBAC: only super_admin may email external recipients; org_admin may only email their own account
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT role, tenant_id, organization_domain FROM users WHERE LOWER(email) = LOWER(?);", (admin_user,))
+        caller = cur.fetchone()
+        caller_role = (caller["role"] if caller else "").lower()
+    finally:
+        conn.close()
+
+    if caller_role != "super_admin" and recipient != admin_user.strip().lower():
+        raise HTTPException(
+            status_code=403,
+            detail="Only Super Admin may email billing invoices to other recipients.",
+        )
+
+    raw_items = payload.get("line_items") if isinstance(payload.get("line_items"), list) else []
+    safe_items = []
+    for it in raw_items[:50]:
+        if isinstance(it, dict):
+            safe_items.append({k: _html.escape(str(v or "")) for k, v in it.items()})
 
     res = send_billing_invoice_email(
         recipient_email=recipient,
-        invoice_no=str(payload.get("invoice_no") or "INV-WATCHDOG"),
-        date_generated=str(payload.get("date_generated") or ""),
-        billing_period=str(payload.get("billing_period") or "All Time (Aggregated)"),
-        organization_name=str(payload.get("organization_name") or "Valued Client"),
-        organization_domain=str(payload.get("organization_domain") or "N/A"),
-        tenant_id=str(payload.get("tenant_id") or "N/A"),
-        line_items=payload.get("line_items") if isinstance(payload.get("line_items"), list) else [],
-        subtotal=str(payload.get("subtotal") or "$0.00"),
+        invoice_no=_html.escape(str(payload.get("invoice_no") or "INV-WATCHDOG")[:64]),
+        date_generated=_html.escape(str(payload.get("date_generated") or "")[:64]),
+        billing_period=_html.escape(str(payload.get("billing_period") or "All Time (Aggregated)")[:80]),
+        organization_name=_html.escape(str(payload.get("organization_name") or "Valued Client")[:120]),
+        organization_domain=_html.escape(str(payload.get("organization_domain") or "N/A")[:120]),
+        tenant_id=_html.escape(str(payload.get("tenant_id") or "N/A")[:80]),
+        line_items=safe_items,
+        subtotal=_html.escape(str(payload.get("subtotal") or "$0.00")[:32]),
         tax_rate=float(payload.get("tax_rate") if payload.get("tax_rate") is not None else 8.0),
-        tax_amount=str(payload.get("tax_amount") or "$0.00"),
-        total_amount=str(payload.get("total_amount") or "$0.00"),
+        tax_amount=_html.escape(str(payload.get("tax_amount") or "$0.00")[:32]),
+        total_amount=_html.escape(str(payload.get("total_amount") or "$0.00")[:32]),
     )
     if not res.get("sent"):
         raise HTTPException(status_code=502, detail=f"Failed to send invoice email: {res.get('error') or 'SMTP error'}")
@@ -688,7 +718,7 @@ def send_billing_invoice_report_email(payload: Dict[str, Any], admin_user: str =
         "message": f"Invoice sent to {recipient}.",
         "recipient": recipient,
         "sender": res.get("sender") or "billing@watchdogai.in",
-        "invoice_no": str(payload.get("invoice_no") or "INV-WATCHDOG"),
+        "invoice_no": str(payload.get("invoice_no") or "INV-WATCHDOG")[:64],
     }
 
 
@@ -927,7 +957,9 @@ def update_user_subscription(user_id: int, req: UpdateSubscriptionRequest, admin
             raise HTTPException(status_code=404, detail="User not found.")
             
         if caller_role == "org_admin":
-            if target["tenant_id"] != caller["tenant_id"] and target["organization_name"] != caller["organization_name"]:
+            caller_tid = (caller["tenant_id"] or "").strip()
+            target_tid = (target["tenant_id"] or "").strip()
+            if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied to modify users outside your organization.")
             if target["role"] == "super_admin":
                 raise HTTPException(status_code=403, detail="Cannot modify Super Admin subscription.")
@@ -981,7 +1013,9 @@ def delete_user(user_id: int, admin_user: str = Depends(get_current_admin_user))
             raise HTTPException(status_code=400, detail="Cannot delete your own account.")
             
         if caller_role == "org_admin":
-            if target["tenant_id"] != caller["tenant_id"] and target["organization_name"] != caller["organization_name"]:
+            caller_tid = (caller["tenant_id"] or "").strip()
+            target_tid = (target["tenant_id"] or "").strip()
+            if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied to delete users outside your organization.")
             if target["role"] == "super_admin":
                 raise HTTPException(status_code=403, detail="Cannot delete Super Admin account.")
