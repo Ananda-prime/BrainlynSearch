@@ -164,6 +164,9 @@ export default defineConfig({
       '/orders': { target: BACKEND, changeOrigin: false, secure: false },
       '/download-screener-report': { target: BACKEND, changeOrigin: false, secure: false },
       '/download-complete-screener-report': { target: BACKEND, changeOrigin: false, secure: false },
+      '/robots.txt': { target: BACKEND, changeOrigin: false, secure: false },
+      '/sitemap.xml': { target: BACKEND, changeOrigin: false, secure: false },
+      '/llms.txt': { target: BACKEND, changeOrigin: false, secure: false },
     },
   },
   build: {

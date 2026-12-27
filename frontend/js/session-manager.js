@@ -26,11 +26,13 @@
         } catch (e) {}
     }
 
-    function wdaiLogout(reason) {
+    async function wdaiLogout(reason) {
         clearAllAuthState();
         try {
-            fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
-        } catch (e) {}
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', keepalive: true });
+        } catch (e) {
+            try { navigator.sendBeacon('/api/auth/logout'); } catch (_) {}
+        }
         try {
             localStorage.setItem(LOGOUT_SYNC_KEY, String(Date.now()));
         } catch (e) {}
@@ -42,22 +44,17 @@
     window.wdaiLogout = wdaiLogout;
     window.handleLogout = function () { wdaiLogout('manual'); };
 
-    function hasActiveToken() {
-        return Boolean(
-            window.currentUserEmail ||
-            window.currentUserProfile ||
-            localStorage.getItem('access_token') ||
-            sessionStorage.getItem('access_token') ||
-            localStorage.getItem('token') ||
-            sessionStorage.getItem('token')
-        );
-    }
-
     // Only enforce idle timer on authenticated pages
     const PROTECTED_PATHS = ['/app', '/report', '/dashboard', '/index.html', '/dashboard.html', '/user_dashboard.html'];
     const currentPath = window.location.pathname;
     if (!PROTECTED_PATHS.includes(currentPath)) {
         return;
+    }
+
+    function hasActiveSession() {
+        // Protected pages (/app, /dashboard, /report) use HttpOnly session cookies which JS cannot read directly,
+        // so any active protected page counts as an authenticated session unless already logging out.
+        return !window._wdaiLoggingOut;
     }
 
     let timeoutMs = 15 * 60 * 1000; // Default standard: 15 minutes
@@ -129,10 +126,11 @@
     }
 
     function checkIdleStatus() {
-        if (!hasActiveToken()) return;
+        if (!hasActiveSession()) return;
         const elapsed = Date.now() - getLatestActivity();
         const remaining = timeoutMs - elapsed;
         if (remaining <= 0) {
+            window._wdaiLoggingOut = true;
             wdaiLogout('expired');
             return;
         }
@@ -171,11 +169,11 @@
     });
 
     document.addEventListener('DOMContentLoaded', async function () {
-        if (!hasActiveToken()) return;
+        if (!hasActiveSession()) return;
         recordActivity(true);
 
         try {
-            const res = await fetch('/api/public/client-config');
+            const res = await fetch('/api/public/client-config', { credentials: 'same-origin' });
             if (res.ok) {
                 const cfg = await res.json();
                 const mins = parseFloat(cfg.idle_timeout_minutes);

@@ -91,7 +91,7 @@ def _get_protected_html_cached(file_path: str) -> str:
         return cached[1]
     with open(file_path, "r", encoding="utf-8") as f:
         html_content = f.read()
-    html_content = html_content.replace("<head>", f"<head>{_BFCACHE_AUTH_SCRIPT}", 1)
+    html_content = html_content.replace("<head>", f'<head><meta name="robots" content="noindex, nofollow">{_BFCACHE_AUTH_SCRIPT}', 1)
     html_content = html_content.replace("</body>", f"{INTERCEPTOR_SCRIPT}</body>", 1)
     _PROTECTED_HTML_CACHE[file_path] = (mtime, html_content)
     return html_content
@@ -713,3 +713,166 @@ def get_background_image():
     if not os.path.exists(LEGAL_BG_PATH):
         raise HTTPException(status_code=404, detail="Background image not found")
     return FileResponse(LEGAL_BG_PATH, media_type="image/png")
+
+
+# ── SEO, AEO, GEO & AIO Discovery Endpoints (/robots.txt, /sitemap.xml, /llms.txt) ──
+
+@router.get("/robots.txt", include_in_schema=False)
+def robots_txt():
+    """Crawler & AI Search Engine directives (allows public pages, blocks private app & API routes)."""
+    content = """User-agent: *
+Allow: /
+Allow: /litigation-search
+Allow: /company-verification
+Allow: /api-documentation
+Allow: /bulk-search
+Allow: /about-us
+Allow: /careers
+Allow: /blog
+Allow: /contact-support
+Allow: /privacy
+Allow: /terms
+Allow: /dpdp-compliance
+Allow: /refund-policy
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /login
+Disallow: /api/
+Disallow: /orders/
+Disallow: /admin
+
+# Explicitly welcome AI Answer & Generative Search Engines on public pages
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /app
+Disallow: /dashboard
+Disallow: /report
+Disallow: /api/
+
+Sitemap: https://www.watchdogai.in/sitemap.xml
+"""
+    return Response(
+        content=content,
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@router.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml():
+    """XML Sitemap of all public canonical pages on https://www.watchdogai.in/."""
+    from datetime import date
+    today = date.today().isoformat()
+    public_urls = [
+        ("/", "1.0", "daily"),
+        ("/litigation-search", "0.9", "weekly"),
+        ("/company-verification", "0.9", "weekly"),
+        ("/bulk-search", "0.8", "weekly"),
+        ("/api-documentation", "0.8", "weekly"),
+        ("/about-us", "0.7", "monthly"),
+        ("/blog", "0.7", "weekly"),
+        ("/contact-support", "0.7", "monthly"),
+        ("/careers", "0.5", "monthly"),
+        ("/dpdp-compliance", "0.6", "monthly"),
+        ("/privacy", "0.5", "monthly"),
+        ("/terms", "0.5", "monthly"),
+        ("/refund-policy", "0.5", "monthly"),
+    ]
+    items = "\n".join(
+        f"  <url>\n"
+        f"    <loc>https://www.watchdogai.in{path}</loc>\n"
+        f"    <lastmod>{today}</lastmod>\n"
+        f"    <changefreq>{freq}</changefreq>\n"
+        f"    <priority>{prio}</priority>\n"
+        f"  </url>"
+        for path, prio, freq in public_urls
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{items}\n"
+        "</urlset>\n"
+    )
+    return Response(
+        content=xml,
+        media_type="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@router.get("/llms.txt", include_in_schema=False)
+def llms_txt():
+    """LLM-readable site summary (llmstxt.org standard) for GEO & AIO discovery by ChatGPT, Gemini, Claude, and Perplexity."""
+    content = """# Watch Dog AI — Person & Global Check
+
+> Watch Dog AI (https://www.watchdogai.in/) is India's automated litigation, background check, AML/PEP, MCA corporate, and RBI defaulter verification platform. It enables individuals, law firms, HR teams, banks, and NBFCs to screen people and companies across 86M+ legal and compliance records in under 30 seconds.
+
+## Core Verification Capabilities (Quad-Source Engine)
+- **Indian Court Litigation Records (86M+ records):** District Courts, High Courts, Supreme Court of India, and live eCourts verification by Party Name, Case Number, CNR Number, or Company Name.
+- **Global Sanctions, AML & PEP Watchlists:** International sanctions lists, Politically Exposed Persons (PEPs), debarments, and regulatory enforcement registries.
+- **MCA Corporate & Directors Registry:** Ministry of Corporate Affairs (MCA) disqualified directors, defaulter companies, strike-off, dormant, and vanishing companies.
+- **RBI Defaulters & Statutory Tribunals:** RBI/CIBIL ₹25L+ suit-filed defaulters, All-Banks Wilful Defaulters, and National Green Tribunal (NGT) cases.
+- **Composite Risk Score (0–100):** Automated Low / Moderate / High / Critical risk categorization across all four sources.
+
+## Plans & Pricing (INR)
+- **Pay Per Search — ₹299 / report:** Instant single party, case, CNR, or company verification with no subscription required. Includes AES-256 password-protected PDF report and GST invoice.
+- **Professional (Contact Sales):** For HR teams, law firms, and HNIs. Includes monthly search quota, priority processing, and self-attested Digital Signature PDF reports.
+- **Enterprise (Contact Sales):** For banks, NBFCs, and high-volume compliance teams. Includes custom monthly search quota, multi-seat RBAC, Batch Excel/CSV Screener (quad-source), white-label company logo + digital signature reports, and Partner REST API v1 (`POST /api/v1/partner/search`, `POST /api/v1/partner/report/pdf`).
+
+## Security & Regulatory Compliance
+- Compliant with India's Digital Personal Data Protection (DPDP) Act 2023 and RBI guidelines.
+- 256-bit TLS 1.3 encryption in transit, AES-256-GCM field-level PII encryption at rest, AES-256 e-Aadhaar-style password protection on all downloaded PDF reports, and strict multi-tenant RBAC.
+
+## Key Public Pages
+- [Home & Instant Litigation Search](https://www.watchdogai.in/)
+- [Litigation Search](https://www.watchdogai.in/litigation-search)
+- [Company Verification](https://www.watchdogai.in/company-verification)
+- [Bulk / Batch Search](https://www.watchdogai.in/bulk-search)
+- [API Documentation](https://www.watchdogai.in/api-documentation)
+- [DPDP Compliance](https://www.watchdogai.in/dpdp-compliance)
+- [Privacy Policy](https://www.watchdogai.in/privacy)
+- [Terms of Service](https://www.watchdogai.in/terms)
+- [Refund Policy](https://www.watchdogai.in/refund-policy)
+- [About Us](https://www.watchdogai.in/about-us)
+- [Contact & Support](https://www.watchdogai.in/contact-support)
+"""
+    return Response(
+        content=content,
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )

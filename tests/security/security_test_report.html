@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Dog AI — Security &amp; OWASP Compliance Test Report</title>
+<style>
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f7fb; color: #0f172a; margin: 0; padding: 2rem; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; border-radius: 18px; padding: 1.8rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 12px 30px rgba(30,58,138,0.22); }
+  .header h1 { margin: 0; font-size: 1.55rem; font-weight: 800; }
+  .header p { margin: 0.35rem 0 0; opacity: 0.9; font-size: 0.88rem; }
+  .badge-verdict { padding: 0.5rem 1rem; border-radius: 999px; font-weight: 800; font-size: 0.86rem; background: #10b981; color: #fff; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.15rem 1.35rem; box-shadow: 0 6px 18px rgba(15,23,42,0.05); }
+  .kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #64748b; }
+  .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 6px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.4rem; box-shadow: 0 8px 24px rgba(15,23,42,0.06); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { text-align: left; padding: 0.75rem 0.65rem; border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 0.75rem 0.65rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:hover td { background: #f8fafc; }
+  .mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.78rem; white-space: nowrap; }
+  .right { text-align: right; }
+  .detail { color: #334155; line-height: 1.45; }
+  .status { display: inline-block; padding: 0.22rem 0.65rem; border-radius: 999px; font-weight: 800; font-size: 0.74rem; }
+  .status.pass { background: #dcfce7; color: #15803d; }
+  .status.fail { background: #fee2e2; color: #b91c1c; }
+  .sev { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.72rem; }
+  .sev.critical { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .sev.high { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .sev.medium { background: #fefce8; color: #a16207; border: 1px solid #fef08a; }
+  .sev.low { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .footer { text-align: center; font-size: 0.78rem; color: #64748b; margin-top: 1.4rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>WATCH DOG AI — Security &amp; OWASP Regression Report</h1>
+      <p>Automated Defensive Verification Suite • Generated 2026-12-26 18:06:15 UTC</p>
+    </div>
+    <div class="badge-verdict">ALL CHECKS PASSED</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total Security Tests</div><div class="kpi-val" style="color:#1e3a8a;">15</div></div>
+    <div class="kpi"><div class="kpi-label">Passed</div><div class="kpi-val" style="color:#059669;">15</div></div>
+    <div class="kpi"><div class="kpi-label">Failed</div><div class="kpi-val" style="color:#059669;">0</div></div>
+    <div class="kpi"><div class="kpi-label">Compliance Score</div><div class="kpi-val" style="color:#2563eb;">100.0%</div></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>OWASP Category</th>
+          <th>Security Control Tested</th>
+          <th>Severity</th>
+          <th>Result</th>
+          <th>Verification Details</th>
+          <th class="right">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+            <tr>
+                <td class="mono">SEC-01</td>
+                <td>A01: Access Control</td>
+                <td><strong>Report Branding RBAC Enforcement</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Super Admin granted full branding; free/unknown accounts denied.</td>
+                <td class="mono right">6525.2 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-02</td>
+                <td>A01: Access Control</td>
+                <td><strong>Partner API Enterprise-Only RBAC</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">super_admin allowed; org_user strictly blocked with HTTP 403.</td>
+                <td class="mono right">169.3 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-03</td>
+                <td>A01: Access Control</td>
+                <td><strong>Multi-Tenant Isolation (No Null-Org Fallback)</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Zero weak organization_name/domain tenant fallbacks in admin.py &amp; stats.py.</td>
+                <td class="mono right">3.1 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-04</td>
+                <td>A02: Cryptography</td>
+                <td><strong>SECRET_KEY Strength, bcrypt &amp; 8h JWT TTL</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">SECRET_KEY length=64, bcrypt verified, default JWT TTL=480m.</td>
+                <td class="mono right">1754.1 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-05</td>
+                <td>A02: Session Security</td>
+                <td><strong>Server-Side JWT Revocation on Logout (jti)</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">JWT issued with jti; server-side revocation immediately invalidates token.</td>
+                <td class="mono right">16.9 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-06</td>
+                <td>A03: Injection Defense</td>
+                <td><strong>Excel / CSV Formula Injection (DDE) Guard</strong></td>
+                <td><span class="sev medium">MEDIUM</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">All leading formula characters (=, +, -, @, tab, CR) neutralized with leading apostrophe.</td>
+                <td class="mono right">9.9 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-07</td>
+                <td>A03: Injection Defense</td>
+                <td><strong>ReportLab PDF XML Escaping (Partner &amp; PPS)</strong></td>
+                <td><span class="sev medium">MEDIUM</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Both Partner API PDF and Pay-Per-Search PDF escape all dynamic XML strings.</td>
+                <td class="mono right">1.2 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-08</td>
+                <td>A03: Injection Defense</td>
+                <td><strong>Batch Screener DOM XSS Output Encoding</strong></td>
+                <td><span class="sev medium">MEDIUM</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Batch Screener dynamic table cells and filenames properly wrapped in escapeHtml().</td>
+                <td class="mono right">4.4 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-09</td>
+                <td>A04: Anti-Scraping &amp; DoS</td>
+                <td><strong>Pydantic Upper-Bound Pagination Caps</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">All 5 search/screening Pydantic models reject oversized size/limit/page values.</td>
+                <td class="mono right">0.1 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-10</td>
+                <td>A04: Anti-Scraping &amp; DoS</td>
+                <td><strong>Upload Byte Caps, Standard Image &amp; Bomb Guard</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Pillow decompression-bomb guard active; standard signature/logo dimensions enforced; 25 MB PDF cap active.</td>
+                <td class="mono right">59.9 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-11</td>
+                <td>A05: Misconfiguration</td>
+                <td><strong>X-Forwarded-For Rate-Limit Spoofing Defense</strong></td>
+                <td><span class="sev critical">CRITICAL</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">get_trusted_client_ip() trusts Nginx X-Real-IP and ignores forged leftmost X-Forwarded-For.</td>
+                <td class="mono right">0.0 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-12</td>
+                <td>A05: Misconfiguration</td>
+                <td><strong>CSRF Origin Guard, CSP, HSTS &amp; Security Headers</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">CSRF Origin guard, CSP, HSTS, X-Frame-Options, nosniff, and GZipMiddleware verified in main.py.</td>
+                <td class="mono right">0.5 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-13</td>
+                <td>A07: Authentication</td>
+                <td><strong>Per-Email 5-Attempt OTP Burnout Lockout</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">OTP invalidated automatically on 5th incorrect attempt.</td>
+                <td class="mono right">0.1 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-14</td>
+                <td>A07: Authentication</td>
+                <td><strong>Signup Password Complexity &amp; Endpoint Rate Limits</strong></td>
+                <td><span class="sev medium">MEDIUM</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Strong signup password policy (upper+lower+digit, 8+ chars) and rate limits on auth, screening, and suggest verified.</td>
+                <td class="mono right">2.3 ms</td>
+            </tr>
+            
+            <tr>
+                <td class="mono">SEC-15</td>
+                <td>A08: Payment Integrity</td>
+                <td><strong>HMAC Signature, Zero-Price Guard &amp; Replay Idempotency</strong></td>
+                <td><span class="sev high">HIGH</span></td>
+                <td><span class="status pass">PASS</span></td>
+                <td class="detail">Constant-time HMAC-SHA256 verification, zero-price plan block, and idempotent replay protection verified.</td>
+                <td class="mono right">0.6 ms</td>
+            </tr>
+            
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">Watch Dog AI • Person &amp; Global Check • Automated DevSecOps Regression Suite (tests/security/run_security_suite.py)</div>
+</div>
+</body>
+</html>
