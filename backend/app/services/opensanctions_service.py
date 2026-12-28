@@ -274,56 +274,61 @@ def screen_subject(
         if cached and (time.time() - cached[0] < _CACHE_TTL):
             return cached[1]
 
+    def _filter_hits(hits: List[Dict[str, Any]]):
+        f_list: List[Dict[str, Any]] = []
+        cats_map = {
+            "sanctions": 0,
+            "peps": 0,
+            "crime": 0,
+            "debarment": 0,
+            "india_regulatory": 0,
+        }
+        for doc in hits:
+            sim = _best_match_score(
+                clean_name,
+                doc.get("name", ""),
+                doc.get("aliases") or [],
+                dob,
+                doc.get("birth_date") or [],
+            )
+            if sim < min_score:
+                continue
+
+            cats = doc.get("categories") or []
+            for c in cats:
+                if c in cats_map:
+                    cats_map[c] += 1
+
+            f_list.append({
+                "entity_id": doc.get("entity_id"),
+                "schema_type": doc.get("schema_type"),
+                "name": doc.get("name"),
+                "aliases": doc.get("aliases") or [],
+                "birth_date": doc.get("birth_date") or [],
+                "countries": doc.get("countries") or [],
+                "addresses": doc.get("addresses") or "",
+                "identifiers": doc.get("identifiers") or [],
+                "sanctions_info": doc.get("sanctions_info") or "",
+                "datasets": doc.get("datasets") or [],
+                "categories": cats,
+                "match_score": sim,
+                "last_seen": doc.get("last_seen") or "",
+            })
+        return f_list, cats_map
+
     raw_hits = _search_es(clean_name, dob=dob, country=country, identifier=identifier, size=size)
     source_used = "elasticsearch"
-    if not raw_hits:
+    filtered, category_counts = _filter_hits(raw_hits or [])
+
+    # Fall back to PostgreSQL whenever ES is unavailable, returned 0 hits,
+    # or only returned low-score fuzzy noise that got filtered out below min_score.
+    if not filtered:
         pg_hits = _search_pg(clean_name, identifier=identifier, size=size)
-        if pg_hits or raw_hits is None:
-            raw_hits = pg_hits
+        pg_filtered, pg_cats = _filter_hits(pg_hits)
+        if pg_filtered or raw_hits is None:
+            filtered = pg_filtered
+            category_counts = pg_cats
             source_used = "postgresql"
-    if raw_hits is None:
-        raw_hits = []
-
-    filtered: List[Dict[str, Any]] = []
-    category_counts = {
-        "sanctions": 0,
-        "peps": 0,
-        "crime": 0,
-        "debarment": 0,
-        "india_regulatory": 0,
-    }
-
-    for doc in raw_hits:
-        sim = _best_match_score(
-            clean_name,
-            doc.get("name", ""),
-            doc.get("aliases") or [],
-            dob,
-            doc.get("birth_date") or [],
-        )
-        if sim < min_score:
-            continue
-
-        cats = doc.get("categories") or []
-        for c in cats:
-            if c in category_counts:
-                category_counts[c] += 1
-
-        filtered.append({
-            "entity_id": doc.get("entity_id"),
-            "schema_type": doc.get("schema_type"),
-            "name": doc.get("name"),
-            "aliases": doc.get("aliases") or [],
-            "birth_date": doc.get("birth_date") or [],
-            "countries": doc.get("countries") or [],
-            "addresses": doc.get("addresses") or "",
-            "identifiers": doc.get("identifiers") or [],
-            "sanctions_info": doc.get("sanctions_info") or "",
-            "datasets": doc.get("datasets") or [],
-            "categories": cats,
-            "match_score": sim,
-            "last_seen": doc.get("last_seen") or "",
-        })
 
     filtered.sort(key=lambda x: x["match_score"], reverse=True)
 

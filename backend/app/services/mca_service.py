@@ -268,74 +268,81 @@ def screen_mca(
         if cached and (time.time() - cached[0] < _CACHE_TTL):
             return cached[1]
 
+    def _filter_hits(hits: List[Dict[str, Any]]):
+        f_list: List[Dict[str, Any]] = []
+        seen_keys = set()
+        cats_map: Dict[str, int] = {}
+        dins_set = set()
+
+        for doc in hits:
+            d_name = doc.get("director_name") or ""
+            c_name = doc.get("company_name") or ""
+            doc_din = (doc.get("din") or "").strip()
+            doc_cin = (doc.get("cin_llpin") or "").strip()
+            cat = doc.get("category") or "MCA Record"
+
+            score = max(_sim(clean_name, d_name), _sim(clean_name, c_name))
+            if din and doc_din == din.strip().zfill(8):
+                score = 1.0
+            if cin and doc_cin == cin.strip().upper():
+                score = 1.0
+
+            if score < min_score:
+                continue
+
+            # Deduplicate companion Scanned/Searchable copies of the same DIN + CIN + Category
+            dedup_key = (cat.lower(), doc_din or d_name.lower(), doc_cin or c_name.lower())
+            if dedup_key in seen_keys:
+                continue
+            seen_keys.add(dedup_key)
+
+            if doc_din:
+                dins_set.add(doc_din)
+            cats_map[cat] = cats_map.get(cat, 0) + 1
+
+            period_str = ""
+            pf = (doc.get("period_from") or "").strip()
+            pt = (doc.get("period_till") or "").strip()
+            if pf and pt:
+                period_str = f"{pf} – {pt}"
+            elif pf or pt:
+                period_str = pf or pt
+            elif doc.get("defaulting_year"):
+                period_str = str(doc.get("defaulting_year"))
+
+            f_list.append({
+                "category": cat,
+                "entity_type": doc.get("entity_type") or "director",
+                "din": doc_din,
+                "cin_llpin": doc_cin,
+                "director_name": d_name,
+                "company_name": c_name,
+                "roc": doc.get("roc") or "",
+                "state_name": doc.get("state_name") or "",
+                "status": doc.get("status") or "",
+                "reason": doc.get("reason") or "",
+                "period": period_str,
+                "source_file": doc.get("source_file") or "",
+                "match_score": score,
+            })
+            if len(f_list) >= size:
+                break
+        return f_list, cats_map, dins_set
+
     raw_hits = _search_es(clean_name, din=din, cin=cin, size=size * 2)
     source_used = "elasticsearch"
-    if not raw_hits:
+    deduped, category_counts, dins_found = _filter_hits(raw_hits or [])
+
+    # Fall back to PostgreSQL whenever ES is unavailable, returned 0 hits,
+    # or only returned low-score fuzzy noise that got filtered out below min_score.
+    if not deduped:
         pg_hits = _search_pg(clean_name, din=din, cin=cin, size=size * 2)
-        if pg_hits or raw_hits is None:
-            raw_hits = pg_hits
+        pg_deduped, pg_cats, pg_dins = _filter_hits(pg_hits)
+        if pg_deduped or raw_hits is None:
+            deduped = pg_deduped
+            category_counts = pg_cats
+            dins_found = pg_dins
             source_used = "postgresql"
-    if raw_hits is None:
-        raw_hits = []
-
-    deduped: List[Dict[str, Any]] = []
-    seen_keys = set()
-    category_counts: Dict[str, int] = {}
-    dins_found = set()
-
-    for doc in raw_hits:
-        d_name = doc.get("director_name") or ""
-        c_name = doc.get("company_name") or ""
-        doc_din = (doc.get("din") or "").strip()
-        doc_cin = (doc.get("cin_llpin") or "").strip()
-        cat = doc.get("category") or "MCA Record"
-
-        score = max(_sim(clean_name, d_name), _sim(clean_name, c_name))
-        if din and doc_din == din.strip().zfill(8):
-            score = 1.0
-        if cin and doc_cin == cin.strip().upper():
-            score = 1.0
-
-        if score < min_score:
-            continue
-
-        # Deduplicate companion Scanned/Searchable copies of the same DIN + CIN + Category
-        dedup_key = (cat.lower(), doc_din or d_name.lower(), doc_cin or c_name.lower())
-        if dedup_key in seen_keys:
-            continue
-        seen_keys.add(dedup_key)
-
-        if doc_din:
-            dins_found.add(doc_din)
-        category_counts[cat] = category_counts.get(cat, 0) + 1
-
-        period_str = ""
-        pf = (doc.get("period_from") or "").strip()
-        pt = (doc.get("period_till") or "").strip()
-        if pf and pt:
-            period_str = f"{pf} – {pt}"
-        elif pf or pt:
-            period_str = pf or pt
-        elif doc.get("defaulting_year"):
-            period_str = str(doc.get("defaulting_year"))
-
-        deduped.append({
-            "category": cat,
-            "entity_type": doc.get("entity_type") or "director",
-            "din": doc_din,
-            "cin_llpin": doc_cin,
-            "director_name": d_name,
-            "company_name": c_name,
-            "roc": doc.get("roc") or "",
-            "state_name": doc.get("state_name") or "",
-            "status": doc.get("status") or "",
-            "reason": doc.get("reason") or "",
-            "period": period_str,
-            "source_file": doc.get("source_file") or "",
-            "match_score": score,
-        })
-        if len(deduped) >= size:
-            break
 
     deduped.sort(key=lambda x: x["match_score"], reverse=True)
 
