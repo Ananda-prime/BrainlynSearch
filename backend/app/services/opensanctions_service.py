@@ -276,9 +276,13 @@ def screen_subject(
 
     raw_hits = _search_es(clean_name, dob=dob, country=country, identifier=identifier, size=size)
     source_used = "elasticsearch"
+    if not raw_hits:
+        pg_hits = _search_pg(clean_name, identifier=identifier, size=size)
+        if pg_hits or raw_hits is None:
+            raw_hits = pg_hits
+            source_used = "postgresql"
     if raw_hits is None:
-        raw_hits = _search_pg(clean_name, identifier=identifier, size=size)
-        source_used = "postgresql"
+        raw_hits = []
 
     filtered: List[Dict[str, Any]] = []
     category_counts = {

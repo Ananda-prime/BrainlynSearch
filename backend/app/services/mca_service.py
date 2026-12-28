@@ -270,9 +270,13 @@ def screen_mca(
 
     raw_hits = _search_es(clean_name, din=din, cin=cin, size=size * 2)
     source_used = "elasticsearch"
+    if not raw_hits:
+        pg_hits = _search_pg(clean_name, din=din, cin=cin, size=size * 2)
+        if pg_hits or raw_hits is None:
+            raw_hits = pg_hits
+            source_used = "postgresql"
     if raw_hits is None:
-        raw_hits = _search_pg(clean_name, din=din, cin=cin, size=size * 2)
-        source_used = "postgresql"
+        raw_hits = []
 
     deduped: List[Dict[str, Any]] = []
     seen_keys = set()
