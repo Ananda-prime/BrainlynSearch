@@ -20,8 +20,15 @@ export default function LoginPage() {
         method: 'POST',
         body: { email: email.trim(), password },
       });
-      await refreshProfile();
-      navigate('/developer', { replace: true });
+      const profile = await refreshProfile();
+      const role = String(profile?.role || '').toLowerCase().trim();
+      if (role === 'qc_advocate_admin') {
+        navigate('/advocates', { replace: true });
+      } else if (role === 'qc_advocate_user') {
+        navigate('/qc-workbench', { replace: true });
+      } else {
+        navigate('/app', { replace: true });
+      }
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
     } finally {

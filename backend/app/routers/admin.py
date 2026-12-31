@@ -80,6 +80,10 @@ def get_all_users(admin_user: str = Depends(get_current_admin_user)):
             u_dict = dict(r)
             u_dict["is_approved"] = bool(u_dict["is_approved"])
             u_dict["role"] = "law_professional" if (u_dict["role"] or "law_professional").lower() == "individual" else (u_dict["role"] or "law_professional")
+            if u_dict["role"] == "law_professional":
+                u_dict["organization_name"] = None
+                u_dict["organization_domain"] = None
+                u_dict["tenant_id"] = None
             u_dict["subscription_status"] = u_dict.get("subscription_status") if u_dict.get("subscription_status") is not None else ("purchased" if u_dict["role"] in ["super_admin", "org_admin", "org_user"] else "unpurchased")
             users.append(u_dict)
 
@@ -748,33 +752,61 @@ def create_user_by_admin(req: CreateUserRequest, admin_user: str = Depends(get_c
     if not email or "@" not in email:
         raise HTTPException(status_code=400, detail="Invalid email address.")
     
-    password = req.password or "User@123"
+    password = (req.password or "").strip() or "User@123"
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
     role = req.role.lower().strip()
 
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT role, tenant_id, organization_name, organization_domain FROM users WHERE LOWER(email) = LOWER(?);", (admin_user,))
+        cur.execute(
+            "SELECT role, tenant_id, organization_name, organization_domain, subscription_status FROM users WHERE LOWER(email) = LOWER(?);",
+            (admin_user,),
+        )
         caller = cur.fetchone()
         caller_role = caller["role"] if caller else "law_professional"
         
         if caller_role == "org_admin":
-            # Org admin can only create org_user or org_admin within their tenant
-            if role not in ["org_admin", "org_user"]:
-                role = "org_user"
+            # Org admin can strictly only create org_user or org_admin within their own tenant
+            if role not in ("org_admin", "org_user"):
+                raise HTTPException(
+                    status_code=403,
+                    detail="Organization Admins can only add Organization Members or Organization Admins to their own organization.",
+                )
             tenant_id = caller["tenant_id"]
             org_name = caller["organization_name"]
             org_dom = caller["organization_domain"]
-        else:
-            valid_roles = ["super_admin", "org_admin", "org_user", "law_professional", "individual"]
+            sub_status = (caller["subscription_status"] or "unpurchased").strip().lower()
+            if sub_status not in ("purchased", "unpurchased"):
+                sub_status = "unpurchased"
+        elif caller_role == "super_admin":
+            valid_roles = [
+                "super_admin", "org_admin", "org_user", "law_professional", "individual",
+                "qc_advocate_admin", "qc_advocate_user"
+            ]
             if role not in valid_roles:
                 raise HTTPException(status_code=400, detail=f"Invalid role. Options are: {', '.join(valid_roles)}")
             if role == "individual":
                 role = "law_professional"
             tenant_id = req.tenant_id
-            org_name = req.organization_name
-            org_dom = req.organization_domain
-            if role == "law_professional":
+            org_name = (req.organization_name or "").strip() or None
+            org_dom = (req.organization_domain or "").strip().lower() or None
+            sub_status = (req.subscription_status or "unpurchased").strip().lower()
+            if sub_status not in ("purchased", "unpurchased"):
+                sub_status = "unpurchased"
+            if role in ("qc_advocate_admin", "qc_advocate_user"):
+                tenant_id = "watchdog_internal"
+                org_name = "Watch Dog AI Legal QC"
+                org_dom = "watchdogai.in"
+                sub_status = "purchased"
+            elif role == "super_admin":
+                sub_status = "purchased"
+                if not tenant_id and org_dom:
+                    tenant_id = f"ORG-{org_dom.replace('.', '-').lower()}"
+                elif not tenant_id and org_name:
+                    tenant_id = f"ORG-{''.join(c for c in org_name if c.isalnum()).lower()}"
+            elif role == "law_professional":
                 tenant_id = None
                 org_name = None
                 org_dom = None
@@ -785,6 +817,8 @@ def create_user_by_admin(req: CreateUserRequest, admin_user: str = Depends(get_c
                 elif not tenant_id and org_name:
                     clean_name = "".join(c for c in org_name if c.isalnum()).lower()
                     tenant_id = f"ORG-{clean_name}"
+        else:
+            raise HTTPException(status_code=403, detail="Insufficient privileges to create users.")
 
         from app.core.security import hash_password
 
@@ -795,9 +829,9 @@ def create_user_by_admin(req: CreateUserRequest, admin_user: str = Depends(get_c
         hashed_pwd = hash_password(password)
 
         cur.execute("""
-            INSERT INTO users (email, password_hash, full_name, role, tenant_id, organization_name, organization_domain, is_approved)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 1);
-        """, (email, hashed_pwd, req.full_name or email.split("@")[0], role, tenant_id, org_name, org_dom))
+            INSERT INTO users (email, password_hash, full_name, role, tenant_id, organization_name, organization_domain, subscription_status, is_approved)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1);
+        """, (email, hashed_pwd, (req.full_name or "").strip() or email.split("@")[0], role, tenant_id, org_name, org_dom, sub_status))
         conn.commit()
         new_id = cur.lastrowid
         return {
@@ -805,7 +839,8 @@ def create_user_by_admin(req: CreateUserRequest, admin_user: str = Depends(get_c
             "message": f"User '{email}' provisioned successfully.",
             "user_id": new_id,
             "role": role,
-            "tenant_id": tenant_id
+            "tenant_id": tenant_id,
+            "subscription_status": sub_status,
         }
     finally:
         conn.close()
@@ -860,7 +895,10 @@ def create_organization_by_admin(req: CreateOrgRequest, admin_user: str = Depend
 
 @router.put("/api/admin/users/{user_id}/role")
 def update_user_role(user_id: int, req: UpdateRoleRequest, admin_user: str = Depends(get_current_admin_user)):
-    valid_roles = ["super_admin", "org_admin", "org_user", "law_professional", "individual"]
+    valid_roles = [
+        "super_admin", "org_admin", "org_user", "law_professional", "individual",
+        "qc_advocate_admin", "qc_advocate_user"
+    ]
     role = req.role.lower().strip()
     if role not in valid_roles:
         raise HTTPException(status_code=400, detail=f"Invalid role. Options are: {', '.join(valid_roles)}")
@@ -890,8 +928,8 @@ def update_user_role(user_id: int, req: UpdateRoleRequest, admin_user: str = Dep
             target_tid = (target["tenant_id"] or "").strip()
             if not caller_tid or target_tid != caller_tid:
                 raise HTTPException(status_code=403, detail="Permission denied to modify users outside your organization.")
-            if target_role == "super_admin" or role == "super_admin":
-                raise HTTPException(status_code=403, detail="Org admins cannot modify Super Admin permissions.")
+            if target_role in ("super_admin", "qc_advocate_admin", "qc_advocate_user") or role in ("super_admin", "qc_advocate_admin", "qc_advocate_user"):
+                raise HTTPException(status_code=403, detail="Org admins cannot modify Super Admin or Internal Legal QC permissions.")
             if role not in ["org_admin", "org_user"]:
                 role = "org_user"
             tenant_id = caller["tenant_id"]
@@ -901,22 +939,24 @@ def update_user_role(user_id: int, req: UpdateRoleRequest, admin_user: str = Dep
             tenant_id = req.tenant_id
             org_name = (req.organization_name or "").strip() or None
             org_dom = (req.organization_domain or "").strip() or None
-            if org_name or org_dom:
+            if role in ("qc_advocate_admin", "qc_advocate_user"):
+                tenant_id = "watchdog_internal"
+                org_name = org_name or "Watch Dog AI Legal QC"
+                org_dom = org_dom or "watchdogai.in"
+            elif role == "law_professional":
+                tenant_id = None
+                org_name = None
+                org_dom = None
+            elif org_name or org_dom:
                 if not tenant_id and org_dom:
                     clean_dom = org_dom.replace(".", "-").lower()
                     tenant_id = f"ORG-{clean_dom}"
                 elif not tenant_id and org_name:
                     clean_name = "".join(c for c in org_name if c.isalnum()).lower()
                     tenant_id = f"ORG-{clean_name}"
-                if role == "law_professional":
-                    role = "org_user"
-            else:
-                if role == "law_professional":
-                    tenant_id = None
-                    org_name = None
-                    org_dom = None
 
-        sub_status = (req.subscription_status or "").strip().lower() if req.subscription_status else None
+        # Strictly Super Admin only may modify subscription_status
+        sub_status = (req.subscription_status or "").strip().lower() if (caller_role == "super_admin" and req.subscription_status) else None
         if sub_status:
             cur.execute("""
                 UPDATE users 
@@ -967,7 +1007,7 @@ def update_user_status(user_id: int, req: UpdateStatusRequest, admin_user: str =
         conn.close()
 
 @router.put("/api/admin/users/{user_id}/subscription")
-def update_user_subscription(user_id: int, req: UpdateSubscriptionRequest, admin_user: str = Depends(get_current_admin_user)):
+def update_user_subscription(user_id: int, req: UpdateSubscriptionRequest, admin_user: str = Depends(get_current_super_admin)):
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()

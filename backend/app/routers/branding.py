@@ -170,30 +170,53 @@ def _resolve_branding_access(email: str) -> dict:
                 "scope_id": scope_id,
             }
 
-        if role == "org_admin" and (sub_status == "purchased" or plan_tier == "enterprise"):
+        if role == "org_admin":
             scope_id = tenant_id or clean_email
             return {
                 **base,
                 "enabled": True,
                 "tier": "enterprise",
-                "can_edit_signature": True,
+                "can_edit_signature": False,
                 "can_edit_logo": True,
                 "scope_type": "tenant",
                 "scope_id": scope_id,
             }
 
-        if role == "org_user" and tenant_id:
-            # Check if parent tenant has a purchased/enterprise org_admin
-            admin_row = conn.execute(
-                """
-                SELECT 1 FROM users
-                WHERE tenant_id = ? AND role IN ('org_admin', 'super_admin')
-                  AND (LOWER(subscription_status) = 'purchased' OR LOWER(plan_tier) = 'enterprise')
-                LIMIT 1
-                """,
-                (tenant_id,),
-            ).fetchone()
-            if admin_row or plan_tier == "enterprise" or sub_status == "purchased":
+        if role == "org_user":
+            # Strictly inherit the organization's (org_admin's) white-label logo, brand name, subtitle & footer
+            resolved_scope_id = tenant_id
+            if not resolved_scope_id and org_name:
+                admin_row = conn.execute(
+                    """
+                    SELECT tenant_id, email FROM users
+                    WHERE LOWER(COALESCE(organization_name, '')) = LOWER(?)
+                      AND role IN ('org_admin', 'super_admin')
+                    LIMIT 1
+                    """,
+                    (org_name,),
+                ).fetchone()
+                if admin_row:
+                    resolved_scope_id = (admin_row["tenant_id"] or "").strip() or (admin_row["email"] or "").strip().lower()
+            elif resolved_scope_id:
+                # If org_admin saved branding under their email fallback when tenant_id was empty, check both
+                has_tid_branding = conn.execute(
+                    "SELECT 1 FROM report_branding_settings WHERE scope_type = 'tenant' AND scope_id = ? LIMIT 1;",
+                    (resolved_scope_id,),
+                ).fetchone()
+                if not has_tid_branding:
+                    admin_row = conn.execute(
+                        "SELECT email FROM users WHERE tenant_id = ? AND role = 'org_admin' LIMIT 1;",
+                        (resolved_scope_id,),
+                    ).fetchone()
+                    if admin_row and admin_row["email"]:
+                        has_email_branding = conn.execute(
+                            "SELECT 1 FROM report_branding_settings WHERE scope_type = 'tenant' AND scope_id = ? LIMIT 1;",
+                            (admin_row["email"].strip().lower(),),
+                        ).fetchone()
+                        if has_email_branding:
+                            resolved_scope_id = admin_row["email"].strip().lower()
+
+            if resolved_scope_id:
                 return {
                     **base,
                     "enabled": True,
@@ -201,12 +224,10 @@ def _resolve_branding_access(email: str) -> dict:
                     "can_edit_signature": False,
                     "can_edit_logo": False,
                     "scope_type": "tenant",
-                    "scope_id": tenant_id,
+                    "scope_id": resolved_scope_id,
                 }
 
-        if role in ("law_professional", "individual") and (
-            sub_status == "purchased" or plan_tier in ("professional", "enterprise")
-        ):
+        if role in ("law_professional", "individual"):
             return {
                 **base,
                 "enabled": True,
@@ -278,13 +299,14 @@ def get_effective_branding_for_email(email: str, include_data_urls: bool = True)
     footer_text = ((row["footer_text"] if row else "") or "").strip() if is_enterprise else ""
     show_powered_by = bool(row["show_powered_by"]) if (row and is_enterprise) else False
 
-    signatory_name = ((row["signatory_name"] if row else "") or "").strip()
-    signatory_title = ((row["signatory_title"] if row else "") or "").strip()
-    attestation_text = ((row["attestation_text"] if row else "") or "").strip() or DEFAULT_ATTESTATION
-    enable_signature = bool(row["enable_signature"]) if row is not None else True
+    allow_signature = access["role"] not in ("org_admin", "org_user")
+    signatory_name = ((row["signatory_name"] if row else "") or "").strip() if allow_signature else ""
+    signatory_title = ((row["signatory_title"] if row else "") or "").strip() if allow_signature else ""
+    attestation_text = (((row["attestation_text"] if row else "") or "").strip() or DEFAULT_ATTESTATION) if allow_signature else ""
+    enable_signature = (bool(row["enable_signature"]) if row is not None else True) if allow_signature else False
 
     has_logo = bool(logo_path)
-    has_signature = bool(sig_path)
+    has_signature = bool(sig_path) and allow_signature
     is_whitelabel_active = is_enterprise and (has_logo or bool(brand_name))
 
     branding_payload = {

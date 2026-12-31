@@ -13,6 +13,17 @@ import LocationsPage from './pages/LocationsPage';
 import DeveloperApiPage from './pages/DeveloperApiPage';
 import ReportSettingsPage from './pages/ReportSettingsPage';
 import ReportViewerPage from './pages/ReportViewerPage';
+import AdvocateManagementPage from './pages/AdvocateManagementPage';
+import QcWorkbenchPage from './pages/QcWorkbenchPage';
+import MyVerificationsPage from './pages/MyVerificationsPage';
+
+function RoleRoute({ allowed, children }) {
+  const { role } = useAuth();
+  if (!allowed.includes(role)) {
+    return <Navigate to="/app" replace />;
+  }
+  return children;
+}
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -50,6 +61,23 @@ export default function App() {
               <Route path="/developer" element={<DeveloperApiPage />} />
               <Route path="/settings" element={<ReportSettingsPage />} />
               <Route path="/report" element={<ReportViewerPage />} />
+              <Route path="/verifications" element={<MyVerificationsPage />} />
+              <Route
+                path="/advocates"
+                element={
+                  <RoleRoute allowed={['super_admin', 'qc_advocate_admin']}>
+                    <AdvocateManagementPage />
+                  </RoleRoute>
+                }
+              />
+              <Route
+                path="/qc-workbench"
+                element={
+                  <RoleRoute allowed={['super_admin', 'qc_advocate_admin', 'qc_advocate_user']}>
+                    <QcWorkbenchPage />
+                  </RoleRoute>
+                }
+              />
             </Route>
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>

@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "watchdog-ai-api"
+    metrics_path: "/metrics"
+    # If METRICS_TOKEN is set in backend .env, uncomment below:
+    # authorization:
+    #   type: Bearer
+    #   credentials: "YOUR_METRICS_TOKEN"
+    static_configs:
+      # Local dev runs FastAPI on :8000; on production server change to host.docker.internal:8001
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          service: "watchdog-ai-api"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+

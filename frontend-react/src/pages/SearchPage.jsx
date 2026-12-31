@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
+import VerificationGateCard from '../components/VerificationGateCard';
 
 export default function SearchPage() {
   const navigate = useNavigate();
@@ -93,11 +94,13 @@ export default function SearchPage() {
     });
   };
 
-  const openExecutiveReport = () => {
+  const openExecutiveReport = (verificationMode = 'unverified_own_risk') => {
     const picked = selectedIdxs.size > 0 ? records.filter((_, i) => selectedIdxs.has(i)) : records;
     const payload = {
       query: name.trim() || cnr.trim(),
       state: stateVal,
+      district: district,
+      verificationMode,
       generatedAt: new Date().toISOString(),
       reportId: `RPT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
       courts: picked,
@@ -225,6 +228,18 @@ export default function SearchPage() {
             </div>
           </div>
 
+          {records.length > 0 && (
+            <VerificationGateCard
+              sourceType="single_search"
+              searchQuery={name.trim() || cnr.trim()}
+              stateName={stateVal}
+              districtName={district}
+              similarityThreshold={threshold}
+              cases={selectedIdxs.size > 0 ? records.filter((_, i) => selectedIdxs.has(i)) : records}
+              onProceedOwnRisk={() => openExecutiveReport('unverified_own_risk')}
+            />
+          )}
+
           <div className="wd-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
               <div>
@@ -232,12 +247,14 @@ export default function SearchPage() {
                   Matched Court Records ({records.length} shown of {courtRes.total ?? records.length})
                 </h3>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  Select specific rows or generate an executive Quad-Source report with all matches.
+                  Select specific rows or use the Verification Gate below to verify with our Legal Team or download at your own risk.
                 </p>
               </div>
-              <button type="button" className="wd-btn-primary" onClick={openExecutiveReport}>
-                Generate Executive Report →
-              </button>
+              {records.length === 0 && (
+                <button type="button" className="wd-btn-primary" onClick={() => openExecutiveReport('clear')}>
+                  Generate Clear Report →
+                </button>
+              )}
             </div>
 
             {records.length === 0 ? (
@@ -253,6 +270,7 @@ export default function SearchPage() {
                       <th style={{ padding: '0.6rem' }}>Party / Subject</th>
                       <th style={{ padding: '0.6rem' }}>CNR / Case No</th>
                       <th style={{ padding: '0.6rem' }}>Court &amp; State</th>
+                      <th style={{ padding: '0.6rem' }}>Match Score</th>
                       <th style={{ padding: '0.6rem' }}>Status</th>
                     </tr>
                   </thead>
@@ -270,6 +288,9 @@ export default function SearchPage() {
                         </td>
                         <td style={{ padding: '0.65rem 0.6rem' }}>
                           {rec.court_name || rec.establishment || '—'} {rec.state_name || rec.state ? `(${rec.state_name || rec.state})` : ''}
+                        </td>
+                        <td style={{ padding: '0.65rem 0.6rem', fontWeight: 700, color: '#2563eb' }}>
+                          {rec.confidence != null ? `${Math.round(rec.confidence)}%` : rec.similarity != null ? `${Math.round(rec.similarity)}%` : `${threshold}%+`}
                         </td>
                         <td style={{ padding: '0.65rem 0.6rem', fontWeight: 600 }}>
                           {rec.status || rec.case_status || 'Pending'}

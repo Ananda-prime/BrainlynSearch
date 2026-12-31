@@ -495,6 +495,131 @@ def init_sqlite_db():
             cur.execute("ALTER TABLE users ADD COLUMN monthly_search_quota INTEGER;")
         if 'phone' not in columns:
             cur.execute("ALTER TABLE users ADD COLUMN phone TEXT;")
+        if 'is_available' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN is_available BOOLEAN DEFAULT 1;")
+        if 'max_daily_capacity' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN max_daily_capacity INTEGER DEFAULT 150;")
+        if 'password_changed_at' not in columns:
+            cur.execute("ALTER TABLE users ADD COLUMN password_changed_at TIMESTAMP;")
+            cur.execute("UPDATE users SET password_changed_at = COALESCE(created_at, CURRENT_TIMESTAMP) WHERE password_changed_at IS NULL;")
+
+        # Legal QC Advocate Verification Tables
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS qc_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_code TEXT UNIQUE NOT NULL,
+                customer_user_id INTEGER,
+                customer_email TEXT NOT NULL,
+                customer_name TEXT,
+                customer_org_name TEXT,
+                source_type TEXT DEFAULT 'single_search',
+                search_query TEXT,
+                state_name TEXT,
+                district_name TEXT,
+                similarity_threshold REAL,
+                clues_json TEXT,
+                total_cases INTEGER DEFAULT 0,
+                completed_cases INTEGER DEFAULT 0,
+                confirmed_count INTEGER DEFAULT 0,
+                false_positive_count INTEGER DEFAULT 0,
+                inconclusive_count INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'queued',
+                assigned_admin_email TEXT,
+                sla_due_at TIMESTAMP,
+                service_mail_sent INTEGER DEFAULT 0,
+                customer_mail_sent INTEGER DEFAULT 0,
+                verified_report_token TEXT,
+                admin_qa_notes TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                completed_at TIMESTAMP,
+                delivered_at TIMESTAMP
+            );
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS qc_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                qc_request_id INTEGER NOT NULL,
+                advocate_user_id INTEGER NOT NULL,
+                advocate_email TEXT NOT NULL,
+                advocate_name TEXT,
+                slice_index INTEGER DEFAULT 1,
+                assigned_count INTEGER DEFAULT 0,
+                completed_count INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'assigned',
+                assigned_by TEXT,
+                assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                submitted_at TIMESTAMP,
+                rework_notes TEXT,
+                FOREIGN KEY (qc_request_id) REFERENCES qc_requests(id) ON DELETE CASCADE
+            );
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS qc_case_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                qc_request_id INTEGER NOT NULL,
+                qc_task_id INTEGER,
+                advocate_user_id INTEGER,
+                advocate_email TEXT,
+                subject_name TEXT,
+                cnr TEXT,
+                case_number TEXT,
+                court_name TEXT,
+                state_name TEXT,
+                district_name TEXT,
+                party_name TEXT,
+                case_status TEXT,
+                similarity_score REAL,
+                raw_case_json TEXT,
+                verdict TEXT DEFAULT 'pending',
+                verification_basis TEXT,
+                advocate_remarks TEXT,
+                verified_by TEXT,
+                verified_at TIMESTAMP,
+                FOREIGN KEY (qc_request_id) REFERENCES qc_requests(id) ON DELETE CASCADE,
+                FOREIGN KEY (qc_task_id) REFERENCES qc_tasks(id) ON DELETE SET NULL
+            );
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS qc_audit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                qc_request_id INTEGER,
+                qc_task_id INTEGER,
+                actor_email TEXT NOT NULL,
+                actor_role TEXT,
+                action TEXT NOT NULL,
+                details_json TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS qc_own_risk_disclaimers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_email TEXT NOT NULL,
+                source_type TEXT DEFAULT 'single_search',
+                search_query TEXT,
+                matched_count INTEGER DEFAULT 0,
+                client_ip TEXT,
+                report_id TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_qc_requests_customer ON qc_requests(customer_email, created_at DESC);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_qc_tasks_advocate ON qc_tasks(advocate_email, status);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_qc_items_task ON qc_case_items(qc_task_id, verdict);")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_qc_items_req ON qc_case_items(qc_request_id, verdict);")
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS user_notifications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_email TEXT NOT NULL,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL,
+                category TEXT DEFAULT 'qc',
+                request_id INTEGER,
+                is_read INTEGER DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_user_notif_email ON user_notifications(user_email, is_read, created_at DESC);")
 
         # Create plan_payment_orders table for Professional & Enterprise Razorpay upgrades
         cur.execute("""
@@ -823,6 +948,36 @@ def get_current_admin_user(email: str = Depends(get_current_user)):
         role = (row["role"] if row else None) or "law_professional"
         if role not in ["super_admin", "org_admin"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
             raise HTTPException(status_code=403, detail="Admin authorization required (Super Admin or Org Admin)")
+        return email
+    finally:
+        conn.close()
+
+
+def get_current_qc_admin(email: str = Depends(get_current_user)):
+    """Allows Super Admin or QC Advocate Admin (internal legal team head)."""
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
+        row = cur.fetchone()
+        role = (row["role"] if row else None) or "law_professional"
+        if role not in ["super_admin", "qc_advocate_admin"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+            raise HTTPException(status_code=403, detail="Legal QC Admin or Super Admin authorization required")
+        return email
+    finally:
+        conn.close()
+
+
+def get_current_qc_advocate(email: str = Depends(get_current_user)):
+    """Allows Super Admin, QC Advocate Admin, or QC Advocate User."""
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
+        row = cur.fetchone()
+        role = (row["role"] if row else None) or "law_professional"
+        if role not in ["super_admin", "qc_advocate_admin", "qc_advocate_user"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+            raise HTTPException(status_code=403, detail="Legal QC Advocate authorization required")
         return email
     finally:
         conn.close()

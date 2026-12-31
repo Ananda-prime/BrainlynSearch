@@ -6,6 +6,8 @@ const ROLE_COLORS = {
   super_admin: { bg: 'rgba(124,58,237,0.12)', color: '#7c3aed' },
   org_admin: { bg: 'rgba(37,99,235,0.12)', color: '#2563eb' },
   org_user: { bg: 'rgba(14,165,233,0.12)', color: '#0284c7' },
+  qc_advocate_admin: { bg: 'rgba(147,51,234,0.14)', color: '#9333ea' },
+  qc_advocate_user: { bg: 'rgba(20,184,166,0.14)', color: '#0d9488' },
   law_professional: { bg: 'rgba(16,185,129,0.12)', color: '#059669' },
   pay_per_search: { bg: 'rgba(245,158,11,0.14)', color: '#d97706' },
 };
@@ -143,6 +145,8 @@ export default function UsersPage() {
                             onChange={(e) => handleRoleChange(u.id, e.target.value)}
                           >
                             <option value="super_admin">Super Admin</option>
+                            <option value="qc_advocate_admin">QC Advocate Admin</option>
+                            <option value="qc_advocate_user">QC Advocate User</option>
                             <option value="org_admin">Org Admin</option>
                             <option value="org_user">Org User</option>
                             <option value="law_professional">Law Professional</option>

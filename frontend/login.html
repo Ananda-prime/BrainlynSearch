@@ -800,8 +800,45 @@
                                 </button>
                             </div>
                         </div>
+                        <div style="text-align: right; margin: -6px 0 14px;">
+                            <button type="button" onclick="openForgotPasswordView()" style="background: none; border: none; color: #3b82f6; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0;">Reset / Forgot Password?</button>
+                        </div>
                         <button type="submit" class="submit-btn" id="login-submit-btn">Log In</button>
                     </form>
+                </div>
+
+                <!-- FORGOT / RESET PASSWORD FORM -->
+                <div class="form-section" id="forgot-section">
+                    <div id="forgot-step-1">
+                        <div class="input-group">
+                            <label for="forgot-email">Registered Email Address</label>
+                            <input type="email" id="forgot-email" required placeholder="name@company.com">
+                        </div>
+                        <button type="button" class="submit-btn" id="forgot-send-btn" onclick="handleForgotSendOtp()">Send Reset Code</button>
+                    </div>
+                    <div id="forgot-step-2" style="display: none;">
+                        <div class="input-group">
+                            <label for="forgot-otp">6-Digit Verification Code</label>
+                            <input type="text" id="forgot-otp" maxlength="6" placeholder="Enter 6-digit OTP">
+                        </div>
+                        <div class="input-group">
+                            <label for="forgot-new-password">New Password</label>
+                            <input type="password" id="forgot-new-password" placeholder="Min 8 chars, A-Z, a-z, 0-9">
+                        </div>
+                        <div class="input-group">
+                            <label for="forgot-confirm-password">Confirm New Password</label>
+                            <input type="password" id="forgot-confirm-password" placeholder="Re-enter new password">
+                        </div>
+                        <button type="button" class="submit-btn" id="forgot-reset-btn" onclick="handleForgotResetSubmit()">Reset Password</button>
+                        <p style="text-align: center; font-size: 0.82rem; color: #64748b; margin-top: 14px; margin-bottom: 4px; line-height: 1.5;">
+                            Didn't receive the verification OTP?
+                            <span id="forgot-resend-timer" style="display: inline-block; margin-left: 6px; font-weight: 700; color: #2563eb; font-variant-numeric: tabular-nums;">Resend in 01:00</span>
+                            <button type="button" id="forgot-resend-btn" onclick="handleForgotSendOtp()" style="display: none; background: none; border: none; color: #2563eb; font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 0; margin-left: 6px; text-decoration: underline;">Resend again</button>
+                        </p>
+                    </div>
+                    <div style="text-align: center; margin-top: 14px;">
+                        <button type="button" onclick="backToLoginView()" style="background: none; border: none; color: #94a3b8; font-size: 0.82rem; font-weight: 600; cursor: pointer;">← Back to Log In</button>
+                    </div>
                 </div>
 
                 <!-- SIGNUP FORM -->
@@ -1022,7 +1059,12 @@
 
         // Switch tabs (Login / Signup)
         function switchTab(tab) {
-            if (tab === currentTab) return;
+            const forgotSec = document.getElementById('forgot-section');
+            if (forgotSec) forgotSec.classList.remove('active');
+            if (tab === currentTab) {
+                document.getElementById(tab + '-section')?.classList.add('active');
+                return;
+            }
             currentTab = tab;
 
             // Update Tab indicator position
@@ -1132,7 +1174,12 @@
                     const _previewTok = _urlParams.get('preview');
                     const _pendingPlan = _urlParams.get('plan') || sessionStorage.getItem('pending_upgrade_plan');
                     let _dest = '/app';
-                    if (_previewTok) {
+                    const _loggedRole = String((data && data.user && data.user.role) || (data && data.role) || '').toLowerCase().trim();
+                    if (_loggedRole === 'qc_advocate_admin') {
+                        _dest = '/dashboard?tab=advocates';
+                    } else if (_loggedRole === 'qc_advocate_user') {
+                        _dest = '/dashboard?tab=qc-workbench';
+                    } else if (_previewTok) {
                         _dest = `/app?preview=${encodeURIComponent(_previewTok)}`;
                     } else if (_pendingPlan && ['professional', 'enterprise'].includes(_pendingPlan.toLowerCase())) {
                         sessionStorage.removeItem('pending_upgrade_plan');
@@ -1284,6 +1331,123 @@
             } catch (err) {
                 showMessage('Network error.');
                 resendBtn.disabled = false;
+            }
+        }
+
+        let forgotResetEmail = '';
+        let forgotOtpInterval = null;
+
+        function startForgotOtpTimer() {
+            if (forgotOtpInterval) clearInterval(forgotOtpInterval);
+            let rem = 60;
+            const timerEl = document.getElementById('forgot-resend-timer');
+            const btnEl = document.getElementById('forgot-resend-btn');
+            const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            if (timerEl) {
+                timerEl.style.display = 'inline-block';
+                timerEl.textContent = `Resend in ${fmt(rem)}`;
+            }
+            if (btnEl) btnEl.style.display = 'none';
+            forgotOtpInterval = setInterval(() => {
+                rem -= 1;
+                if (rem <= 0) {
+                    clearInterval(forgotOtpInterval);
+                    forgotOtpInterval = null;
+                    if (timerEl) timerEl.style.display = 'none';
+                    if (btnEl) btnEl.style.display = 'inline';
+                } else if (timerEl) {
+                    timerEl.textContent = `Resend in ${fmt(rem)}`;
+                }
+            }, 1000);
+        }
+
+        function openForgotPasswordView() {
+            clearMessage();
+            document.getElementById('login-section').classList.remove('active');
+            document.getElementById('signup-section').classList.remove('active');
+            document.getElementById('forgot-section').classList.add('active');
+            document.getElementById('forgot-step-1').style.display = 'block';
+            document.getElementById('forgot-step-2').style.display = 'none';
+            const prefill = document.getElementById('login-email').value.trim();
+            if (prefill) document.getElementById('forgot-email').value = prefill;
+        }
+
+        function backToLoginView() {
+            clearMessage();
+            document.getElementById('forgot-section').classList.remove('active');
+            document.getElementById('login-section').classList.add('active');
+        }
+
+        async function handleForgotSendOtp() {
+            clearMessage();
+            const email = document.getElementById('forgot-email').value.trim();
+            if (!email || !email.includes('@')) {
+                showMessage('Please enter a valid registered email address.');
+                return;
+            }
+            const btn = document.getElementById('forgot-send-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Sending Code...';
+            try {
+                const res = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    forgotResetEmail = email;
+                    document.getElementById('forgot-step-1').style.display = 'none';
+                    document.getElementById('forgot-step-2').style.display = 'block';
+                    startForgotOtpTimer();
+                    showMessage(data.message || 'Verification code sent to your email.', false);
+                } else {
+                    showMessage(data.detail || 'Could not send reset code.');
+                }
+            } catch (err) {
+                showMessage('Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Reset Code';
+            }
+        }
+
+        async function handleForgotResetSubmit() {
+            clearMessage();
+            const otp = document.getElementById('forgot-otp').value.trim();
+            const new_password = document.getElementById('forgot-new-password').value;
+            const confirm_password = document.getElementById('forgot-confirm-password').value;
+            if (!otp || otp.length < 6) {
+                showMessage('Please enter the 6-digit verification code from your email.');
+                return;
+            }
+            if (new_password !== confirm_password) {
+                showMessage('New password and confirmation do not match.');
+                return;
+            }
+            const btn = document.getElementById('forgot-reset-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Resetting...';
+            try {
+                const res = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: forgotResetEmail, otp, new_password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    backToLoginView();
+                    document.getElementById('login-email').value = forgotResetEmail;
+                    document.getElementById('login-password').value = '';
+                    showMessage(data.message || 'Password reset successfully! Please log in.', false);
+                } else {
+                    showMessage(data.detail || 'Could not reset password.');
+                }
+            } catch (err) {
+                showMessage('Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Reset Password';
             }
         }
 

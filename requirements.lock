@@ -1,4 +1,4 @@
-﻿adbc-driver-manager==1.12.0
+adbc-driver-manager==1.12.0
 adbc-driver-postgresql==1.12.0
 annotated-doc==0.0.5
 annotated-types==0.8.0
@@ -6,6 +6,7 @@ anyio==4.14.2
 bcrypt==5.0.0
 certifi==2026.7.22
 cffi==2.1.1
+charset-normalizer==3.5.3
 click==8.4.2
 colorama==0.4.6
 connectorx==0.4.5
@@ -13,6 +14,7 @@ cryptography==50.0.0
 ecdsa==0.19.2
 elastic-transport==8.19.0
 elasticsearch==8.19.3
+email-validator==2.3.0
 et_xmlfile==2.0.0
 fastapi==0.141.1
 flatbuffers==26.12.11
@@ -31,6 +33,7 @@ packaging==26.4
 pillow==13.0.0
 polars==1.43.2
 polars-runtime-32==1.43.2
+prometheus-client==0.26.0
 protobuf==7.37.0
 psutil==7.2.2
 psycopg2-binary==2.9.12
@@ -50,6 +53,7 @@ python-multipart==0.0.32
 PyYAML==6.0.5
 rapidocr-onnxruntime==1.2.3
 redis==8.1.0
+reportlab==5.2.0
 rsa==4.9.1
 shapely==2.2.0
 six==1.17.0

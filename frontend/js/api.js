@@ -26,6 +26,7 @@ async function apiRequest(endpoint, options = {}) {
 
     try {
         const response = await fetch(url, {
+            credentials: 'same-origin',
             ...options,
             headers
         });

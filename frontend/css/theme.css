@@ -399,6 +399,295 @@ html[data-theme="light"],
     color: #475569 !important;
 }
 
+/* High-contrast Light Mode KPI icons & sub-pills */
+[data-theme="light"] .metric-icon {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+}
+
+[data-theme="light"] .metric-icon.danger {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fca5a5 !important;
+}
+
+[data-theme="light"] .metric-icon.success {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+    border: 1px solid #6ee7b7 !important;
+}
+
+[data-theme="light"] .metric-icon.api-icon,
+[data-theme="light"] .metric-icon[style*="#38bdf8"] {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #7dd3fc !important;
+}
+
+[data-theme="light"] .metric-sub-pill.pending {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fca5a5 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .metric-sub-pill.pending .dot {
+    background: #dc2626 !important;
+}
+
+[data-theme="light"] .metric-sub-pill.disposed {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .metric-sub-pill.disposed .dot {
+    background: #475569 !important;
+}
+
+[data-theme="light"] .metric-sub-pill.api-pill,
+[data-theme="light"] .metric-sub-pill[style*="#38bdf8"] {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #7dd3fc !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] .metric-sub-pill.api-pill .dot,
+[data-theme="light"] .metric-sub-pill[style*="#38bdf8"] .dot {
+    background: #0284c7 !important;
+}
+
+/* High-contrast Light Mode Chart Range Pills & Chart Status Badges */
+[data-theme="light"] .chart-range-pills {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px !important;
+    border-radius: 10px !important;
+}
+
+[data-theme="light"] .chart-range-pills .range-pill {
+    background: transparent !important;
+    color: #334155 !important;
+    font-weight: 700 !important;
+    border: none !important;
+}
+
+[data-theme="light"] .chart-range-pills .range-pill:hover {
+    color: #0f172a !important;
+    background: #e2e8f0 !important;
+}
+
+[data-theme="light"] .chart-range-pills .range-pill.active {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28) !important;
+}
+
+[data-theme="light"] #risk-pill-high {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fca5a5 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] #risk-pill-low {
+    background: #d1fae5 !important;
+    color: #047857 !important;
+    border: 1px solid #6ee7b7 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] #risk-pill-ratio {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] #states-total-count {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="light"] #states-inquiries-count {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 700 !important;
+}
+
+/* ── Search Result Cards: Semantic Pills & High-Contrast Light/Dark Themes ── */
+.rc-meta-label {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+.rc-conf-high { color: #4ade80; font-weight: 800; }
+.rc-conf-med  { color: #facc15; font-weight: 800; }
+.rc-conf-low  { color: #fb923c; font-weight: 800; }
+
+.rc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+.rc-court-dc, .rc-pill-green, .rc-live {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.rc-court-hc, .rc-pill-blue {
+    background: rgba(59, 130, 246, 0.18);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+.rc-court-sc, .rc-pill-amber {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.rc-pill-red {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.38);
+}
+.rc-pill-slate {
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+}
+.rc-hearing-date {
+    color: #38bdf8;
+    font-weight: 700;
+}
+.rc-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.rc-footer-est {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 55%;
+}
+
+/* Light Mode High-Contrast Overrides for Search Result Cards */
+[data-theme="light"] .rc-meta-label {
+    color: #475569 !important;
+}
+[data-theme="light"] .rc-conf-high { color: #047857 !important; }
+[data-theme="light"] .rc-conf-med  { color: #b45309 !important; }
+[data-theme="light"] .rc-conf-low  { color: #c2410c !important; }
+
+[data-theme="light"] .rc-court-dc,
+[data-theme="light"] .rc-pill-green,
+[data-theme="light"] .rc-live {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    border: 1px solid #6ee7b7 !important;
+}
+[data-theme="light"] .rc-court-hc,
+[data-theme="light"] .rc-pill-blue {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+}
+[data-theme="light"] .rc-court-sc,
+[data-theme="light"] .rc-pill-amber {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #fcd34d !important;
+}
+[data-theme="light"] .rc-pill-red {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fca5a5 !important;
+}
+[data-theme="light"] .rc-pill-slate {
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+[data-theme="light"] .rc-hearing-date {
+    color: #0369a1 !important;
+    font-weight: 700 !important;
+}
+[data-theme="light"] .rc-card-footer {
+    border-top: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .rc-footer-est {
+    color: #475569 !important;
+}
+[data-theme="light"] .cnr-badge {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border: 1px solid #93c5fd !important;
+    font-weight: 700 !important;
+}
+[data-theme="light"] .btn-get-report {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #93c5fd !important;
+    font-weight: 700 !important;
+}
+[data-theme="light"] .btn-get-report:hover {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    border-color: #1d4ed8 !important;
+}
+
+.rc-lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+[data-theme="light"] .rc-lock-pill {
+    color: #b45309 !important;
+    background: #fef3c7 !important;
+    border: 1px solid #f59e0b !important;
+}
+
+[data-theme="light"] .btn-load-more {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+    border: 1px solid #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px -4px rgba(30, 58, 138, 0.35) !important;
+}
+[data-theme="light"] .btn-load-more:hover:not(:disabled) {
+    background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%) !important;
+    border-color: #1e40af !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px -4px rgba(30, 58, 138, 0.45) !important;
+}
+[data-theme="light"] .pagination-hint {
+    color: #475569 !important;
+}
+
 [data-theme="light"] span[style*="color: #f8fafc"],
 [data-theme="light"] span[style*="color:#f8fafc"],
 [data-theme="light"] span[style*="color: #f1f5f9"],
@@ -641,6 +930,18 @@ html[data-theme="light"],
     background: #ecfdf5 !important;
     color: #047857 !important;
     border: 1px solid #a7f3d0 !important;
+}
+
+[data-theme="light"] .badge.qc_advocate_admin {
+    background: #faf5ff !important;
+    color: #7e22ce !important;
+    border: 1px solid #e9d5ff !important;
+}
+
+[data-theme="light"] .badge.qc_advocate_user {
+    background: #f0fdfa !important;
+    color: #0f766e !important;
+    border: 1px solid #99f6e4 !important;
 }
 
 [data-theme="light"] .badge.pay_per_search {

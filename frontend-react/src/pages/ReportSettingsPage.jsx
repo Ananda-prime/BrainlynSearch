@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 function validateStandardImage(file, spec) {
   return new Promise((resolve, reject) => {
@@ -39,6 +40,7 @@ function validateStandardImage(file, spec) {
 }
 
 export default function ReportSettingsPage() {
+  const { isOrgAdmin } = useAuth();
   const [cfg, setCfg] = useState(null);
   const [form, setForm] = useState({
     brand_name: '',
@@ -216,6 +218,7 @@ export default function ReportSettingsPage() {
         </div>
       )}
 
+      {!isOrgAdmin && (
       <div className="wd-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
           <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>Digital Signature &amp; Self-Attestation</h3>
@@ -259,6 +262,7 @@ export default function ReportSettingsPage() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

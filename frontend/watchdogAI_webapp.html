@@ -643,12 +643,12 @@
                     <button onclick="showLoginModal()" class="text-sm font-medium text-primary-700 hover:text-primary-600 px-4 py-2 rounded-lg border border-primary-200 hover:border-primary-300 transition">Login</button>
                     <button onclick="showSignupModal()" class="text-sm font-medium text-white bg-primary-700 hover:bg-primary-600 px-4 py-2 rounded-lg transition shadow-sm">Sign Up</button>
                 </div>
-                <div id="navAuthUser" class="hidden items-center space-x-2.5">
-                    <a href="#reports" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-200 hover:bg-primary-100 transition" title="View My Reports">
+                <div id="navAuthUser" class="hidden items-center" style="gap: 12px;">
+                    <a href="#reports" class="flex items-center px-3 py-1.5 rounded-full bg-primary-50 border border-primary-200 hover:bg-primary-100 transition" style="gap: 8px;" title="View My Reports">
                         <span id="navUserAvatar" class="w-6 h-6 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center uppercase flex-shrink-0">U</span>
                         <span id="navUserEmail" class="text-xs font-semibold text-slate-800 max-w-[165px] truncate"></span>
                     </a>
-                    <button onclick="logoutPps()" class="text-xs font-semibold text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-red-200 hover:bg-red-50 transition">Sign Out</button>
+                    <button onclick="logoutPps()" class="text-xs font-semibold text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-red-200 hover:bg-red-50 transition" style="white-space: nowrap;">Sign Out</button>
                 </div>
                 <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -1996,16 +1996,23 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
                     <input type="tel" id="lmPhone" placeholder="10-digit mobile number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition text-sm">
                 </div>
-                <div id="lmOtpRow" class="hidden flex items-center gap-2">
-                    <input type="text" id="lmOtpCode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500" style="letter-spacing:0.15em;">
-                    <button type="button" id="lmVerifyOtpBtn" onclick="verifyLoginModalOtp()" class="px-4 py-3 text-white font-semibold rounded-xl text-sm transition whitespace-nowrap" style="background-color:#16a34a;">
-                        Verify OTP
-                    </button>
+                <div id="lmOtpRow" class="hidden space-y-3">
+                    <input type="text" id="lmOtpCode" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-primary-500" style="letter-spacing:0.15em;">
                 </div>
                 <div id="lmStatusBanner" class="hidden text-xs rounded-xl px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-800"></div>
                 <button type="button" id="lmSendOtpBtn" onclick="sendLoginModalOtp()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30 text-sm">
                     Send OTP to Email &amp; Mobile
                 </button>
+                <div id="lmVerifyActionWrap" class="hidden">
+                    <button type="button" id="lmVerifyOtpBtn" onclick="verifyLoginModalOtp()" class="w-full px-6 py-3 bg-primary-700 text-white font-semibold rounded-xl hover:bg-primary-600 transition shadow-lg shadow-primary-700/30 text-sm tracking-wide">
+                        VERIFY OTP
+                    </button>
+                    <p style="text-align: center; font-size: 0.8rem; color: #64748b; margin-top: 14px; margin-bottom: 4px; line-height: 1.5;">
+                        Didn't receive the verification OTP?
+                        <span id="lmResendTimerText" style="display: inline-block; margin-left: 6px; font-weight: 700; color: #1e3a8a; font-variant-numeric: tabular-nums;">Resend in 01:00</span>
+                        <button type="button" id="lmResendLinkBtn" onclick="sendLoginModalOtp()" class="hidden" style="margin-left: 6px; font-weight: 700; color: #1d4ed8; background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline;">Resend again</button>
+                    </p>
+                </div>
                 <p class="text-center text-xs text-gray-500 pt-1">
                     Professional or Enterprise user?
                     <button type="button" onclick="window.location.href='/login'" class="text-primary-700 font-semibold hover:underline">Go to Pro Login →</button>
@@ -2357,6 +2364,31 @@
             }
         }
 
+        const _otpCooldownTimers = {};
+
+        function _startOtpResendCountdown(key, seconds, onTick, onDone) {
+            if (_otpCooldownTimers[key]) {
+                clearInterval(_otpCooldownTimers[key]);
+            }
+            let remaining = seconds;
+            const fmt = (s) => {
+                const m = Math.floor(s / 60);
+                const sec = s % 60;
+                return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+            };
+            if (typeof onTick === 'function') onTick(remaining, fmt(remaining));
+            _otpCooldownTimers[key] = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(_otpCooldownTimers[key]);
+                    delete _otpCooldownTimers[key];
+                    if (typeof onDone === 'function') onDone();
+                } else if (typeof onTick === 'function') {
+                    onTick(remaining, fmt(remaining));
+                }
+            }, 1000);
+        }
+
         async function _sendOtpCommon(emailInputId, phoneInputId, otpRowId, sendBtnId, bannerId) {
             const emailEl = document.getElementById(emailInputId);
             const phoneEl = document.getElementById(phoneInputId);
@@ -2365,10 +2397,8 @@
             const banner = document.getElementById(bannerId);
 
             const email = (emailEl?.value || '').trim().toLowerCase();
-            const phone = (phoneEl?.value || '').trim();
-            const digits = phone.replace(/\D/g, '');
-
-            if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+            const digits = (phoneEl?.value || '').replace(/\D/g, '');
+            if (!email || !email.includes('@')) {
                 _showBanner(banner, 'Please enter a valid email address.', false);
                 if (emailEl) emailEl.focus();
                 return;
@@ -2379,9 +2409,17 @@
                 return;
             }
 
-            const origText = sendBtn.textContent;
-            sendBtn.disabled = true;
-            sendBtn.textContent = 'Sending OTP...';
+            const isLoginModal = (sendBtnId === 'lmSendOtpBtn');
+            const verifyWrap = isLoginModal ? document.getElementById('lmVerifyActionWrap') : null;
+            const timerText = isLoginModal ? document.getElementById('lmResendTimerText') : null;
+            const resendLink = isLoginModal ? document.getElementById('lmResendLinkBtn') : null;
+
+            const origText = sendBtn ? sendBtn.textContent : 'Send OTP';
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'Sending OTP...';
+            }
+            if (resendLink) resendLink.disabled = true;
             try {
                 const res = await fetch('/api/pay-per-search/send-otp', {
                     method: 'POST',
@@ -2391,17 +2429,54 @@
                 const data = await res.json();
                 if (!res.ok) {
                     _showBanner(banner, data.detail || 'Could not send OTP. Please try again.', false);
-                    sendBtn.textContent = origText;
+                    if (sendBtn) {
+                        sendBtn.textContent = origText;
+                        sendBtn.disabled = false;
+                    }
+                    if (resendLink) resendLink.disabled = false;
                     return;
                 }
                 if (otpRow) otpRow.classList.remove('hidden');
                 _showBanner(banner, data.message || 'OTP sent! Please enter the 6-digit code.', true);
-                sendBtn.textContent = 'Resend OTP';
+
+                if (isLoginModal && verifyWrap && timerText && resendLink) {
+                    if (sendBtn) sendBtn.classList.add('hidden');
+                    verifyWrap.classList.remove('hidden');
+                    timerText.classList.remove('hidden');
+                    resendLink.classList.add('hidden');
+                    _startOtpResendCountdown(
+                        sendBtnId,
+                        60,
+                        (rem, label) => {
+                            timerText.textContent = `Resend in ${label}`;
+                        },
+                        () => {
+                            timerText.classList.add('hidden');
+                            resendLink.classList.remove('hidden');
+                            resendLink.disabled = false;
+                        }
+                    );
+                } else if (sendBtn) {
+                    _startOtpResendCountdown(
+                        sendBtnId,
+                        60,
+                        (rem, label) => {
+                            sendBtn.disabled = true;
+                            sendBtn.textContent = `Resend OTP in ${label}`;
+                        },
+                        () => {
+                            sendBtn.disabled = false;
+                            sendBtn.textContent = 'Resend again';
+                        }
+                    );
+                }
             } catch (e) {
                 _showBanner(banner, 'Unable to reach verification server. Please try again.', false);
-                sendBtn.textContent = origText;
-            } finally {
-                sendBtn.disabled = false;
+                if (sendBtn) {
+                    sendBtn.textContent = origText;
+                    sendBtn.disabled = false;
+                }
+                if (resendLink) resendLink.disabled = false;
             }
         }
 

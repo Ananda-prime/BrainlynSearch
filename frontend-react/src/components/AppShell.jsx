@@ -4,7 +4,12 @@ import { formatRoleLabel, useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 export default function AppShell() {
-  const { user, role, isAdmin, canUseApi, canUseBranding, logout } = useAuth();
+  const { user, role, isPaid, isSuperAdmin, isOrgAdmin, isAdmin, isQcAdmin, isQcUserOnly, canUseApi, canUseBranding, logout } = useAuth();
+  const isQcAdminOnly = role === 'qc_advocate_admin';
+  const isQcInternal = isQcAdminOnly || isQcUserOnly;
+  const isOrgUser = role === 'org_user';
+  const isLawProf = role === 'law_professional' || role === 'individual';
+  const showScreener = isSuperAdmin || ((isOrgAdmin || isOrgUser || isLawProf) && isPaid);
   const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
@@ -33,7 +38,7 @@ export default function AppShell() {
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <NavLink to="/app" className="wd-brand">
+          <NavLink to={isQcUserOnly ? '/qc-workbench' : isQcAdminOnly ? '/advocates' : '/app'} className="wd-brand">
             <img
               src={theme === 'dark' ? '/assets/watchdog-icon-dark.png' : '/assets/watchdog-icon.png'}
               alt="Watch Dog AI"
@@ -61,8 +66,23 @@ export default function AppShell() {
             <div className="wd-avatar">{avatarChar}</div>
             <div style={{ lineHeight: 1.2 }}>
               <div style={{ fontSize: '0.84rem', fontWeight: 700 }}>{displayName}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                {formatRoleLabel(role)}
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span>{formatRoleLabel(role)}</span>
+                {!isSuperAdmin && !isQcInternal && (
+                  <span
+                    style={{
+                      fontSize: '0.64rem',
+                      fontWeight: 800,
+                      padding: '1px 7px',
+                      borderRadius: 999,
+                      background: isPaid ? '#d1fae5' : '#fef3c7',
+                      color: isPaid ? '#065f46' : '#b45309',
+                      border: `1px solid ${isPaid ? '#6ee7b7' : '#fcd34d'}`,
+                    }}
+                  >
+                    ● {isPaid ? 'PURCHASED' : 'UNPURCHASED'}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -72,39 +92,69 @@ export default function AppShell() {
       <div className="wd-layout">
         <aside className={`wd-sidebar ${collapsed ? 'collapsed' : ''}`}>
           <ul className="wd-nav-list">
-            <li>
-              <NavLink to="/app" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
-                <span>🔍</span>
-                <span className="wd-nav-text">Interactive Search</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/screener" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
-                <span>📄</span>
-                <span className="wd-nav-text">Batch Screener</span>
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/analytics" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
-                <span>📊</span>
-                <span className="wd-nav-text">Analytics</span>
-              </NavLink>
-            </li>
-            {isAdmin && (
+            {!isQcInternal && (
               <>
                 <li>
-                  <NavLink to="/users" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
-                    <span>👥</span>
-                    <span className="wd-nav-text">User Management</span>
+                  <NavLink to="/app" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                    <span>🔍</span>
+                    <span className="wd-nav-text">Interactive Search</span>
                   </NavLink>
                 </li>
+                {showScreener && (
+                  <li>
+                    <NavLink to="/screener" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                      <span>📄</span>
+                      <span className="wd-nav-text">Batch Screener</span>
+                    </NavLink>
+                  </li>
+                )}
                 <li>
-                  <NavLink to="/locations" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
-                    <span>📍</span>
-                    <span className="wd-nav-text">User Locations &amp; IPs</span>
+                  <NavLink to="/analytics" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                    <span>📊</span>
+                    <span className="wd-nav-text">Analytics</span>
                   </NavLink>
                 </li>
               </>
+            )}
+            {false && (
+              <li>
+                <NavLink to="/verifications" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                  <span>🛡️</span>
+                  <span className="wd-nav-text">My Verifications</span>
+                </NavLink>
+              </li>
+            )}
+            {isQcAdmin && (
+              <li>
+                <NavLink to="/advocates" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                  <span>⚖️</span>
+                  <span className="wd-nav-text">Advocate Management</span>
+                </NavLink>
+              </li>
+            )}
+            {isQcUserOnly && (
+              <li>
+                <NavLink to="/qc-workbench" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                  <span>✅</span>
+                  <span className="wd-nav-text">QC Workbench</span>
+                </NavLink>
+              </li>
+            )}
+            {isAdmin && (
+              <li>
+                <NavLink to="/users" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                  <span>👥</span>
+                  <span className="wd-nav-text">User Management</span>
+                </NavLink>
+              </li>
+            )}
+            {isSuperAdmin && (
+              <li>
+                <NavLink to="/locations" className={({ isActive }) => `wd-nav-link ${isActive ? 'active' : ''}`}>
+                  <span>📍</span>
+                  <span className="wd-nav-text">User Locations &amp; IPs</span>
+                </NavLink>
+              </li>
             )}
             {canUseApi && (
               <li>

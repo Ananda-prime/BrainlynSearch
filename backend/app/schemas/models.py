@@ -64,6 +64,7 @@ class SearchRequest(BaseModel):
     # Optional neutral candidate disambiguation clues (processed silently in background)
     father_name: Optional[str] = None
     age: Optional[int] = None
+    dob: Optional[str] = None
     location_hint: Optional[str] = None
 
 class SuggestRequest(BaseModel):

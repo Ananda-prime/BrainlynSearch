@@ -3,6 +3,7 @@
 import os
 import sys
 import shutil
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -25,8 +26,25 @@ from app.core.config import (
     IS_PROD_ENV,
     ALLOWED_ORIGINS,
 )
+from app.core.logging_config import (
+    setup_logging,
+    get_logger,
+    REQUEST_ID_CTX,
+    REQUEST_USER_CTX,
+    REQUEST_IP_CTX,
+)
+from app.core.observability import (
+    HTTP_IN_PROGRESS,
+    normalize_route_label,
+    record_http_metrics,
+    record_exception_metric,
+    router as observability_router,
+)
 from app.core.security import decode_access_token
 from app.core.state import _CURRENT_REQUEST_IP, _get_redis
+
+setup_logging()
+logger = get_logger("watchdog.http")
 from app.jobs.schedulers import start_background_schedulers, stop_background_schedulers
 from app.services.geoip_service import (
     extract_client_ip,
@@ -49,6 +67,7 @@ from app.routers import (
     auth,
     stats,
     admin,
+    qc_advocate,
 )
 
 
@@ -90,15 +109,29 @@ app = FastAPI(
 
 @app.exception_handler(StarletteHTTPException)
 async def _safe_http_exception_handler(request: Request, exc: StarletteHTTPException):
-    if exc.status_code >= 500 and IS_PROD_ENV:
-        print(f"[ProdError500] {request.method} {request.url.path}: {exc.detail}", flush=True)
-        return JSONResponse(status_code=exc.status_code, content={"detail": "Internal server error. Please try again later."})
+    if exc.status_code >= 500:
+        logger.error(
+            f"HTTP {exc.status_code} on {request.method} {request.url.path}: {exc.detail}",
+            extra={"event": "http_5xx", "method": request.method, "path": request.url.path, "status_code": exc.status_code},
+        )
+        if IS_PROD_ENV:
+            return JSONResponse(status_code=exc.status_code, content={"detail": "Internal server error. Please try again later."})
+    elif exc.status_code >= 400:
+        logger.warning(
+            f"HTTP {exc.status_code} on {request.method} {request.url.path}: {exc.detail}",
+            extra={"event": "http_4xx", "method": request.method, "path": request.url.path, "status_code": exc.status_code},
+        )
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=getattr(exc, "headers", None))
 
 
 @app.exception_handler(Exception)
 async def _safe_unhandled_exception_handler(request: Request, exc: Exception):
-    print(f"[UnhandledError] {request.method} {request.url.path}: {exc}", flush=True)
+    route_lbl = normalize_route_label(request)
+    record_exception_metric(exc, route_lbl)
+    logger.exception(
+        f"Unhandled exception on {request.method} {request.url.path}: {exc}",
+        extra={"event": "unhandled_exception", "method": request.method, "path": request.url.path, "route": route_lbl, "status_code": 500},
+    )
     msg = "Internal server error. Please try again later." if IS_PROD_ENV else f"Internal error: {exc}"
     return JSONResponse(status_code=500, content={"detail": msg})
 
@@ -125,8 +158,29 @@ _TRACKED_PAGE_PATHS = {
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
+    req_start = time.perf_counter()
+    req_id = (request.headers.get("x-request-id") or "").strip()[:64] or uuid.uuid4().hex[:16]
     client_ip = extract_client_ip(request)
     ip_token = _CURRENT_REQUEST_IP.set(client_ip)
+    req_id_token = REQUEST_ID_CTX.set(req_id)
+    req_ip_token = REQUEST_IP_CTX.set(client_ip)
+
+    # Extract authenticated user email for structured log correlation (best-effort)
+    log_user = "anonymous"
+    raw_tok = request.cookies.get("access_token")
+    if not raw_tok:
+        auth_hdr = request.headers.get("authorization") or ""
+        if auth_hdr.lower().startswith("bearer "):
+            raw_tok = auth_hdr[7:].strip()
+    if raw_tok:
+        try:
+            tok_payload = decode_access_token(raw_tok)
+            if tok_payload and tok_payload.get("sub"):
+                log_user = str(tok_payload.get("sub")).strip().lower()
+        except Exception:
+            pass
+    req_user_token = REQUEST_USER_CTX.set(log_user)
+
     path = request.url.path or "/"
     is_tracked_page = (request.method == "GET" and path in _TRACKED_PAGE_PATHS)
     existing_vid = request.cookies.get("wd_vid")
@@ -150,13 +204,54 @@ async def add_security_headers(request: Request, call_next):
             host_origin_https = f"https://{request.headers.get('host', '')}".rstrip("/")
             allowed_set = {o.rstrip("/") for o in ALLOWED_ORIGINS} | {host_origin_http, host_origin_https}
             if origin not in allowed_set:
+                logger.warning(
+                    f"CSRF origin rejected: {origin} on {request.method} {path}",
+                    extra={"event": "csrf_rejected", "method": request.method, "path": path, "status_code": 403},
+                )
                 _CURRENT_REQUEST_IP.reset(ip_token)
+                REQUEST_ID_CTX.reset(req_id_token)
+                REQUEST_IP_CTX.reset(req_ip_token)
+                REQUEST_USER_CTX.reset(req_user_token)
                 return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
 
+    HTTP_IN_PROGRESS.labels(method=request.method).inc()
+    status_code = 500
     try:
         response = await call_next(request)
+        status_code = response.status_code
+    except Exception as exc:
+        duration_sec = time.perf_counter() - req_start
+        route_lbl = normalize_route_label(request)
+        record_http_metrics(request.method, route_lbl, 500, duration_sec)
+        record_exception_metric(exc, route_lbl)
+        raise
     finally:
+        HTTP_IN_PROGRESS.labels(method=request.method).dec()
+        duration_sec = time.perf_counter() - req_start
+        route_lbl = normalize_route_label(request)
+        if path != "/metrics":
+            record_http_metrics(request.method, route_lbl, status_code, duration_sec)
+            if not path.startswith(("/assets/", "/js/", "/css/")):
+                log_level = 40 if status_code >= 500 else (30 if status_code >= 400 else 20)
+                logger.log(
+                    log_level,
+                    f"{request.method} {path} -> {status_code} ({round(duration_sec * 1000, 1)}ms)",
+                    extra={
+                        "event": "http_request",
+                        "method": request.method,
+                        "path": path,
+                        "route": route_lbl,
+                        "status_code": status_code,
+                        "duration_ms": round(duration_sec * 1000, 2),
+                        "user_agent": (request.headers.get("user-agent") or "")[:180],
+                    },
+                )
         _CURRENT_REQUEST_IP.reset(ip_token)
+        REQUEST_ID_CTX.reset(req_id_token)
+        REQUEST_IP_CTX.reset(req_ip_token)
+        REQUEST_USER_CTX.reset(req_user_token)
+
+    response.headers["X-Request-ID"] = req_id
 
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -258,6 +353,7 @@ else:
             "ui_hint": "Access UI on http://localhost:5173 (dev) or https://www.watchdogai.in (prod)",
         }
 
+app.include_router(observability_router)
 app.include_router(auth.router)
 app.include_router(stats.router)
 app.include_router(admin.router)
@@ -269,6 +365,7 @@ app.include_router(partner.router)
 app.include_router(branding.router)
 app.include_router(screener.router)
 app.include_router(health.router)
+app.include_router(qc_advocate.router)
 app.include_router(search.router)  # Mounted last because of /{filename}.pdf route
 
 

@@ -602,3 +602,59 @@ def send_otp_email_and_sms(email: str, phone: str, otp: str, purpose: str = "Wat
         "sms_provider": sms_res.get("provider"),
         "channels": channels,
     }
+
+
+def send_qc_notification_email(
+    to_emails: list,
+    subject: str,
+    html_body: str,
+    attachments: Optional[list] = None,
+) -> dict:
+    """
+    Sends Legal QC Advocate workflow notifications via the configured service SMTP mailbox.
+    Supports optional attachments as a list of (filename, bytes_data, mime_subtype) tuples.
+    Falls back gracefully to structured console logging when SMTP is not configured in dev.
+    """
+    recipients = [str(e).strip() for e in (to_emails or []) if str(e or "").strip()]
+    if not recipients:
+        fallback_rcpt = (os.getenv("QC_SERVICE_EMAIL") or os.getenv("SALES_INQUIRY_EMAIL") or SMTP_FROM or "").strip()
+        if fallback_rcpt:
+            recipients = [fallback_rcpt]
+    if not recipients:
+        print(f"[QC-Email] No recipients configured for subject: {subject}")
+        return {"sent": False, "recipients": [], "fallback": True}
+
+    if not SMTP_HOST or not SMTP_USERNAME or not SMTP_PASSWORD:
+        att_info = f" | Attachments={[a[0] for a in (attachments or [])]}" if attachments else ""
+        print(f"[QC-Email DEV FALLBACK] To={recipients} | Subject={subject}{att_info}")
+        return {"sent": False, "recipients": recipients, "fallback": True}
+
+    try:
+        from email.mime.application import MIMEApplication
+
+        msg = MIMEMultipart()
+        msg["From"] = f"Watch Dog AI Legal QC <{SMTP_FROM}>"
+        msg["To"] = ", ".join(recipients)
+        msg["Subject"] = subject
+        msg.attach(MIMEText(html_body, "html"))
+
+        for att in (attachments or []):
+            if not att or len(att) < 2:
+                continue
+            fname, raw_bytes = att[0], att[1]
+            subtype = att[2] if len(att) > 2 else "pdf"
+            part = MIMEApplication(raw_bytes, _subtype=subtype)
+            part.add_header("Content-Disposition", "attachment", filename=fname)
+            msg.attach(part)
+
+        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20)
+        server.starttls()
+        server.login(SMTP_USERNAME, SMTP_PASSWORD)
+        server.sendmail(SMTP_FROM, recipients, msg.as_string())
+        server.quit()
+        print(f"[QC-Email] Sent '{subject}' to {recipients} (attachments={len(attachments or [])})")
+        return {"sent": True, "recipients": recipients, "fallback": False}
+    except Exception as e:
+        print(f"[QC-Email ERROR] Failed to send '{subject}' to {recipients}: {e}")
+        return {"sent": False, "recipients": recipients, "error": str(e), "fallback": False}
+

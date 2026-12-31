@@ -436,11 +436,16 @@ def create_plan_razorpay_order(
     to Professional or Enterprise (amount strictly enforced server-side from .env).
     """
     plan = (req.plan or "").strip().lower()
-    if plan not in ("professional", "enterprise"):
-        raise HTTPException(status_code=400, detail="Invalid plan selected. Choose 'professional' or 'enterprise'.")
+    if plan not in ("pay_per_search", "professional", "enterprise"):
+        raise HTTPException(status_code=400, detail="Invalid plan selected. Choose 'pay_per_search', 'professional', or 'enterprise'.")
 
     cfg = _get_pricing_config()
-    price_inr = cfg["pro_price_inr"] if plan == "professional" else cfg["enterprise_price_inr"]
+    if plan == "pay_per_search":
+        price_inr = int(cfg.get("report_price_inr") or os.getenv("REPORT_PRICE_INR", "299") or 299)
+    elif plan == "professional":
+        price_inr = cfg["pro_price_inr"]
+    else:
+        price_inr = cfg["enterprise_price_inr"]
     if price_inr <= 0:
         raise HTTPException(
             status_code=400,

@@ -41,8 +41,13 @@ function renderDashboard() {
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
+    const isQcAdminOnly = (role === 'qc_advocate_admin');
+    const isQcUserOnly = (role === 'qc_advocate_user');
+    const isQcInternal = isQcAdminOnly || isQcUserOnly;
+    const isQcAdmin = isSuperAdmin || isQcAdminOnly;
+    const isQcAdvocate = isQcUserOnly;
 
-    // Unhide User Management & Locations nav items in sidebar for Super Admin & Org Admin
+    // Unhide User Management for Super Admin & Org Admin; User Locations & IPs strictly Super Admin ONLY
     const menuUsers = document.getElementById('menu-users');
     const navUsers = document.getElementById('nav-item-users');
     if (menuUsers) menuUsers.style.display = isAdmin ? 'block' : 'none';
@@ -50,20 +55,44 @@ function renderDashboard() {
 
     const menuLocations = document.getElementById('menu-locations');
     const navLocations = document.getElementById('nav-item-locations');
-    if (menuLocations) menuLocations.style.display = isAdmin ? 'block' : 'none';
-    if (navLocations) navLocations.style.display = isAdmin ? 'flex' : 'none';
+    if (menuLocations) menuLocations.style.display = isSuperAdmin ? 'block' : 'none';
+    if (navLocations) navLocations.style.display = isSuperAdmin ? 'flex' : 'none';
 
-    // Show API & Developers ONLY for super_admin or purchased/subscribed Enterprise org_admin
-    const subStatus = String(dashboardData.subscription_status || (isAdmin ? 'purchased' : 'unpurchased')).toLowerCase();
+    const subStatus = String(dashboardData.subscription_status || window.currentUserSubscription || (isSuperAdmin ? 'purchased' : 'unpurchased')).toLowerCase();
     const isPaidSub = (subStatus === 'purchased' || subStatus === 'subscribed');
+
+    // Batch Screener: shown ONLY for super_admin, or purchased org_admin / org_user / law_professional
+    const isOrgUser = (role === 'org_user');
+    const isLawProf = (role === 'law_professional' || role === 'individual');
+    const menuScreener = document.getElementById('menu-screener');
+    if (menuScreener) {
+        const showScreener = isSuperAdmin || ((isOrgAdmin || isOrgUser || isLawProf) && isPaidSub);
+        menuScreener.style.display = showScreener ? 'block' : 'none';
+    }
+
+    // Strict QC role sidebar separation
+    const menuAdvocates = document.getElementById('menu-advocates');
+    if (menuAdvocates) menuAdvocates.style.display = isQcAdmin ? 'block' : 'none';
+    const menuQcWb = document.getElementById('menu-qc-workbench');
+    if (menuQcWb) menuQcWb.style.display = isQcUserOnly ? 'block' : 'none';
+    const menuVer = document.getElementById('menu-verifications');
+    if (menuVer) menuVer.style.display = 'none';
+
+    // Hide non-QC tabs for internal QC roles (keep Interactive Search for cross-checking cases)
+    if (isQcInternal) {
+        ['menu-screener', 'menu-analytics', 'menu-developer', 'menu-branding'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+    }
+
+    // Show API & Developers ONLY for super_admin or purchased/subscribed org_admin
     const canUseApi = isSuperAdmin || (isOrgAdmin && isPaidSub);
     const menuDev = document.getElementById('menu-developer');
     if (menuDev) menuDev.style.display = canUseApi ? 'block' : 'none';
 
-    // Show Report Settings ONLY for super_admin, purchased Enterprise org_admin, or purchased Professional
-    const canUseBranding = isSuperAdmin
-        || (isOrgAdmin && isPaidSub)
-        || ((role === 'law_professional' || role === 'individual') && isPaidSub);
+    // Show Report Settings for super_admin, org_admin (both), and law_professional (both)
+    const canUseBranding = isSuperAdmin || isOrgAdmin || isLawProf;
     const menuBranding = document.getElementById('menu-branding');
     if (menuBranding) menuBranding.style.display = canUseBranding ? 'block' : 'none';
 
@@ -88,7 +117,15 @@ function renderDashboard() {
     const urlParams = new URLSearchParams(window.location.search);
     const requestedTab = urlParams.get('tab');
 
-    if (isAdmin && requestedTab === 'locations') {
+    if (isQcUserOnly) {
+        switchMainTab('qc-workbench');
+    } else if (isQcAdminOnly) {
+        switchMainTab('advocates');
+    } else if (isQcAdmin && requestedTab === 'advocates') {
+        switchMainTab('advocates');
+    } else if (!isSuperAdmin && requestedTab === 'verifications') {
+        switchMainTab('verifications');
+    } else if (isAdmin && requestedTab === 'locations') {
         switchMainTab('locations');
     } else if (isAdmin && (requestedTab === 'users' || requestedTab === 'admin')) {
         switchMainTab('users');
@@ -108,22 +145,37 @@ function switchMainTab(tab) {
     const menuAnalytics = document.getElementById('menu-analytics');
     const menuUsers = document.getElementById('menu-users');
     const menuLocations = document.getElementById('menu-locations');
+    const menuAdvocates = document.getElementById('menu-advocates');
+    const menuQcWb = document.getElementById('menu-qc-workbench');
+    const menuVer = document.getElementById('menu-verifications');
     if (menuAnalytics) menuAnalytics.classList.toggle('active', tab === 'analytics');
     if (menuUsers) menuUsers.classList.toggle('active', tab === 'users');
     if (menuLocations) menuLocations.classList.toggle('active', tab === 'locations');
+    if (menuAdvocates) menuAdvocates.classList.toggle('active', tab === 'advocates');
+    if (menuQcWb) menuQcWb.classList.toggle('active', tab === 'qc-workbench');
+    if (menuVer) menuVer.classList.toggle('active', tab === 'verifications');
 
     const navAnalytics = document.getElementById('nav-item-analytics');
     const navUsers = document.getElementById('nav-item-users');
     const navLocations = document.getElementById('nav-item-locations');
+    const navAdvocates = document.getElementById('nav-item-advocates');
+    const navQcWb = document.getElementById('nav-item-qc-workbench');
+    const navVer = document.getElementById('nav-item-verifications');
     if (navAnalytics) navAnalytics.classList.toggle('active', tab === 'analytics');
     if (navUsers) navUsers.classList.toggle('active', tab === 'users');
     if (navLocations) navLocations.classList.toggle('active', tab === 'locations');
+    if (navAdvocates) navAdvocates.classList.toggle('active', tab === 'advocates');
+    if (navQcWb) navQcWb.classList.toggle('active', tab === 'qc-workbench');
+    if (navVer) navVer.classList.toggle('active', tab === 'verifications');
 
     // Update top navbar page title
     const navPageTitle = document.getElementById('navPageTitle');
     if (navPageTitle) {
         if (tab === 'users') navPageTitle.innerText = 'User Management';
         else if (tab === 'locations') navPageTitle.innerText = 'User Locations & IPs';
+        else if (tab === 'advocates') navPageTitle.innerText = 'Advocate Management';
+        else if (tab === 'qc-workbench') navPageTitle.innerText = 'QC Advocate Workbench';
+        else if (tab === 'verifications') navPageTitle.innerText = 'My Verifications';
         else navPageTitle.innerText = 'Analytics & Console';
     }
     // Update navbar icon
@@ -138,13 +190,43 @@ function switchMainTab(tab) {
     const adminCard = document.getElementById('admin-console-card');
     const onboardingCard = document.getElementById('onboarding-welcome-card');
     const locationsSec = document.getElementById('locations-console-section');
+    const advocatesSec = document.getElementById('advocates-console-section');
+    const qcWbSec = document.getElementById('qc-workbench-section');
+    const verSec = document.getElementById('verifications-console-section');
+
+    if (advocatesSec) advocatesSec.style.display = 'none';
+    if (qcWbSec) qcWbSec.style.display = 'none';
+    if (verSec) verSec.style.display = 'none';
 
     const role = (dashboardData && dashboardData.role) || 'law_professional';
     const isSuperAdmin = (role === 'super_admin');
     const isOrgAdmin = (role === 'org_admin');
     const isAdmin = isSuperAdmin || isOrgAdmin;
 
-    if (tab === 'locations') {
+    if (tab === 'advocates' || tab === 'qc-workbench' || tab === 'verifications') {
+        if (indHeader) indHeader.style.display = 'none';
+        if (tabsContainer) tabsContainer.style.display = 'none';
+        if (metricsGrid) metricsGrid.style.display = 'none';
+        if (chartsSec) chartsSec.style.display = 'none';
+        if (orgCard) orgCard.style.display = 'none';
+        if (onboardingCard) onboardingCard.style.display = 'none';
+        if (adminCard) adminCard.style.display = 'none';
+        if (locationsSec) locationsSec.style.display = 'none';
+
+        if (tab === 'advocates' && advocatesSec) {
+            advocatesSec.style.display = 'block';
+            history.pushState(null, '', '/dashboard?tab=advocates');
+            if (window.wdQc) window.wdQc.loadAdvocateManagement();
+        } else if (tab === 'qc-workbench' && qcWbSec) {
+            qcWbSec.style.display = 'block';
+            history.pushState(null, '', '/dashboard?tab=qc-workbench');
+            if (window.wdQc) window.wdQc.loadQcWorkbench();
+        } else if (tab === 'verifications' && verSec) {
+            verSec.style.display = 'block';
+            history.pushState(null, '', '/dashboard?tab=verifications');
+            if (window.wdQc) window.wdQc.loadMyVerifications();
+        }
+    } else if (tab === 'locations') {
         if (indHeader) indHeader.style.display = 'none';
         if (tabsContainer) tabsContainer.style.display = 'none';
         if (metricsGrid) metricsGrid.style.display = 'none';
@@ -938,17 +1020,18 @@ function renderAdminUsersTable() {
 
     tbody.innerHTML = '';
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching user accounts found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching user accounts found.</td></tr>`;
         return;
     }
 
     // Group filtered users by organization
     const orgGroups = {};
     filtered.forEach(u => {
-        const orgName = u.organization_name || 'LAW PROFESSIONALS';
+        const isLawProf = String(u.role || '').toLowerCase() === 'law_professional';
+        const orgName = isLawProf ? 'LAW PROFESSIONALS' : (u.organization_name || 'LAW PROFESSIONALS');
         if (!orgGroups[orgName]) {
             orgGroups[orgName] = {
-                domain: u.organization_domain || '',
+                domain: isLawProf ? '' : (u.organization_domain || ''),
                 users: [],
                 totalSearches: 0,
                 totalReports: 0
@@ -976,7 +1059,7 @@ function renderAdminUsersTable() {
         groupHeaderTr.onclick = () => toggleOrgGroup(orgIdSlug);
 
         groupHeaderTr.innerHTML = `
-            <td colspan="11" class="org-group-header-cell">
+            <td colspan="9" class="org-group-header-cell">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span class="org-chevron-${orgIdSlug}" style="font-size: 0.7rem;">▼</span>
@@ -1009,12 +1092,6 @@ function renderAdminUsersTable() {
             tr.className = `org-user-row ${orgIdSlug}`;
             tr.style.transition = 'background 0.15s ease';
 
-            const idTd = document.createElement('td');
-            idTd.innerText = `#${u.id}`;
-            idTd.style.color = 'var(--text-muted)';
-            idTd.style.fontSize = '0.76rem';
-            idTd.style.whiteSpace = 'nowrap';
-
             const userTd = document.createElement('td');
             userTd.className = 'user-cell';
             userTd.innerHTML = `
@@ -1041,16 +1118,19 @@ function renderAdminUsersTable() {
             
             const subBadge = document.createElement('span');
             subBadge.className = `badge ${isPurchased ? 'approved' : 'pending'}`;
-            subBadge.style.cursor = 'pointer';
-            subBadge.title = 'Click to toggle subscription access (Purchased vs Unpurchased)';
+            const canToggleSub = (dashboardData && dashboardData.role === 'super_admin');
+            subBadge.style.cursor = canToggleSub ? 'pointer' : 'default';
+            subBadge.title = canToggleSub ? 'Click to toggle subscription access (Purchased vs Unpurchased)' : 'Subscription status (managed by Super Admin)';
             subBadge.innerHTML = isPurchased 
                 ? `<span class="sub-dot-purchased">●</span> PURCHASED` 
                 : `<span class="sub-dot-unpurchased">●</span> UNPURCHASED`;
-            subBadge.onclick = async (e) => {
-                e.stopPropagation();
-                const newStatus = isPurchased ? 'unpurchased' : 'purchased';
-                await updateUserSubscription(u.id, newStatus);
-            };
+            if (canToggleSub) {
+                subBadge.onclick = async (e) => {
+                    e.stopPropagation();
+                    const newStatus = isPurchased ? 'unpurchased' : 'purchased';
+                    await updateUserSubscription(u.id, newStatus);
+                };
+            }
             subTd.appendChild(subBadge);
 
             if (isAnalyticsMode) {
@@ -1065,21 +1145,6 @@ function renderAdminUsersTable() {
             const reportsTd = document.createElement('td');
             reportsTd.className = 'col-num';
             reportsTd.innerText = u.total_reports || 0;
-
-            const geoTd = document.createElement('td');
-            geoTd.style.fontSize = '0.76rem';
-            geoTd.style.whiteSpace = 'nowrap';
-            const lastIp = u.last_login_ip || u.signup_ip || '';
-            const lastLoc = u.last_login_location || u.signup_location || '';
-            const lastSeenStr = u.last_seen_at ? new Date(u.last_seen_at + (u.last_seen_at.includes('T') || u.last_seen_at.endsWith('Z') ? '' : 'Z')).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-            if (lastIp || lastLoc) {
-                geoTd.innerHTML = `
-                    <div style="font-weight: 600; color: var(--text-main);" title="${lastLoc || 'Unknown'}">${lastLoc || 'Unknown'}</div>
-                    <div style="font-size: 0.71rem; color: var(--text-muted); font-family: monospace;" title="${lastSeenStr ? 'Last active: ' + lastSeenStr : ''}">${lastIp || '—'}${lastSeenStr ? ' · ' + lastSeenStr : ''}</div>
-                `;
-            } else {
-                geoTd.innerHTML = `<span style="color: var(--text-muted);">No activity yet</span>`;
-            }
 
             const statusTd = document.createElement('td');
             statusTd.style.whiteSpace = 'nowrap';
@@ -1152,14 +1217,12 @@ function renderAdminUsersTable() {
 
             actionsTd.appendChild(actionsWrap);
 
-            tr.appendChild(idTd);
             tr.appendChild(userTd);
             tr.appendChild(roleTd);
             tr.appendChild(orgTd);
             tr.appendChild(subTd);
             tr.appendChild(searchesTd);
             tr.appendChild(reportsTd);
-            tr.appendChild(geoTd);
             tr.appendChild(statusTd);
             tr.appendChild(dateTd);
             tr.appendChild(actionsTd);
@@ -1221,6 +1284,8 @@ function openRoleModal(userId, email, currentRole, orgName, orgDomain, currentSu
             <option value="law_professional">Law Professional (law_professional)</option>
             <option value="org_user">Organization Member (org_user)</option>
             <option value="org_admin">Organization Administrator (org_admin)</option>
+            <option value="qc_advocate_user">QC Advocate User (qc_advocate_user)</option>
+            <option value="qc_advocate_admin">QC Advocate Admin (qc_advocate_admin)</option>
             <option value="super_admin">Platform Super Admin (super_admin)</option>
         `;
         document.getElementById('modal-org-name').disabled = false;
@@ -1230,7 +1295,26 @@ function openRoleModal(userId, email, currentRole, orgName, orgDomain, currentSu
     }
 
     roleSelect.value = (currentRole === 'individual' ? 'law_professional' : currentRole) || 'org_user';
-    document.getElementById('modal-subscription-select').value = currentSubscription || ((currentRole === 'individual' || currentRole === 'law_professional') ? 'unpurchased' : 'purchased');
+    roleSelect.onchange = function () {
+        const sel = this.value;
+        const orgInput = document.getElementById('modal-org-name');
+        const domInput = document.getElementById('modal-org-domain');
+        if (sel === 'qc_advocate_admin' || sel === 'qc_advocate_user') {
+            if (orgInput && !orgInput.value.trim()) orgInput.value = 'Watch Dog AI Legal QC';
+            if (domInput && !domInput.value.trim()) domInput.value = 'watchdogai.in';
+        } else if (sel === 'law_professional') {
+            if (orgInput) orgInput.value = '';
+            if (domInput) domInput.value = '';
+        }
+    };
+    const subSelectEl = document.getElementById('modal-subscription-select');
+    const subGroupEl = subSelectEl ? (subSelectEl.closest('.form-group') || subSelectEl.parentElement) : null;
+    if (subGroupEl) {
+        subGroupEl.style.display = isOrgAdmin ? 'none' : '';
+    }
+    if (subSelectEl) {
+        subSelectEl.value = currentSubscription || ((currentRole === 'individual' || currentRole === 'law_professional') ? 'unpurchased' : 'purchased');
+    }
     document.getElementById('role-modal').classList.add('active');
 }
 
@@ -1239,20 +1323,180 @@ function closeRoleModal() {
     activeEditingUserId = null;
 }
 
-async function submitRoleUpdate() {
-    if (!activeEditingUserId) return;
-    const role = document.getElementById('modal-role-select').value;
-    const subscription = document.getElementById('modal-subscription-select').value;
-    const orgName = document.getElementById('modal-org-name').value.trim();
-    const orgDomain = document.getElementById('modal-org-domain').value.trim();
+function openAddUserModal() {
+    const isOrgAdmin = (dashboardData && dashboardData.role === 'org_admin');
+    const isSuperAdmin = (dashboardData && dashboardData.role === 'super_admin');
+    if (!isOrgAdmin && !isSuperAdmin) return;
+
+    const titleEl = document.getElementById('add-user-modal-title');
+    if (titleEl) {
+        titleEl.textContent = isOrgAdmin
+            ? `Add Team Member — ${dashboardData.organization_name || 'Your Organization'}`
+            : 'Add New Platform User';
+    }
+
+    const errEl = document.getElementById('add-user-error');
+    if (errEl) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+    }
+
+    document.getElementById('add-user-name').value = '';
+    document.getElementById('add-user-email').value = '';
+    document.getElementById('add-user-password').value = '';
+
+    const roleSelect = document.getElementById('add-user-role');
+    const orgInput = document.getElementById('add-user-org-name');
+    const domInput = document.getElementById('add-user-org-domain');
+    const subGroup = document.getElementById('add-user-sub-group');
+    const subSelect = document.getElementById('add-user-subscription');
+
+    if (isOrgAdmin) {
+        roleSelect.innerHTML = `
+            <option value="org_user">Organization Member</option>
+            <option value="org_admin">Organization Admin</option>
+        `;
+        roleSelect.value = 'org_user';
+        orgInput.value = dashboardData.organization_name || '';
+        domInput.value = dashboardData.organization_domain || '';
+        orgInput.disabled = true;
+        domInput.disabled = true;
+        if (subGroup) subGroup.style.display = 'none';
+    } else {
+        roleSelect.innerHTML = `
+            <option value="org_user">Organization Member</option>
+            <option value="org_admin">Organization Admin</option>
+            <option value="law_professional">Law Professional</option>
+            <option value="qc_advocate_admin">QC Advocate Admin (Legal Head)</option>
+            <option value="qc_advocate_user">QC Advocate User (Legal Reviewer)</option>
+            <option value="super_admin">Super Admin</option>
+        `;
+        roleSelect.value = 'org_user';
+        orgInput.value = '';
+        domInput.value = '';
+        orgInput.disabled = false;
+        domInput.disabled = false;
+        if (subGroup) subGroup.style.display = '';
+        if (subSelect) subSelect.value = 'purchased';
+
+        roleSelect.onchange = function () {
+            const sel = this.value;
+            if (sel === 'qc_advocate_admin' || sel === 'qc_advocate_user') {
+                orgInput.value = 'Watch Dog AI Legal QC';
+                domInput.value = 'watchdogai.in';
+                orgInput.disabled = true;
+                domInput.disabled = true;
+                if (subSelect) subSelect.value = 'purchased';
+            } else if (sel === 'law_professional') {
+                orgInput.value = '';
+                domInput.value = '';
+                orgInput.disabled = true;
+                domInput.disabled = true;
+            } else {
+                orgInput.disabled = false;
+                domInput.disabled = false;
+                if (orgInput.value === 'Watch Dog AI Legal QC') orgInput.value = '';
+                if (domInput.value === 'watchdogai.in') domInput.value = '';
+                if (sel === 'super_admin' && subSelect) subSelect.value = 'purchased';
+            }
+        };
+    }
+
+    document.getElementById('add-user-modal').classList.add('active');
+}
+
+function closeAddUserModal() {
+    const modal = document.getElementById('add-user-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function submitAddUser() {
+    const isSuper = (dashboardData && dashboardData.role === 'super_admin');
+    const errEl = document.getElementById('add-user-error');
+    const showErr = (msg) => {
+        if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        }
+    };
+    if (errEl) errEl.style.display = 'none';
+
+    const full_name = document.getElementById('add-user-name').value.trim();
+    const email = document.getElementById('add-user-email').value.trim();
+    const password = document.getElementById('add-user-password').value;
+    const role = document.getElementById('add-user-role').value;
+    const organization_name = document.getElementById('add-user-org-name').value.trim();
+    const organization_domain = document.getElementById('add-user-org-domain').value.trim();
+    const subscription_status = isSuper ? document.getElementById('add-user-subscription').value : undefined;
+
+    if (!full_name) return showErr('Please enter the user\'s full name.');
+    if (!email || !email.includes('@')) return showErr('Please enter a valid email address.');
+    if (!password || password.length < 6) return showErr('Password must be at least 6 characters.');
+    if (isSuper && (role === 'org_admin' || role === 'org_user') && !organization_name) {
+        return showErr('Please enter an Organization Name for Organization Admin / Member roles.');
+    }
+
+    const btn = document.getElementById('add-user-submit-btn');
+    const origText = btn ? btn.innerText : 'Create User';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Creating...';
+    }
 
     try {
-        const res = await apiPut(`/api/admin/users/${activeEditingUserId}/role`, {
+        const payload = {
+            full_name,
+            email,
+            password,
             role,
-            subscription_status: subscription,
+            organization_name,
+            organization_domain,
+        };
+        if (isSuper && subscription_status) {
+            payload.subscription_status = subscription_status;
+        }
+        const res = await apiPost('/api/admin/users', payload);
+        if (res && res.success) {
+            closeAddUserModal();
+            await fetchAdminUsers();
+            await fetchStats();
+        } else {
+            showErr((res && res.detail) || 'Failed to create user.');
+        }
+    } catch (err) {
+        showErr(err.message || 'Could not create user.');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = origText;
+        }
+    }
+}
+
+async function submitRoleUpdate() {
+    if (!activeEditingUserId) return;
+    const isSuper = (dashboardData && dashboardData.role === 'super_admin');
+    const role = document.getElementById('modal-role-select').value;
+    const subscription = isSuper ? document.getElementById('modal-subscription-select').value : undefined;
+    const orgName = document.getElementById('modal-org-name').value.trim();
+    const orgDomain = document.getElementById('modal-org-domain').value.trim();
+    const saveBtn = document.querySelector('#role-modal .action-btn.success');
+    const origText = saveBtn ? saveBtn.innerText : 'Save Role';
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerText = 'Saving...';
+    }
+
+    try {
+        const payload = {
+            role,
             organization_name: orgName,
             organization_domain: orgDomain
-        });
+        };
+        if (isSuper && subscription) {
+            payload.subscription_status = subscription;
+        }
+        const res = await apiPut(`/api/admin/users/${activeEditingUserId}/role`, payload);
         
         if (res && res.success) {
             closeRoleModal();
@@ -1263,7 +1507,12 @@ async function submitRoleUpdate() {
         }
     } catch (err) {
         console.error(err);
-        alert("Network error updating user: " + err.message);
+        alert("Could not save role: " + err.message);
+    } finally {
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerText = origText;
+        }
     }
 }
 
@@ -1453,6 +1702,90 @@ function renderLocationsSummary(data) {
     setEl('loc-stat-unique-ips', Number(s.unique_ips || 0).toLocaleString());
     setEl('loc-stat-total-events', `${Number(s.total_events || 0).toLocaleString()} total tracked events`);
     setEl('loc-stat-geo', `${Number(s.unique_countries || 0)} / ${Number(s.unique_cities || 0)}`);
+
+    const items = data.items || [];
+    const failedEvents = items.filter(it => String(it.event_type || '').toLowerCase() === 'login_failed');
+    setEl('loc-stat-failed', failedEvents.length.toLocaleString());
+    renderLocationsSecurityWatchlist(items, failedEvents);
+}
+
+function quickFilterLocations(audience, eventType, searchVal) {
+    const audEl = document.getElementById('loc-filter-audience');
+    const evEl = document.getElementById('loc-filter-event');
+    const searchEl = document.getElementById('loc-search-input');
+    if (audEl && audience) audEl.value = audience;
+    if (evEl && eventType) evEl.value = eventType;
+    if (searchEl && searchVal !== undefined) searchEl.value = searchVal;
+    fetchUserLocations();
+}
+
+function renderLocationsSecurityWatchlist(items, failedEvents) {
+    const container = document.getElementById('loc-security-watchlist');
+    if (!container) return;
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // 1. Multi-IP account-sharing watch (users seen from >= 2 distinct IPs)
+    const userIps = {};
+    const ipCounts = {};
+    items.forEach(it => {
+        const ip = it.ip_address || '';
+        if (ip) {
+            if (!ipCounts[ip]) ipCounts[ip] = { count: 0, loc: it.location_label || 'Unknown' };
+            ipCounts[ip].count += 1;
+        }
+        if (it.is_authenticated && it.user_email && ip) {
+            if (!userIps[it.user_email]) userIps[it.user_email] = new Set();
+            userIps[it.user_email].add(ip);
+        }
+    });
+    const multiIpUsers = Object.entries(userIps)
+        .filter(([, set]) => set.size >= 2)
+        .sort((a, b) => b[1].size - a[1].size)
+        .slice(0, 4);
+
+    const topIps = Object.entries(ipCounts)
+        .sort((a, b) => b[1].count - a[1].count)
+        .slice(0, 4);
+
+    const failedHtml = failedEvents.length === 0
+        ? `<div style="font-size:0.8rem;color:#059669;font-weight:700;padding:8px 0;">✓ No failed login attempts in this window.</div>`
+        : failedEvents.slice(0, 4).map(f => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.78rem;">
+                <span style="font-weight:600;">${esc(f.user_email || 'Unknown')}</span>
+                <span style="font-family:monospace;color:#dc2626;font-weight:700;">${esc(f.ip_address || '—')}</span>
+            </div>`).join('');
+
+    const multiIpHtml = multiIpUsers.length === 0
+        ? `<div style="font-size:0.8rem;color:#059669;font-weight:700;padding:8px 0;">✓ No multi-IP account sharing detected.</div>`
+        : multiIpUsers.map(([email, set]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.78rem;cursor:pointer;" onclick="quickFilterLocations('authenticated','all','${esc(email)}')">
+                <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:185px;">${esc(email)}</span>
+                <span style="padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.16);color:#b45309;font-weight:700;font-size:0.72rem;">${set.size} IPs</span>
+            </div>`).join('');
+
+    const topIpHtml = topIps.length === 0
+        ? `<div style="font-size:0.8rem;color:var(--text-sub);padding:8px 0;">No IP traffic recorded yet.</div>`
+        : topIps.map(([ip, info]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.78rem;cursor:pointer;" onclick="quickFilterLocations('all','all','${esc(ip)}')">
+                <div><span style="font-family:monospace;font-weight:700;color:#1d4ed8;">${esc(ip)}</span> <span style="font-size:0.72rem;color:var(--text-sub);">· ${esc(info.loc)}</span></div>
+                <span style="font-weight:700;">${info.count} hits</span>
+            </div>`).join('');
+
+    container.innerHTML = `
+        <div class="table-card" style="padding:14px 16px;margin:0;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.5px;color:#b91c1c;margin-bottom:6px;">FAILED LOGIN WATCH</div>
+            ${failedHtml}
+        </div>
+        <div class="table-card" style="padding:14px 16px;margin:0;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.5px;color:#b45309;margin-bottom:6px;">MULTI-IP / SHARED ACCOUNT WATCH</div>
+            ${multiIpHtml}
+        </div>
+        <div class="table-card" style="padding:14px 16px;margin:0;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.5px;color:#1d4ed8;margin-bottom:6px;">HIGHEST-ACTIVITY IPs (CLICK TO FILTER)</div>
+            ${topIpHtml}
+        </div>
+    `;
 }
 
 function renderLocationsCharts(data) {
@@ -1474,10 +1807,11 @@ function renderLocationsCharts(data) {
                 datasets: [{
                     label: 'Events',
                     data: counts.length ? counts : [0],
-                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
-                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                    borderColor: '#2563eb',
                     borderWidth: 1,
-                    borderRadius: 6
+                    borderRadius: 6,
+                    maxBarThickness: 26
                 }]
             },
             options: {
@@ -1507,10 +1841,11 @@ function renderLocationsCharts(data) {
                 datasets: [{
                     label: 'Events',
                     data: counts.length ? counts : [0],
-                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                    borderColor: '#059669',
                     borderWidth: 1,
-                    borderRadius: 6
+                    borderRadius: 6,
+                    maxBarThickness: 26
                 }]
             },
             options: {
@@ -1552,7 +1887,7 @@ function renderLocationsTable(items) {
         const userHtml = isAuth
             ? `<div style="font-weight: 600; color: var(--text-main);">${escapeHtml(item.full_name || item.user_email)}</div>
                <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(item.user_email)}${item.organization_name ? ' · ' + escapeHtml(item.organization_name) : ''}</div>`
-            : `<div style="font-weight: 600; color: #94a3b8;">Anonymous Visitor</div>
+            : `<div style="font-weight: 600; color: var(--text-sub);">Anonymous Visitor</div>
                <div style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">ID: ${escapeHtml((item.visitor_id || 'direct').slice(0, 10))}</div>`;
 
         const ev = (item.event_type || 'activity').toLowerCase();
@@ -1571,7 +1906,7 @@ function renderLocationsTable(items) {
             <td style="white-space: nowrap; font-size: 0.78rem; color: var(--text-sub);">${escapeHtml(tsFormatted)}</td>
             <td>${userHtml}</td>
             <td style="white-space: nowrap;"><span class="${evBadgeClass}">${escapeHtml(ev.replace(/_/g, ' ').toUpperCase())}</span></td>
-            <td style="font-family: monospace; font-size: 0.8rem; color: #93c5fd; white-space: nowrap;">${escapeHtml(item.ip_address || 'unknown')}</td>
+            <td style="font-family: monospace; font-size: 0.8rem; color: #1d4ed8; font-weight: 700; white-space: nowrap;">${escapeHtml(item.ip_address || 'unknown')}</td>
             <td>
                 <div style="font-weight: 600; color: var(--text-main); font-size: 0.81rem;">${escapeHtml(locLabel)}</div>
                 ${coordsNote ? `<div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(coordsNote)}</div>` : ''}

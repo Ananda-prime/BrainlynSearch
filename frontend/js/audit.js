@@ -78,7 +78,7 @@ function closeAuditLogModal() {
 async function fetchAuditLogs(targetUser = '') {
     const tbody = document.getElementById('audit-log-table-body');
     if (!tbody) return;
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 32px;">Loading audit logs...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-sub); padding: 32px;">Loading audit logs...</td></tr>`;
 
     try {
         const queryParams = {
@@ -95,11 +95,11 @@ async function fetchAuditLogs(targetUser = '') {
             renderAuditLogsTable();
         } else {
             const msg = (data && (data.detail || data.message)) || "Failed to fetch audit logs.";
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--error-red); padding: 24px;">${msg}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--error-red); padding: 24px;">${msg}</td></tr>`;
         }
     } catch (err) {
         console.error("Audit log error:", err);
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--error-red); padding: 24px;">Network error loading audit logs.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--error-red); padding: 24px;">Network error loading audit logs.</td></tr>`;
     }
 }
 
@@ -165,11 +165,9 @@ function renderAuditLogsTable() {
             const matchDetails = (log.details || '').toLowerCase().includes(searchTerm);
             const matchRisk = (log.risk_level || '').toLowerCase().includes(searchTerm);
             const matchAction = (log.query_type || '').toLowerCase().includes(searchTerm);
-            const matchIp = (log.ip_address || '').toLowerCase().includes(searchTerm);
-            const matchLoc = (log.location_label || '').toLowerCase().includes(searchTerm);
             const matchSearchId = (log.search_id || '').toLowerCase().includes(searchTerm);
             const matchReportId = (log.report_id || '').toLowerCase().includes(searchTerm);
-            return matchUser || matchName || matchOrg || matchQuery || matchState || matchDetails || matchRisk || matchAction || matchIp || matchLoc || matchSearchId || matchReportId;
+            return matchUser || matchName || matchOrg || matchQuery || matchState || matchDetails || matchRisk || matchAction || matchSearchId || matchReportId;
         }
         return true;
     });
@@ -180,7 +178,7 @@ function renderAuditLogsTable() {
 
     tbody.innerHTML = '';
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching transaction audit records found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-sub); padding: 32px;">No matching transaction audit records found.</td></tr>`;
         return;
     }
 
@@ -218,7 +216,7 @@ function renderAuditLogsTable() {
         headerTr.onclick = () => toggleMonthGroup(groupClass);
 
         headerTr.innerHTML = `
-            <td colspan="7" style="padding: 10px 14px; font-weight: 700; font-size: 0.85rem; color: #60a5fa;">
+            <td colspan="6" style="padding: 10px 14px; font-weight: 700; font-size: 0.85rem; color: #60a5fa;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #3b82f6;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -312,21 +310,6 @@ function renderAuditLogsTable() {
             detailsTd.innerText = detailText;
             detailsTd.title = detailText;
 
-            // 5.5 IP / Location
-            const geoTd = document.createElement('td');
-            geoTd.style.fontSize = '0.75rem';
-            geoTd.style.whiteSpace = 'nowrap';
-            if (log.ip_address || log.location_label) {
-                const ipEsc = String(log.ip_address || '—').replace(/</g, '&lt;');
-                const locEsc = String(log.location_label || 'Unknown').replace(/</g, '&lt;');
-                geoTd.innerHTML = `
-                    <div style="font-weight: 600; color: var(--text-main);">${locEsc}</div>
-                    <div style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">${ipEsc}</div>
-                `;
-            } else {
-                geoTd.innerHTML = `<span style="color: var(--text-muted);">—</span>`;
-            }
-
             // 6. Risk Level
             const riskTd = document.createElement('td');
             riskTd.style.textAlign = 'center';
@@ -348,7 +331,6 @@ function renderAuditLogsTable() {
             tr.appendChild(actionTd);
             tr.appendChild(targetTd);
             tr.appendChild(detailsTd);
-            tr.appendChild(geoTd);
             tr.appendChild(riskTd);
 
             tbody.appendChild(tr);
@@ -411,7 +393,7 @@ function exportAuditLogsCSV() {
     }
 
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "ID,Search ID,Report ID,Timestamp,User Email,Full Name,Organization,Action Type,Search Query,State,Details,IP Address,Location,Risk Level\n";
+    csvContent += "ID,Search ID,Report ID,Timestamp,User Email,Full Name,Organization,Action Type,Search Query,State,Details,Risk Level\n";
 
     rawAuditLogsList.forEach(log => {
         const row = [
@@ -426,8 +408,6 @@ function exportAuditLogsCSV() {
             `"${(log.search_query || '').replace(/"/g, '""')}"`,
             `"${(log.state_name || '').replace(/"/g, '""')}"`,
             `"${(log.details || '').replace(/"/g, '""')}"`,
-            `"${(log.ip_address || '').replace(/"/g, '""')}"`,
-            `"${(log.location_label || '').replace(/"/g, '""')}"`,
             `"${log.risk_level || ''}"`
         ].join(",");
         csvContent += row + "\n";

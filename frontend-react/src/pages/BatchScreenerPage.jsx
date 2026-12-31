@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
+import VerificationGateCard from '../components/VerificationGateCard';
 
 export default function BatchScreenerPage() {
+  const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [courtType, setCourtType] = useState('all');
   const [threshold, setThreshold] = useState(90);
@@ -32,6 +35,50 @@ export default function BatchScreenerPage() {
   };
 
   const rows = results?.results || results?.data || [];
+
+  // Flatten matched court cases across all batch rows for Legal QC Verification
+  const flattenedCases = rows.flatMap((r) => {
+    const subj = r.name || r.query || 'Unknown Subject';
+    const matches = Array.isArray(r.matches) ? r.matches : [];
+    if (matches.length > 0) {
+      return matches.map((m) => ({
+        ...m,
+        subject_name: subj,
+      }));
+    }
+    const cnt = r.match_count ?? r.total_matches ?? 0;
+    if (cnt > 0) {
+      return [
+        {
+          subject_name: subj,
+          party_name: subj,
+          state_name: r.state || '',
+          district_name: r.district || '',
+          case_status: r.risk_level || 'REVIEW',
+          confidence: threshold,
+        },
+      ];
+    }
+    return [];
+  });
+
+  const openBatchOwnRiskReport = () => {
+    const payload = {
+      query: file?.name ? `Batch: ${file.name}` : 'Batch Screening Roster',
+      state: '',
+      verificationMode: 'unverified_own_risk',
+      generatedAt: new Date().toISOString(),
+      reportId: `RPT-BATCH-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      courts: flattenedCases,
+      totalCourts: flattenedCases.length,
+      aml: [],
+      mca: [],
+      defaulters: [],
+      tribunals: [],
+    };
+    sessionStorage.setItem('wd_react_report_payload', JSON.stringify(payload));
+    navigate('/report');
+  };
 
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -76,6 +123,16 @@ export default function BatchScreenerPage() {
           </button>
         </div>
       </form>
+
+      {results && flattenedCases.length > 0 && (
+        <VerificationGateCard
+          sourceType="batch_screener"
+          searchQuery={file?.name ? `Batch: ${file.name}` : `Batch (${rows.length} entries)`}
+          similarityThreshold={threshold}
+          cases={flattenedCases}
+          onProceedOwnRisk={openBatchOwnRiskReport}
+        />
+      )}
 
       {results && (
         <div className="wd-card">

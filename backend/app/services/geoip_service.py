@@ -243,10 +243,10 @@ def format_location_label(geo: Optional[Dict[str, Any]]) -> str:
 def _local_geo_record(ip_str: str) -> Dict[str, Any]:
     return {
         "ip_address": ip_str,
-        "country": "Local",
-        "country_code": "LO",
+        "country": "Local Network",
+        "country_code": "",
         "region": "Private Network",
-        "city": "Localhost" if ip_str in ("127.0.0.1", "::1") else "Local Network",
+        "city": "Localhost (Dev)" if ip_str in ("127.0.0.1", "::1") else "Private LAN",
         "latitude": None,
         "longitude": None,
         "timezone": None,
@@ -383,6 +383,13 @@ def _lookup_via_mmdb(ip_str: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+_ISO_COUNTRY_NAMES = {
+    "IN": "India", "US": "United States", "GB": "United Kingdom", "AE": "United Arab Emirates",
+    "SG": "Singapore", "AU": "Australia", "CA": "Canada", "DE": "Germany", "FR": "France",
+    "NL": "Netherlands", "JP": "Japan", "MY": "Malaysia", "QA": "Qatar", "SA": "Saudi Arabia",
+}
+
+
 def _lookup_via_http(ip_str: str) -> Optional[Dict[str, Any]]:
     if not GEOIP_ENABLED or httpx is None:
         return None
@@ -407,7 +414,7 @@ def _lookup_via_http(ip_str: str) -> Optional[Dict[str, Any]]:
                         cc = (data.get("country") or "").upper()
                         return {
                             "ip_address": ip_str,
-                            "country": cc or "Unknown",
+                            "country": _ISO_COUNTRY_NAMES.get(cc, cc) or "Unknown",
                             "country_code": cc,
                             "region": data.get("region") or "",
                             "city": data.get("city") or "Unknown",

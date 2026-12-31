@@ -125,6 +125,18 @@
     border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
+.badge.qc_advocate_admin {
+    background: rgba(147, 51, 234, 0.18);
+    color: #c084fc;
+    border: 1px solid rgba(147, 51, 234, 0.38);
+}
+
+.badge.qc_advocate_user {
+    background: rgba(20, 184, 166, 0.18);
+    color: #2dd4bf;
+    border: 1px solid rgba(20, 184, 166, 0.38);
+}
+
 .badge.pay_per_search {
     background: rgba(245, 158, 11, 0.18);
     color: #fbbf24;

@@ -8,6 +8,8 @@ export function formatRoleLabel(role) {
   if (r === 'super_admin') return 'Super Admin';
   if (r === 'org_admin') return 'Org Admin';
   if (r === 'org_user') return 'Org User';
+  if (r === 'qc_advocate_admin') return 'QC Advocate Admin';
+  if (r === 'qc_advocate_user') return 'QC Advocate User';
   if (r === 'pay_per_search') return 'Pay-Per-Search';
   return 'Law Professional';
 }
@@ -55,12 +57,12 @@ export function AuthProvider({ children }) {
   const isSuperAdmin = role === 'super_admin';
   const isOrgAdmin = role === 'org_admin';
   const isAdmin = isSuperAdmin || isOrgAdmin;
+  const isQcAdmin = isSuperAdmin || role === 'qc_advocate_admin';
+  const isQcAdvocate = isSuperAdmin || role === 'qc_advocate_admin' || role === 'qc_advocate_user';
+  const isQcUserOnly = role === 'qc_advocate_user';
 
-  const canUseApi = isSuperAdmin || (isOrgAdmin && (isPaid || plan === 'enterprise'));
-  const canUseBranding =
-    isSuperAdmin ||
-    (isOrgAdmin && (isPaid || plan === 'enterprise')) ||
-    ((role === 'law_professional' || role === 'individual') && (isPaid || plan === 'professional' || plan === 'enterprise'));
+  const canUseApi = isSuperAdmin || (isOrgAdmin && isPaid);
+  const canUseBranding = isSuperAdmin || isOrgAdmin || role === 'law_professional' || role === 'individual';
 
   return (
     <AuthContext.Provider
@@ -72,6 +74,9 @@ export function AuthProvider({ children }) {
         isSuperAdmin,
         isOrgAdmin,
         isAdmin,
+        isQcAdmin,
+        isQcAdvocate,
+        isQcUserOnly,
         canUseApi,
         canUseBranding,
         refreshProfile,

@@ -2765,7 +2765,15 @@
                 </svg>
                 <span>Clear</span>
             </button>
-            <button class="action-bar-btn" onclick="generatePDF()">
+            <button class="action-bar-btn" style="background: #059669;" onclick="window.wdQc && window.wdQc.openYesGateModal()" title="Send selected records to Legal Advocate Team">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M9 12l2 2 4-4"></path>
+                </svg>
+                <span>Verify with Legal Team</span>
+            </button>
+            <button class="action-bar-btn" onclick="window.wdQc ? window.wdQc.openVerificationChoiceBeforePdf() : generatePDF()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -2867,6 +2875,39 @@
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                         <span class="menu-text">User Management</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item" id="menu-advocates" data-tooltip="Advocate Management" style="display: none;">
+                    <a href="/dashboard?tab=advocates">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3v18"></path>
+                            <path d="M5 7h14"></path>
+                            <path d="M3 13l2-6 2 6a2 2 0 0 1-4 0z"></path>
+                            <path d="M17 13l2-6 2 6a2 2 0 0 1-4 0z"></path>
+                            <path d="M8 21h8"></path>
+                        </svg>
+                        <span class="menu-text">Advocate Management</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item" id="menu-qc-workbench" data-tooltip="QC Workbench" style="display: none;">
+                    <a href="/dashboard?tab=qc-workbench">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                        <span class="menu-text">QC Workbench</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item" id="menu-verifications" data-tooltip="My Verifications" style="display: none;">
+                    <a href="/dashboard?tab=verifications">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <path d="M9 12l2 2 4-4"></path>
+                        </svg>
+                        <span class="menu-text">My Verifications</span>
                     </a>
                 </li>
                 <li class="sidebar-menu-item" id="menu-locations" data-tooltip="User Locations &amp; IPs" style="display: none;">
@@ -3059,29 +3100,56 @@
                         </div>
                     </div>
 
-                    <!-- Optional Section -->
-                    <div>
-                        <label class="section-label optional">ADDITIONAL FILTERS (OPTIONAL)</label>
-                        <div class="search-grid"
-                            style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.85rem;">
-                            <input type="text" id="regDateInput"
-                                placeholder="Registration Year / Range (e.g. 2021, 2018-2022)"
-                                onkeypress="handleKey(event)" oninput="triggerLiveSearch()">
-                            <input type="text" id="cnrInput" placeholder="CNR Number" onkeypress="handleKey(event)"
-                                oninput="triggerLiveSearch()">
-                        </div>
-                        <div class="search-grid"
-                            style="grid-template-columns: 1.4fr 0.7fr 1.2fr; gap: 1rem; margin-bottom: 1.25rem;">
-                            <input type="text" id="fatherNameInput" placeholder="Father's / Husband's Name"
-                                onkeypress="handleKey(event)">
-                            <input type="number" id="ageInput" placeholder="Age (e.g. 28)" min="18" max="110"
-                                onkeypress="handleKey(event)">
-                            <input type="text" id="locationHintInput" placeholder="Pin Code / Locality"
-                                onkeypress="handleKey(event)">
+                    <!-- Optional Section (Collapsible Accordion) -->
+                    <div style="margin-top: 1.15rem; padding-top: 0.95rem; border-top: 1px solid var(--border-color, #e2e8f0); margin-bottom: 1.25rem;">
+                        <button type="button" id="toggleOptionalFiltersBtn"
+                            onclick="(function(){var p=document.getElementById('optionalFiltersPanel');var ic=document.getElementById('optionalFiltersChevron');var open=p.style.display!=='none';p.style.display=open?'none':'grid';ic.style.transform=open?'rotate(0deg)':'rotate(180deg)';})()"
+                            style="display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; padding: 2px 0; cursor: pointer; color: var(--text-secondary, #334155); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;">
+                            <span>ADDITIONAL FILTERS (OPTIONAL)</span>
+                            <svg id="optionalFiltersChevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                style="transition: transform 0.2s ease;">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+
+                        <div id="optionalFiltersPanel"
+                            style="display: none; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem 1.25rem; margin-top: 0.85rem; padding: 1rem 1.1rem; border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); background: var(--bg-subtle, rgba(248,250,252,0.7));">
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label for="regDateInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">Case Registration Year / Range</label>
+                                <input type="text" id="regDateInput"
+                                    placeholder="e.g. 2021 or 2018-2022"
+                                    onkeypress="handleKey(event)" oninput="triggerLiveSearch()">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label for="cnrInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">CNR Number</label>
+                                <input type="text" id="cnrInput" placeholder="e.g. TNCH010012342023"
+                                    onkeypress="handleKey(event)" oninput="triggerLiveSearch()">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label for="ageInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">DOB / Age</label>
+                                <div style="position: relative; display: flex; align-items: center;">
+                                    <input type="text" id="ageInput" placeholder="e.g. 28 or 15-08-1990"
+                                        onkeypress="handleKey(event)" style="width: 100%; padding-right: 36px;">
+                                    <input type="date" id="dobPickerInput" title="Pick Date of Birth"
+                                        onchange="if(this.value){document.getElementById('ageInput').value=this.value;}"
+                                        style="position: absolute; right: 6px; width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; opacity: 0.75; padding: 0;">
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label for="fatherNameInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">Father's / Husband's Name</label>
+                                <input type="text" id="fatherNameInput" placeholder="Enter father's or husband's name"
+                                    onkeypress="handleKey(event)">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label for="locationHintInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">Pin Code / Locality</label>
+                                <input type="text" id="locationHintInput" placeholder="e.g. 600020 or Adyar"
+                                    onkeypress="handleKey(event)">
+                            </div>
                         </div>
 
                         <div
-                            style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap;">
+                            style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem;">
                             <div style="max-width: 340px; width: 100%;">
                                 <div
                                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
@@ -3125,6 +3193,8 @@
                     <span>Time: <strong id="searchTime" style="color: white">0</strong> ms</span>
                     <span>Index: <strong id="courtIndexName" style="color: #60a5fa">court_records</strong></span>
                 </div>
+
+                <div id="qc-verification-gate-slot"></div>
 
                 <div id="results" class="results-list">
                     <div class="empty-search-card">
@@ -3240,6 +3310,7 @@
                 </div>
 
                 <!-- Results area -->
+                <div id="qc-batch-gate-slot"></div>
                 <div id="screenerResults"></div>
 
             </div><!-- end panel-screener -->
@@ -4303,7 +4374,34 @@
             const court_type = document.getElementById('courtTypeInput').value;
             const father_name = (document.getElementById('fatherNameInput')?.value || '').trim();
             const ageRaw = (document.getElementById('ageInput')?.value || '').trim();
-            const age = ageRaw ? parseInt(ageRaw, 10) : null;
+            let age = null;
+            let dob = null;
+            if (ageRaw) {
+                if (/^\d{1,3}$/.test(ageRaw)) {
+                    const parsed = parseInt(ageRaw, 10);
+                    if (parsed >= 1 && parsed <= 120) age = parsed;
+                } else {
+                    // Parse YYYY-MM-DD or DD-MM-YYYY / DD/MM/YYYY
+                    let y = null, m = null, d = null;
+                    let match = ageRaw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+                    if (match) {
+                        y = parseInt(match[1], 10); m = parseInt(match[2], 10); d = parseInt(match[3], 10);
+                    } else {
+                        match = ageRaw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+                        if (match) {
+                            d = parseInt(match[1], 10); m = parseInt(match[2], 10); y = parseInt(match[3], 10);
+                        }
+                    }
+                    if (y && m && d) {
+                        dob = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        const today = new Date();
+                        let calcAge = today.getFullYear() - y;
+                        const mDiff = (today.getMonth() + 1) - m;
+                        if (mDiff < 0 || (mDiff === 0 && today.getDate() < d)) calcAge--;
+                        if (calcAge >= 1 && calcAge <= 120) age = calcAge;
+                    }
+                }
+            }
             const location_hint = (document.getElementById('locationHintInput')?.value || '').trim();
 
             const resultsDiv = document.getElementById('results');
@@ -4353,6 +4451,7 @@
                         threshold: searchThreshold,
                         father_name: father_name || null,
                         age: Number.isFinite(age) ? age : null,
+                        dob: dob || null,
                         location_hint: location_hint || null
                     }),
                     signal: currentSearchController ? currentSearchController.signal : null
@@ -4441,22 +4540,49 @@
                         const id = item.cnr || item.diary_number || `tmp_${index}`;
                         const partyDisplay = formatPartyDisplay(item.party_name, activeQueryName, id, item.petitioners, item.respondents);
 
-                        // Unpurchased users (any role): First record shows ONLY the matched search/party name;
-                        // every individual metadata field, CNR, and report button shows a clean lock pill matching CNR LOCKED.
+                        // Unpurchased users (any role): First record shows ONLY the matched search name
+                        // and masks the opposing party name; all metadata fields show clean lock pills.
                         if (!isPurchased) {
                             const lockIconSm = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
                             const fieldLockPill = (text = 'Locked') =>
-                                `<span onclick="openUpgradeModal()" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 600; color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 8px; border-radius: 6px; cursor: pointer; vertical-align: middle;" title="Upgrade to unlock">${lockIconSm}<span>${text}</span></span>`;
+                                `<span class="rc-lock-pill" onclick="openUpgradeModal()" title="Upgrade to unlock">${lockIconSm}<span>${text}</span></span>`;
+
+                            const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            const maskSidePill = `<span class="rc-lock-pill" onclick="openUpgradeModal()" title="Upgrade to reveal opposing party" style="font-size: 0.78rem; letter-spacing: 1px;">${lockIconSm}<span>••••••••</span></span>`;
+
+                            // Build masked title: show ONLY the side matching the searched name; mask the other party
+                            let maskedTitleHtml = '';
+                            const rawParty = String(item.party_name || '').trim();
+                            const qTokens = (activeQueryName || '').toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+                            const matchesQuery = (txt) => {
+                                const low = String(txt || '').toLowerCase();
+                                if (!qTokens.length) return false;
+                                return qTokens.some(tok => low.includes(tok));
+                            };
+                            const vsParts = rawParty.split(/\s+vs\.?\s+/i);
+                            if (vsParts.length >= 2) {
+                                const leftMatches = matchesQuery(vsParts[0]);
+                                const rightMatches = matchesQuery(vsParts.slice(1).join(' vs '));
+                                if (leftMatches && !rightMatches) {
+                                    maskedTitleHtml = `${escHtml(vsParts[0].trim())} <span style="font-weight:500;opacity:0.7;">vs</span> ${maskSidePill}`;
+                                } else if (rightMatches && !leftMatches) {
+                                    maskedTitleHtml = `${maskSidePill} <span style="font-weight:500;opacity:0.7;">vs</span> ${escHtml(vsParts.slice(1).join(' ').trim())}`;
+                                } else {
+                                    maskedTitleHtml = `${escHtml(activeQueryName || vsParts[0].trim())} <span style="font-weight:500;opacity:0.7;">vs</span> ${maskSidePill}`;
+                                }
+                            } else {
+                                maskedTitleHtml = `${escHtml(activeQueryName || rawParty || 'Matched Subject')} <span style="font-weight:500;opacity:0.7;">vs</span> ${maskSidePill}`;
+                            }
 
                             return `
                             <div class="card" style="animation-delay: 0s; border: 1px solid rgba(37, 99, 235, 0.35);">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;">
                                     <div style="display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0;">
                                         <div style="flex: 1; min-width: 0;">
-                                            <h3 class="card-party-title">${partyDisplay.titleHtml}</h3>
+                                            <h3 class="card-party-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${maskedTitleHtml}</h3>
                                         </div>
                                     </div>
-                                    <span class="cnr-badge" onclick="openUpgradeModal()" style="flex-shrink: 0; cursor: pointer; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; display: inline-flex; align-items: center; gap: 5px;" title="Upgrade to unlock CNR">
+                                    <span class="cnr-badge rc-lock-pill" onclick="openUpgradeModal()" style="flex-shrink: 0; cursor: pointer;" title="Upgrade to unlock CNR">
                                         ${lockIconSm}
                                         <span>CNR LOCKED</span>
                                     </span>
@@ -4491,23 +4617,20 @@
                             `;
                         }
 
-                        const confidenceColor = item.confidence > 80 ? '#4ade80' : item.confidence > 50 ? '#facc15' : '#fb923c';
+                        const confTier = item.confidence > 80 ? 'high' : item.confidence > 50 ? 'med' : 'low';
                         const isLiveRecord = item.source_index === 'ecourts_live_records' || item.source_table === 'ecourts_live_records' || item.is_live === true;
                         const isHighCourt = item.source_index === 'high_court_records' || item.court_type === 'high';
                         const courtType = item.source_index === 'supreme_court_records' ? 'Supreme Court' :
                             isHighCourt ? 'High Court' : 'District Court';
-                        const courtColor = item.source_index === 'supreme_court_records' ? '#f59e0b' :
-                            isHighCourt ? '#3b82f6' : '#10b981';
+                        const courtTier = item.source_index === 'supreme_court_records' ? 'sc' :
+                            isHighCourt ? 'hc' : 'dc';
 
                         const isChecked = selectedRecords.has(id) ? 'checked' : '';
                         const itemJson = encodeURIComponent(JSON.stringify(item));
 
                         const idTier = item.identity_tier || '';
-                        const idBadgeStyle = idTier === 'verified'
-                            ? 'background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45);'
-                            : 'background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4);';
                         const idBadgeHtml = item.identity_badge
-                            ? `<span style="font-size: 0.68rem; ${idBadgeStyle} padding: 2px 8px; border-radius: 4px; font-weight: 700;">${item.identity_badge}</span>`
+                            ? `<span class="rc-pill ${idTier === 'verified' ? 'rc-pill-green' : 'rc-pill-amber'}">${item.identity_badge}</span>`
                             : '';
 
                         return `
@@ -4529,10 +4652,10 @@
                                 </div>
                                 <span class="cnr-badge" style="flex-shrink: 0;">${item.cnr || item.diary_number || 'No ID'}</span>
                             </div>
-                            <div style="display: flex; gap: 10px; margin-top: 5px; align-items: center; flex-wrap: wrap;">
-                                <span style="font-size: 0.7rem; color: #94a3b8; font-weight: 500;">Search Confidence: <span style="color: ${confidenceColor}">${item.confidence}%</span></span>
-                                <span style="font-size: 0.7rem; background: ${courtColor}20; color: ${courtColor}; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${courtType}</span>
-                                ${isLiveRecord ? '<span style="font-size: 0.68rem; background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 2px 7px; border-radius: 4px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.3); display: inline-flex; align-items: center; gap: 4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>Live Verified</span>' : ''}
+                            <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap;">
+                                <span class="rc-meta-label">Search Confidence: <strong class="rc-conf-${confTier}">${item.confidence}%</strong></span>
+                                <span class="rc-pill rc-court-${courtTier}">${courtType}</span>
+                                ${isLiveRecord ? '<span class="rc-pill rc-live"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>Live Verified</span>' : ''}
                                 ${idBadgeHtml}
                             </div>
                             <div class="card-grid" style="margin-top: 15px;">
@@ -4544,19 +4667,19 @@
                                 <div><span class="label">Case Type:</span> ${(() => {
                                 const ct = (item.case_type || '').toUpperCase();
                                 if (!ct) return '<span style="color: var(--text-muted)">N/A</span>';
-                                const ctColor = ct === 'CIVIL' ? '#3b82f6' : ct === 'CRIMINAL' ? '#ef4444' : '#60a5fa';
-                                return `<span style="font-size:0.72rem;background:${ctColor}20;color:${ctColor};padding:2px 8px;border-radius:4px;font-weight:600;">${ct}</span>`;
+                                const ctCls = ct === 'CRIMINAL' || ct.startsWith('CRL') || ct === 'CC' ? 'rc-pill-red' : 'rc-pill-blue';
+                                return `<span class="rc-pill ${ctCls}">${ct}</span>`;
                             })()}</div>
                                 <div><span class="label">Status:</span> ${(() => {
                                 const st = (item.case_status || (item.disposal_is_final ? 'DISPOSED' : 'PENDING')).toUpperCase();
-                                const stColor = st === 'DISPOSED' ? '#10b981' : st === 'PENDING' ? '#f59e0b' : '#94a3b8';
-                                return `<span style="font-size:0.72rem;background:${stColor}20;color:${stColor};padding:2px 8px;border-radius:4px;font-weight:600;">${st}</span>`;
+                                const stCls = st === 'DISPOSED' ? 'rc-pill-green' : st === 'PENDING' ? 'rc-pill-amber' : 'rc-pill-slate';
+                                return `<span class="rc-pill ${stCls}">${st}</span>`;
                             })()}</div>
-                                ${item.next_hearing_date ? `<div><span class="label">Next Hearing:</span> <span style="color:#38bdf8;font-weight:500;">${item.next_hearing_date}</span></div>` : ''}
+                                ${item.next_hearing_date ? `<div><span class="label">Next Hearing:</span> <span class="rc-hearing-date">${item.next_hearing_date}</span></div>` : ''}
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06);">
-                                <div style="font-size: 0.72rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%;">
-                                    ${item.establishment_name ? `<span style="color: #94a3b8;">${item.establishment_name}</span>` : ''}
+                            <div class="rc-card-footer">
+                                <div class="rc-footer-est">
+                                    ${item.establishment_name ? `<span>${item.establishment_name}</span>` : ''}
                                 </div>
                                 ${item.cnr ? `
                                 <button class="btn-get-report" onclick="openCaseReport('${item.cnr}', this)" title="Fetch and view full case docket from eCourts">
@@ -4620,34 +4743,34 @@
                                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     <span>FREE PREVIEW — UPGRADE REQUIRED</span>
                                 </span>
-                                <h3 class="paywall-title">
+                                <h3 class="paywall-title" style="color: #ffffff;">
                                     <span>Unlock All ${result.total} Court Record${result.total === 1 ? '' : 's'} &amp; Full Reports</span>
-                                    <span style="font-size: 0.78rem; background: rgba(37, 99, 235, 0.2); color: #93c5fd; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(37, 99, 235, 0.4);">${lockedBadgeText}</span>
+                                    <span style="font-size: 0.78rem; background: rgba(59, 130, 246, 0.25); color: #bfdbfe; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(147, 197, 253, 0.45);">${lockedBadgeText}</span>
                                 </h3>
-                                <p class="paywall-desc">
-                                    Free accounts can only preview the matched name on the first record. Upgrade to Watch Dog AI Pro or Enterprise to unmask full case details, CNR numbers, all ${result.total} matching records, and certified PDF case reports.
+                                <p class="paywall-desc" style="color: #cbd5e1 !important; font-size: 0.88rem; line-height: 1.55; margin: 8px 0 14px;">
+                                    Unpurchased accounts can only preview the searched name on the first record. Pay <strong style="color: #ffffff;">₹299 per search</strong> to unmask full party names, CNR numbers, all ${result.total} matching records, and certified PDF case reports.
                                 </p>
-                                <div class="paywall-features">
-                                    <span>
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                        100% Unrestricted Match History
+                                <div class="paywall-features" style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: #e2e8f0;">
+                                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                        <svg width="15" height="15" style="flex-shrink: 0; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <span>100% Unrestricted Match History</span>
                                     </span>
-                                    <span>
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                        Automated High Risk Categorization
+                                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                        <svg width="15" height="15" style="flex-shrink: 0; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <span>Automated High Risk Categorization</span>
                                     </span>
-                                    <span>
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                        Audit-Ready PDF / Excel Ledgers
+                                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                        <svg width="15" height="15" style="flex-shrink: 0; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        <span>Audit-Ready PDF / Excel Ledgers</span>
                                     </span>
                                 </div>
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end; z-index: 1;">
                                 <button class="btn-upgrade-glow" onclick="openUpgradeModal()" style="display: inline-flex; align-items: center; gap: 6px;">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                                    <span>Unlock All ${result.total} Records</span>
+                                    <span>Unlock All ${result.total} Records — ₹299</span>
                                 </button>
-                                <span style="font-size: 0.75rem; color: #94a3b8;">Instant activation • Enterprise invoicing available</span>
+                                <span style="font-size: 0.75rem; color: #cbd5e1;">Instant unlock • Enterprise plans via Sales</span>
                             </div>
                         </div>
                         ${ghostCardsHtml}
@@ -5126,6 +5249,10 @@ runVerification();`;
         }
 
         function renderScreenerResults(data) {
+            window._lastScreenerData = data;
+            if (window.wdQc && typeof window.wdQc.renderBatchVerificationRibbon === 'function') {
+                window.wdQc.renderBatchVerificationRibbon(data);
+            }
             const el = document.getElementById('screenerResults');
 
             // ── Column detection info banner ──
@@ -5390,65 +5517,25 @@ runVerification();`;
             const cfg = window._pricingConfig || {};
             const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 
+            const ppsPrice = Number(cfg.report_price_inr || 299);
             const proPriceEl = document.getElementById('modalProPrice');
-            if (proPriceEl) proPriceEl.innerHTML = `${fmtInr(cfg.pro_price_inr || 4999)} <span style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ ${cfg.plan_duration_days || 30} days</span>`;
-
-            const proQuotaEl = document.getElementById('modalProQuotaText');
-            if (proQuotaEl) {
-                proQuotaEl.textContent = (cfg.pro_monthly_quota > 0)
-                    ? `${cfg.pro_monthly_quota} full searches / month`
-                    : 'Unlimited full searches';
-            }
-
-            const entPriceEl = document.getElementById('modalEnterprisePrice');
-            const entBtn = document.getElementById('btnUpgradeEnterprise');
-            if (entPriceEl) {
-                if ((cfg.enterprise_price_inr || 0) > 0) {
-                    entPriceEl.innerHTML = `${fmtInr(cfg.enterprise_price_inr)} <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/ ${cfg.plan_duration_days || 30} days</span>`;
-                } else {
-                    entPriceEl.innerHTML = `Custom <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/ org</span>`;
-                }
-            }
+            if (proPriceEl) proPriceEl.innerHTML = `${fmtInr(ppsPrice)} <span style="font-size: 0.86rem; color: var(--text-muted, #64748b); font-weight: 600;">/ per search</span>`;
 
             const u = window.currentUserProfile || {};
             const sub = (u.subscription_status || currentUserSubscription || 'unpurchased').toLowerCase();
-            const plan = (u.plan_tier || window.currentUserPlanTier || (sub === 'purchased' || sub === 'subscribed' ? 'professional' : 'free')).toLowerCase();
             const isPaid = sub === 'purchased' || sub === 'subscribed';
 
             const quotaBadge = document.getElementById('upgradeQuotaBadge');
             if (quotaBadge) {
-                if (isPaid && u.monthly_search_quota > 0) {
-                    quotaBadge.style.display = 'inline-flex';
-                    quotaBadge.textContent = `Current Usage: ${u.monthly_searches_used || 0} / ${u.monthly_search_quota} searches this month`;
-                } else if (isPaid && plan === 'enterprise') {
-                    quotaBadge.style.display = 'inline-flex';
-                    quotaBadge.textContent = `Active Plan: Enterprise (Unlimited searches)`;
-                } else {
-                    quotaBadge.style.display = 'inline-flex';
-                    quotaBadge.textContent = `Current Plan: Free Trial (Upgrade to unlock full records & reports)`;
-                }
+                quotaBadge.style.display = 'inline-flex';
+                quotaBadge.textContent = isPaid
+                    ? 'Active Account: Purchased'
+                    : `Unpurchased Account • Pay ${fmtInr(ppsPrice)} per search to unlock`;
             }
 
-            const freeBtn = document.getElementById('btnTierFree');
             const proBtn = document.getElementById('btnUpgradePro');
-            if (freeBtn) {
-                freeBtn.textContent = !isPaid ? 'Current Active Tier (Free Trial)' : 'Free Trial Tier';
-            }
             if (proBtn) {
-                if (isPaid && plan === 'professional') {
-                    proBtn.textContent = `Renew / Extend Pro (${fmtInr(cfg.pro_price_inr || 4999)})`;
-                } else {
-                    proBtn.textContent = `Upgrade to Pro — ${fmtInr(cfg.pro_price_inr || 4999)}`;
-                }
-            }
-            if (entBtn) {
-                if ((cfg.enterprise_price_inr || 0) <= 0) {
-                    entBtn.textContent = 'Contact Sales / Org Dashboard';
-                } else if (isPaid && plan === 'enterprise') {
-                    entBtn.textContent = `Renew Enterprise — ${fmtInr(cfg.enterprise_price_inr)}`;
-                } else {
-                    entBtn.textContent = `Upgrade to Enterprise — ${fmtInr(cfg.enterprise_price_inr)}`;
-                }
+                proBtn.textContent = `Pay ${fmtInr(ppsPrice)} & Unlock Now`;
             }
         }
 
@@ -6329,169 +6416,60 @@ runVerification();`;
             <div
                 style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px; margin-bottom: 20px;">
                 <div>
-                    <span class="header-badge"
-                        style="margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px;"><svg width="13"
-                            height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z">
-                            </path>
-                            <path
-                                d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z">
-                            </path>
-                            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
-                            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
-                        </svg>ELEVATE YOUR LEGAL INTELLIGENCE</span>
-                    <h2 style="font-size: 1.55rem; color: #fff; font-weight: 800; letter-spacing: -0.4px;">Upgrade
-                        Watch Dog AI</h2>
-                    <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">Start with a Free Trial account and upgrade to Professional or Enterprise to unlock full records &amp; certified reports.</p>
-                    <div id="upgradeQuotaBadge" style="display: none; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd;"></div>
+                    <h2 style="font-size: 1.5rem; color: var(--text-main, #0f172a); font-weight: 800; letter-spacing: -0.4px; margin: 0;">Unlock Full Search Report</h2>
+                    <p style="font-size: 0.86rem; color: var(--text-muted, #64748b); margin-top: 4px;">Direct self-signup accounts unlock full unmasked records &amp; PDF reports on a simple Pay-Per-Search basis.</p>
+                    <div id="upgradeQuotaBadge" style="display: none; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8;"></div>
                 </div>
                 <button onclick="closeUpgradeModal()"
-                    style="background: none; border: none; font-size: 1.6rem; color: #94a3b8; cursor: pointer; padding: 4px 8px; line-height: 1;">&times;</button>
+                    style="background: none; border: none; font-size: 1.6rem; color: #64748b; cursor: pointer; padding: 4px 8px; line-height: 1;">&times;</button>
             </div>
 
             <div id="upgradeModalStatus" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; font-size: 0.82rem; font-weight: 500;"></div>
 
-            <div class="tier-grid">
-                <!-- Free Trial Tier -->
-                <div class="tier-card">
+            <div style="max-width: 440px; margin: 0 auto;">
+                <!-- Single Pay-Per-Search Plan (₹299) -->
+                <div class="tier-card featured" style="padding: 24px;">
+                    <span class="tier-badge">PAY PER SEARCH</span>
                     <div>
-                        <div
-                            style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-                            Free Trial</div>
-                        <div style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹0 <span
-                                style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/
-                                forever</span></div>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px;">
-                            Sign up free and preview redacted court match counts.</p>
+                        <div style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8; text-transform: uppercase; letter-spacing: 0.5px;">
+                            Instant Search Unlock</div>
+                        <div id="modalProPrice" style="font-size: 2rem; font-weight: 900; color: var(--text-main, #0f172a); margin: 8px 0 4px;">₹299 <span
+                                style="font-size: 0.86rem; color: var(--text-muted, #64748b); font-weight: 600;">/ per search</span></div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted, #475569); line-height: 1.45; margin-bottom: 16px;">
+                            One-time payment to unmask all matched court records, CNRs, and download your PDF report.
+                        </p>
                         <ul
-                            style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
+                            style="list-style: none; padding: 0; margin: 0; font-size: 0.84rem; color: var(--text-main, #0f172a); display: flex; flex-direction: column; gap: 9px;">
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="14" height="14"
+                                    viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>Redacted match preview</li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
+                                </svg><span><strong>100% Unmasked party names &amp; live CNRs</strong></span></li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="14" height="14"
+                                    viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>Basic name matching</li>
-                            <li style="color: #64748b; display: flex; align-items: center; gap: 6px;"><svg width="13"
-                                    height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>Full record unmasking</li>
-                            <li style="color: #64748b; display: flex; align-items: center; gap: 6px;"><svg width="13"
-                                    height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>Batch screener (10k)</li>
-                            <li style="color: #64748b; display: flex; align-items: center; gap: 6px;"><svg width="13"
-                                    height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>Certified PDF export</li>
-                        </ul>
-                    </div>
-                    <button id="btnTierFree" disabled
-                        style="margin-top: 20px; padding: 10px; background: rgba(255,255,255,0.06); color: #94a3b8; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; cursor: default;">
-                        Current Active Tier (Free Trial)
-                    </button>
-                </div>
-
-                <!-- Pro Plan -->
-                <div class="tier-card featured">
-                    <span class="tier-badge">RECOMMENDED</span>
-                    <div>
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #93c5fd; text-transform: uppercase;">
-                            Professional</div>
-                        <div id="modalProPrice" style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹4,999 <span
-                                style="font-size: 0.78rem; color: #93c5fd; font-weight: normal;">/ 30 days</span></div>
-                        <p style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; margin-bottom: 16px;">For
-                            HR teams, lawyers, advocates, and investigators.</p>
-                        <ul
-                            style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #f8fafc; display: flex; flex-direction: column; gap: 8px;">
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
+                                </svg><span><strong>Full court, case status &amp; hearing details</strong></span></li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="14" height="14"
+                                    viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong id="modalProQuotaText">50 full searches / month</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
+                                </svg><span><strong>PDF report download</strong></span></li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="14" height="14"
+                                    viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.6"
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>100% Unmasked records &amp; live CNRs</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Certified PDF report downloads</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Fuzzy phonetics &amp; alias matching</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Dedicated search audit ledger</strong></span></li>
+                                </svg><span><strong>Optional Legal Advocate QC Verification</strong></span></li>
                         </ul>
                     </div>
                     <button id="btnUpgradePro" class="btn-upgrade-glow"
-                        onclick="startPlanCheckout('professional')"
-                        style="margin-top: 20px; justify-content: center; width: 100%;">
-                        Upgrade to Pro — ₹4,999
+                        onclick="startPlanCheckout('pay_per_search')"
+                        style="margin-top: 22px; justify-content: center; width: 100%; font-size: 0.95rem; padding: 12px 18px;">
+                        Pay ₹299 &amp; Unlock Now
                     </button>
-                </div>
-
-                <!-- Enterprise Organization -->
-                <div class="tier-card">
-                    <div>
-                        <div style="font-size: 0.78rem; font-weight: 700; color: #34d399; text-transform: uppercase;">
-                            Enterprise Workspace</div>
-                        <div id="modalEnterprisePrice" style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 8px 0 4px;">₹19,999 <span
-                                style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">/
-                                30 days</span></div>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 16px;">
-                            For banks, NBFCs, law firms &amp; compliance teams.</p>
-                        <ul
-                            style="list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Unlimited searches &amp; all Pro features</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Multi-seat member workspace &amp; RBAC</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Batch Excel Screener (10k+ rows)</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>Consolidated Net 30 Invoicing</strong></span></li>
-                            <li style="display: flex; align-items: center; gap: 6px;"><svg width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg><span><strong>REST API &amp; Webhook integration</strong></span></li>
-                        </ul>
+                    <div style="text-align: center; margin-top: 12px; font-size: 0.78rem; color: var(--text-muted, #64748b);">
+                        Need bulk or enterprise monthly plans? <a href="mailto:sales@watchdogai.in" style="color: #1d4ed8; font-weight: 700; text-decoration: underline;">Contact Sales</a>
                     </div>
-                    <button id="btnUpgradeEnterprise" onclick="startPlanCheckout('enterprise')"
-                        style="margin-top: 20px; padding: 10px; background: rgba(52, 211, 153, 0.15); color: #34d399; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.35); font-weight: 600; cursor: pointer; transition: all 0.2s;">
-                        Upgrade to Enterprise — ₹19,999
-                    </button>
                 </div>
             </div>
 
@@ -6509,7 +6487,8 @@ runVerification();`;
 
     <!-- Auth & Profile Initializer -->
     <script src="js/report-branding.js?v=1"></script>
-    <script src="js/auth.js?v=4"></script>
+    <script src="js/auth.js?v=10"></script>
+    <script src="js/qc-advocate.js?v=14"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             if (typeof initProfile === "function") initProfile();

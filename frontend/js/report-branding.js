@@ -235,13 +235,20 @@
         }
 
         const b = _state.branding || {};
-        const canLogo = !!_state.can_edit_logo;
+        const _curRole = String(_state.role || window.currentUserRole || (window.currentUserProfile && window.currentUserProfile.role) || '').toLowerCase().trim();
+        const isLawProf = (_curRole === 'law_professional' || _curRole === 'individual');
+        const isOrgAdmin = (_curRole === 'org_admin');
+        const isSuperAdmin = (_curRole === 'super_admin');
+        const canLogo = isSuperAdmin || isOrgAdmin || (!!_state.can_edit_logo && !isLawProf);
+        const canSignature = isSuperAdmin || isLawProf;
         const sigSpec = (_state.specs && _state.specs.signature) || DEFAULT_SPECS.signature;
         const logoSpec = (_state.specs && _state.specs.logo) || DEFAULT_SPECS.logo;
 
-        const tierBadge = canLogo
-            ? `<span style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.7rem; border-radius:999px; background:rgba(37,99,235,0.12); color:#2563eb; border:1px solid rgba(37,99,235,0.28);">Enterprise White-Label + Digital Sign</span>`
-            : `<span style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.7rem; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669; border:1px solid rgba(16,185,129,0.28);">Professional • Self-Attested Digital Sign</span>`;
+        const tierBadge = isOrgAdmin
+            ? `<span style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.7rem; border-radius:999px; background:rgba(37,99,235,0.12); color:#1d4ed8; border:1px solid rgba(37,99,235,0.28);">Enterprise • Company Logo &amp; White-Label</span>`
+            : isLawProf
+                ? `<span style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.7rem; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669; border:1px solid rgba(16,185,129,0.28);">Law Professional • Self-Attested Digital Sign</span>`
+                : `<span style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.7rem; border-radius:999px; background:rgba(37,99,235,0.12); color:#1d4ed8; border:1px solid rgba(37,99,235,0.28);">Super Admin • White-Label &amp; Digital Sign</span>`;
 
         const logoCardHtml = canLogo
             ? `
@@ -298,36 +305,10 @@
                 </div>
             </div>
             `
-            : `
-            <div class="bento-card" style="padding:1.25rem 1.5rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; opacity:0.9;">
-                <div>
-                    <div style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:0.2rem;">Company Logo &amp; White-Label Reports</div>
-                    <div style="font-size:0.82rem; color:var(--text-secondary);">Upgrade to the <strong>Enterprise</strong> plan to replace Watch Dog AI branding with your company logo &amp; custom header.</div>
-                </div>
-                <span style="font-size:0.74rem; font-weight:700; padding:0.3rem 0.75rem; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-secondary);">Enterprise Only</span>
-            </div>
-            `;
+            : '';
 
-        container.innerHTML = `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem;">
-                <div>
-                    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-                        <h2 style="margin:0; font-size:1.55rem; font-weight:800; color:var(--text-primary);">Report Branding &amp; Digital Signature</h2>
-                        ${tierBadge}
-                    </div>
-                    <p style="margin:0.35rem 0 0; font-size:0.88rem; color:var(--text-secondary);">
-                        Configure your authorized digital signature${canLogo ? ' and white-label company logo' : ''} for self-attested verification reports.
-                    </p>
-                </div>
-                <button type="button" class="btn-primary" id="btnSaveBrandingSettings" onclick="window._wdSaveBrandingText()" style="padding:0.65rem 1.35rem; font-weight:700;">
-                    Save Settings
-                </button>
-            </div>
-
-            <div id="brandingNoticeBar" style="display:none; align-items:center; padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; margin-bottom:1.1rem;"></div>
-
-            ${logoCardHtml}
-
+        const sigCardHtml = canSignature
+            ? `
             <div class="bento-card" style="padding:1.5rem; margin-bottom:1.25rem;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
                     <div>
@@ -380,7 +361,30 @@
                         </div>
                     </div>
                 </div>
+            </div>`
+            : '';
+
+        container.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                        <h2 style="margin:0; font-size:1.55rem; font-weight:800; color:var(--text-primary);">${isOrgAdmin ? 'Company Logo &amp; White-Label Settings' : isLawProf ? 'Digital Signature &amp; Self-Attestation' : 'Report Branding &amp; Digital Signature'}</h2>
+                        ${tierBadge}
+                    </div>
+                    <p style="margin:0.35rem 0 0; font-size:0.88rem; color:var(--text-secondary);">
+                        ${isOrgAdmin ? 'Configure your company logo and white-label header for organization verification reports.' : isLawProf ? 'Configure your authorized digital signature for self-attested verification reports.' : 'Configure your white-label company logo and authorized digital signature for verification reports.'}
+                    </p>
+                </div>
+                <button type="button" class="btn-primary" id="btnSaveBrandingSettings" onclick="window._wdSaveBrandingText()" style="padding:0.65rem 1.35rem; font-weight:700;">
+                    Save Settings
+                </button>
             </div>
+
+            <div id="brandingNoticeBar" style="display:none; align-items:center; padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; margin-bottom:1.1rem;"></div>
+
+            ${logoCardHtml}
+
+            ${sigCardHtml}
 
             <div class="bento-card" style="padding:1.5rem;">
                 <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:0.85rem;">

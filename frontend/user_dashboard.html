@@ -315,6 +315,42 @@
                             <span class="menu-text">User Management</span>
                         </a>
                     </li>
+                    <li class="sidebar-menu-item" id="menu-advocates" data-tooltip="Advocate Management" style="display: none;">
+                        <a href="/dashboard?tab=advocates" id="nav-item-advocates"
+                            onclick="event.preventDefault(); switchMainTab('advocates');">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18"></path>
+                                <path d="M5 7h14"></path>
+                                <path d="M3 13l2-6 2 6a2 2 0 0 1-4 0z"></path>
+                                <path d="M17 13l2-6 2 6a2 2 0 0 1-4 0z"></path>
+                                <path d="M8 21h8"></path>
+                            </svg>
+                            <span class="menu-text">Advocate Management</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" id="menu-qc-workbench" data-tooltip="QC Workbench" style="display: none;">
+                        <a href="/dashboard?tab=qc-workbench" id="nav-item-qc-workbench"
+                            onclick="event.preventDefault(); switchMainTab('qc-workbench');">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                            </svg>
+                            <span class="menu-text">QC Workbench</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item" id="menu-verifications" data-tooltip="My Verifications" style="display: none;">
+                        <a href="/dashboard?tab=verifications" id="nav-item-verifications"
+                            onclick="event.preventDefault(); switchMainTab('verifications');">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="M9 12l2 2 4-4"></path>
+                            </svg>
+                            <span class="menu-text">My Verifications</span>
+                        </a>
+                    </li>
                     <li class="sidebar-menu-item" id="menu-locations" data-tooltip="User Locations & IPs" style="display: none;">
                         <a href="/dashboard?tab=locations" id="nav-item-locations"
                             onclick="event.preventDefault(); switchMainTab('locations');">
@@ -376,31 +412,6 @@
 
         <!-- Main Workspace -->
         <main class="main-content">
-            <!-- Individual Header (Shown when user has only personal scope) -->
-            <div id="individual-header" class="workspace-header" style="display: none;">
-                <div class="workspace-header-info">
-                    <h1 class="workspace-title">Personal Intelligence & Analytics</h1>
-                    <p class="workspace-subtitle">Monitor judicial searches, high-risk screening, and legal audit
-                        history.</p>
-                </div>
-                <div class="workspace-header-actions">
-                    <span class="badge individual"
-                        style="font-size: 0.82rem; padding: 5px 12px; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;"><svg
-                            width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>LAW PROFESSIONAL TIER</span>
-                    <a href="/app" class="action-btn primary-glow"
-                        style="padding: 7px 14px; font-size: 0.85rem;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        New Search
-                    </a>
-                </div>
-            </div>
-
             <!-- Scope Switcher Tabs (Shown when user is Super Admin) -->
             <div class="scope-tabs" id="scope-tabs-container" style="display: none;">
                 <div class="scope-tab active" id="tab-scope-user" onclick="switchScope('user')">My Usage</div>
@@ -512,7 +523,7 @@
                     title="Click to view REST API v1 audit trail" style="cursor: pointer;">
                     <div class="metric-header">
                         <span class="metric-title">PARTNER API INQUIRIES</span>
-                        <div class="metric-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;">
+                        <div class="metric-icon api-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
@@ -524,7 +535,7 @@
                     </div>
                     <div class="metric-value" id="stat-api-queries">0</div>
                     <div class="metric-sub-pills">
-                        <span class="metric-sub-pill"
+                        <span class="metric-sub-pill api-pill"
                             style="background: rgba(14, 165, 233, 0.12); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.25);"
                             title="API Key Programmatic Queries"><span class="dot"
                                 style="background: #38bdf8;"></span><span id="stat-api-sub">REST v1</span></span>
@@ -822,6 +833,15 @@
                         </div>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="action-btn" id="btn-add-user" onclick="openAddUserModal()"
+                            style="display: inline-flex; align-items: center; gap: 6px; background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; font-weight: 700;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Add User</span>
+                        </button>
                         <button class="action-btn" id="btn-toggle-all-orgs" onclick="toggleAllOrgsCollapse()">Collapse
                             All Orgs</button>
                         <button class="action-btn success" onclick="openAuditLogModal('searches', false)"
@@ -874,14 +894,12 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>#</th>
                                 <th>User</th>
                                 <th>Role</th>
                                 <th>Organization</th>
                                 <th id="th-subscription">Subscription</th>
                                 <th class="col-num">Searches</th>
                                 <th class="col-num">Reports</th>
-                                <th>Last IP &amp; Location</th>
                                 <th>Status</th>
                                 <th>Joined</th>
                                 <th>Actions</th>
@@ -898,7 +916,7 @@
             <section id="locations-console-section" style="display: none;">
                 <!-- Locations KPI Grid -->
                 <div class="metrics-grid" style="margin-bottom: 20px;">
-                    <div class="metric-card">
+                    <div class="metric-card" style="cursor: pointer;" onclick="quickFilterLocations('authenticated', 'all')" title="Filter to authenticated users">
                         <div class="metric-header">
                             <span class="metric-title">ACTIVE USERS</span>
                             <div class="metric-icon">
@@ -909,9 +927,23 @@
                             </div>
                         </div>
                         <div class="metric-value" id="loc-stat-active-users">0</div>
-                        <div class="metric-footer"><span>Authenticated users seen in window</span></div>
+                        <div class="metric-footer"><span>Authenticated users in window</span></div>
                     </div>
-                    <div class="metric-card" id="loc-card-anon">
+                    <div class="metric-card" style="cursor: pointer;" onclick="quickFilterLocations('all', 'login_failed')" title="Click to inspect failed login attempts">
+                        <div class="metric-header">
+                            <span class="metric-title">FAILED LOGINS</span>
+                            <div class="metric-icon danger">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="metric-value" id="loc-stat-failed">0</div>
+                        <div class="metric-footer"><span>Click to inspect failed attempts</span></div>
+                    </div>
+                    <div class="metric-card" id="loc-card-anon" style="cursor: pointer;" onclick="quickFilterLocations('anonymous', 'all')" title="Filter to anonymous public visitors">
                         <div class="metric-header">
                             <span class="metric-title">ANONYMOUS VISITORS</span>
                             <div class="metric-icon">
@@ -941,7 +973,7 @@
                     <div class="metric-card">
                         <div class="metric-header">
                             <span class="metric-title">COUNTRIES / CITIES</span>
-                            <div class="metric-icon">
+                            <div class="metric-icon success">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                     <circle cx="12" cy="10" r="3"></circle>
@@ -953,7 +985,10 @@
                     </div>
                 </div>
 
-                <!-- Geo Charts Grid -->
+                <!-- Super Admin Security & Anomaly Watchlist -->
+                <div id="loc-security-watchlist" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px;"></div>
+
+                <!-- Compact Geo Charts Grid -->
                 <div class="charts-grid" style="margin-bottom: 20px;">
                     <div class="chart-card">
                         <div class="chart-card-header">
@@ -962,7 +997,7 @@
                                 <div class="chart-subtitle">Authenticated &amp; anonymous access distribution</div>
                             </div>
                         </div>
-                        <div class="chart-container">
+                        <div class="chart-container" style="height: 175px;">
                             <canvas id="chart-loc-countries"></canvas>
                         </div>
                     </div>
@@ -973,7 +1008,7 @@
                                 <div class="chart-subtitle">Resolved city-level user &amp; visitor density</div>
                             </div>
                         </div>
-                        <div class="chart-container">
+                        <div class="chart-container" style="height: 175px;">
                             <canvas id="chart-loc-cities"></canvas>
                         </div>
                     </div>
@@ -1038,6 +1073,15 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Legal Advocate Management Console (Super Admin & QC Advocate Admin) -->
+            <section id="advocates-console-section" style="display: none;"></section>
+
+            <!-- Legal QC Advocate Workbench (QC Advocate User / Admin / Super Admin) -->
+            <section id="qc-workbench-section" style="display: none;"></section>
+
+            <!-- Customer My Verification Requests -->
+            <section id="verifications-console-section" style="display: none;"></section>
         </main>
     </div>
 
@@ -1095,6 +1139,54 @@
             <div class="modal-footer">
                 <button class="action-btn" onclick="closeRoleModal()">Cancel</button>
                 <button class="action-btn success" onclick="submitRoleUpdate()">Save Role</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal (Role-Scoped for Super Admin & Org Admin) -->
+    <div class="modal-overlay" id="add-user-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title" id="add-user-modal-title">Add New User</span>
+                <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                <div id="add-user-error" style="display:none; padding: 8px 12px; border-radius: 8px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #dc2626; font-size: 0.82rem; font-weight: 600;"></div>
+                <div>
+                    <label for="add-user-name" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Full Name *</label>
+                    <input type="text" id="add-user-name" class="form-input" placeholder="e.g. Priya Sharma">
+                </div>
+                <div>
+                    <label for="add-user-email" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Email Address *</label>
+                    <input type="email" id="add-user-email" class="form-input" placeholder="e.g. priya@company.com">
+                </div>
+                <div>
+                    <label for="add-user-password" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Temporary Password *</label>
+                    <input type="password" id="add-user-password" class="form-input" placeholder="Min 6 characters">
+                </div>
+                <div>
+                    <label for="add-user-role" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Assigned Role *</label>
+                    <select id="add-user-role" class="form-input"></select>
+                </div>
+                <div id="add-user-sub-group">
+                    <label for="add-user-subscription" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Subscription / Access Status</label>
+                    <select id="add-user-subscription" class="form-input">
+                        <option value="purchased">Purchased / Subscribed (100% Unrestricted)</option>
+                        <option value="unpurchased">Unpurchased / Free (Top 10 Capped)</option>
+                    </select>
+                </div>
+                <div id="add-user-org-group">
+                    <label for="add-user-org-name" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Organization Name</label>
+                    <input type="text" id="add-user-org-name" class="form-input" placeholder="e.g. Acme Legal LLP">
+                </div>
+                <div id="add-user-domain-group">
+                    <label for="add-user-org-domain" style="font-size: 0.8rem; color: var(--text-sub); display: block; margin-bottom: 4px;">Organization Domain (Optional)</label>
+                    <input type="text" id="add-user-org-domain" class="form-input" placeholder="e.g. acmelegal.com">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn" onclick="closeAddUserModal()">Cancel</button>
+                <button class="action-btn success" id="add-user-submit-btn" onclick="submitAddUser()">Create User</button>
             </div>
         </div>
     </div>
@@ -1342,32 +1434,6 @@
                         <div class="chart-container">
                             <canvas id="user-chart-states"></canvas>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Per-User IP & Location History -->
-                <div class="data-table-container" style="margin-top: 16px;">
-                    <div class="table-header-bar" style="padding: 12px 16px;">
-                        <div>
-                            <div class="table-title" style="font-size: 0.92rem;">Recent IPs &amp; Geographic Access History</div>
-                            <div id="u-modal-geo-summary" style="font-size: 0.76rem; color: var(--text-sub); margin-top: 2px;">Loading access locations...</div>
-                        </div>
-                    </div>
-                    <div style="overflow-x: auto; max-height: 220px;">
-                        <table class="data-table" style="font-size: 0.8rem;">
-                            <thead>
-                                <tr>
-                                    <th>Timestamp</th>
-                                    <th>Event</th>
-                                    <th>IP Address</th>
-                                    <th>Location</th>
-                                    <th>Device</th>
-                                </tr>
-                            </thead>
-                            <tbody id="u-modal-geo-tbody">
-                                <tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 18px;">Loading...</td></tr>
-                            </tbody>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -1760,7 +1826,6 @@
                                 <th>Action</th>
                                 <th>Query Target</th>
                                 <th>State / Details</th>
-                                <th>IP / Location</th>
                                 <th style="text-align: center;">Risk Level</th>
                             </tr>
                         </thead>
@@ -1777,12 +1842,13 @@
     </div>
 
     <!-- Modular JavaScript Scripts -->
-    <script src="/js/api.js?v=2"></script>
-    <script src="/js/auth.js?v=3"></script>
+    <script src="/js/api.js?v=3"></script>
+    <script src="/js/auth.js?v=10"></script>
     <script src="js/user_analytics.js?v=4"></script>
     <script src="js/billing.js?v=5"></script>
-    <script src="js/audit.js?v=4"></script>
-    <script src="js/user_dashboard.js?v=11"></script>
+    <script src="js/audit.js?v=5"></script>
+    <script src="js/qc-advocate.js?v=14"></script>
+    <script src="js/user_dashboard.js?v=24"></script>
 
     <!-- Page Lifecycle Listener -->
     <script>
