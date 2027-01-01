@@ -14,8 +14,10 @@ import os
 import sys
 import traceback
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from logging.handlers import RotatingFileHandler
+
+IST = timezone(timedelta(hours=5, minutes=30))
 from typing import Any, Dict, Optional
 
 from app.core.config import BACKEND_DIR, IS_PROD_ENV
@@ -38,7 +40,7 @@ class JsonLogFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         payload: Dict[str, Any] = {
-            "ts": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
+            "ts": datetime.fromtimestamp(record.created, tz=IST).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "service": "watchdog-ai-api",
@@ -122,9 +124,9 @@ def setup_logging() -> logging.Logger:
     if IS_PROD_ENV or os.getenv("LOG_CONSOLE_JSON", "false").lower() in ("1", "true", "yes"):
         console_handler.setFormatter(json_fmt)
     else:
-        console_handler.setFormatter(
-            logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s", datefmt="%H:%M:%S")
-        )
+        dev_fmt = logging.Formatter("%(asctime)s IST [%(levelname)s] %(name)s: %(message)s", datefmt="%H:%M:%S")
+        dev_fmt.converter = lambda ts: datetime.fromtimestamp(ts, tz=IST).timetuple()
+        console_handler.setFormatter(dev_fmt)
 
     root = logging.getLogger()
     root.setLevel(level)

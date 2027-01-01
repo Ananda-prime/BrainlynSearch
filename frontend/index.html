@@ -4,13 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            var t = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.style.backgroundColor = (t === 'light') ? '#f8fafc' : '#070b14';
+            document.documentElement.style.colorScheme = t;
+        })();
+    </script>
     <title>Watch Dog AI | Person &amp; Global Check</title>
     <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
     <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <style>
         :root {
@@ -101,6 +109,95 @@
 
         [data-theme="light"] .stats {
             color: #475569 !important;
+        }
+
+        [data-theme="light"] .match-badge {
+            background: #dbeafe !important;
+            color: #1e40af !important;
+            border: 1px solid #93c5fd !important;
+            font-weight: 700 !important;
+        }
+
+        [data-theme="light"] .match-badge.none {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fca5a5 !important;
+        }
+
+        [data-theme="light"] .summ-chip {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        }
+
+        [data-theme="light"] .summ-chip span {
+            color: #1e3a8a !important;
+            font-weight: 800 !important;
+        }
+
+        [data-theme="light"] .dl-btn.excel {
+            background: #ecfdf5 !important;
+            border: 1px solid #10b981 !important;
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+
+        [data-theme="light"] .dl-btn.excel:hover {
+            background: #d1fae5 !important;
+        }
+
+        [data-theme="light"] .dl-btn.pdf {
+            background: #eff6ff !important;
+            border: 1px solid #3b82f6 !important;
+            color: #1d4ed8 !important;
+            font-weight: 700 !important;
+        }
+
+        [data-theme="light"] .dl-btn.pdf:hover {
+            background: #dbeafe !important;
+        }
+
+        [data-theme="light"] .result-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+            color: #0f172a !important;
+        }
+
+        [data-theme="light"] .result-card:hover {
+            background: #ffffff !important;
+            border-color: #93c5fd !important;
+            transform: none !important;
+        }
+
+        [data-theme="light"] .result-card-header:hover {
+            background: #f8fafc !important;
+        }
+
+        [data-theme="light"] .result-name {
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
+
+        [data-theme="light"] .result-card-body {
+            background: #f8fafc !important;
+            border-top: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            padding: 1rem 1.5rem 1.25rem !important;
+        }
+
+        [data-theme="light"] .match-table th {
+            background: #eff6ff !important;
+            color: #1e3a8a !important;
+            border-bottom: 1px solid #bfdbfe !important;
+            font-weight: 700 !important;
+        }
+
+        [data-theme="light"] .match-table td {
+            color: #0f172a !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
         }
 
         .theme-toggle-btn {
@@ -2170,20 +2267,55 @@
         .match-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: .85rem;
+            font-size: .83rem;
             margin-top: .75rem;
+            table-layout: auto;
         }
 
         .match-table th {
             background: rgba(37, 99, 235, .15);
             color: var(--primary);
-            padding: .5rem .75rem;
+            padding: .6rem .75rem;
             text-align: left;
+            white-space: nowrap;
+            font-size: .74rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
         }
 
         .match-table td {
-            padding: .5rem .75rem;
+            padding: .65rem .75rem;
             border-bottom: 1px solid rgba(255, 255, 255, .06);
+            vertical-align: middle;
+        }
+
+        .match-table td:first-child {
+            min-width: 230px;
+            max-width: 400px;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .match-table td:nth-child(2) {
+            white-space: nowrap;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .78rem;
+        }
+
+        .match-table td:nth-child(3),
+        .match-table td:nth-child(4),
+        .match-table td:nth-child(5),
+        .match-table td:nth-child(6),
+        .match-table td:nth-child(7) {
+            white-space: nowrap;
+        }
+
+        .match-table td:nth-child(4) {
+            text-align: center;
+        }
+
+        .match-table th:nth-child(4) {
+            text-align: center;
         }
 
         .sim-badge {
@@ -2745,7 +2877,7 @@
             border-color: rgba(16, 185, 129, 0.35);
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=19">
+    <link rel="stylesheet" href="/css/theme.css?v=20">
     <script src="/js/content-guard.js?v=7"></script>
     <script src="/js/session-manager.js?v=3"></script>
 </head>
@@ -3144,7 +3276,9 @@
                             <div style="display: flex; flex-direction: column; gap: 5px;">
                                 <label for="locationHintInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary, #475569);">Pin Code / Locality</label>
                                 <input type="text" id="locationHintInput" placeholder="e.g. 600020 or Adyar"
+                                    oninput="onPincodeInputChange(this.value)"
                                     onkeypress="handleKey(event)">
+                                <div id="pincodeResolvedHint" style="display:none; font-size: 0.72rem; font-weight: 600; margin-top: 4px; color: #059669;"></div>
                             </div>
                         </div>
 
@@ -3259,6 +3393,47 @@
                             <div style="font-size:.85rem;margin-top:.4rem">Supports .xlsx, .xls, .csv — auto-detects
                                 Name, Company, Borrower, PAN, Address</div>
                         </div>
+                    </div>
+
+                    <!-- Interactive Column Mapping & 3-Row Preview (shown immediately after file upload) -->
+                    <div id="screenerColumnMapBox" style="display:none; margin: 14px 0 6px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(37,99,235,0.3); background: rgba(37,99,235,0.05);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <div style="font-size:0.86rem; font-weight:800; color:var(--primary, #1d4ed8);">Step 2: Map Your Excel / CSV Columns</div>
+                                <div id="screenerMapMeta" style="font-size:0.77rem; color:var(--text-muted, #64748b); margin-top:2px;">Select which column holds the Subject Name (required) and any optional filters.</div>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; margin-bottom:12px;">
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">Subject / Party Name <span style="color:#dc2626;">*</span></label>
+                                <select id="mapCol_name" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">State (Optional)</label>
+                                <select id="mapCol_state" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">District (Optional)</label>
+                                <select id="mapCol_district" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">Father's / Husband's Name</label>
+                                <select id="mapCol_father_name" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">Age / DOB (Optional)</label>
+                                <select id="mapCol_age" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">Pin Code / Locality</label>
+                                <select id="mapCol_pin_code" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:4px;">PAN / ID (Optional)</label>
+                                <select id="mapCol_pan" onchange="updateScreenerMapPreview()" style="width:100%; padding:7px 9px; border-radius:8px; font-size:0.8rem;"></select>
+                            </div>
+                        </div>
+                        <div id="screenerMapPreview" style="overflow-x:auto;"></div>
                     </div>
 
                     <div class="screener-controls">
@@ -4314,8 +4489,109 @@
         });
 
         const _districtsClientCache = {};
+        let _pincodeDebounceTimer = null;
+        let _lastResolvedPincode = '';
 
-        async function onStateSelectionChange() {
+        function onPincodeInputChange(rawVal) {
+            const hintEl = document.getElementById('pincodeResolvedHint');
+            const m = String(rawVal || '').match(/\b([1-9]\d{5})\b/);
+            if (!m) {
+                _lastResolvedPincode = '';
+                if (hintEl) {
+                    hintEl.style.display = 'none';
+                    hintEl.textContent = '';
+                }
+                return;
+            }
+            const pin = m[1];
+            if (pin === _lastResolvedPincode) return;
+            if (_pincodeDebounceTimer) clearTimeout(_pincodeDebounceTimer);
+            _pincodeDebounceTimer = setTimeout(() => resolveAndApplyPincode(pin), 220);
+        }
+
+        async function resolveAndApplyPincode(pin) {
+            const hintEl = document.getElementById('pincodeResolvedHint');
+            const stateEl = document.getElementById('stateInput');
+            const distEl = document.getElementById('districtInput');
+            if (hintEl) {
+                hintEl.style.display = 'block';
+                hintEl.style.color = '#64748b';
+                hintEl.textContent = `Looking up pincode ${pin}...`;
+            }
+            try {
+                const res = await fetch(`/api/locations/pincode/${encodeURIComponent(pin)}`);
+                const data = await res.json();
+                if (!res.ok || !data.success || !data.state) {
+                    if (hintEl) {
+                        hintEl.style.display = 'block';
+                        hintEl.style.color = '#d97706';
+                        hintEl.textContent = `Pincode ${pin} not found in India Post directory.`;
+                    }
+                    return;
+                }
+                _lastResolvedPincode = pin;
+
+                // 1. Match & select State in #stateInput
+                if (stateEl) {
+                    const targetStateLow = data.state.trim().toLowerCase();
+                    let matchedStateVal = '';
+                    for (const opt of stateEl.options) {
+                        if (opt.value.trim().toLowerCase() === targetStateLow) {
+                            matchedStateVal = opt.value;
+                            break;
+                        }
+                    }
+                    if (matchedStateVal) {
+                        stateEl.value = matchedStateVal;
+                        await onStateSelectionChange(true);
+                    }
+                }
+
+                // 2. Match & select District in #districtInput
+                if (distEl && data.district) {
+                    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const targetDistNorm = norm(data.district);
+                    let matchedDistVal = '';
+                    for (const opt of distEl.options) {
+                        if (norm(opt.value) === targetDistNorm) {
+                            matchedDistVal = opt.value;
+                            break;
+                        }
+                    }
+                    if (!matchedDistVal) {
+                        for (const opt of distEl.options) {
+                            const oNorm = norm(opt.value);
+                            if (oNorm && (oNorm.includes(targetDistNorm) || targetDistNorm.includes(oNorm))) {
+                                matchedDistVal = opt.value;
+                                break;
+                            }
+                        }
+                    }
+                    if (!matchedDistVal && data.district.trim()) {
+                        const newOpt = document.createElement('option');
+                        newOpt.value = data.district.trim();
+                        newOpt.textContent = data.district.trim();
+                        distEl.appendChild(newOpt);
+                        matchedDistVal = newOpt.value;
+                    }
+                    if (matchedDistVal) {
+                        distEl.value = matchedDistVal;
+                    }
+                }
+
+                if (hintEl) {
+                    const parts = [data.area, data.district, data.state].filter(Boolean);
+                    hintEl.style.display = 'block';
+                    hintEl.style.color = '#059669';
+                    hintEl.textContent = `✓ Auto-selected: ${parts.join(', ')}`;
+                }
+            } catch (err) {
+                console.error('Pincode lookup error:', err);
+                if (hintEl) hintEl.style.display = 'none';
+            }
+        }
+
+        async function onStateSelectionChange(skipLiveSearch) {
             const stateEl = document.getElementById('stateInput');
             const distEl = document.getElementById('districtInput');
             const selectedState = (stateEl?.value || '').trim();
@@ -4325,13 +4601,13 @@
             if (!selectedState) {
                 distEl.innerHTML = '<option value="">All Districts</option>';
                 distEl.value = '';
-                triggerLiveSearch();
+                if (!skipLiveSearch) triggerLiveSearch();
                 return;
             }
 
             if (_districtsClientCache[selectedState]) {
                 _populateDistrictSelect(distEl, _districtsClientCache[selectedState]);
-                triggerLiveSearch();
+                if (!skipLiveSearch) triggerLiveSearch();
                 return;
             }
 
@@ -4349,7 +4625,7 @@
                 distEl.innerHTML = '<option value="">All Districts</option>';
             } finally {
                 distEl.disabled = false;
-                triggerLiveSearch();
+                if (!skipLiveSearch) triggerLiveSearch();
             }
         }
 
@@ -5182,12 +5458,100 @@ runVerification();`;
 
 
         let selectedFile = null;
-        function handleFileSelect(file) {
+        let _screenerPreviewData = null;
+
+        function getScreenerColumnMap() {
+            const keys = ['name', 'state', 'district', 'father_name', 'age', 'pin_code', 'pan'];
+            const map = {};
+            keys.forEach(k => {
+                const el = document.getElementById('mapCol_' + k);
+                const val = el ? el.value : '';
+                map[k] = (val === '' || val === '-1') ? null : Number(val);
+            });
+            return map;
+        }
+
+        function updateScreenerMapPreview() {
+            const previewEl = document.getElementById('screenerMapPreview');
+            const runBtn = document.getElementById('runBtn');
+            if (!_screenerPreviewData || !previewEl) return;
+
+            const cmap = getScreenerColumnMap();
+            if (runBtn) runBtn.disabled = (cmap.name === null || isNaN(cmap.name));
+
+            const activeFields = [
+                { key: 'name', label: 'Subject Name' },
+                { key: 'state', label: 'State' },
+                { key: 'district', label: 'District' },
+                { key: 'father_name', label: "Father's/Spouse" },
+                { key: 'age', label: 'Age/DOB' },
+                { key: 'pin_code', label: 'Pin/Locality' },
+                { key: 'pan', label: 'PAN/ID' },
+            ].filter(f => cmap[f.key] !== null);
+
+            const rows = _screenerPreviewData.preview_rows || [];
+            if (!activeFields.length || !rows.length) {
+                previewEl.innerHTML = '';
+                return;
+            }
+            previewEl.innerHTML = `
+                <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted, #64748b); margin-bottom:5px;">Sample Preview (first ${rows.length} row${rows.length === 1 ? '' : 's'}):</div>
+                <table class="match-table" style="margin-top:0; font-size:0.78rem;">
+                    <thead><tr>${activeFields.map(f => `<th>${f.label}</th>`).join('')}</tr></thead>
+                    <tbody>
+                        ${rows.map(r => `<tr>${activeFields.map(f => `<td>${escapeHtml(r[cmap[f.key]] || '—')}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>`;
+        }
+
+        async function handleFileSelect(file) {
             if (!file) return;
             selectedFile = file;
+            const runBtn = document.getElementById('runBtn');
+            const mapBox = document.getElementById('screenerColumnMapBox');
+            const mapMeta = document.getElementById('screenerMapMeta');
+            if (runBtn) runBtn.disabled = true;
+
             document.getElementById('dropLabel').innerHTML =
-                `<div style="margin-bottom:.5rem; display: flex; justify-content: center;"><svg class="ui-icon" style="width: 2.5rem; height: 2.5rem; color: var(--green);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><div style="font-weight:600;margin-top:.4rem">${file.name}</div><div style="font-size:.82rem;color:#34d399;margin-top:.2rem">File ready — click Run Screener</div>`;
-            document.getElementById('runBtn').disabled = false;
+                `<div style="margin-bottom:.5rem; display: flex; justify-content: center;"><svg class="ui-icon" style="width: 2.5rem; height: 2.5rem; color: #059669;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><div style="font-weight:700;margin-top:.4rem">${escapeHtml(file.name)}</div><div style="font-size:.82rem;color:#059669;margin-top:.2rem">Reading columns...</div>`;
+
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                const res = await fetch('/api/screener/preview-columns', { method: 'POST', body: fd });
+                const pdata = await res.json();
+                if (!res.ok || !pdata.success) {
+                    throw new Error(pdata.detail || 'Could not read columns from file.');
+                }
+                _screenerPreviewData = pdata;
+                const headers = pdata.headers || [];
+                const sug = pdata.suggested_mapping || {};
+
+                const optHtmlRequired = `<option value="">-- Select Name Column --</option>` +
+                    headers.map(h => `<option value="${h.index}">${escapeHtml(h.name)}</option>`).join('');
+                const optHtmlOptional = `<option value="">-- Skip --</option>` +
+                    headers.map(h => `<option value="${h.index}">${escapeHtml(h.name)}</option>`).join('');
+
+                ['name', 'state', 'district', 'father_name', 'age', 'pin_code', 'pan'].forEach(k => {
+                    const sel = document.getElementById('mapCol_' + k);
+                    if (!sel) return;
+                    sel.innerHTML = (k === 'name') ? optHtmlRequired : optHtmlOptional;
+                    sel.value = (sug[k] !== null && sug[k] !== undefined) ? String(sug[k]) : '';
+                });
+
+                if (mapMeta) {
+                    mapMeta.textContent = `Detected ${pdata.total_rows} row(s) and ${headers.length} column(s) in ${pdata.file_name}. Confirm your mapping below, then click Run Screener.`;
+                }
+                if (mapBox) mapBox.style.display = 'block';
+                document.getElementById('dropLabel').innerHTML =
+                    `<div style="margin-bottom:.5rem; display: flex; justify-content: center;"><svg class="ui-icon" style="width: 2.5rem; height: 2.5rem; color: #059669;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div><div style="font-weight:700;margin-top:.4rem">${escapeHtml(file.name)} (${pdata.total_rows} rows)</div><div style="font-size:.82rem;color:#059669;margin-top:.2rem">File ready — confirm column mapping below &amp; click Run Screener</div>`;
+                updateScreenerMapPreview();
+            } catch (err) {
+                if (mapBox) mapBox.style.display = 'none';
+                document.getElementById('dropLabel').innerHTML =
+                    `<div style="font-weight:700;color:#dc2626;">Could not parse ${escapeHtml(file.name)}</div><div style="font-size:.82rem;color:#dc2626;margin-top:.2rem">${escapeHtml(err.message)}</div>`;
+                if (runBtn) runBtn.disabled = true;
+            }
         }
         function handleDrop(e) {
             e.preventDefault();
@@ -5225,6 +5589,9 @@ runVerification();`;
             formData.append('file', selectedFile);
             formData.append('court_type', courtType);
             formData.append('threshold', threshold);
+            if (_screenerPreviewData) {
+                formData.append('column_map', JSON.stringify(getScreenerColumnMap()));
+            }
 
             try {
                 const res = await fetch('/upload-screener', { method: 'POST', body: formData });
@@ -5259,76 +5626,78 @@ runVerification();`;
             const dc = data.detected_columns || {};
             const colBadges = Object.entries(dc)
                 .filter(([k, v]) => v)
-                .map(([k, v]) => `<span style="background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.3);border-radius:6px;padding:.2rem .6rem;font-size:.78rem"><b>${k}:</b> "${v}"</span>`)
+                .map(([k, v]) => `<span style="background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.28);color:#1d4ed8;border-radius:6px;padding:2px 8px;font-size:0.76rem;font-weight:600;"><b>${k}:</b> "${v}"</span>`)
                 .join(' ');
 
             let html = `
-            <div style="background: rgba(5, 150, 105, 0.15); backdrop-filter: blur(8px); border: 1px solid rgba(5, 150, 105, 0.4); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; font-size: .88rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">
-                <div style="color:#34d399;font-weight:600;margin-bottom:.4rem; display:flex; align-items:center; gap:0.4rem;">
-                    <svg class="ui-icon" style="margin-right: 0; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Excel Parsed Successfully — ${escapeHtml(data.file_name || 'file')}
-                </div>
-                <div style="color:var(--text-muted)">Auto-detected columns: ${colBadges || '<i>none detected</i>'}</div>
-                <div style="color:var(--text-muted);margin-top:.3rem">
-                    <b style="color:var(--text)">${data.total_entities}</b> names extracted &nbsp;·&nbsp;
-                    Searched using <b style="color:var(--primary)">Name column only</b> &nbsp;·&nbsp;
-                    Court: <b style="color:var(--text)">${data.court_type.toUpperCase()}</b>
+            <div style="background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.35); border-left: 4px solid #059669; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; font-size: 0.86rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div style="color:#059669;font-weight:700;margin-bottom:5px; display:flex; align-items:center; gap:6px; font-size:0.92rem;">
+                            <svg class="ui-icon" style="margin-right: 0; color: #059669;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            Excel Parsed Successfully — ${escapeHtml(data.file_name || 'file')}
+                        </div>
+                        <div style="color:var(--text-muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <span>Auto-detected columns:</span> ${colBadges || '<i>none detected</i>'}
+                        </div>
+                        <div style="color:var(--text-muted);margin-top:5px; font-size:0.82rem;">
+                            <b style="color:var(--text)">${data.total_entities}</b> names extracted &nbsp;·&nbsp;
+                            Court Scope: <b style="color:var(--text)">${escapeHtml(String(data.court_type || 'all').toUpperCase())}</b> &nbsp;·&nbsp;
+                            Threshold: <b style="color:var(--text)">${data.threshold_pct}%</b>
+                        </div>
+                    </div>
+                    <button class="dl-btn excel" onclick="downloadCompleteExcel()" style="display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:10px; font-size:0.82rem; font-weight:700; white-space:nowrap;">
+                        <svg class="ui-icon" style="margin-right: 0; width: 0.95rem; height: 0.95rem; color: #059669;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Complete Summary (Excel)</span>
+                    </button>
                 </div>
             </div>`;
 
-            // ── Summary chips (Quad-Source) ──
-            html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-                <div class="screener-summary" style="margin-bottom: 0;">
-                    <div class="summ-chip">Total Names: <span>${data.total_entities}</span></div>
-                    <div class="summ-chip">Matched: <span>${data.total_matched}</span></div>
-                    <div class="summ-chip">No Match: <span>${data.total_entities - data.total_matched}</span></div>
-                    <div class="summ-chip">AML / PEP: <span>${data.total_aml_matches || 0}</span></div>
-                    <div class="summ-chip">MCA: <span>${data.total_mca_matches || 0}</span></div>
-                    <div class="summ-chip">Defaulters / Tribunals: <span>${data.total_dt_matches || 0}</span></div>
-                    <div class="summ-chip">Threshold: <span>${data.threshold_pct}%</span></div>
-                </div>
-                <button class="dl-btn excel" onclick="downloadCompleteExcel()" style="display:flex; align-items:center; gap:0.4rem;">
-                    <svg class="ui-icon" style="margin-right: 0; width: 0.95rem; height: 0.95rem; color: #34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="7 10 12 15 17 10"></polyline>
-                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                    </svg>
-                    Complete Summary (Excel)
-                </button>
+            // ── Summary chips (Strictly Court Records Only in UI; other sources included in downloaded reports) ──
+            const totalCourtMatches = (data.results || []).reduce((acc, r) => acc + ((r.matches || []).length || r.match_count || 0), 0);
+            const matchedCourtNames = (data.results || []).filter(r => ((r.matches || []).length || r.match_count || 0) > 0).length;
+            html += `<div class="screener-summary" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 16px;">
+                <div class="summ-chip" style="padding:6px 12px; font-size:0.8rem;">Total Names: <span>${data.total_entities}</span></div>
+                <div class="summ-chip" style="padding:6px 12px; font-size:0.8rem;">Matched: <span>${matchedCourtNames}</span></div>
+                <div class="summ-chip" style="padding:6px 12px; font-size:0.8rem;">No Match: <span>${Math.max(0, data.total_entities - matchedCourtNames)}</span></div>
+                <div class="summ-chip" style="padding:6px 12px; font-size:0.8rem;">Court Records: <span>${totalCourtMatches}</span></div>
             </div>`;
 
             data.results.forEach((r, idx) => {
-                const amlCnt = r.aml_count || 0;
-                const mcaCnt = r.mca_count || 0;
-                const dtCnt = (r.defaulter_count || 0) + (r.tribunal_count || 0);
-                const totalQuad = (typeof r.total_quad_matches === 'number') ? r.total_quad_matches : (r.match_count + amlCnt + mcaCnt + dtCnt);
-                const hasMatch = totalQuad > 0;
+                const courtMatches = Array.isArray(r.matches) ? r.matches : [];
+                const courtCnt = courtMatches.length;
+                const hasMatch = courtCnt > 0;
                 const badgeCls = hasMatch ? '' : 'none';
-                const badgeTxt = hasMatch ? `${totalQuad} match${totalQuad > 1 ? 'es' : ''}` : 'No match';
-                const quadPills = [
-                    amlCnt > 0 ? `<span style="background:rgba(220,38,38,0.14);color:#dc2626;border:1px solid rgba(220,38,38,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">AML/PEP: ${amlCnt}</span>` : '',
-                    mcaCnt > 0 ? `<span style="background:rgba(124,58,237,0.14);color:#7c3aed;border:1px solid rgba(124,58,237,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">MCA: ${mcaCnt}</span>` : '',
-                    dtCnt > 0 ? `<span style="background:rgba(217,119,6,0.14);color:#d97706;border:1px solid rgba(217,119,6,0.28);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:4px;">Def/Trib: ${dtCnt}</span>` : '',
-                ].filter(Boolean).join(' ');
+                const badgeTxt = hasMatch ? `${courtCnt} court match${courtCnt > 1 ? 'es' : ''}` : 'No match';
+                const quadPills = '';
+                const hasCourtCriminal = courtMatches.some(m =>
+                    m.is_criminal ||
+                    (m.case_type && /CRIMINAL|CC|CRA|CRMP|CRMC|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|CRPC|POCSO|NDPS/i.test(m.case_type)) ||
+                    /\b(STATE OF|STATE VS)\b/i.test(m.party_name || '')
+                );
                 const riskBadge = hasMatch
-                    ? (r.has_criminal
-                        ? '<span style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px;">HIGH RISK</span>'
-                        : '<span style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px;">LOW RISK</span>')
+                    ? (hasCourtCriminal
+                        ? '<span style="background: rgba(239, 68, 68, 0.14); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.35); font-size: 0.71rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;">HIGH RISK</span>'
+                        : '<span style="background: rgba(16, 185, 129, 0.14); color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.71rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;">LOW RISK</span>')
                     : '';
 
                 let rows = '';
-                r.matches.forEach(m => {
+                courtMatches.forEach(m => {
                     const simCls = m.similarity >= 95 ? 'sim-high' : 'sim-mid';
-                    const cType = m.source_index === 'supreme_court_records' ? 'Supreme Court' :
-                        m.source_index === 'high_court_records' ? 'High Court' : 'District Court';
+                    const cType = m.court_level || (m.source_index === 'supreme_court_records' ? 'Supreme Court' :
+                        m.source_index === 'high_court_records' ? 'High Court' : 'District Court');
 
                     const isCrim = m.is_criminal || (m.case_type && /CRIMINAL|CC|CRA|CRMP|CRMC|BAIL|SPL\.?\s?C|SESSIONS|FIR|POLICE|IPC|CRPC|POCSO|NDPS/i.test(m.case_type)) || /\b(STATE OF|STATE VS)\b/i.test(m.party_name);
                     const caseTypeBadge = isCrim
-                        ? '<span style="background: rgba(239,68,68,0.18); color: #f87171; font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">CRIMINAL</span>'
-                        : '<span style="background: rgba(59,130,246,0.18); color: #60a5fa; font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">CIVIL</span>';
+                        ? '<span style="background: rgba(239,68,68,0.14); color: #b91c1c; font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">CRIMINAL</span>'
+                        : '<span style="background: rgba(37,99,235,0.14); color: #1d4ed8; font-weight: 700; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">CIVIL</span>';
 
                     rows += `<tr>
                         <td>${escapeHtml(m.party_name)}</td>
@@ -5347,7 +5716,7 @@ runVerification();`;
                             <thead><tr><th>Party Name</th><th>CNR</th><th>Case Type</th><th>Similarity</th><th>Date</th><th>State</th><th>Court</th></tr></thead>
                             <tbody>${rows}</tbody>
                         </table>
-                    </div>` : `<div style="color:var(--text-muted);padding:.75rem 0">No records found above threshold.</div>`;
+                    </div>` : `<div style="color:var(--text-muted);padding:.75rem 0">No court records found above ${data.threshold_pct}% threshold.</div>`;
 
                 html += `<div class="result-card">
                     <div class="result-card-header" onclick="toggleCard(${idx})">
@@ -6488,7 +6857,7 @@ runVerification();`;
     <!-- Auth & Profile Initializer -->
     <script src="js/report-branding.js?v=1"></script>
     <script src="js/auth.js?v=10"></script>
-    <script src="js/qc-advocate.js?v=14"></script>
+    <script src="js/qc-advocate.js?v=20"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             if (typeof initProfile === "function") initProfile();

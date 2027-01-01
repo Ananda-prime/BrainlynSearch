@@ -4,6 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            var t = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.style.backgroundColor = (t === 'light') ? '#f8fafc' : '#070b14';
+            document.documentElement.style.colorScheme = t;
+        })();
+    </script>
     <title>Watch Dog AI | Analytics &amp; Console</title>
     <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
     <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">
@@ -12,8 +20,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <!-- External Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- External Libraries (deferred so UI renders instantly) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 
     <!-- Modular CSS Stylesheets -->
     <link rel="stylesheet" href="css/base.css?v=5">
@@ -25,8 +33,11 @@
     <script src="/js/theme.js?v=7"></script>
     <style>
         /* ── Unified Legal Pillars Backdrop Across All Views ── */
-        html {
+        html:not([data-theme="light"]) {
             background-color: #070b14 !important;
+        }
+        html[data-theme="light"] {
+            background-color: #f8fafc !important;
         }
 
         body {
@@ -205,7 +216,7 @@
             margin-left: 68px !important;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=19">
+    <link rel="stylesheet" href="/css/theme.css?v=20">
 </head>
 
 <body>
@@ -1847,7 +1858,7 @@
     <script src="js/user_analytics.js?v=4"></script>
     <script src="js/billing.js?v=5"></script>
     <script src="js/audit.js?v=5"></script>
-    <script src="js/qc-advocate.js?v=14"></script>
+    <script src="js/qc-advocate.js?v=20"></script>
     <script src="js/user_dashboard.js?v=24"></script>
 
     <!-- Page Lifecycle Listener -->

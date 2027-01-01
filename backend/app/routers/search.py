@@ -183,6 +183,58 @@ def list_districts_for_state(state: Optional[str] = None):
     return {"success": True, "state": canonical_state, "districts": districts, "cached": False}
 
 
+_PINCODE_MEMORY_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+@router.get("/api/locations/pincode/{pincode}")
+@router.get("/api/pincode/{pincode}")
+def lookup_indian_pincode(pincode: str):
+    """Fast All-India 6-digit Pincode lookup from PostgreSQL (`lexisearch.india_pincodes`)."""
+    clean_pin = re.sub(r"\D", "", str(pincode or "").strip())
+    if len(clean_pin) != 6:
+        return {"success": False, "pincode": clean_pin, "detail": "Please enter a valid 6-digit Indian pincode."}
+
+    if clean_pin in _PINCODE_MEMORY_CACHE:
+        return {"success": True, **_PINCODE_MEMORY_CACHE[clean_pin], "cached": True}
+
+    try:
+        from app.db.postgres import get_pg_conn
+        with get_pg_conn() as pg_conn:
+            if not pg_conn:
+                return {"success": False, "pincode": clean_pin, "detail": "Pincode database temporarily unavailable."}
+            with pg_conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(
+                    """
+                    SELECT pincode, area, areas_list, taluk, district, state
+                    FROM lexisearch.india_pincodes
+                    WHERE pincode = %s
+                    LIMIT 1;
+                    """,
+                    (clean_pin,),
+                )
+                row = cur.fetchone()
+                if not row:
+                    return {"success": False, "pincode": clean_pin, "detail": "Pincode not found."}
+
+                raw_state = str(row.get("state") or "").strip()
+                st_key = re.sub(r"[^a-z0-9]", "", raw_state.lower())
+                canonical_state = CANONICAL_STATES_MAP.get(st_key, raw_state)
+                result_obj = {
+                    "pincode": str(row.get("pincode") or clean_pin),
+                    "area": str(row.get("area") or "").strip(),
+                    "areas_list": str(row.get("areas_list") or "").strip(),
+                    "taluk": str(row.get("taluk") or "").strip(),
+                    "district": str(row.get("district") or "").strip(),
+                    "state": canonical_state,
+                }
+                if len(_PINCODE_MEMORY_CACHE) < 10000:
+                    _PINCODE_MEMORY_CACHE[clean_pin] = result_obj
+                return {"success": True, **result_obj, "cached": False}
+    except Exception as pin_err:
+        print(f"[Pincode Lookup Warning] {clean_pin}: {pin_err}")
+        return {"success": False, "pincode": clean_pin, "detail": "Unable to lookup pincode right now."}
+
+
 
 @router.post("/search")
 def search_records(
@@ -453,64 +505,108 @@ def search_records(
                                     except Exception:
                                         pass
 
-                                # 2. Query historical court_records (isolated in its own try/except so a 2.5s timeout
-                                # never discards the live_pg_rows we already fetched above)
-                                pg_rows = []
-                                target_pg_table = "lexisearch.court_records"
-                                try:
-                                    pg_cur.execute("SET LOCAL statement_timeout = '2500ms';")
-                                    if req.state and req.state.strip():
-                                        clean_st_key = _pg_re.sub(r'[^a-z0-9]', '', req.state.strip().lower())
-                                        canonical_st = CANONICAL_STATES_MAP.get(clean_st_key, req.state.strip())
-                                        st_slug = _pg_re.sub(r'[^a-z0-9]+', '_', canonical_st.lower()).strip('_')
-                                        pg_cur.execute(
-                                            "SELECT 1 FROM information_schema.tables WHERE table_schema = 'district_courts' AND table_name = %s LIMIT 1;",
-                                            (st_slug,)
-                                        )
-                                        if pg_cur.fetchone():
-                                            target_pg_table = f"district_courts.{st_slug}"
+                                # 2. Query historical court tables based on req.court_type (each isolated in its own
+                                # try/except with a 6s timeout so one slow table never discards rows from other courts)
+                                combined_pg_rows = [("ecourts_live_records", r) for r in live_pg_rows]
+                                req_ct = (req.court_type or "all").strip().lower()
 
-                                    pg_where = []
-                                    pg_params = []
-                                    if req.cnr and req.cnr.strip():
-                                        pg_where.append("UPPER(cnr) LIKE %s")
-                                        pg_params.append(f"%{req.cnr.strip().upper()}%")
-                                    elif req.name and req.name.strip():
-                                        ts_clean_name = _pg_re.sub(r'[.\-_/]+', ' ', req.name.strip())
-                                        pg_where.append("search_vector @@ plainto_tsquery('english', %s)")
-                                        pg_params.append(ts_clean_name)
-
-                                    if effective_pg_district:
-                                        pg_where.append("district_name ILIKE %s")
-                                        pg_params.append(f"%{effective_pg_district}%")
-
-                                    if pg_where:
-                                        pg_sql = f"SELECT * FROM {target_pg_table} WHERE {' AND '.join(pg_where)} LIMIT 60;"
-                                        pg_cur.execute(pg_sql, tuple(pg_params))
-                                        pg_rows = pg_cur.fetchall()
-
-                                        if not pg_rows and effective_pg_district and len(pg_where) > 1:
-                                            pg_cur.execute(
-                                                f"SELECT * FROM {target_pg_table} WHERE {pg_where[0]} LIMIT 60;",
-                                                (pg_params[0],)
-                                            )
-                                            pg_rows = pg_cur.fetchall()
-                                except Exception as hist_pg_err:
-                                    print(f"[PG Direct Fallback {target_pg_table} Warning] {hist_pg_err}")
+                                pg_targets = []
+                                if req_ct in ("all", "district"):
+                                    dist_tbl = "lexisearch.court_records"
                                     try:
-                                        pg_conn.rollback()
+                                        if req.state and req.state.strip():
+                                            clean_st_key = _pg_re.sub(r'[^a-z0-9]', '', req.state.strip().lower())
+                                            canonical_st = CANONICAL_STATES_MAP.get(clean_st_key, req.state.strip())
+                                            st_slug = _pg_re.sub(r'[^a-z0-9]+', '_', canonical_st.lower()).strip('_')
+                                            pg_cur.execute(
+                                                "SELECT 1 FROM information_schema.tables WHERE table_schema = 'district_courts' AND table_name = %s LIMIT 1;",
+                                                (st_slug,)
+                                            )
+                                            if pg_cur.fetchone():
+                                                dist_tbl = f"district_courts.{st_slug}"
                                     except Exception:
-                                        pass
+                                        try:
+                                            pg_conn.rollback()
+                                        except Exception:
+                                            pass
+                                    pg_targets.append(("court_records", dist_tbl, "cnr"))
+
+                                if req_ct in ("all", "high"):
+                                    pg_targets.append(("high_court_records", "lexisearch.high_court_records", "cnr"))
+
+                                if req_ct in ("all", "supreme"):
+                                    pg_targets.append(("supreme_court_records", "lexisearch.supreme_court_records", "diary_number"))
+
+                                target_pg_table = ",".join(t[1] for t in pg_targets) or "lexisearch.court_records"
+                                hist_total_fetched = 0
+                                for src_key, tbl_name, id_col_name in pg_targets:
+                                    try:
+                                        pg_cur.execute("SET LOCAL statement_timeout = '6000ms';")
+                                        pg_where = []
+                                        pg_params = []
+                                        if req.cnr and req.cnr.strip():
+                                            pg_where.append(f"UPPER(COALESCE({id_col_name}, '')) LIKE %s")
+                                            pg_params.append(f"%{req.cnr.strip().upper()}%")
+                                        elif req.name and req.name.strip():
+                                            ts_clean_name = _pg_re.sub(r'[.\-_/]+', ' ', req.name.strip())
+                                            pg_where.append("search_vector @@ plainto_tsquery('english', %s)")
+                                            pg_params.append(ts_clean_name)
+
+                                        if effective_pg_district and src_key == "court_records":
+                                            pg_where.append("district_name ILIKE %s")
+                                            pg_params.append(f"%{effective_pg_district}%")
+
+                                        if pg_where:
+                                            pg_sql = f"SELECT * FROM {tbl_name} WHERE {' AND '.join(pg_where)} LIMIT 50;"
+                                            pg_cur.execute(pg_sql, tuple(pg_params))
+                                            t_rows = pg_cur.fetchall()
+
+                                            if not t_rows and effective_pg_district and len(pg_where) > 1:
+                                                pg_cur.execute(
+                                                    f"SELECT * FROM {tbl_name} WHERE {pg_where[0]} LIMIT 50;",
+                                                    (pg_params[0],)
+                                                )
+                                                t_rows = pg_cur.fetchall()
+
+                                            if t_rows:
+                                                hist_total_fetched += len(t_rows)
+                                                for r in t_rows:
+                                                    combined_pg_rows.append((src_key, r))
+                                    except Exception as hist_pg_err:
+                                        err_low = str(hist_pg_err).lower()
+                                        print(f"[PG Direct Fallback {tbl_name} Warning] {hist_pg_err}")
+                                        try:
+                                            pg_conn.rollback()
+                                        except Exception:
+                                            pass
+                                        # If table has no search_vector column (e.g. high/supreme court), retry with party_name ILIKE
+                                        if "search_vector" in err_low and req.name and req.name.strip():
+                                            try:
+                                                pg_cur.execute("SET LOCAL statement_timeout = '6000ms';")
+                                                pg_cur.execute(
+                                                    f"SELECT * FROM {tbl_name} WHERE party_name ILIKE %s LIMIT 50;",
+                                                    (f"%{req.name.strip()}%",),
+                                                )
+                                                t_rows = pg_cur.fetchall()
+                                                if t_rows:
+                                                    hist_total_fetched += len(t_rows)
+                                                    for r in t_rows:
+                                                        combined_pg_rows.append((src_key, r))
+                                            except Exception as ilike_err:
+                                                print(f"[PG Direct Fallback {tbl_name} ILIKE Warning] {ilike_err}")
+                                                try:
+                                                    pg_conn.rollback()
+                                                except Exception:
+                                                    pass
 
                                 q_norm = _pg_re.sub(r'\s+', ' ', _pg_re.sub(r'[.\-_/]+', ' ', (req.name or '').lower())).strip()
                                 q_compact = _pg_re.sub(r'[^a-z0-9]', '', q_norm)
                                 q_tokens = [t for t in _pg_re.findall(r'[a-z]+', q_norm) if len(t) > 1]
 
                                 seen_pg_cnrs = set()
-                                combined_pg_rows = [("ecourts_live_records", r) for r in live_pg_rows] + [("court_records", r) for r in pg_rows]
                                 for src_idx, row in combined_pg_rows:
                                     rec = dict(row)
-                                    rec_cnr = str(rec.get("cnr") or "").strip().upper()
+                                    rec_cnr = str(rec.get("cnr") or rec.get("diary_number") or "").strip().upper()
                                     if rec_cnr and rec_cnr in seen_pg_cnrs:
                                         continue
                                     if rec_cnr:
@@ -551,7 +647,7 @@ def search_records(
                                     final_records.append(rec)
 
                                 total_hits = max(total_hits, len(final_records))
-                                print(f"[PG Direct Fallback] Fetched {len(final_records)} court records ({len(live_pg_rows)} live_db + {len(pg_rows)} {target_pg_table}, district='{effective_pg_district}')")
+                                print(f"[PG Direct Fallback] Fetched {len(final_records)} court records ({len(live_pg_rows)} live_db + {hist_total_fetched} historical [{target_pg_table}], district='{effective_pg_district}')")
                 except Exception as pg_fb_err:
                     print(f"[PG Direct Fallback Warning] {pg_fb_err}")
         

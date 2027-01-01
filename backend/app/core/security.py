@@ -432,7 +432,7 @@ def build_report_pdf_password(email: str, phone: Optional[str] = None, report_id
             suffix = rid_clean[-4:]
             rule_mode = "email_report_id"
             rule_text = "First 4 letters of your registered Email (UPPERCASE) + Last 4 characters of the Report ID"
-            masked_example = f"{prefix}{suffix} (First 4 letters of email + last 4 of Report ID)"
+            masked_example = f"{prefix}**** (First 4 letters of email + last 4 characters of Report ID)"
         else:
             suffix = str(_dt.datetime.utcnow().year)
             rule_mode = "email_year"

@@ -4,6 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            var t = localStorage.getItem('brainlyn_theme') || localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.style.backgroundColor = (t === 'light') ? '#f8fafc' : '#070b14';
+            document.documentElement.style.colorScheme = t;
+        })();
+    </script>
     <title>Watch Dog AI — Secure Login</title>
     <link rel="icon" type="image/png" href="/assets/watchdog-icon-sm.png?v=2">
     <link rel="apple-touch-icon" href="/assets/watchdog-icon.png?v=2">

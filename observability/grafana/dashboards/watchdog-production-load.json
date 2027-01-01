@@ -3,7 +3,7 @@
   "uid": "watchdog-prod-load",
   "title": "Watch Dog AI — Production Load & Observability",
   "tags": ["watchdog-ai", "production", "fastapi", "prometheus", "loki"],
-  "timezone": "browser",
+  "timezone": "Asia/Kolkata",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "15s",

@@ -73,15 +73,18 @@
   let _advFilter = 'all';
   let _advData = { requests: [], kpis: {}, advocates: [] };
   let _expandedReqId = null;
+  let _histSearch = '';
+  let _histRange = 'all';
+  let _histPage = 1;
+  let _wbTab = 'active';
 
   async function loadAdvocateManagement() {
     const root = document.getElementById('advocates-console-section');
     if (!root) return;
     root.innerHTML = `<div class="table-card" style="padding:2rem;text-align:center;color:var(--text-sub);">Loading Advocate Management &amp; QC Task Monitor...</div>`;
     try {
-      const q = _advFilter !== 'all' ? `?status=${encodeURIComponent(_advFilter)}` : '';
       const [reqRes, advRes] = await Promise.all([
-        qcApi('/api/qc/admin/requests' + q),
+        qcApi('/api/qc/admin/requests'),
         qcApi('/api/qc/advocates'),
       ]);
       _advData = {
@@ -113,14 +116,17 @@
       </div>
     `;
 
+    const activeReqs = (_advData.requests || []).filter((r) => r.status !== 'delivered');
+    const deliveredReqs = (_advData.requests || []).filter((r) => r.status === 'delivered');
+
     const headerHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
         <div>
           <h2 style="margin:0;font-size:1.35rem;font-weight:800;">Legal Advocate Management &amp; QC Task Monitor</h2>
-          <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-sub);">Internal Watch Dog AI Legal Team — manage advocates, auto-split customer case lists, monitor progress, and dispatch verified reports.</p>
+          <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-sub);">Internal Watch Dog AI Legal Team — manage advocates, auto-split active case lists, and audit completed deliveries.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;cursor:pointer;border:1px solid var(--border);background:transparent;color:inherit;font-weight:600;" onclick="window.wdQc.loadAdvocateManagement()">
+          <button type="button" class="wd-qc-btn-outline" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;" onclick="window.wdQc.loadAdvocateManagement()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
             <span>Refresh</span>
           </button>
@@ -138,118 +144,186 @@
         </button>
         <button type="button" onclick="window.wdQc.setAdvTab('requests')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-weight:700;font-size:0.84rem;cursor:pointer;border:1px solid ${_advTab === 'requests' ? '#1d4ed8' : 'var(--border)'};background:${_advTab === 'requests' ? '#1d4ed8' : 'transparent'};color:${_advTab === 'requests' ? '#fff' : 'inherit'};">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><line x1="8" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="13" y2="15"></line></svg>
-          <span>Verification Requests &amp; Task Splits (${_advData.requests.length})</span>
+          <span>Active Verification Queue (${activeReqs.length})</span>
+        </button>
+        <button type="button" onclick="window.wdQc.setAdvTab('history')" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-weight:700;font-size:0.84rem;cursor:pointer;border:1px solid ${_advTab === 'history' ? '#059669' : 'var(--border)'};background:${_advTab === 'history' ? '#059669' : 'transparent'};color:${_advTab === 'history' ? '#fff' : 'inherit'};">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>Completed History (${deliveredReqs.length})</span>
         </button>
       </div>
     `;
 
+    function renderRequestCardHtml(r, isHistoryView) {
+      const pct = r.total_cases > 0 ? Math.round((r.completed_cases / r.total_cases) * 100) : 0;
+      const isOpen = _expandedReqId === r.id;
+      const reqDateStr = r.created_at
+        ? new Date(String(r.created_at).includes('T') || String(r.created_at).endsWith('Z') ? r.created_at : r.created_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST'
+        : '—';
+      const delivDateStr = r.delivered_at
+        ? new Date(String(r.delivered_at).includes('T') || String(r.delivered_at).endsWith('Z') ? r.delivered_at : r.delivered_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST'
+        : '';
+      const assignedPillsHtml = (r.tasks && r.tasks.length)
+        ? r.tasks.map((t) => `<span class="wd-qc-adv-pill">${esc(t.advocate_name || t.advocate_email)} (${t.completed_count}/${t.assigned_count})</span>`).join(' ')
+        : `<span style="font-size:0.75rem;color:#f59e0b;font-weight:700;">Unassigned</span>`;
+
+      const slicesHtml = isOpen
+        ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);overflow-x:auto;">
+            ${(!r.tasks || !r.tasks.length)
+              ? `<div style="font-size:0.82rem;color:var(--text-sub);">Not split yet. Click <strong>Auto-Split</strong> above.</div>`
+              : `<table class="data-table" style="font-size:0.8rem;">
+                  <thead><tr><th>Slice</th><th>Assigned Advocate</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody>
+                    ${r.tasks.map((t) => `
+                      <tr>
+                        <td><strong>#${t.slice_index}</strong></td>
+                        <td><strong>${esc(t.advocate_name)}</strong><div style="font-size:0.73rem;color:var(--text-sub);">${esc(t.advocate_email)}</div></td>
+                        <td><strong>${t.completed_count} / ${t.assigned_count}</strong></td>
+                        <td>${pill(t.status)}</td>
+                        <td>
+                          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            ${r.status !== 'delivered' && qcUsers.length > 1 ? `
+                              <select id="reassign-sel-${t.id}" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);font-size:0.76rem;">
+                                <option value="">Reassign to...</option>
+                                ${qcUsers.filter((u) => u.id !== t.advocate_user_id).map((u) => `<option value="${u.id}">${esc(u.full_name || u.email)} (${u.pending_cases} pending)</option>`).join('')}
+                              </select>
+                              <button type="button" class="wd-qc-btn-outline" style="padding:4px 10px;font-size:0.75rem;" onclick="window.wdQc.reassignTask(${t.id})">Move</button>
+                            ` : ''}
+                            ${t.status === 'submitted' && r.status !== 'delivered' ? `<button type="button" onclick="window.wdQc.reworkTask(${t.id})" style="padding:4px 10px;border-radius:6px;border:1px solid #fca5a5;color:#dc2626;background:transparent;cursor:pointer;font-size:0.75rem;font-weight:700;">Request Rework</button>` : ''}
+                          </div>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>`}
+          </div>`
+        : '';
+
+      return `
+        <div class="table-card" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-family:monospace;font-size:0.95rem;">${esc(r.request_code)}</strong>
+                ${pill(r.status)}
+                <span style="font-size:0.75rem;color:var(--text-sub);">${r.source_type === 'batch_screener' ? 'Batch Roster' : 'Single Search'}</span>
+                <span style="font-size:0.75rem;color:var(--text-sub);">• Requested: <strong>${esc(reqDateStr)}</strong></span>
+                ${delivDateStr ? `<span style="font-size:0.75rem;color:#059669;">• Delivered: <strong>${esc(delivDateStr)}</strong></span>` : ''}
+              </div>
+              <div style="font-weight:700;margin-top:5px;">Query: ${esc(r.search_query || 'Batch')} ${r.state_name ? `(${esc(r.state_name)}${r.district_name ? ', ' + esc(r.district_name) : ''})` : ''}</div>
+              <div style="font-size:0.8rem;color:var(--text-sub);margin-top:3px;">
+                Requested By: <strong>${esc(r.customer_name || r.customer_email)}</strong> (${esc(r.customer_email)}) • Company: <strong>${esc(r.customer_org_name || 'Law Professional')}</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;">
+                <span style="font-size:0.75rem;font-weight:700;color:var(--text-sub);">Assigned To:</span>
+                ${assignedPillsHtml}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${r.status === 'queued' ? `<button type="button" onclick="window.wdQc.autoSplit(${r.id})" style="padding:6px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">⚡ Auto-Split</button>` : ''}
+              ${r.status === 'pending_qa_review' ? `<button type="button" onclick="window.wdQc.approveDispatch(${r.id}, '${esc(r.request_code)}')" style="padding:6px 12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">✓ Approve &amp; Send to Customer</button>` : ''}
+              ${isHistoryView ? `<button type="button" onclick="window.wdQc.resendReportEmail(${r.id}, '${esc(r.request_code)}', '${esc(r.customer_email)}')" style="padding:6px 12px;border-radius:8px;border:none;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">✉ Re-send PDF Email</button>` : ''}
+              <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.openVerifiedReportModal(${r.id})">Preview Report</button>
+              <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.toggleSlices(${r.id})">${isOpen ? 'Hide Slices ▲' : `View Slices (${(r.tasks || []).length}) ▼`}</button>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;margin-bottom:4px;">
+              <span>Progress: ${r.completed_cases} / ${r.total_cases} cases (${pct}%)</span>
+              <span><span style="color:#dc2626;">Confirmed: ${r.confirmed_count}</span> • <span style="color:#059669;">False Positive: ${r.false_positive_count}</span> • <span style="color:#d97706;">Inconclusive: ${r.inconclusive_count}</span></span>
+            </div>
+            <div style="height:8px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+              <div style="width:${pct}%;height:100%;background:${pct === 100 ? '#10b981' : '#2563eb'};"></div>
+            </div>
+          </div>
+          ${slicesHtml}
+        </div>`;
+    }
+
     let bodyHtml = '';
     if (_advTab === 'requests') {
-      const filters = ['all', 'queued', 'assigned', 'in_progress', 'pending_qa_review', 'delivered'];
+      const filters = ['all', 'queued', 'assigned', 'in_progress', 'pending_qa_review'];
       const filterBar = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">${filters
         .map((st) => {
           const active = _advFilter === st;
-          const lbl = st === 'all' ? 'All' : (STATUS_META[st] ? STATUS_META[st].label : st);
+          const lbl = st === 'all' ? 'All Active' : (STATUS_META[st] ? STATUS_META[st].label : st);
           return `<button type="button" onclick="window.wdQc.setAdvFilter('${st}')" style="padding:5px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:${active ? '#1e3a8a' : 'transparent'};color:${active ? '#fff' : 'inherit'};">${esc(lbl)}</button>`;
         })
         .join('')}</div>`;
 
-      if (!_advData.requests.length) {
-        bodyHtml = filterBar + `<div class="table-card" style="padding:2rem;text-align:center;color:var(--text-sub);">No verification requests found in this view.</div>`;
+      const visibleActive = _advFilter === 'all' ? activeReqs : activeReqs.filter((r) => r.status === _advFilter);
+      if (!visibleActive.length) {
+        bodyHtml = filterBar + `<div class="table-card" style="padding:2rem;text-align:center;color:var(--text-sub);">All caught up! No active verification requests in this queue. <button type="button" class="wd-qc-btn-outline" style="margin-left:8px;" onclick="window.wdQc.setAdvTab('history')">View Completed History (${deliveredReqs.length}) →</button></div>`;
       } else {
-        bodyHtml = filterBar + _advData.requests.map((r) => {
-          const pct = r.total_cases > 0 ? Math.round((r.completed_cases / r.total_cases) * 100) : 0;
-          const isOpen = _expandedReqId === r.id;
-          const reqDateStr = r.created_at
-            ? new Date(String(r.created_at).includes('T') || String(r.created_at).endsWith('Z') ? r.created_at : r.created_at + 'Z').toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-            : '—';
-          const assignedPillsHtml = (r.tasks && r.tasks.length)
-            ? r.tasks.map((t) => `<span class="wd-qc-adv-pill">${esc(t.advocate_name || t.advocate_email)} (${t.completed_count}/${t.assigned_count})</span>`).join(' ')
-            : `<span style="font-size:0.75rem;color:#f59e0b;font-weight:700;">Unassigned</span>`;
-
-          const slicesHtml = isOpen
-            ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);overflow-x:auto;">
-                ${(!r.tasks || !r.tasks.length)
-                  ? `<div style="font-size:0.82rem;color:var(--text-sub);">Not split yet. Click <strong>Auto-Split Across Advocates</strong> above.</div>`
-                  : `<table class="data-table" style="font-size:0.8rem;">
-                      <thead><tr><th>Slice</th><th>Assigned Advocate</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
-                      <tbody>
-                        ${r.tasks.map((t) => `
-                          <tr>
-                            <td><strong>#${t.slice_index}</strong></td>
-                            <td><strong>${esc(t.advocate_name)}</strong><div style="font-size:0.73rem;color:var(--text-sub);">${esc(t.advocate_email)}</div></td>
-                            <td><strong>${t.completed_count} / ${t.assigned_count}</strong></td>
-                            <td>${pill(t.status)}</td>
-                            <td>
-                              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                                ${r.status !== 'delivered' && qcUsers.length > 1 ? `
-                                  <select id="reassign-sel-${t.id}" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);font-size:0.76rem;">
-                                    <option value="">Reassign to...</option>
-                                    ${qcUsers.filter((u) => u.id !== t.advocate_user_id).map((u) => `<option value="${u.id}">${esc(u.full_name || u.email)} (${u.pending_cases} pending)</option>`).join('')}
-                                  </select>
-                                  <button type="button" onclick="window.wdQc.reassignTask(${t.id})" style="padding:4px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:0.75rem;font-weight:700;">Move</button>
-                                ` : ''}
-                                ${t.status === 'submitted' && r.status !== 'delivered' ? `<button type="button" onclick="window.wdQc.reworkTask(${t.id})" style="padding:4px 10px;border-radius:6px;border:1px solid #fca5a5;color:#dc2626;background:transparent;cursor:pointer;font-size:0.75rem;font-weight:700;">Request Rework</button>` : ''}
-                              </div>
-                            </td>
-                          </tr>`).join('')}
-                      </tbody>
-                    </table>`}
-              </div>`
-            : '';
-
-          return `
-            <div class="table-card" style="padding:16px 20px;margin-bottom:14px;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
-                <div>
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <strong style="font-family:monospace;font-size:0.95rem;">${esc(r.request_code)}</strong>
-                    ${pill(r.status)}
-                    <span style="font-size:0.75rem;color:var(--text-sub);">${r.source_type === 'batch_screener' ? 'Batch Roster' : 'Single Search'}</span>
-                    <span style="font-size:0.75rem;color:var(--text-sub);">• Requested: <strong>${esc(reqDateStr)}</strong></span>
-                  </div>
-                  <div style="font-weight:700;margin-top:5px;">Query: ${esc(r.search_query || 'Batch')} ${r.state_name ? `(${esc(r.state_name)}${r.district_name ? ', ' + esc(r.district_name) : ''})` : ''}</div>
-                  <div style="font-size:0.8rem;color:var(--text-sub);margin-top:3px;">
-                    Requested By: <strong>${esc(r.customer_name || r.customer_email)}</strong> (${esc(r.customer_email)}) • Company: <strong>${esc(r.customer_org_name || 'Law Professional')}</strong>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;">
-                    <span style="font-size:0.75rem;font-weight:700;color:var(--text-sub);">Assigned To:</span>
-                    ${assignedPillsHtml}
-                  </div>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${r.status === 'queued' ? `<button type="button" onclick="window.wdQc.autoSplit(${r.id})" style="padding:6px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">⚡ Auto-Split</button>` : ''}
-                  ${r.status === 'pending_qa_review' ? `<button type="button" onclick="window.wdQc.approveDispatch(${r.id}, '${esc(r.request_code)}')" style="padding:6px 12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">✓ Approve &amp; Send to Customer</button>` : ''}
-                  <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.openVerifiedReportModal(${r.id})">Preview Report</button>
-                  <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.toggleSlices(${r.id})">${isOpen ? 'Hide Slices ▲' : `View Slices (${(r.tasks || []).length}) ▼`}</button>
-                </div>
-              </div>
-              <div style="margin-top:12px;">
-                <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;margin-bottom:4px;">
-                  <span>Progress: ${r.completed_cases} / ${r.total_cases} cases (${pct}%)</span>
-                  <span><span style="color:#dc2626;">Confirmed: ${r.confirmed_count}</span> • <span style="color:#059669;">False Positive: ${r.false_positive_count}</span> • <span style="color:#d97706;">Inconclusive: ${r.inconclusive_count}</span></span>
-                </div>
-                <div style="height:8px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
-                  <div style="width:${pct}%;height:100%;background:${pct === 100 ? '#10b981' : '#2563eb'};"></div>
-                </div>
-              </div>
-              ${slicesHtml}
-            </div>`;
-        }).join('');
+        bodyHtml = filterBar + visibleActive.map((r) => renderRequestCardHtml(r, false)).join('');
       }
+    } else if (_advTab === 'history') {
+      const nowMs = Date.now();
+      const qLow = _histSearch.trim().toLowerCase();
+      const filteredHist = deliveredReqs.filter((r) => {
+        if (_histRange !== 'all') {
+          const ts = r.delivered_at || r.created_at;
+          if (ts) {
+            const ageDays = (nowMs - new Date(String(ts).includes('T') || String(ts).endsWith('Z') ? ts : ts + 'Z').getTime()) / 86400000;
+            if (_histRange === 'today' && ageDays > 1) return false;
+            if (_histRange === '7d' && ageDays > 7) return false;
+            if (_histRange === '30d' && ageDays > 30) return false;
+          }
+        }
+        if (!qLow) return true;
+        const advNames = (r.tasks || []).map((t) => `${t.advocate_name || ''} ${t.advocate_email || ''}`).join(' ');
+        const hay = `${r.request_code || ''} ${r.customer_name || ''} ${r.customer_email || ''} ${r.customer_org_name || ''} ${r.search_query || ''} ${advNames}`.toLowerCase();
+        return hay.includes(qLow);
+      });
+
+      const pageSize = 20;
+      const totalPages = Math.max(1, Math.ceil(filteredHist.length / pageSize));
+      if (_histPage > totalPages) _histPage = totalPages;
+      const pageItems = filteredHist.slice((_histPage - 1) * pageSize, _histPage * pageSize);
+
+      const toolbarHtml = `
+        <div class="table-card" style="padding:12px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;min-width:240px;">
+            <input type="text" id="qc-hist-search" value="${esc(_histSearch)}" oninput="window.wdQc.setHistSearch(this.value)" placeholder="Search Request ID, Company, Customer, Subject, or Advocate..."
+              style="flex:1;min-width:220px;padding:7px 12px;border-radius:8px;border:1px solid var(--border);font-size:0.82rem;" />
+            <select onchange="window.wdQc.setHistRange(this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.82rem;">
+              <option value="all" ${_histRange === 'all' ? 'selected' : ''}>All Time</option>
+              <option value="today" ${_histRange === 'today' ? 'selected' : ''}>Last 24 Hours</option>
+              <option value="7d" ${_histRange === '7d' ? 'selected' : ''}>Last 7 Days</option>
+              <option value="30d" ${_histRange === '30d' ? 'selected' : ''}>Last 30 Days</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:0.78rem;color:var(--text-sub);font-weight:700;">${filteredHist.length} delivered report(s)</span>
+            <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.exportHistoryCsv()">↓ Export CSV</button>
+          </div>
+        </div>`;
+
+      const pagerHtml = totalPages > 1
+        ? `<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;">
+            <button type="button" class="wd-qc-btn-outline" ${_histPage <= 1 ? 'disabled' : ''} onclick="window.wdQc.setHistPage(${_histPage - 1})">← Prev</button>
+            <span style="font-size:0.82rem;font-weight:700;">Page ${_histPage} of ${totalPages}</span>
+            <button type="button" class="wd-qc-btn-outline" ${_histPage >= totalPages ? 'disabled' : ''} onclick="window.wdQc.setHistPage(${_histPage + 1})">Next →</button>
+          </div>`
+        : '';
+
+      bodyHtml = toolbarHtml + (!pageItems.length
+        ? `<div class="table-card" style="padding:2rem;text-align:center;color:var(--text-sub);">No completed verification reports match your filter.</div>`
+        : pageItems.map((r) => renderRequestCardHtml(r, true)).join('') + pagerHtml);
     } else {
-      // Legal Advocate Team table + Live Legal Verification Assignments Ledger
+      // Tab 1: Legal Advocate Team table + Active Legal Verification Assignments only (zero delivered clutter)
       const recentReqsHtml = `
         <div class="table-card" style="margin-top:18px;overflow-x:auto;">
           <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
-              <div style="font-size:0.98rem;font-weight:800;">Legal Verification Requests &amp; Advocate Assignments</div>
-              <div style="font-size:0.78rem;color:var(--text-sub);">Which company/user requested verification, exact date &amp; time, and assigned advocate(s)</div>
+              <div style="font-size:0.98rem;font-weight:800;">Active Legal Verification Assignments (${activeReqs.length})</div>
+              <div style="font-size:0.78rem;color:var(--text-sub);">Open requests currently with the legal team — completed deliveries move automatically to Completed History</div>
             </div>
-            <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.setAdvTab('requests')">Manage All Requests →</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.setAdvTab('requests')">Active Queue (${activeReqs.length}) →</button>
+              <button type="button" class="wd-qc-btn-outline" onclick="window.wdQc.setAdvTab('history')">Completed History (${deliveredReqs.length})</button>
+            </div>
           </div>
-          ${!_advData.requests.length
-            ? `<div style="padding:1.5rem;text-align:center;color:var(--text-sub);font-size:0.84rem;">No legal verification requests submitted yet.</div>`
+          ${!activeReqs.length
+            ? `<div style="padding:1.5rem;text-align:center;color:var(--text-sub);font-size:0.84rem;">No active verification requests right now. All completed reports are safely archived in <strong>Completed History (${deliveredReqs.length})</strong>.</div>`
             : `<table class="data-table" style="font-size:0.81rem;">
                 <thead>
                   <tr>
@@ -262,9 +336,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${_advData.requests.map((r) => {
+                  ${activeReqs.map((r) => {
                     const dt = r.created_at
-                      ? new Date(String(r.created_at).includes('T') || String(r.created_at).endsWith('Z') ? r.created_at : r.created_at + 'Z').toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                      ? new Date(String(r.created_at).includes('T') || String(r.created_at).endsWith('Z') ? r.created_at : r.created_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' IST'
                       : '—';
                     const advBadges = (r.tasks && r.tasks.length)
                       ? r.tasks.map((t) => `<div style="margin-bottom:4px;"><span class="wd-qc-adv-pill">${esc(t.advocate_name || t.advocate_email)} (${t.completed_count}/${t.assigned_count})</span></div>`).join('')
@@ -360,21 +434,29 @@
     if (!root) return;
 
     if (!_wbActiveTask) {
+      const activeSlices = _wbTasks.filter((t) => t.status !== 'submitted' && t.status !== 'approved');
+      const completedSlices = _wbTasks.filter((t) => t.status === 'submitted' || t.status === 'approved');
+      const listToShow = _wbTab === 'completed' ? completedSlices : activeSlices;
+
       root.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <div>
             <h2 style="margin:0;font-size:1.35rem;font-weight:800;">Legal QC Advocate Workbench</h2>
-            <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-sub);">Cross-verify your assigned court record slices, mark Confirmed Matches vs. False Positives, and submit for Final QA Sign-Off.</p>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-sub);">Cross-verify your active court record slices and review your completed submission history.</p>
           </div>
-          <button type="button" onclick="window.wdQc.loadQcWorkbench()" style="padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;cursor:pointer;font-weight:700;">↻ Refresh Tasks</button>
+          <button type="button" class="wd-qc-btn-outline" style="padding:8px 14px;border-radius:10px;" onclick="window.wdQc.loadQcWorkbench()">↻ Refresh Tasks</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button type="button" onclick="window.wdQc.setWbTab('active')" style="padding:8px 15px;border-radius:10px;font-weight:700;font-size:0.82rem;cursor:pointer;border:1px solid ${_wbTab === 'active' ? '#1d4ed8' : 'var(--border)'};background:${_wbTab === 'active' ? '#1d4ed8' : 'transparent'};color:${_wbTab === 'active' ? '#fff' : 'inherit'};">My Active Slices (${activeSlices.length})</button>
+          <button type="button" onclick="window.wdQc.setWbTab('completed')" style="padding:8px 15px;border-radius:10px;font-weight:700;font-size:0.82rem;cursor:pointer;border:1px solid ${_wbTab === 'completed' ? '#059669' : 'var(--border)'};background:${_wbTab === 'completed' ? '#059669' : 'transparent'};color:${_wbTab === 'completed' ? '#fff' : 'inherit'};">Completed History (${completedSlices.length})</button>
         </div>
         <div class="table-card" style="overflow-x:auto;">
-          ${!_wbTasks.length
-            ? `<div style="padding:2rem;text-align:center;color:var(--text-sub);">No verification slices assigned to you right now.</div>`
+          ${!listToShow.length
+            ? `<div style="padding:2rem;text-align:center;color:var(--text-sub);">${_wbTab === 'completed' ? 'No completed slices yet.' : 'All caught up! No pending verification slices assigned to you right now.'}</div>`
             : `<table class="data-table">
                 <thead><tr><th>Request Code</th><th>Subject / Query</th><th>Slice</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
-                  ${_wbTasks.map((t) => `
+                  ${listToShow.map((t) => `
                     <tr>
                       <td style="font-family:monospace;font-weight:700;">${esc(t.request_code)}</td>
                       <td>
@@ -385,7 +467,7 @@
                       <td><strong>#${t.slice_index}</strong></td>
                       <td><strong>${t.completed_count} / ${t.assigned_count}</strong></td>
                       <td>${pill(t.status)}</td>
-                      <td><button type="button" onclick="window.wdQc.openWbTask(${t.id})" style="padding:6px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">${t.status === 'submitted' || t.status === 'approved' ? 'View Slice' : 'Verify Cases →'}</button></td>
+                      <td><button type="button" onclick="window.wdQc.openWbTask(${t.id})" style="padding:6px 14px;border-radius:8px;border:none;background:${t.status === 'submitted' || t.status === 'approved' ? '#475569' : '#2563eb'};color:#fff;font-weight:700;cursor:pointer;font-size:0.78rem;">${t.status === 'submitted' || t.status === 'approved' ? 'View Slice' : 'Verify Cases →'}</button></td>
                     </tr>`).join('')}
                 </tbody>
               </table>`}
@@ -751,19 +833,21 @@
     const rows = data.results || data.matches || data.data || [];
     const out = [];
     rows.forEach((r) => {
-      const subj = r.name || r.entity_name || r.query || 'Batch Subject';
+      const subj = r.query_name || r.name || r.entity_name || r.query || 'Batch Subject';
       const inner = Array.isArray(r.matches) ? r.matches : Array.isArray(r.records) ? r.records : [];
       if (inner.length > 0) {
-        inner.forEach((m) => out.push(Object.assign({}, m, { subject_name: subj })));
-      } else if ((r.match_count || r.total_matches || 0) > 0) {
-        out.push({
-          subject_name: subj,
-          party_name: r.party_name || subj,
-          cnr: r.cnr || '',
-          state_name: r.state || r.state_name || '',
-          district_name: r.district || r.district_name || '',
-          case_status: r.risk_level || 'REVIEW',
-          confidence: r.confidence || data.threshold_pct || 85,
+        inner.forEach((m) => {
+          out.push(
+            Object.assign({}, m, {
+              subject_name: subj,
+              similarity_score: m.similarity_score != null ? m.similarity_score : (m.similarity != null ? m.similarity : (m.confidence != null ? m.confidence : null)),
+              candidate_pan: r.pan || '',
+              candidate_address: r.address || '',
+              candidate_father_name: r.father_name || '',
+              candidate_age: r.age != null ? r.age : '',
+              candidate_pin_code: r.pin_code || '',
+            })
+          );
         });
       }
     });
@@ -778,20 +862,28 @@
       slot.innerHTML = '';
       return;
     }
+    const candidateCount = new Set(batchCases.map((c) => c.subject_name || '')).size;
+    const courtLabel = String((data && data.court_type) || 'all').toUpperCase();
+
     slot.innerHTML = `
       <div style="margin:14px 0;padding:12px 16px;border-radius:12px;border:1px solid #f59e0b;border-left:4px solid #f59e0b;background:linear-gradient(90deg,rgba(245,158,11,0.10),rgba(37,99,235,0.04));display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:240px;flex:1;">
           <span style="padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #f59e0b;font-size:0.7rem;font-weight:800;white-space:nowrap;">
-            BATCH LEGAL VERIFICATION
+            POTENTIAL NAME MATCH — BATCH VERIFICATION
           </span>
           <span style="font-size:0.83rem;font-weight:600;color:var(--text-main,#0f172a);">
-            <strong>${batchCases.length} matched court record${batchCases.length === 1 ? '' : 's'}</strong> ready — auto-split across our Legal Advocate Team for cross-verification?
+            <strong>${batchCases.length} matched court record${batchCases.length === 1 ? '' : 's'}</strong> across <strong>${candidateCount} candidate${candidateCount === 1 ? '' : 's'}</strong> (Court: ${esc(courtLabel)}) — auto-split across our Legal Advocate Team for cross-verification?
           </span>
         </div>
-        <button type="button" onclick="window.wdQc.submitBatchToLegalTeam()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;background:#059669;color:#fff;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
-          <span>Verify All ${batchCases.length} Matches with Legal Team</span>
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" onclick="window.wdQc.submitBatchToLegalTeam()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:8px;border:none;background:#059669;color:#fff;font-size:0.81rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            <span>Verify All ${batchCases.length} Matches with Legal Team</span>
+          </button>
+          <button type="button" onclick="window.wdQc.openBatchNoGateModal()" style="padding:8px 13px;border-radius:8px;border:1px solid #f59e0b;background:#fffbeb;color:#b45309;font-size:0.81rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+            Report at Own Risk
+          </button>
+        </div>
       </div>`;
   }
 
@@ -1292,7 +1384,7 @@
     }
     listEl.innerHTML = _notifList.map((n) => {
       const dt = n.created_at
-        ? new Date(String(n.created_at).includes('T') || String(n.created_at).endsWith('Z') ? n.created_at : n.created_at + 'Z').toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+        ? new Date(String(n.created_at).includes('T') || String(n.created_at).endsWith('Z') ? n.created_at : n.created_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' IST'
         : '';
       const unreadClass = !n.is_read ? ' unread' : '';
       return `
@@ -1399,11 +1491,19 @@
     },
     submitBatchToLegalTeam() {
       const batchCases = collectBatchScreenerCases();
-      if (!batchCases.length) return;
+      if (!batchCases.length) {
+        showToast('No matched court records found in this batch.', 'error');
+        return;
+      }
+      const data = window._lastScreenerData || {};
+      const candidateCount = new Set(batchCases.map((c) => c.subject_name || '')).size;
+      const courtScope = String(data.court_type || 'all').toUpperCase();
+      const fileName = data.file_name || 'Uploaded Roster';
+
       showConfirmModal({
         title: 'Submit Batch to Legal Verification Team',
-        message: `Send all ${batchCases.length} matched court record(s) from this batch to our Legal Advocate Team for cross-verification?`,
-        confirmLabel: 'Confirm & Send',
+        message: `Send all ${batchCases.length} matched court record(s) across ${candidateCount} candidate(s) (File: ${fileName}, Court: ${courtScope}) to our Legal Advocate Team for auto-split cross-verification?`,
+        confirmLabel: 'Confirm & Send to Legal Team',
         confirmColor: '#059669',
         onConfirm: async () => {
           try {
@@ -1411,19 +1511,19 @@
               method: 'POST',
               body: {
                 source_type: 'batch_screener',
-                search_query: `Batch Screener (${batchCases.length} matches)`,
+                search_query: `Batch: ${fileName} (${candidateCount} candidates, ${courtScope})`,
                 cases: batchCases,
               },
             });
-            showToast(`Request ${res.request_code} submitted to our Legal Verification Team!`, 'success');
+            showToast(`Request ${res.request_code} submitted (${res.total_cases} case(s)) to Legal Verification Team!`, 'success');
             const slot = document.getElementById('qc-batch-gate-slot');
             if (slot) {
               slot.innerHTML = `
                 <div style="margin:14px 0;padding:14px 18px;border-radius:12px;border:1.5px solid #10b981;background:rgba(16,185,129,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                   <div>
                     <div style="font-size:0.72rem;font-weight:800;color:#059669;">✓ SUBMITTED TO LEGAL VERIFICATION TEAM</div>
-                    <div style="font-weight:800;margin-top:2px;">Request ${esc(res.request_code)} Received (${res.total_cases} case(s))</div>
-                    <div style="font-size:0.82rem;opacity:0.9;">Our legal team will cross-verify these records and share the verified report to your registered email shortly.</div>
+                    <div style="font-weight:800;margin-top:2px;">Request ${esc(res.request_code)} Received (${res.total_cases} case(s) across ${candidateCount} candidate(s))</div>
+                    <div style="font-size:0.82rem;opacity:0.9;">Our legal team will cross-verify these records and email your AES-256 protected Executive Legal Dossier PDF shortly.</div>
                   </div>
                 </div>`;
             }
@@ -1433,13 +1533,130 @@
         },
       });
     },
+    openBatchNoGateModal() {
+      const batchCases = collectBatchScreenerCases();
+      const data = window._lastScreenerData || {};
+      const candidateCount = new Set(batchCases.map((c) => c.subject_name || '')).size;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      showOverlay(`
+        <div style="background:${isLight ? '#fff' : '#0f172a'};color:${isLight ? '#0f172a' : '#f1f5f9'};border-radius:14px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.35);">
+          <div style="font-size:0.72rem;font-weight:800;color:#b45309;">UNVERIFIED BATCH REPORT — OWN RISK ACKNOWLEDGMENT</div>
+          <h3 style="margin:4px 0 6px;font-size:1.12rem;font-weight:800;">Proceed Without Legal Verification?</h3>
+          <p style="margin:0 0 12px;font-size:0.82rem;color:${isLight ? '#64748b' : '#94a3b8'};">These ${batchCases.length} court record(s) across ${candidateCount} candidate(s) (${esc(data.file_name || 'Batch')}) are potential name matches only and have not been cross-verified by our Legal Advocate Team.</p>
+          <label style="display:flex;gap:8px;align-items:flex-start;padding:10px;border-radius:8px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);font-size:0.8rem;cursor:pointer;margin-bottom:14px;">
+            <input id="gate-batch-risk-chk" type="checkbox" style="margin-top:3px;" />
+            <span>I understand these are unverified potential name matches and accept full responsibility for downloading and using this batch report at my own risk.</span>
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" onclick="window.wdQc.closeOverlay()" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;cursor:pointer;font-weight:700;">Cancel</button>
+            <button type="button" onclick="window.wdQc.submitBatchNoGate()" style="padding:8px 16px;border-radius:8px;border:none;background:#d97706;color:#fff;cursor:pointer;font-weight:700;">Acknowledge &amp; Download</button>
+          </div>
+        </div>`);
+    },
+    async submitBatchNoGate() {
+      const chk = document.getElementById('gate-batch-risk-chk');
+      if (!chk || !chk.checked) {
+        showToast('Please check the acknowledgment box first.', 'error');
+        return;
+      }
+      const batchCases = collectBatchScreenerCases();
+      const data = window._lastScreenerData || {};
+      try {
+        await qcApi('/api/qc/own-risk-disclaimer', {
+          method: 'POST',
+          body: {
+            source_type: 'batch_screener',
+            search_query: data.file_name || 'Batch Screener',
+            matched_count: batchCases.length,
+          },
+        });
+        closeOverlay();
+        if (typeof window.downloadCompleteExcel === 'function') {
+          window.downloadCompleteExcel();
+        } else {
+          showToast('Disclaimer logged. You may now download the unverified batch report.', 'info');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    },
     setAdvTab(t) {
       _advTab = t;
+      _histPage = 1;
       renderAdvocateManagement();
     },
     setAdvFilter(f) {
       _advFilter = f;
-      loadAdvocateManagement();
+      renderAdvocateManagement();
+    },
+    setHistSearch(val) {
+      _histSearch = val || '';
+      _histPage = 1;
+      renderAdvocateManagement();
+      const inp = document.getElementById('qc-hist-search');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    },
+    setHistRange(val) {
+      _histRange = val || 'all';
+      _histPage = 1;
+      renderAdvocateManagement();
+    },
+    setHistPage(p) {
+      _histPage = Math.max(1, Number(p) || 1);
+      renderAdvocateManagement();
+    },
+    setWbTab(t) {
+      _wbTab = t;
+      renderQcWorkbench();
+    },
+    exportHistoryCsv() {
+      const delivered = (_advData.requests || []).filter((r) => r.status === 'delivered');
+      if (!delivered.length) {
+        showToast('No completed deliveries to export.', 'info');
+        return;
+      }
+      const csvEsc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const headers = ['Request ID', 'Customer Name', 'Customer Email', 'Company', 'Subject / Query', 'Total Cases', 'Confirmed', 'False Positive', 'Inconclusive', 'Assigned Advocates', 'Requested At', 'Delivered At'];
+      const rows = delivered.map((r) => [
+        r.request_code,
+        r.customer_name || '',
+        r.customer_email || '',
+        r.customer_org_name || 'Law Professional',
+        r.search_query || '',
+        r.total_cases || 0,
+        r.confirmed_count || 0,
+        r.false_positive_count || 0,
+        r.inconclusive_count || 0,
+        (r.tasks || []).map((t) => t.advocate_name || t.advocate_email).join('; '),
+        r.created_at || '',
+        r.delivered_at || '',
+      ]);
+      const csv = [headers.map(csvEsc).join(','), ...rows.map((row) => row.map(csvEsc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `WatchDogAI_QC_Completed_History_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },
+    resendReportEmail(reqId, reqCode, customerEmail) {
+      showConfirmModal({
+        title: `Re-send Verified PDF — ${reqCode}`,
+        message: `Re-send the AES-256 protected Verified Legal Dossier PDF to ${customerEmail}?`,
+        confirmLabel: 'Re-send Email',
+        confirmColor: '#1d4ed8',
+        onConfirm: async () => {
+          try {
+            const res = await qcApi(`/api/qc/admin/requests/${reqId}/resend-email`, { method: 'POST' });
+            showToast(res.mail_sent ? `Verified PDF re-sent to ${customerEmail}.` : `PDF regenerated for ${reqCode} (SMTP check needed).`, res.mail_sent ? 'success' : 'info');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        },
+      });
     },
     toggleSlices(reqId) {
       _expandedReqId = _expandedReqId === reqId ? null : reqId;

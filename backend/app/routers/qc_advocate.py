@@ -4,7 +4,7 @@ import json
 import os
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -254,7 +254,8 @@ def submit_qc_verification_request(
     conn = get_sqlite_conn()
     try:
         user_row = _get_user_row(conn, current_user)
-        request_code = f"QC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
+        ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+        request_code = f"QC-{ist_now.strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
         total_cases = len(req.cases)
         sla_due = compute_default_sla(total_cases)
 
@@ -1016,12 +1017,12 @@ def approve_and_dispatch_report(
             (caller_email, (req.admin_qa_notes or "").strip(), report_token, request_id),
         )
 
-        # Fetch all verified case items + customer's effective branding for the PDF attachment
+        # Fetch all verified case items (including full eCourts raw_case_json) + customer branding & phone
         cur.execute(
             """
             SELECT id, subject_name, cnr, case_number, court_name, state_name, district_name,
-                   party_name, case_status, similarity_score, verdict, verification_basis,
-                   advocate_remarks, verified_by, verified_at
+                   party_name, case_status, similarity_score, raw_case_json,
+                   verdict, verification_basis, advocate_remarks, verified_by, verified_at
             FROM qc_case_items
             WHERE qc_request_id = ?
             ORDER BY
@@ -1037,6 +1038,10 @@ def approve_and_dispatch_report(
         )
         verified_items = [dict(r) for r in cur.fetchall()]
 
+        cur.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(?);", (req_dict["customer_email"],))
+        cust_phone_row = cur.fetchone()
+        customer_phone = cust_phone_row["phone"] if cust_phone_row else None
+
         customer_branding = None
         try:
             from app.routers.branding import get_effective_branding_for_email
@@ -1045,9 +1050,10 @@ def approve_and_dispatch_report(
             customer_branding = None
 
         pdf_bytes = None
-        pdf_filename = f"WatchDogAI_QC_Verified_{req_dict['request_code']}.pdf"
+        pw_info = None
+        pdf_filename = f"WatchDogAI_Verified_Dossier_{req_dict['request_code']}.pdf"
         try:
-            pdf_bytes = generate_qc_verified_report_pdf(
+            raw_pdf = generate_qc_verified_report_pdf(
                 req_dict=req_dict,
                 items=verified_items,
                 progress=progress,
@@ -1055,13 +1061,29 @@ def approve_and_dispatch_report(
                 approved_by=caller.get("full_name") or caller_email,
                 branding=customer_branding,
             )
+            # Encrypt with AES-256 using Watch Dog AI's official e-Aadhaar-style PDF protection
+            from app.core.security import build_report_pdf_password, encrypt_pdf_bytes_aes256
+            pw_info = build_report_pdf_password(
+                email=req_dict["customer_email"],
+                phone=customer_phone,
+                report_id=req_dict["request_code"],
+            )
+            pdf_bytes = encrypt_pdf_bytes_aes256(raw_pdf, pw_info["password"])
         except Exception as pdf_err:
-            print(f"[QC-PDF ERROR] Failed to generate verified report PDF for {req_dict['request_code']}: {pdf_err}")
+            print(f"[QC-PDF ERROR] Failed to generate/protect verified report PDF for {req_dict['request_code']}: {pdf_err}")
 
-        # Send verified report email to customer with the QC-Verified PDF attached
+        pw_notice_html = ""
+        if pw_info:
+            pw_notice_html = """
+                <div style="margin-top:12px;padding:12px 14px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;color:#1e3a8a;font-size:13px;">
+                    <strong>Password-Protected PDF:</strong> To open the attached report, enter the <strong>first 4 letters of your registered Email (UPPERCASE)</strong> followed by the <strong>last 4 digits of your registered Mobile Number</strong>.
+                </div>
+            """
+
+        # Send verified report email to customer with the AES-256 protected Executive Dossier PDF attached
         mail_res = send_qc_notification_email(
             to_emails=[req_dict["customer_email"]],
-            subject=f"[Verified Legal Report Attached] Watch Dog AI Legal QC — {req_dict['request_code']}",
+            subject=f"[Verified Legal Dossier Attached] Watch Dog AI Legal QC — {req_dict['request_code']}",
             html_body=f"""
                 <div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #e2e8f0;border-radius:10px;padding:24px;">
                     <h2 style="color:#059669;margin-top:0;">Legal Verification Complete — {req_dict['request_code']}</h2>
@@ -1075,8 +1097,9 @@ def approve_and_dispatch_report(
                     </table>
                     {f"<p><strong>Legal QC Head Notes:</strong> {req.admin_qa_notes}</p>" if req.admin_qa_notes else ""}
                     <p style="margin-top:16px;padding:12px 14px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;color:#065f46;font-weight:700;">
-                        Your complete QC-Verified Legal Report PDF (<code>{pdf_filename}</code>) is attached directly to this email.
+                        Your complete QC-Verified Executive Legal Dossier PDF (<code>{pdf_filename}</code>) is attached directly to this email.
                     </p>
+                    {pw_notice_html}
                 </div>
             """,
             attachments=[(pdf_filename, pdf_bytes, "pdf")] if pdf_bytes else None,
@@ -1110,6 +1133,107 @@ def approve_and_dispatch_report(
             "status": "delivered",
             "customer_mail_sent": bool(mail_res.get("sent")),
             "summary": progress,
+        }
+    finally:
+        conn.close()
+
+
+@router.post("/admin/requests/{request_id}/resend-email")
+def resend_delivered_qc_report(
+    request_id: int,
+    caller_email: str = Depends(get_current_qc_admin),
+):
+    """Re-generates and re-emails the AES-256 protected Verified Legal Dossier PDF for a delivered request."""
+    conn = get_sqlite_conn()
+    try:
+        caller = _get_user_row(conn, caller_email)
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM qc_requests WHERE id = ?;", (request_id,))
+        req_row = cur.fetchone()
+        if not req_row:
+            raise HTTPException(status_code=404, detail="QC request not found.")
+        req_dict = dict(req_row)
+        if req_dict.get("status") != "delivered":
+            raise HTTPException(status_code=400, detail="Only Verified & Delivered requests can be re-sent.")
+
+        progress = recalculate_request_progress(conn, request_id)
+        cur.execute(
+            """
+            SELECT id, subject_name, cnr, case_number, court_name, state_name, district_name,
+                   party_name, case_status, similarity_score, raw_case_json,
+                   verdict, verification_basis, advocate_remarks, verified_by, verified_at
+            FROM qc_case_items
+            WHERE qc_request_id = ?
+            ORDER BY
+                CASE verdict
+                    WHEN 'confirmed_match' THEN 1
+                    WHEN 'inconclusive' THEN 2
+                    WHEN 'false_positive' THEN 3
+                    ELSE 4
+                END,
+                id ASC;
+            """,
+            (request_id,),
+        )
+        verified_items = [dict(r) for r in cur.fetchall()]
+
+        cur.execute("SELECT phone FROM users WHERE LOWER(email) = LOWER(?);", (req_dict["customer_email"],))
+        cust_phone_row = cur.fetchone()
+        customer_phone = cust_phone_row["phone"] if cust_phone_row else None
+
+        customer_branding = None
+        try:
+            from app.routers.branding import get_effective_branding_for_email
+            customer_branding = get_effective_branding_for_email(req_dict["customer_email"], include_data_urls=False)
+        except Exception:
+            customer_branding = None
+
+        pdf_filename = f"WatchDogAI_Verified_Dossier_{req_dict['request_code']}.pdf"
+        raw_pdf = generate_qc_verified_report_pdf(
+            req_dict=req_dict,
+            items=verified_items,
+            progress=progress,
+            admin_qa_notes=(req_dict.get("admin_qa_notes") or "").strip(),
+            approved_by=req_dict.get("assigned_admin_email") or caller.get("full_name") or caller_email,
+            branding=customer_branding,
+        )
+        from app.core.security import build_report_pdf_password, encrypt_pdf_bytes_aes256
+        pw_info = build_report_pdf_password(
+            email=req_dict["customer_email"],
+            phone=customer_phone,
+            report_id=req_dict["request_code"],
+        )
+        pdf_bytes = encrypt_pdf_bytes_aes256(raw_pdf, pw_info["password"])
+
+        mail_res = send_qc_notification_email(
+            to_emails=[req_dict["customer_email"]],
+            subject=f"[Re-sent Verified Legal Dossier] Watch Dog AI Legal QC — {req_dict['request_code']}",
+            html_body=f"""
+                <div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;border:1px solid #e2e8f0;border-radius:10px;padding:24px;">
+                    <h2 style="color:#1e3a8a;margin-top:0;">Verified Legal Dossier (Re-sent) — {req_dict['request_code']}</h2>
+                    <p>Hello <strong>{req_dict.get('customer_name') or req_dict['customer_email']}</strong>,</p>
+                    <p>As requested, please find attached your AES-256 protected QC-Verified Legal Dossier PDF (<code>{pdf_filename}</code>) for <strong>{req_dict.get('search_query') or 'your search'}</strong>.</p>
+                    <div style="margin-top:12px;padding:12px 14px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;color:#1e3a8a;font-size:13px;">
+                        <strong>Password-Protected PDF:</strong> To open the attached report, enter the <strong>first 4 letters of your registered Email (UPPERCASE)</strong> followed by the <strong>last 4 digits of your registered Mobile Number</strong>.
+                    </div>
+                </div>
+            """,
+            attachments=[(pdf_filename, pdf_bytes, "pdf")],
+        )
+        log_qc_audit(
+            conn,
+            actor_email=caller_email,
+            actor_role=caller.get("role") or "qc_advocate_admin",
+            action="report_resent",
+            qc_request_id=request_id,
+            details={"customer_email": req_dict["customer_email"], "mail_sent": bool(mail_res.get("sent"))},
+        )
+        conn.commit()
+        return {
+            "success": True,
+            "request_code": req_dict["request_code"],
+            "customer_email": req_dict["customer_email"],
+            "mail_sent": bool(mail_res.get("sent")),
         }
     finally:
         conn.close()

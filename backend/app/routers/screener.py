@@ -1,6 +1,7 @@
 """Bulk Excel/CSV entity screener upload and Excel report export."""
 
 import io
+import json
 import os
 import re
 import time
@@ -33,11 +34,182 @@ def _excel_safe(val: Any) -> Any:
     return val
 
 
+def _read_tabular_rows(filename: str, content: bytes) -> list:
+    """Reads all non-empty rows from an uploaded .csv, .xlsx, or .xls file."""
+    filename_lower = (filename or "").lower()
+    raw_rows = []
+    if filename_lower.endswith(".csv"):
+        import csv
+        text_stream = io.StringIO(content.decode("utf-8-sig", errors="replace"))
+        reader = csv.reader(text_stream)
+        raw_rows = [list(r) for r in reader if any(str(c).strip() for c in r)]
+    elif filename_lower.endswith(".xls") and not filename_lower.endswith(".xlsx"):
+        import xlrd
+        book = xlrd.open_workbook(file_contents=content)
+        sheet = book.sheet_by_index(0)
+        for rx in range(sheet.nrows):
+            row = [sheet.cell_value(rx, cx) for cx in range(sheet.ncols)]
+            if any(c is not None and str(c).strip() for c in row):
+                raw_rows.append(row)
+    else:
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+        ws = wb.active
+        for row in ws.iter_rows(values_only=True):
+            if any(c is not None and str(c).strip() for c in row):
+                raw_rows.append(list(row))
+        wb.close()
+    return raw_rows
+
+
+def _detect_screener_columns(raw_rows: list) -> dict:
+    """Detects header row and suggests non-colliding column indices for Batch Screener."""
+    NAME_ALIASES = [
+        "name", "full name", "entity name", "party name", "borrower name",
+        "company name", "customer name", "client name", "vendor name",
+        "contractor name", "applicant name", "accused name", "director name",
+        "individual name", "person name", "litigant name", "counterparty name",
+        "firm name", "organization name", "account name", "subject name", "target name",
+        "borrower", "customer", "client", "vendor", "contractor",
+        "counterparty", "applicant", "petitioner", "respondent", "litigant",
+        "accused", "defendant", "director", "obligor", "debtor",
+        "guarantor", "individual", "entity", "company", "party", "firm",
+    ]
+    PAN_ALIASES = ["pan no", "pan number", "pan_no", "pancard", "tax id", "id number", "cin", "pan"]
+    ADDRESS_ALIASES = ["address", "registered address", "residence", "addr", "location", "city"]
+    REGION_ALIASES = ["region", "zone", "area", "branch", "territory"]
+    STATE_ALIASES = ["state", "state name", "state_name", "province"]
+    DISTRICT_ALIASES = ["district", "district name", "district_name"]
+    FATHER_ALIASES = ["father name", "fathers name", "father s name", "husband name", "spouse name", "guardian name", "relative name", "s o", "w o", "father"]
+    AGE_ALIASES = ["age", "years", "age yrs", "candidate age", "dob", "date of birth"]
+    PIN_ALIASES = ["pin code", "pincode", "pin", "postal code", "zip", "police station", "locality"]
+    SL_ALIASES = ["sl no", "s.no", "sno", "sr no", "serial no", "sr", "serial", "sl", "id", "#"]
+
+    def _clean(c: str) -> str:
+        return re.sub(r'[^A-Z0-9]', ' ', str(c or '').upper()).strip()
+
+    def find_col(headers_cleaned: list, aliases: list, exclude: Optional[set] = None) -> Optional[int]:
+        skip = exclude or set()
+        for alias in aliases:
+            a_clean = _clean(alias)
+            if not a_clean:
+                continue
+            for i, h in enumerate(headers_cleaned):
+                if i in skip or not h:
+                    continue
+                if a_clean == h:
+                    return i
+        for alias in aliases:
+            a_clean = _clean(alias)
+            if len(a_clean) < 3:
+                continue
+            for i, h in enumerate(headers_cleaned):
+                if i in skip or not h:
+                    continue
+                if f" {a_clean} " in f" {h} ":
+                    return i
+        return None
+
+    header_idx = 0
+    raw_headers = []
+    mapping = {k: None for k in ("name", "pan", "address", "region", "state", "district", "father_name", "age", "pin_code", "sl_no")}
+
+    for r_idx, row in enumerate(raw_rows[:15]):
+        non_empty = [c for c in row if c is not None and str(c).strip()]
+        if len(non_empty) <= 1 and (r_idx + 1 < len(raw_rows)) and len([c for c in raw_rows[r_idx + 1] if c is not None and str(c).strip()]) > 1:
+            continue
+        cleaned = [_clean(c) for c in row]
+        found_name = find_col(cleaned, NAME_ALIASES)
+        if found_name is not None:
+            header_idx = r_idx
+            raw_headers = [str(c).strip() if c is not None and str(c).strip() else f"Column {i + 1}" for i, c in enumerate(row)]
+            used = {found_name}
+            mapping["name"] = found_name
+
+            def _claim(aliases):
+                c_idx = find_col(cleaned, aliases, exclude=used)
+                if c_idx is not None:
+                    used.add(c_idx)
+                return c_idx
+
+            mapping["pan"] = _claim(PAN_ALIASES)
+            mapping["address"] = _claim(ADDRESS_ALIASES)
+            mapping["region"] = _claim(REGION_ALIASES)
+            mapping["state"] = _claim(STATE_ALIASES)
+            mapping["district"] = _claim(DISTRICT_ALIASES)
+            mapping["father_name"] = _claim(FATHER_ALIASES)
+            mapping["age"] = _claim(AGE_ALIASES)
+            mapping["pin_code"] = _claim(PIN_ALIASES)
+            mapping["sl_no"] = _claim(SL_ALIASES)
+            break
+
+    if mapping["name"] is None:
+        row_0 = raw_rows[0]
+        raw_headers = [str(c).strip() if c is not None and str(c).strip() else f"Column {i + 1}" for i, c in enumerate(row_0)]
+        header_idx = 0
+        for col_cand in range(len(row_0)):
+            samples = [str(raw_rows[r][col_cand]).strip() for r in range(min(5, len(raw_rows))) if col_cand < len(raw_rows[r])]
+            if any(len(s) > 2 and not s.isdigit() for s in samples):
+                mapping["name"] = col_cand
+                break
+        if mapping["name"] is None:
+            mapping["name"] = 0
+
+    return {"header_idx": header_idx, "raw_headers": raw_headers, "mapping": mapping}
+
+
+@router.post("/api/screener/preview-columns")
+async def preview_screener_columns(
+    file: UploadFile = File(...),
+    current_user: str = Depends(get_current_user),
+):
+    """Fast header & 3-row preview so users can confirm/map Excel or CSV columns before screening."""
+    _require_paid_user(current_user)
+    fname_lower = (file.filename or "").lower()
+    if not fname_lower.endswith((".xlsx", ".xls", ".csv")):
+        raise HTTPException(status_code=400, detail="Only .xlsx, .xls, and .csv files are supported.")
+    content = await file.read()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 5 MB safety limit.")
+
+    try:
+        raw_rows = _read_tabular_rows(file.filename or "", content)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to read file: {e}")
+
+    if not raw_rows:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty or contains no data.")
+
+    det = _detect_screener_columns(raw_rows)
+    header_idx = det["header_idx"]
+    raw_headers = det["raw_headers"]
+    data_rows = [r for r in raw_rows[header_idx + 1:] if r and any(c is not None and str(c).strip() for c in r)]
+
+    preview_rows = []
+    for r in data_rows[:3]:
+        row_vals = []
+        for ci in range(len(raw_headers)):
+            v = r[ci] if ci < len(r) else ""
+            row_vals.append("" if v is None else str(v).strip()[:80])
+        preview_rows.append(row_vals)
+
+    return {
+        "success": True,
+        "file_name": file.filename,
+        "total_rows": len(data_rows),
+        "header_row_index": header_idx,
+        "headers": [{"index": i, "name": h} for i, h in enumerate(raw_headers)],
+        "suggested_mapping": det["mapping"],
+        "preview_rows": preview_rows,
+    }
+
+
 @router.post("/upload-screener")
 async def upload_screener(
     file: UploadFile = File(...),
     court_type: str = Form("all"),
     threshold: float = Form(0.90),
+    column_map: Optional[str] = Form(None),
     current_user: str = Depends(get_current_user)
 ):
     """
@@ -86,13 +258,28 @@ async def upload_screener(
     def _clean_header_cell(c: str) -> str:
         return re.sub(r'[^A-Z0-9]', ' ', str(c or '').upper()).strip()
 
-    def find_col(headers_cleaned: list, aliases: list) -> Optional[int]:
+    def find_col(headers_cleaned: list, aliases: list, exclude: Optional[set] = None) -> Optional[int]:
+        skip = exclude or set()
+        # Pass 1: exact header match
         for alias in aliases:
             a_clean = _clean_header_cell(alias)
+            if not a_clean:
+                continue
             for i, h in enumerate(headers_cleaned):
-                if not h:
+                if i in skip or not h:
                     continue
-                if a_clean == h or a_clean in h or h in a_clean:
+                if a_clean == h:
+                    return i
+        # Pass 2: alias contained as whole phrase inside a longer header (e.g. "CANDIDATE STATE NAME" contains "STATE NAME")
+        # Never match `h in a_clean` so short headers like "NAME" never collide with "STATE NAME" / "DISTRICT NAME"
+        for alias in aliases:
+            a_clean = _clean_header_cell(alias)
+            if len(a_clean) < 3:
+                continue
+            for i, h in enumerate(headers_cleaned):
+                if i in skip or not h:
+                    continue
+                if f" {a_clean} " in f" {h} ":
                     return i
         return None
 
@@ -116,54 +303,45 @@ async def upload_screener(
         if not raw_rows:
             raise HTTPException(status_code=400, detail="Uploaded file is empty or contains no data.")
 
-        header_idx = None
-        name_col = None
-        pan_col = None
-        addr_col = None
-        reg_col = None
-        state_col = None
-        dist_col = None
-        father_col = None
-        age_col = None
-        pin_col = None
-        sl_col = None
-        raw_headers = []
+        det = _detect_screener_columns(raw_rows)
+        header_idx = det["header_idx"]
+        raw_headers = det["raw_headers"]
+        auto_map = det["mapping"]
 
-        # Search top 15 rows for the true table header (skips decorative titles / blank rows)
-        for r_idx, row in enumerate(raw_rows[:15]):
-            non_empty = [c for c in row if c is not None and str(c).strip()]
-            if len(non_empty) <= 1 and (r_idx + 1 < len(raw_rows)) and len([c for c in raw_rows[r_idx + 1] if c is not None and str(c).strip()]) > 1:
-                continue
-            row_headers_cleaned = [_clean_header_cell(c) for c in row]
-            found_name = find_col(row_headers_cleaned, NAME_ALIASES)
-            if found_name is not None:
-                header_idx = r_idx
-                name_col = found_name
-                raw_headers = [str(c).strip() if c is not None else "" for c in row]
-                pan_col = find_col(row_headers_cleaned, PAN_ALIASES)
-                addr_col = find_col(row_headers_cleaned, ADDRESS_ALIASES)
-                reg_col = find_col(row_headers_cleaned, REGION_ALIASES)
-                state_col = find_col(row_headers_cleaned, STATE_ALIASES)
-                dist_col = find_col(row_headers_cleaned, DISTRICT_ALIASES)
-                father_col = find_col(row_headers_cleaned, FATHER_ALIASES)
-                age_col = find_col(row_headers_cleaned, AGE_ALIASES)
-                pin_col = find_col(row_headers_cleaned, PIN_ALIASES)
-                sl_col = find_col(row_headers_cleaned, SL_ALIASES)
-                break
+        # If user explicitly mapped columns in UI, strictly honor their selection!
+        user_map = None
+        if column_map and column_map.strip():
+            try:
+                parsed_map = json.loads(column_map)
+                if isinstance(parsed_map, dict):
+                    user_map = parsed_map
+            except Exception:
+                user_map = None
 
-        # Fallback if no explicit header matched: check first column with textual names
+        def _resolve_col(key: str) -> Optional[int]:
+            if user_map is not None:
+                val = user_map.get(key)
+                if val is None or val == "" or str(val).strip() == "-1":
+                    return None
+                try:
+                    idx_val = int(val)
+                    return idx_val if 0 <= idx_val < len(raw_headers) else None
+                except Exception:
+                    return None
+            return auto_map.get(key)
+
+        name_col = _resolve_col("name")
         if name_col is None:
-            row_0 = raw_rows[0]
-            raw_headers = [str(c).strip() if c is not None else f"Column {i+1}" for i, c in enumerate(row_0)]
-            for col_cand in range(len(row_0)):
-                samples = [str(raw_rows[r][col_cand]).strip() for r in range(min(5, len(raw_rows))) if col_cand < len(raw_rows[r])]
-                if any(len(s) > 2 and not s.isdigit() for s in samples):
-                    name_col = col_cand
-                    header_idx = 0
-                    break
-            if name_col is None:
-                name_col = 0
-                header_idx = 0
+            name_col = auto_map.get("name") or 0
+        pan_col = _resolve_col("pan")
+        addr_col = _resolve_col("address")
+        reg_col = _resolve_col("region")
+        state_col = _resolve_col("state")
+        dist_col = _resolve_col("district")
+        father_col = _resolve_col("father_name")
+        age_col = _resolve_col("age")
+        pin_col = _resolve_col("pin_code")
+        sl_col = _resolve_col("sl_no")
 
         entities = []
         for row in raw_rows[header_idx + 1:]:
@@ -251,6 +429,9 @@ async def upload_screener(
     total_mca_matches = 0
     total_dt_matches = 0
 
+    min_thresh_pct = threshold * 100.0 if threshold <= 1.0 else float(threshold)
+    threshold_ratio = min_thresh_pct / 100.0
+
     for entity in entities:
         name = entity["name"]
         pan_val = entity.get("pan") or None
@@ -262,7 +443,7 @@ async def upload_screener(
             court_type=court_type,
             page=1,
             size=50,
-            threshold=threshold,
+            threshold=threshold_ratio,
             father_name=entity.get("father_name") or None,
             age=entity.get("age"),
             location_hint=entity.get("pin_code") or None,
@@ -270,9 +451,19 @@ async def upload_screener(
 
         def _run_courts():
             try:
-                return search_records(req, current_user=current_user, log_query_type=None)
+                res = search_records(req, current_user=current_user, log_query_type=None)
+                from app.core.logging_config import get_logger
+                get_logger("watchdog.screener").info(
+                    f"Batch court lookup '{name}' (court={court_type}, thresh={min_thresh_pct}%): {len(res.get('data') or [])} raw hit(s)",
+                    extra={"event": "batch_court_search", "query": name, "result_count": len(res.get("data") or [])},
+                )
+                return res
             except Exception as e:
-                print(f"[BatchScreener] Courts warning for '{name}': {e}")
+                from app.core.logging_config import get_logger
+                get_logger("watchdog.screener").warning(
+                    f"Batch court lookup error for '{name}': {e}",
+                    extra={"event": "batch_court_error", "query": name},
+                )
                 return {"success": False, "data": []}
 
         def _run_aml():
@@ -321,7 +512,7 @@ async def upload_screener(
                 if confidence > max_entity_sim:
                     max_entity_sim = confidence
                     state_name = rec.get("state_name")
-                if confidence >= (threshold * 100):
+                if confidence >= min_thresh_pct:
                     is_crim = _is_criminal_record_py(rec)
                     if is_crim:
                         has_criminal = True
@@ -329,22 +520,59 @@ async def upload_screener(
                         rec_status = str(rec.get("case_status") or rec.get("status") or "").lower()
                         if any(term in rec_status for term in ("pending", "active", "hearing", "stage", "trial", "pre-trial")):
                             has_pending_crim = True
+
+                    src_idx = str(rec.get("source_index") or "").strip().lower()
+                    if src_idx == "supreme_court_records" or court_type == "supreme":
+                        court_level = "Supreme Court"
+                        resolved_court_name = rec.get("court_name") or "Supreme Court of India"
+                        resolved_state = rec.get("state_name") or "Supreme Court of India"
+                        resolved_district = rec.get("district_name") or "New Delhi"
+                    elif src_idx == "high_court_records" or court_type == "high":
+                        court_level = "High Court"
+                        resolved_state = rec.get("state_name") or ""
+                        resolved_court_name = rec.get("court_name") or (f"High Court of {resolved_state}" if resolved_state else "High Court")
+                        resolved_district = rec.get("district_name") or ""
+                    else:
+                        court_level = "District Court"
+                        resolved_state = rec.get("state_name") or ""
+                        resolved_district = rec.get("district_name") or ""
+                        resolved_court_name = rec.get("court_name") or "District Court"
+
+                    acts_list = rec.get("acts_sections") or []
+                    under_acts_val = rec.get("under_acts") or rec.get("acts") or rec.get("act") or (", ".join(str(a) for a in acts_list if a) if isinstance(acts_list, list) else str(acts_list or ""))
+                    under_sec_val = rec.get("under_sections") or rec.get("sections") or rec.get("section") or ""
+
                     matches.append({
-                        "id":                rec.get("cnr") or rec.get("diary_number") or str(rec.get("id")),
-                        "cnr":               rec.get("cnr") or rec.get("diary_number") or "",
-                        "party_name":        rec.get("party_name", ""),
-                        "case_type":         rec.get("case_type") or rec.get("caseType") or ("Criminal Case" if is_crim else "Civil Proceeding"),
-                        "acts_sections":     rec.get("acts_sections") or [],
-                        "is_criminal":       is_crim,
-                        "registration_date": str(rec.get("registration_date") or rec.get("date_of_registration") or ""),
-                        "state_name":        rec.get("state_name", ""),
-                        "district_name":     rec.get("district_name", ""),
-                        "court_name":        rec.get("court_name", ""),
-                        "source_index":      rec.get("source_index", ""),
-                        "similarity":        confidence,
-                        "disposal_is_final": rec.get("disposal_is_final", False),
-                        "disposal_nature":   rec.get("disposal_nature", ""),
-                        "case_number":       rec.get("case_number", ""),
+                        "id":                  rec.get("cnr") or rec.get("diary_number") or str(rec.get("id") or ""),
+                        "cnr":                 rec.get("cnr") or rec.get("diary_number") or "",
+                        "diary_number":        rec.get("diary_number") or "",
+                        "party_name":          rec.get("party_name") or "",
+                        "petitioner":          rec.get("petitioner") or rec.get("petitioner_name") or rec.get("pet_name") or "",
+                        "petitioner_advocate": rec.get("petitioner_advocate") or rec.get("pet_advocate") or rec.get("pet_adv") or "",
+                        "respondent":          rec.get("respondent") or rec.get("respondent_name") or rec.get("res_name") or "",
+                        "respondent_advocate": rec.get("respondent_advocate") or rec.get("res_advocate") or rec.get("res_adv") or "",
+                        "case_type":           rec.get("case_type") or rec.get("caseType") or ("Criminal Case" if is_crim else "Civil Proceeding"),
+                        "case_number":         rec.get("case_number") or rec.get("registration_number") or "",
+                        "case_year":           rec.get("case_year") or rec.get("filing_year") or rec.get("reg_year") or "",
+                        "acts_sections":       acts_list,
+                        "under_acts":          under_acts_val,
+                        "under_sections":      under_sec_val,
+                        "is_criminal":         is_crim,
+                        "filing_date":         str(rec.get("filing_date") or rec.get("date_of_filing") or ""),
+                        "registration_date":   str(rec.get("registration_date") or rec.get("date_of_registration") or rec.get("reg_date") or ""),
+                        "next_hearing_date":   str(rec.get("next_hearing_date") or rec.get("next_date") or ""),
+                        "decision_date":       str(rec.get("decision_date") or rec.get("disposal_date") or rec.get("date_of_decision") or ""),
+                        "case_status":         rec.get("case_status") or rec.get("status") or rec.get("stage_of_case") or "",
+                        "judge_name":          rec.get("judge_name") or rec.get("judge") or rec.get("coram") or rec.get("bench") or "",
+                        "court_level":         court_level,
+                        "state_name":          resolved_state,
+                        "district_name":       resolved_district,
+                        "court_name":          resolved_court_name,
+                        "source_index":        src_idx or target_index,
+                        "similarity":          confidence,
+                        "similarity_score":    confidence,
+                        "disposal_is_final":   rec.get("disposal_is_final", False),
+                        "disposal_nature":     rec.get("disposal_nature") or rec.get("nature_of_disposal") or "",
                     })
 
         aml_matches = aml_res.get("matches") or []
@@ -381,6 +609,9 @@ async def upload_screener(
             "pan":             entity["pan"],
             "address":         entity["address"],
             "region":          entity["region"],
+            "father_name":     entity.get("father_name") or "",
+            "age":             entity.get("age"),
+            "pin_code":        entity.get("pin_code") or "",
             "match_count":     len(matches),
             "matches":         matches,
             "aml_count":       aml_count,
@@ -405,13 +636,14 @@ async def upload_screener(
         "success":          True,
         "file_name":        file.filename,
         "total_entities":   len(entities),
-        "total_matched":    sum(1 for r in results if r["total_quad_matches"] > 0),
+        "total_matched":    sum(1 for r in results if r["match_count"] > 0),
+        "total_quad_matched": sum(1 for r in results if r["total_quad_matches"] > 0),
         "total_aml_matches": total_aml_matches,
         "total_mca_matches": total_mca_matches,
         "total_dt_matches":  total_dt_matches,
         "results":          results,
         "court_type":       court_type,
-        "threshold_pct":    round(threshold * 100, 1),
+        "threshold_pct":    round(min_thresh_pct, 1),
         "detected_columns": detected_columns,
         "overall_risk":     overall_risk
     }

@@ -800,6 +800,71 @@ html[data-theme="light"],
     stroke: #ffffff !important;
 }
 
+/* ── Unified Pixel-Identical Sidebar Geometry & Colors Across /app & /dashboard ── */
+.sidebar {
+    padding: 16px 12px 14px !important;
+    width: 240px !important;
+}
+.sidebar-menu,
+.nav-links {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+.sidebar-menu-item,
+.sidebar-menu li {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.sidebar-menu-item a,
+.sidebar-menu-item a:visited,
+.nav-item,
+a.nav-item,
+a.nav-item:visited {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    text-decoration: none !important;
+    border: 1px solid transparent !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+.sidebar-menu-item svg,
+.nav-item svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
+}
+[data-theme="light"] .sidebar-menu-item a,
+[data-theme="light"] .sidebar-menu-item a:visited,
+[data-theme="light"] .nav-item,
+[data-theme="light"] a.nav-item,
+[data-theme="light"] a.nav-item:visited {
+    color: #334155 !important;
+    background: transparent !important;
+}
+[data-theme="light"] .sidebar-menu-item a:hover,
+[data-theme="light"] .nav-item:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+[data-theme="light"] .sidebar-menu-item.active a,
+[data-theme="light"] .sidebar-menu-item.active a:visited,
+[data-theme="light"] .nav-item.active,
+[data-theme="light"] a.nav-item.active {
+    background: #1e40af !important;
+    color: #ffffff !important;
+    border-color: #1e3a8a !important;
+    font-weight: 700 !important;
+}
+
 /* Preserve crisp white text inside primary navy buttons */
 [data-theme="light"] .btn-search-now *,
 [data-theme="light"] .action-bar-btn * {

@@ -1636,24 +1636,32 @@ def _proxy_to_live_api(endpoint: str, payload: dict, user_email: Optional[str] =
             if clean_st in CANONICAL_STATES_MAP:
                 payload_copy["state"] = CANONICAL_STATES_MAP[clean_st]
 
+        live_base = (os.getenv("LIVE_API_BASE_URL") or "").strip().rstrip("/")
+        if not live_base:
+            return None
         token = create_access_token({"sub": user_email or "dev_user"})
-        live_base = (os.getenv("LIVE_API_BASE_URL")).strip().rstrip("/")
         url = f"{live_base}{endpoint}"
         req_obj = urllib.request.Request(
             url,
             data=json.dumps(payload_copy).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}"
+                "Authorization": f"Bearer {token}",
+                "User-Agent": "WatchDogAI-DevProxy/1.0",
             }
         )
         print(f"[DEV FALLBACK] Local ES unreachable. Forwarding {endpoint} to live server ({url})...")
-        with urllib.request.urlopen(req_obj, timeout=1.2) as resp:
+        with urllib.request.urlopen(req_obj, timeout=12.0) as resp:
             if resp.status == 200:
                 return json.loads(resp.read().decode("utf-8"))
     except Exception as proxy_err:
-        print(f"[LIVE PROXY FALLBACK FAILED] {proxy_err}. Circuit breaker active for 1800s.")
-        _LIVE_PROXY_OFFLINE_UNTIL = time.time() + 1800.0  # Skip proxying for 30 minutes
+        from app.core.logging_config import get_logger
+        get_logger("watchdog.proxy").warning(
+            f"LIVE PROXY FALLBACK FAILED for {endpoint}: {proxy_err}",
+            extra={"event": "live_proxy_failed"},
+        )
+        print(f"[LIVE PROXY FALLBACK FAILED] {proxy_err}. Circuit breaker active for 60s.")
+        _LIVE_PROXY_OFFLINE_UNTIL = time.time() + 60.0
     return None
 
 
