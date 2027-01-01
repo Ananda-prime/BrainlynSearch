@@ -1200,9 +1200,8 @@ def get_case_report_endpoint(
                     status_code=403,
                     detail="Upgrade required: Case reports are locked for unpurchased accounts."
                 )
-            if u_role in ["super_admin", "platform_admin"] or current_user.lower() in [
-                "anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"
-            ]:
+            from app.core.config import SUPER_ADMIN_EMAILS
+            if u_role in ["super_admin", "platform_admin"] or current_user.lower() in SUPER_ADMIN_EMAILS:
                 is_platform_admin = True
     except HTTPException:
         raise

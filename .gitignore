@@ -34,6 +34,7 @@ wheels/
 users.db
 backend/data/*.db
 backend/logs/
+backend/app/services/cnr_service/data/
 .redis/
 
 # Generated Data & Large Exports

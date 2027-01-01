@@ -2,6 +2,7 @@
 
 import os
 import re
+import threading
 import time
 import uuid
 import hmac as _hmac
@@ -35,6 +36,60 @@ from app.services.geoip_service import (
 )
 
 router = APIRouter()
+
+# ── Per-Email Credential-Stuffing Lockout (8 failed logins -> 15 min cooldown) ──
+_LOGIN_LOCK_MAX_FAILS = 8
+_LOGIN_LOCK_WINDOW_SEC = 900  # 15 minutes
+_LOGIN_FAIL_LOCK = threading.Lock()
+_LOGIN_FAIL_MEM: dict[str, list[float]] = {}
+
+
+def _is_account_login_locked(email: str) -> bool:
+    key = f"login_fail:{email}"
+    rc = _get_redis()
+    if rc is not None:
+        try:
+            val = rc.get(key)
+            if val is not None and int(val) >= _LOGIN_LOCK_MAX_FAILS:
+                return True
+        except Exception:
+            pass
+    now = time.time()
+    with _LOGIN_FAIL_LOCK:
+        ts_list = [t for t in _LOGIN_FAIL_MEM.get(key, []) if (now - t) < _LOGIN_LOCK_WINDOW_SEC]
+        _LOGIN_FAIL_MEM[key] = ts_list
+        return len(ts_list) >= _LOGIN_LOCK_MAX_FAILS
+
+
+def _record_login_failure(email: str) -> int:
+    key = f"login_fail:{email}"
+    rc = _get_redis()
+    if rc is not None:
+        try:
+            cnt = rc.incr(key)
+            if cnt == 1:
+                rc.expire(key, _LOGIN_LOCK_WINDOW_SEC)
+            return int(cnt)
+        except Exception:
+            pass
+    now = time.time()
+    with _LOGIN_FAIL_LOCK:
+        ts_list = [t for t in _LOGIN_FAIL_MEM.get(key, []) if (now - t) < _LOGIN_LOCK_WINDOW_SEC]
+        ts_list.append(now)
+        _LOGIN_FAIL_MEM[key] = ts_list
+        return len(ts_list)
+
+
+def _clear_login_failures(email: str) -> None:
+    key = f"login_fail:{email}"
+    rc = _get_redis()
+    if rc is not None:
+        try:
+            rc.delete(key)
+        except Exception:
+            pass
+    with _LOGIN_FAIL_LOCK:
+        _LOGIN_FAIL_MEM.pop(key, None)
 
 @router.post("/api/auth/logout")
 def logout(request: Request):
@@ -156,8 +211,8 @@ def signup(req: UserSignup, request: Request):
         conn.commit()
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {e}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal database error. Please try again later.")
     finally:
         conn.close()
         
@@ -208,8 +263,8 @@ def verify_otp(req: VerifyOtpRequest, request: Request):
         cur.execute("UPDATE users SET is_approved = 1 WHERE email = ?;", (email,))
         conn.commit()
         _delete_otp(email)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error during approval: {e}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Internal error during account verification. Please try again later.")
     finally:
         conn.close()
         
@@ -245,6 +300,12 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
         
     email = form_data.username.strip().lower()
     password = form_data.password
+
+    if _is_account_login_locked(email):
+        raise HTTPException(
+            status_code=429,
+            detail="Account temporarily locked due to too many failed login attempts. Please try again in 15 minutes.",
+        )
     
     conn = get_sqlite_conn()
     try:
@@ -270,6 +331,7 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
             raise HTTPException(status_code=400, detail="Invalid email or password.")
             
         if not verify_password(password, user["password_hash"]):
+            _record_login_failure(email)
             record_access_event_async(
                 db_path=SQLITE_DB_PATH,
                 event_type="login_failed",
@@ -285,6 +347,8 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends()):
             
         if not user["is_approved"]:
             raise HTTPException(status_code=403, detail="Your account registration is still pending verification.")
+
+        _clear_login_failures(email)
 
         pw_policy = _compute_password_policy(user["password_changed_at"], user["created_at"])
         _ensure_password_expiry_notification(conn, email, pw_policy)

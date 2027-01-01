@@ -2,9 +2,11 @@
 
 from fastapi import APIRouter, HTTPException, Depends, Request
 
+from app.core.logging_config import get_logger
 from app.core.state import get_current_user_or_pps, _require_paid_user, _check_auth_rate_limit
 from app.schemas.models import AMLScreenRequest, MCAScreenRequest, DefaulterTribunalScreenRequest
 
+logger = get_logger("watchdog.screening")
 router = APIRouter()
 
 @router.post("/api/aml/screen")
@@ -31,7 +33,8 @@ def aml_screen_subject(
             size=min(100, max(1, req.size if req.size is not None else 25)),
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"AML screening failed: {e}")
+        logger.exception(f"AML screening failed: {e}")
+        raise HTTPException(status_code=500, detail="AML screening failed. Please try again later.")
 
 
 @router.post("/api/mca/screen")
@@ -57,7 +60,8 @@ def mca_screen_subject(
             size=min(100, max(1, req.size if req.size is not None else 25)),
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"MCA screening failed: {e}")
+        logger.exception(f"MCA screening failed: {e}")
+        raise HTTPException(status_code=500, detail="MCA screening failed. Please try again later.")
 
 
 @router.post("/api/defaulters-tribunals/screen")
@@ -84,6 +88,7 @@ def defaulter_tribunal_screen_subject(
             limit=min(100, max(1, req.limit if req.limit is not None else 30)),
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Defaulter & Tribunal screening failed: {e}")
+        logger.exception(f"Defaulter & Tribunal screening failed: {e}")
+        raise HTTPException(status_code=500, detail="Defaulter & Tribunal screening failed. Please try again later.")
 
 

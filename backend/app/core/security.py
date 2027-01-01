@@ -10,7 +10,7 @@ from typing import Optional
 from dotenv import load_dotenv
 
 # Ensure .env is loaded before reading SECRET_KEY
-from app.core.config import ENV_PATH as _auth_env_path
+from app.core.config import ENV_PATH as _auth_env_path, IS_PROD_ENV as _IS_PROD_ENV
 load_dotenv(dotenv_path=_auth_env_path, override=False)
 load_dotenv(override=False)
 
@@ -115,11 +115,16 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
+    now_utc = datetime.utcnow()
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = now_utc + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire, "jti": to_encode.get("jti") or _uuid.uuid4().hex})
+        expire = now_utc + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({
+        "iat": now_utc,
+        "exp": expire,
+        "jti": to_encode.get("jti") or _uuid.uuid4().hex,
+    })
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
@@ -158,13 +163,17 @@ def send_otp_email(email: str, otp: str, purpose: str = "Watch Dog AI Verificati
     </html>
     """
     
-    # Always print OTP to stdout/console for local development/debugging
-    print(f"\n==========================================")
-    print(f"[OTP] GENERATED OTP FOR {email}: {otp}")
-    print(f"==========================================\n")
+    # Print OTP to stdout ONLY in non-production environments (never leak OTPs in prod logs)
+    if not _IS_PROD_ENV:
+        print(f"\n==========================================")
+        print(f"[OTP DEV] GENERATED OTP FOR {email}: {otp}")
+        print(f"==========================================\n")
     
     if not SMTP_HOST or not SMTP_USERNAME or not SMTP_PASSWORD:
-        print("[WARNING] SMTP credentials not fully configured. Email not sent. Use the OTP from the console above.")
+        if not _IS_PROD_ENV:
+            print("[WARNING] SMTP credentials not fully configured. Email not sent. Use the OTP from the console above.")
+        else:
+            print("[ERROR] SMTP credentials not configured in production; OTP email could not be delivered.")
         return False
         
     try:

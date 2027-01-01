@@ -164,6 +164,11 @@ function applyProfileToUI(name, role, subscriptionStatus, planTier) {
         });
     }
 
+    // Activate CNR-only search mode for QC Advocate roles (leaves all other roles untouched)
+    if (typeof window.applyQcCnrOnlyMode === 'function') {
+        window.applyQcCnrOnlyMode(isQcInternal);
+    }
+
     // API & Developers: ONLY super_admin or purchased org_admin
     const canDevApi = isSuperAdmin || (isOrgAdmin && isPaid);
     window._canAccessDeveloperApi = canDevApi;

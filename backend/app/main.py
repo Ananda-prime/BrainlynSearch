@@ -1,10 +1,13 @@
 """Watch Dog AI Verification API — FastAPI application entry point."""
 
 import os
+import re
 import sys
 import shutil
+import threading
 import time
 import uuid
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
 _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,11 +44,12 @@ from app.core.observability import (
     router as observability_router,
 )
 from app.core.security import decode_access_token
-from app.core.state import _CURRENT_REQUEST_IP, _get_redis
+from app.core.state import _CURRENT_REQUEST_IP, _get_redis, get_current_qc_advocate
 
 setup_logging()
 logger = get_logger("watchdog.http")
 from app.jobs.schedulers import start_background_schedulers, stop_background_schedulers
+from app.services.cnr_service import create_cnr_router
 from app.services.geoip_service import (
     extract_client_ip,
     is_bot_user_agent,
@@ -155,6 +159,52 @@ _TRACKED_PAGE_PATHS = {
     "/dpdp-compliance", "/refund-policy",
 }
 
+# ── Global DoS Protection: Request Body Limits & Sliding-Window Per-IP API Rate Limiter ──
+_MAX_JSON_BODY_BYTES = int(os.getenv("MAX_JSON_BODY_BYTES", str(2 * 1024 * 1024)) or str(2 * 1024 * 1024))
+_MAX_UPLOAD_BODY_BYTES = int(os.getenv("MAX_UPLOAD_BODY_BYTES", str(25 * 1024 * 1024)) or str(25 * 1024 * 1024))
+_API_RATE_LIMIT_PER_MIN = int(os.getenv("API_RATE_LIMIT_PER_MIN", "120") or "120")
+_CNR_RATE_LIMIT_PER_MIN = int(os.getenv("CNR_RATE_LIMIT_PER_MIN", "20") or "20")
+_UPLOAD_PATH_PREFIXES = ("/upload-screener", "/api/branding/", "/api/qc/")
+_SENSITIVE_NOSTORE_PREFIXES = (
+    "/api/auth/",
+    "/api/me",
+    "/api/admin/",
+    "/api/qc/",
+    "/api/payments/",
+    "/api/pay-per-search/",
+)
+
+_RL_LOCK = threading.Lock()
+_RL_BUCKETS: dict[str, deque] = defaultdict(deque)
+
+
+def _check_global_api_rate_limit(client_ip: str, bucket: str, max_hits: int, window_sec: float = 60.0) -> bool:
+    """Returns True if request is allowed, False if rate limit exceeded (Redis + in-memory fallback)."""
+    key = f"rl:api:{bucket}:{client_ip}"
+    rc = _get_redis()
+    if rc is not None:
+        try:
+            count = rc.incr(key)
+            if count == 1:
+                rc.expire(key, int(window_sec))
+            return count <= max_hits
+        except Exception:
+            pass
+
+    now = time.monotonic()
+    with _RL_LOCK:
+        dq = _RL_BUCKETS[key]
+        while dq and (now - dq[0]) > window_sec:
+            dq.popleft()
+        if len(dq) >= max_hits:
+            return False
+        dq.append(now)
+        if len(_RL_BUCKETS) > 10000:
+            stale = [k for k, q in _RL_BUCKETS.items() if not q or (now - q[-1]) > window_sec]
+            for k in stale[:2000]:
+                _RL_BUCKETS.pop(k, None)
+    return True
+
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
@@ -191,7 +241,60 @@ async def add_security_headers(request: Request, call_next):
         visitor_id = uuid.uuid4().hex
         new_vid_generated = True
 
-    # CSRF defense-in-depth: validate Origin header on cookie-authenticated state-changing requests
+    # Global request payload size cap (DoS / memory exhaustion defense)
+    if request.method in ("POST", "PUT", "PATCH"):
+        content_len_raw = (request.headers.get("content-length") or "").strip()
+        if content_len_raw.isdigit():
+            content_len = int(content_len_raw)
+            max_allowed = (
+                _MAX_UPLOAD_BODY_BYTES
+                if path.startswith(_UPLOAD_PATH_PREFIXES)
+                else _MAX_JSON_BODY_BYTES
+            )
+            if content_len > max_allowed:
+                logger.warning(
+                    f"Payload too large rejected: {content_len} bytes on {request.method} {path}",
+                    extra={"event": "payload_too_large", "method": request.method, "path": path, "status_code": 413},
+                )
+                _CURRENT_REQUEST_IP.reset(ip_token)
+                REQUEST_ID_CTX.reset(req_id_token)
+                REQUEST_IP_CTX.reset(req_ip_token)
+                REQUEST_USER_CTX.reset(req_user_token)
+                return JSONResponse(status_code=413, content={"detail": "Request payload too large."})
+
+    # Global per-IP API rate limiting (protects against scraping, brute-force, and browser-launch floods)
+    if path.startswith("/api/qc/cnr-lookup"):
+        if not _check_global_api_rate_limit(client_ip, "cnr_lookup", _CNR_RATE_LIMIT_PER_MIN, 60.0):
+            logger.warning(
+                f"CNR lookup rate limit exceeded for {client_ip}",
+                extra={"event": "rate_limit_exceeded", "method": request.method, "path": path, "status_code": 429},
+            )
+            _CURRENT_REQUEST_IP.reset(ip_token)
+            REQUEST_ID_CTX.reset(req_id_token)
+            REQUEST_IP_CTX.reset(req_ip_token)
+            REQUEST_USER_CTX.reset(req_user_token)
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Too many CNR lookup requests. Please wait a minute and try again."},
+                headers={"Retry-After": "60"},
+            )
+    elif path.startswith(("/api/", "/search", "/suggest")) and not path.startswith("/api/payments/webhook"):
+        if not _check_global_api_rate_limit(client_ip, "general", _API_RATE_LIMIT_PER_MIN, 60.0):
+            logger.warning(
+                f"Global API rate limit exceeded for {client_ip} on {path}",
+                extra={"event": "rate_limit_exceeded", "method": request.method, "path": path, "status_code": 429},
+            )
+            _CURRENT_REQUEST_IP.reset(ip_token)
+            REQUEST_ID_CTX.reset(req_id_token)
+            REQUEST_IP_CTX.reset(req_ip_token)
+            REQUEST_USER_CTX.reset(req_user_token)
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Too many requests. Please slow down and try again shortly."},
+                headers={"Retry-After": "60"},
+            )
+
+    # CSRF defense-in-depth: validate Origin (or Referer fallback) on cookie-authenticated state-changing requests
     if (
         request.method in ("POST", "PUT", "DELETE", "PATCH")
         and request.cookies.get("access_token")
@@ -199,20 +302,28 @@ async def add_security_headers(request: Request, call_next):
         and not path.startswith("/api/payments/webhook")
     ):
         origin = (request.headers.get("origin") or "").strip().rstrip("/")
-        if origin:
-            host_origin_http = f"http://{request.headers.get('host', '')}".rstrip("/")
-            host_origin_https = f"https://{request.headers.get('host', '')}".rstrip("/")
-            allowed_set = {o.rstrip("/") for o in ALLOWED_ORIGINS} | {host_origin_http, host_origin_https}
-            if origin not in allowed_set:
-                logger.warning(
-                    f"CSRF origin rejected: {origin} on {request.method} {path}",
-                    extra={"event": "csrf_rejected", "method": request.method, "path": path, "status_code": 403},
-                )
-                _CURRENT_REQUEST_IP.reset(ip_token)
-                REQUEST_ID_CTX.reset(req_id_token)
-                REQUEST_IP_CTX.reset(req_ip_token)
-                REQUEST_USER_CTX.reset(req_user_token)
-                return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
+        if not origin:
+            referer = (request.headers.get("referer") or "").strip()
+            if referer:
+                from urllib.parse import urlparse as _urlparse
+                _parsed_ref = _urlparse(referer)
+                if _parsed_ref.scheme and _parsed_ref.netloc:
+                    origin = f"{_parsed_ref.scheme}://{_parsed_ref.netloc}".rstrip("/")
+
+        host_origin_http = f"http://{request.headers.get('host', '')}".rstrip("/")
+        host_origin_https = f"https://{request.headers.get('host', '')}".rstrip("/")
+        allowed_set = {o.rstrip("/") for o in ALLOWED_ORIGINS} | {host_origin_http, host_origin_https}
+
+        if (origin and origin not in allowed_set) or (IS_PROD_ENV and not origin):
+            logger.warning(
+                f"CSRF origin rejected: {origin or '<missing>'} on {request.method} {path}",
+                extra={"event": "csrf_rejected", "method": request.method, "path": path, "status_code": 403},
+            )
+            _CURRENT_REQUEST_IP.reset(ip_token)
+            REQUEST_ID_CTX.reset(req_id_token)
+            REQUEST_IP_CTX.reset(req_ip_token)
+            REQUEST_USER_CTX.reset(req_user_token)
+            return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
 
     HTTP_IN_PROGRESS.labels(method=request.method).inc()
     status_code = 500
@@ -257,17 +368,31 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-    response.headers.setdefault(
-        "Content-Security-Policy",
-        "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src 'self' data: https://fonts.gstatic.com; "
-        "img-src 'self' data: blob: https:; "
-        "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; "
-        "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
-        "object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
-    )
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    if path.startswith(_SENSITIVE_NOSTORE_PREFIXES):
+        response.headers.setdefault("Cache-Control", "private, no-store, no-cache, must-revalidate")
+        response.headers.setdefault("Pragma", "no-cache")
+    if path.startswith("/api/") and not path.startswith("/api/orders/") and not path.endswith("/download"):
+        # Zero-script strict CSP for JSON API responses
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none';",
+        )
+    else:
+        _csp_upgrade = " upgrade-insecure-requests;" if IS_PROD_ENV else ""
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' data: https://fonts.gstatic.com; "
+            "img-src 'self' data: blob: https:; "
+            "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; "
+            "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com; "
+            "form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+            + _csp_upgrade,
+        )
     if request.url.scheme == "https" or IS_PROD_ENV:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
@@ -366,6 +491,7 @@ app.include_router(branding.router)
 app.include_router(screener.router)
 app.include_router(health.router)
 app.include_router(qc_advocate.router)
+app.include_router(create_cnr_router(prefix="/api/qc", auth_dependency=get_current_qc_advocate))
 app.include_router(search.router)  # Mounted last because of /{filename}.pdf route
 
 

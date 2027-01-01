@@ -220,10 +220,9 @@ def get_admin_user_locations(
         if not caller:
             raise HTTPException(status_code=404, detail="Admin user not found")
 
+        from app.core.config import SUPER_ADMIN_EMAILS
         caller_role = caller["role"] or "law_professional"
-        is_super = (caller_role == "super_admin") or (
-            admin_user.lower() in ("anandavelan50@gmail.com", "balasubramaniam.mohan@gmail.com", "admin@brainlyn.com")
-        )
+        is_super = (caller_role == "super_admin") or (admin_user.lower() in SUPER_ADMIN_EMAILS)
         caller_tenant = caller["tenant_id"]
         caller_org_name = caller["organization_name"]
 
@@ -413,10 +412,9 @@ def get_user_access_history(
         if not caller:
             raise HTTPException(status_code=404, detail="Admin user not found")
 
+        from app.core.config import SUPER_ADMIN_EMAILS
         caller_role = caller["role"] or "law_professional"
-        is_super = (caller_role == "super_admin") or (
-            admin_user.lower() in ("anandavelan50@gmail.com", "balasubramaniam.mohan@gmail.com", "admin@brainlyn.com")
-        )
+        is_super = (caller_role == "super_admin") or (admin_user.lower() in SUPER_ADMIN_EMAILS)
 
         if user_id is not None:
             cur.execute(

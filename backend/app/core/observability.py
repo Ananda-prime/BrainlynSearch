@@ -16,6 +16,7 @@ Metrics exported:
   - Standard Python process CPU, memory (RSS), open FDs, and GC metrics
 """
 
+import hmac
 import os
 import re
 import time
@@ -196,12 +197,17 @@ router = APIRouter(tags=["Observability"])
 
 @router.get("/metrics", include_in_schema=False)
 def prometheus_metrics(request: Request):
-    """Prometheus scrape endpoint. Protect in production via METRICS_TOKEN or internal network."""
+    """Prometheus scrape endpoint. Protected via METRICS_TOKEN (mandatory in production)."""
     metrics_token = (os.getenv("METRICS_TOKEN") or "").strip()
+    if IS_PROD_ENV and not metrics_token:
+        raise HTTPException(status_code=403, detail="Metrics endpoint is disabled until METRICS_TOKEN is configured.")
     if metrics_token:
         auth_hdr = (request.headers.get("authorization") or "").strip()
         token_hdr = (request.headers.get("x-metrics-token") or "").strip()
-        if auth_hdr != f"Bearer {metrics_token}" and token_hdr != metrics_token:
+        expected_bearer = f"Bearer {metrics_token}"
+        valid_bearer = hmac.compare_digest(auth_hdr, expected_bearer)
+        valid_header = hmac.compare_digest(token_hdr, metrics_token)
+        if not (valid_bearer or valid_header):
             raise HTTPException(status_code=401, detail="Invalid metrics token.")
 
     _refresh_platform_gauges()

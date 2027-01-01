@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+playwright
+ddddocr
+pypdf
+pydantic
+python-dotenv
+

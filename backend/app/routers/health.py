@@ -5,6 +5,7 @@ import json
 import psycopg2
 from fastapi import APIRouter, HTTPException, Depends
 
+from app.core.config import IS_PROD_ENV
 from app.core.state import es, PG_URL, get_current_super_admin
 
 router = APIRouter()
@@ -120,7 +121,7 @@ def db_check(current_user: str = Depends(get_current_super_admin)):
     except Exception as e:
         return {
             "status": "error",
-            "message": f"Connection failed: {e}"
+            "message": "Database connection failed." if IS_PROD_ENV else f"Connection failed: {e}"
         }
 
 

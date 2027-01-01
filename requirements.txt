@@ -37,6 +37,9 @@ xlrd>=2.0.2
 
 # OCR, GeoIP, Scraping & Utilities
 rapidocr-onnxruntime>=1.2.3
+playwright>=1.48.0
+ddddocr>=1.5.0
+pypdf>=5.0.0
 geoip2>=4.8.0
 python-dotenv>=1.2.2
 httpx>=0.28.1

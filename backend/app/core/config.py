@@ -44,3 +44,10 @@ if not IS_PROD_ENV:
         if _dev_origin not in ALLOWED_ORIGINS:
             ALLOWED_ORIGINS.append(_dev_origin)
 
+# Optional comma-separated bootstrap super-admin emails (primary authority is DB role='super_admin')
+SUPER_ADMIN_EMAILS = frozenset(
+    e.strip().lower()
+    for e in (os.getenv("SUPER_ADMIN_EMAILS") or "").split(",")
+    if e.strip()
+)
+

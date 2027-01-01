@@ -927,26 +927,28 @@ def get_current_user_or_pps(request: Request, token: Optional[str] = Depends(oau
 
 
 def get_current_super_admin(email: str = Depends(get_current_user)):
+    from app.core.config import SUPER_ADMIN_EMAILS
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
         cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
         row = cur.fetchone()
         role = (row["role"] if row else None) or "law_professional"
-        if role != "super_admin" and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+        if role != "super_admin" and email.lower() not in SUPER_ADMIN_EMAILS:
             raise HTTPException(status_code=403, detail="Super Admin access required")
         return email
     finally:
         conn.close()
 
 def get_current_admin_user(email: str = Depends(get_current_user)):
+    from app.core.config import SUPER_ADMIN_EMAILS
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
         cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
         row = cur.fetchone()
         role = (row["role"] if row else None) or "law_professional"
-        if role not in ["super_admin", "org_admin"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+        if role not in ["super_admin", "org_admin"] and email.lower() not in SUPER_ADMIN_EMAILS:
             raise HTTPException(status_code=403, detail="Admin authorization required (Super Admin or Org Admin)")
         return email
     finally:
@@ -955,13 +957,14 @@ def get_current_admin_user(email: str = Depends(get_current_user)):
 
 def get_current_qc_admin(email: str = Depends(get_current_user)):
     """Allows Super Admin or QC Advocate Admin (internal legal team head)."""
+    from app.core.config import SUPER_ADMIN_EMAILS
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
         cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
         row = cur.fetchone()
         role = (row["role"] if row else None) or "law_professional"
-        if role not in ["super_admin", "qc_advocate_admin"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+        if role not in ["super_admin", "qc_advocate_admin"] and email.lower() not in SUPER_ADMIN_EMAILS:
             raise HTTPException(status_code=403, detail="Legal QC Admin or Super Admin authorization required")
         return email
     finally:
@@ -970,13 +973,14 @@ def get_current_qc_admin(email: str = Depends(get_current_user)):
 
 def get_current_qc_advocate(email: str = Depends(get_current_user)):
     """Allows Super Admin, QC Advocate Admin, or QC Advocate User."""
+    from app.core.config import SUPER_ADMIN_EMAILS
     conn = get_sqlite_conn()
     try:
         cur = conn.cursor()
         cur.execute("SELECT role FROM users WHERE LOWER(email) = LOWER(?);", (email,))
         row = cur.fetchone()
         role = (row["role"] if row else None) or "law_professional"
-        if role not in ["super_admin", "qc_advocate_admin", "qc_advocate_user"] and email.lower() not in ["anandavelan50@gmail.com", "admin@brainlyn.com"]:
+        if role not in ["super_admin", "qc_advocate_admin", "qc_advocate_user"] and email.lower() not in SUPER_ADMIN_EMAILS:
             raise HTTPException(status_code=403, detail="Legal QC Advocate authorization required")
         return email
     finally:
@@ -985,7 +989,7 @@ def get_current_qc_advocate(email: str = Depends(get_current_user)):
 # ──────────────────────────────────────────────────────────────────────────────
 # Strict Server-Side Paywall & Anti-Leakage Enforcement (Zero-Data-Exposure)
 # ──────────────────────────────────────────────────────────────────────────────
-_PAID_ADMIN_EMAILS = {"anandavelan50@gmail.com", "admin@brainlyn.com", "balasubramaniam.mohan@gmail.com"}
+from app.core.config import SUPER_ADMIN_EMAILS as _PAID_ADMIN_EMAILS
 
 
 def _env_int(name: str, default: int) -> int:
