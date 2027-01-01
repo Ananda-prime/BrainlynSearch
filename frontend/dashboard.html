@@ -2443,6 +2443,7 @@
                 if (amlRes && amlRes.success) amlData = amlRes;
                 if (mcaRes && mcaRes.success) mcaData = mcaRes;
                 if (dtRes && dtRes.success) dtData = dtRes;
+                window._wdReportQuadCache = { amlData, mcaData, dtData };
             } catch (e) {
                 console.error('Compliance enrichment error:', e);
             }
@@ -2779,331 +2780,62 @@
             // Log report download to database
             fetch('/api/stats/log_download', { method: 'POST' }).catch(err => console.error("Failed to log report download", err));
 
-            // ── Filename from session data ──
-            let baseName = "Legal_Report";
+            // Extract current report metadata & records
+            let meta = {};
+            let records = [];
+            try { meta = JSON.parse(sessionStorage.getItem('brainlynsearch_screener_meta') || '{}') || {}; } catch (e) { }
+            try { records = JSON.parse(sessionStorage.getItem('brainlynsearch_report_data') || '[]') || []; } catch (e) { }
 
-            // Prefer screener query name if available
-            const metaStr = sessionStorage.getItem('brainlynsearch_screener_meta');
-            if (metaStr) {
-                try {
-                    const meta = JSON.parse(metaStr);
-                    if (meta.query_name) baseName = meta.query_name.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 40);
-                } catch (e) { }
-            } else {
-                // Otherwise use the first record's party name
-                const dataStr = sessionStorage.getItem('brainlynsearch_report_data');
-                if (dataStr) {
-                    try {
-                        const records = JSON.parse(dataStr);
-                        if (records.length > 0 && records[0].party_name) {
-                            baseName = records[0].party_name
-                                .replace(/[^a-zA-Z0-9]/g, '_')
-                                .substring(0, 40)
-                                .replace(/_+/g, '_')
-                                .replace(/^_|_$/g, '');
-                        }
-                    } catch (e) { }
-                }
+            let subjectName = (meta.query_name || '').trim();
+            if (!subjectName && records.length > 0 && records[0].party_name) {
+                subjectName = String(records[0].party_name).trim();
             }
+            if (!subjectName) subjectName = 'Legal Report';
+
+            const baseName = subjectName
+                .replace(/[^a-zA-Z0-9]/g, '_')
+                .substring(0, 40)
+                .replace(/_+/g, '_')
+                .replace(/^_|_$/g, '') || 'Legal_Report';
             const fileName = `${baseName}_WatchDogAI.pdf`;
 
-            // ── ROOT FIX ──
-            // Problem: html2pdf.js captures from body which is full-viewport wide (1500px+).
-            //          Resizing body causes layout bugs. Cloning loses canvas content.
-            //
-            // Solution: Use html2canvas to capture ONLY the .container div directly
-            //           (it's the correctly-bounded content element), then manually
-            //           tile it across A4 pages using jsPDF. Charts are live so they render.
-
-            // Temporarily hide the button so it doesn't appear in the PDF
-            btn.style.visibility = 'hidden';
-
-            // Store original scroll position and scroll to top to prevent html2canvas cut-off issues
-            const originalScrollY = window.scrollY;
-            window.scrollTo(0, 0);
-
-            // CRITICAL FIX: html2canvas calculates text bounding boxes incorrectly when CSS zoom is active,
-            // resulting in heavily overlapping and squished words. We temporarily remove zoom for the capture.
-            document.body.style.zoom = '1';
-
-            await new Promise(r => setTimeout(r, 150)); // Allow browser to reflow the layout
-
-            // Determine background colors based on active theme
-            const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
-            const pdfBgColor = isLightTheme ? '#f8fafc' : '#0f121d';
-            const pdfBgRGB = isLightTheme ? [248, 250, 252] : [15, 18, 29];
-
-            const container = document.querySelector('.container');
-
-            let canvas;
-            let containerWidth = 1;
-            let containerHeightPx = 1;
-            let boxes = [];
-
-            // Pre-render the Watch Dog AI shield SVG as a subtle translucent PNG watermark for every PDF page
-            async function buildWatchdogWatermarkPng(lightMode) {
-                return new Promise((resolve) => {
-                    const img = new Image();
-                    img.crossOrigin = 'anonymous';
-                    img.onload = () => {
-                        const wmCanvas = document.createElement('canvas');
-                        wmCanvas.width = 420;
-                        wmCanvas.height = 450;
-                        const ctx = wmCanvas.getContext('2d');
-                        ctx.clearRect(0, 0, wmCanvas.width, wmCanvas.height);
-                        ctx.globalAlpha = lightMode ? 0.07 : 0.09;
-                        ctx.drawImage(img, 10, 10, 400, 430);
-                        resolve(wmCanvas.toDataURL('image/png'));
-                    };
-                    img.onerror = () => resolve(null);
-                    img.src = lightMode ? '/assets/watchdog-icon.png' : '/assets/watchdog-icon-dark.png';
-                });
+            let reportIdVal = (meta.report_id || '').trim();
+            if (!reportIdVal) {
+                const _ridEl = document.getElementById('dash-report-id-pill');
+                if (_ridEl) reportIdVal = (_ridEl.textContent || '').replace(/Report ID:\s*/i, '').trim();
+                if (reportIdVal === '—') reportIdVal = '';
             }
+            let searchIdVal = (meta.search_id || '').trim();
+            if (!searchIdVal) {
+                const _sidEl = document.getElementById('dash-search-id-pill');
+                if (_sidEl) searchIdVal = (_sidEl.textContent || '').replace(/Search ID:\s*/i, '').trim();
+                if (searchIdVal === '—') searchIdVal = '';
+            }
+
+            const qCache = window._wdReportQuadCache || {};
+            const payload = {
+                report_id: reportIdVal || null,
+                search_id: searchIdVal || null,
+                subject_name: subjectName,
+                jurisdiction: (meta.region || '').trim() || 'All India',
+                filename: fileName,
+                records: Array.isArray(records) ? records : [],
+                aml_matches: qCache.amlData ? (qCache.amlData.matches || []) : null,
+                mca_matches: qCache.mcaData ? (qCache.mcaData.matches || []) : null,
+                dt_defaulters: qCache.dtData ? (qCache.dtData.defaulters || []) : null,
+                dt_tribunals: qCache.dtData ? (qCache.dtData.tribunals || []) : null,
+            };
 
             try {
-                // Measure exact element bounding boxes WHILE zoom = '1' (1:1 match with html2canvas!)
-                const containerRect = container.getBoundingClientRect();
-                containerWidth = containerRect.width || container.offsetWidth || 1;
-                containerHeightPx = container.scrollHeight;
-
-                const pageHeightPxEstimate = (257 / 186) * containerWidth; // printableH / printableW * containerWidth
-                boxes = [];
-
-                const addBox = (top, bottom) => {
-                    const t = Math.max(0, top);
-                    const b = Math.min(containerHeightPx, bottom);
-                    if (b > t) {
-                        boxes.push({ top: t, bottom: b, height: b - t });
-                    }
-                };
-
-                // 1. Atomic cards & sections that should NEVER split mid-box
-                const atomicEls = container.querySelectorAll('.top-nav, .risk-overview-grid, .report-summary, .stats-grid, .charts-grid, .stat-card, .chart-card, .conclusion-box, .disclaimer-card');
-                atomicEls.forEach(el => {
-                    const r = el.getBoundingClientRect();
-                    addBox(r.top - containerRect.top - 3, r.bottom - containerRect.top + 3);
-                });
-
-                // 2. Table cards: keep small/medium cards completely intact; for tall multi-page tables,
-                //    keep card title + thead + first row together AND keep every category-banner-row with its first data row
-                container.querySelectorAll('.table-card').forEach(card => {
-                    const cr = card.getBoundingClientRect();
-                    const cardTop = cr.top - containerRect.top;
-                    const cardBottom = cr.bottom - containerRect.top;
-                    const cardH = cardBottom - cardTop;
-
-                    if (cardH <= pageHeightPxEstimate * 0.85) {
-                        addBox(cardTop - 4, cardBottom + 4);
-                        return;
-                    }
-
-                    // Tall table card: prevent orphaned card title + thead at bottom of page
-                    const firstBodyRow = card.querySelector('tbody tr');
-                    if (firstBodyRow) {
-                        let anchorRow = firstBodyRow;
-                        if (anchorRow.classList.contains('category-banner-row') && anchorRow.nextElementSibling) {
-                            anchorRow = anchorRow.nextElementSibling;
-                        }
-                        const ar = anchorRow.getBoundingClientRect();
-                        addBox(cardTop - 4, ar.bottom - containerRect.top + 2);
-                    }
-
-                    // Protect every row, and glue each category-banner-row to the row immediately below it
-                    const rows = Array.from(card.querySelectorAll('tr'));
-                    rows.forEach((tr, i) => {
-                        const r = tr.getBoundingClientRect();
-                        if (tr.classList.contains('category-banner-row')) {
-                            const nextTr = rows[i + 1];
-                            const endBottom = nextTr ? nextTr.getBoundingClientRect().bottom : r.bottom;
-                            addBox(r.top - containerRect.top, endBottom - containerRect.top);
-                        } else {
-                            addBox(r.top - containerRect.top, r.bottom - containerRect.top);
-                        }
-                    });
-                });
-
-                canvas = await html2canvas(container, {
-                    scale: 1.5,       // High-DPI render
-                    useCORS: true,
-                    logging: false,
-                    backgroundColor: pdfBgColor,
-                    height: containerHeightPx,
-                    windowHeight: containerHeightPx
-                });
-            } catch (e) {
-                console.error("html2canvas failed:", e);
-                document.body.style.zoom = '';
-                btn.style.visibility = '';
-                btn.innerHTML = originalText;
-                btn.style.pointerEvents = '';
-                btn.style.opacity = '';
-                window.scrollTo(0, originalScrollY);
-                alert("Screenshot failed. Please try again.");
-                return;
-            } finally {
-                // Restore button visibility, zoom and scroll position AFTER both measurement & screenshot
-                document.body.style.zoom = '';
-                btn.style.visibility = '';
-                window.scrollTo(0, originalScrollY);
-            }
-
-            const watermarkPng = await buildWatchdogWatermarkPng(isLightTheme);
-
-            // ── Build the PDF by tiling the canvas across A4 pages ──
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-            const pageW = pdf.internal.pageSize.getWidth();   // 210 mm
-            const pageH = pdf.internal.pageSize.getHeight();  // 297 mm
-
-            // Margin layout definitions
-            const margin = 12;        // Left & Right margins: 12mm
-            const topMargin = 20;     // Top margin (header space): 20mm
-            const bottomMargin = 20;  // Bottom margin (footer space): 20mm
-
-            const printableW = pageW - (2 * margin);         // 186 mm
-            const printableH = pageH - topMargin - bottomMargin; // 257 mm
-
-            // Scale canvas to fit printable width exactly
-            const imgW = printableW;
-            const imgH = (canvas.height / canvas.width) * imgW;  // keep aspect ratio
-
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-
-            // Exact 1:1 px-to-mm ratio matching the zoom=1 capture
-            const pxToMm = imgW / containerWidth;
-            const pageHeightPx = printableH / pxToMm;
-
-            const slices = [];
-            let currentY = 0;
-            while (currentY < containerHeightPx) {
-                let endY = currentY + pageHeightPx;
-                if (endY >= containerHeightPx) {
-                    slices.push({ start: currentY, end: containerHeightPx });
-                    break;
-                }
-
-                let bestSplitY = endY;
-                let changed = true;
-                let guard = 0;
-                while (changed && guard < 12) {
-                    changed = false;
-                    guard++;
-                    for (const box of boxes) {
-                        if (box.top > currentY + 2 && box.top < bestSplitY && box.bottom > bestSplitY) {
-                            if (box.height < pageHeightPx) {
-                                bestSplitY = box.top;
-                                changed = true;
-                            }
-                        }
-                    }
-                }
-
-                if (bestSplitY <= currentY + 2) {
-                    bestSplitY = endY;
-                }
-
-                slices.push({ start: currentY, end: bestSplitY });
-                currentY = bestSplitY;
-            }
-
-            const totalPages = slices.length;
-
-            slices.forEach((slice, idx) => {
-                const currentPage = idx + 1;
-                if (currentPage > 1) pdf.addPage();
-
-                // Convert slice start and end to mm
-                const sliceStartMm = slice.start * pxToMm;
-                const sliceEndMm = slice.end * pxToMm;
-                const sliceHMm = sliceEndMm - sliceStartMm;
-
-                // 1. Draw page background
-                pdf.setFillColor(pdfBgRGB[0], pdfBgRGB[1], pdfBgRGB[2]);
-                pdf.rect(0, 0, pageW, pageH, 'F');
-
-                // 2. Draw the main content image shifted upward by sliceStartMm inside printable area
-                pdf.addImage(imgData, 'JPEG', margin, topMargin - sliceStartMm, imgW, imgH);
-
-                // 3. Draw Header Mask (covers overflow at the top)
-                pdf.setFillColor(pdfBgRGB[0], pdfBgRGB[1], pdfBgRGB[2]);
-                pdf.rect(0, 0, pageW, topMargin, 'F');
-
-                // 4. Draw Footer Mask (covers overflow at the bottom of the slice down to the end of page)
-                const footerMaskStart = topMargin + sliceHMm;
-                pdf.rect(0, footerMaskStart, pageW, pageH - footerMaskStart, 'F');
-
-                // 4B. Draw Centered Watch Dog AI Shield Watermark on every page (skip for Enterprise white-label reports)
-                const _rb = window._reportBrandingConfig || {};
-                const _rbData = _rb.branding || {};
-                const _isWhiteLabel = Boolean(_rb.is_enterprise_whitelabel);
-                if (watermarkPng && !_isWhiteLabel) {
-                    const wmW = 92;
-                    const wmH = 98;
-                    pdf.addImage(watermarkPng, 'PNG', (pageW - wmW) / 2, (pageH - wmH) / 2, wmW, wmH);
-                }
-
-                // 5. Draw Header Elements (Header text & divider line)
-                const dividerRGB = isLightTheme ? [203, 213, 225] : [30, 41, 59];
-                pdf.setDrawColor(dividerRGB[0], dividerRGB[1], dividerRGB[2]);
-                pdf.setLineWidth(0.3);
-                pdf.line(margin, topMargin - 4, pageW - margin, topMargin - 4); // Line at y = 16mm
-
-                // Header Text
-                const _pdfHeaderLeft = _isWhiteLabel
-                    ? ((_rbData.brand_name || _rb.organization_name || 'Enterprise Verification') + (_rbData.brand_subtitle ? ' — ' + _rbData.brand_subtitle : ''))
-                    : 'WATCH DOG AI — Person & Global Check';
-                pdf.setFont('helvetica', 'bold');
-                pdf.setFontSize(8);
-                pdf.setTextColor(isLightTheme ? 30 : 96, isLightTheme ? 64 : 165, isLightTheme ? 175 : 250); // Watch Dog AI Royal Blue
-                pdf.text(_pdfHeaderLeft.slice(0, 80), margin, topMargin - 7);
-
-                pdf.setFont('helvetica', 'normal');
-                pdf.setFontSize(7);
-                pdf.setTextColor(isLightTheme ? 100 : 148, isLightTheme ? 116 : 163, isLightTheme ? 139 : 184); // Slate-500
-                pdf.text('LEGAL CASE ANALYTICS REPORT', pageW - margin, topMargin - 7, { align: 'right' });
-
-                // 6. Draw Footer Elements (Footer text, line & page numbers)
-                pdf.line(margin, pageH - bottomMargin + 4, pageW - margin, pageH - bottomMargin + 4); // Line at y = 281mm
-
-                let _pdfFooterLeft = 'Confidential - Legal Case Report';
-                if (_isWhiteLabel) {
-                    const _fParts = [];
-                    if (_rbData.footer_text) _fParts.push(_rbData.footer_text);
-                    else _fParts.push((_rbData.brand_name || _rb.organization_name || 'Enterprise') + ' — Confidential Verification Report');
-                    if (_rbData.show_powered_by) _fParts.push('Powered by Watch Dog AI');
-                    _pdfFooterLeft = _fParts.join(' • ');
-                }
-                pdf.text(_pdfFooterLeft.slice(0, 95), margin, pageH - bottomMargin + 9);
-                pdf.text(`Page ${currentPage} of ${totalPages}`, pageW - margin, pageH - bottomMargin + 9, { align: 'right' });
-            });
-
-            // Encrypt PDF with AES-256 e-Aadhaar-style password on backend before saving
-            try {
-                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"></circle></svg> Securing PDF...`;
-                const rawBlob = pdf.output('blob');
-                const formData = new FormData();
-                formData.append('file', rawBlob, fileName);
-                formData.append('filename', fileName);
-                let reportIdForPw = '';
-                try {
-                    const _rd = JSON.parse(sessionStorage.getItem('dashboard_report_data') || localStorage.getItem('dashboard_report_data') || '{}');
-                    reportIdForPw = (_rd && _rd.meta && _rd.meta.report_id) ? String(_rd.meta.report_id) : '';
-                } catch (_) { }
-                if (!reportIdForPw) {
-                    const _ridBadge = document.getElementById('reportIdBadge') || document.getElementById('meta-report-id');
-                    if (_ridBadge) reportIdForPw = (_ridBadge.textContent || '').replace(/Report ID:\s*/i, '').trim();
-                }
-                if (reportIdForPw) formData.append('report_id', reportIdForPw);
-
                 const ppsTok = localStorage.getItem('pps_access_token') || '';
-                const headers = ppsTok ? { 'Authorization': `Bearer ${ppsTok}` } : {};
+                const headers = { 'Content-Type': 'application/json' };
+                if (ppsTok) headers['Authorization'] = `Bearer ${ppsTok}`;
 
-                const resp = await fetch('/api/reports/protect-pdf', {
+                const resp = await fetch('/api/reports/generate-pdf', {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers,
-                    body: formData
+                    body: JSON.stringify(payload),
                 });
 
                 if (resp.ok) {
@@ -3123,12 +2855,12 @@
                     showPdfPasswordNoticeModal(fileName, pwRule, pwHint);
                 } else {
                     const errText = await resp.text().catch(() => '');
-                    console.error('PDF protection failed:', resp.status, errText);
-                    alert('Unable to encrypt and download PDF. Please ensure you are signed in and try again.');
+                    console.error('Unified PDF generation failed:', resp.status, errText);
+                    alert('Unable to generate protected PDF. Please ensure you are signed in and try again.');
                 }
-            } catch (encErr) {
-                console.error('PDF encryption error:', encErr);
-                alert('Network error while encrypting PDF. Please try again.');
+            } catch (err) {
+                console.error('PDF generation network error:', err);
+                alert('Network error while generating PDF. Please try again.');
             }
 
             btn.innerHTML = originalText;

@@ -3,14 +3,15 @@
 import io
 import os
 import re
+import secrets
 import time
 import hmac as _hmac
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException, Depends, Request, UploadFile, File, Form
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.state import (
     get_sqlite_conn,
@@ -212,95 +213,24 @@ def pps_get_report(report_id: str, pps_user: dict = Depends(get_pps_user)):
 
 @router.get("/api/pay-per-search/reports/{report_id}/pdf")
 def pps_download_report_pdf(report_id: str, pps_user: dict = Depends(get_pps_user)):
-    """Generates and streams a certified PDF for a paid Pay-Per-Search report."""
+    """Generates and streams the unified Watch Dog AI Legal Case Analytics Report PDF for a paid Pay-Per-Search report."""
     rep = _get_paid_report_for_email(report_id, pps_user["email"])
     if not rep:
         raise HTTPException(status_code=404, detail="Report not found or does not belong to your account.")
 
-    try:
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib import colors
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    except ImportError:
-        raise HTTPException(status_code=500, detail="PDF generator (reportlab) is not installed.")
+    from app.services.report_pdf_service import generate_official_analytics_report_pdf
 
-    buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=36)
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("WDTitle", parent=styles["Heading1"], fontSize=16, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)
-    sub_style = ParagraphStyle("WDSub", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#475569"), spaceAfter=10)
-    h2_style = ParagraphStyle("WDH2", parent=styles["Heading2"], fontSize=12, textColor=colors.HexColor("#0f172a"), spaceBefore=12, spaceAfter=6)
-    cell_style = ParagraphStyle("WDCell", parent=styles["Normal"], fontSize=8, leading=10, textColor=colors.HexColor("#1e293b"))
-
-    story = []
-    story.append(Paragraph("WATCH DOG AI — Certified Legal &amp; Litigation Verification Report", title_style))
-    story.append(Paragraph(
-        f"Report ID: <b>{rep['report_id']}</b> &nbsp;|&nbsp; Search ID: <b>{rep.get('search_id') or 'N/A'}</b> &nbsp;|&nbsp; Payment ID: <b>{rep.get('payment_id') or 'Verified'}</b> &nbsp;|&nbsp; Generated: {str(rep.get('created_at') or '')[:19].replace('T', ' ')} UTC",
-        sub_style,
-    ))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")))
-    story.append(Spacer(1, 10))
-
-    summary_data = [
-        ["Searched Subject", str(rep.get("query_name") or "N/A"), "Search Type", str(rep.get("search_type") or "party").upper()],
-        ["Total Cases Found", str(rep.get("cases_count", 0)), "Risk Rating", str(rep.get("risk_level") or "LOW").upper()],
-        ["Verified Account", pps_user["email"], "Payment Status", "PAID & VERIFIED"],
-    ]
-    summary_tbl = Table(summary_data, colWidths=[105, 165, 95, 155])
-    summary_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f1f5f9")),
-        ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#f1f5f9")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
-        ("PADDING", (0, 0), (-1, -1), 6),
-    ]))
-    story.append(summary_tbl)
-    story.append(Paragraph("Matched Litigation &amp; Registry Records", h2_style))
-
-    records = rep.get("records") or []
-    if not records:
-        story.append(Paragraph("No adverse court litigation records were matched for this query across screened registries.", styles["Normal"]))
-    else:
-        import html as _html
-        rows = [["#", "Party / Subject", "CNR / Case No", "Type", "Court / Location", "Filing / Status"]]
-        for idx, rec in enumerate(records[:100], start=1):
-            party = _html.escape(str(rec.get("party_name") or rec.get("name") or rec.get("petitioner") or "N/A")[:80], quote=False)
-            cnr = _html.escape(str(rec.get("cnr") or rec.get("case_number") or "N/A")[:30], quote=False)
-            ctype = _html.escape(str(rec.get("case_type") or ("CRIMINAL" if rec.get("is_criminal") else "CIVIL"))[:20], quote=False)
-            court = _html.escape((" / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court")[:90], quote=False)
-            status_str = _html.escape(f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"[:60], quote=False)
-            rows.append([
-                str(idx),
-                Paragraph(party, cell_style),
-                Paragraph(cnr, cell_style),
-                Paragraph(ctype, cell_style),
-                Paragraph(court, cell_style),
-                Paragraph(status_str, cell_style),
-            ])
-        rec_tbl = Table(rows, colWidths=[22, 130, 95, 58, 125, 90], repeatRows=1)
-        rec_tbl.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
-        story.append(rec_tbl)
-
-    story.append(Spacer(1, 14))
-    story.append(Paragraph(
-        "This certified report was generated by Watch Dog AI (watchdogai.in) from official eCourts, MCA, and Global AML/PEP registries.",
-        sub_style,
-    ))
-    doc.build(story)
-    buf.seek(0)
-    raw_pdf = buf.getvalue()
+    raw_pdf = generate_official_analytics_report_pdf(
+        report_id=rep["report_id"],
+        subject_name=str(rep.get("query_name") or "Legal Verification"),
+        records=rep.get("records") or [],
+        requested_by=pps_user["email"],
+        organization="Pay-Per-Search Verified",
+        jurisdiction="All India",
+        auto_screen_quad=True,
+        is_qc_verified=False,
+        search_id=rep.get("search_id"),
+    )
 
     from app.core.security import build_report_pdf_password, encrypt_pdf_bytes_aes256
     pw_info = build_report_pdf_password(
@@ -380,6 +310,118 @@ async def protect_report_pdf(
         raise HTTPException(status_code=500, detail=f"PDF encryption failed: {e}")
 
     safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", (filename or file.filename or "WatchDogAI_Report.pdf").strip())
+    if not safe_name.lower().endswith(".pdf"):
+        safe_name += ".pdf"
+
+    return StreamingResponse(
+        io.BytesIO(protected_pdf),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "X-PDF-Protected": "true",
+            "X-PDF-Password-Mode": pw_info["mode"],
+            "X-PDF-Password-Rule": pw_info["rule_text"],
+            "X-PDF-Password-Hint": pw_info["masked_example"],
+        },
+    )
+
+
+class UnifiedReportPdfRequest(BaseModel):
+    report_id: Optional[str] = None
+    search_id: Optional[str] = None
+    subject_name: str = "Legal Verification"
+    jurisdiction: Optional[str] = "All India"
+    filename: Optional[str] = None
+    records: List[Dict[str, Any]] = Field(default_factory=list)
+    aml_matches: Optional[List[Dict[str, Any]]] = None
+    mca_matches: Optional[List[Dict[str, Any]]] = None
+    dt_defaulters: Optional[List[Dict[str, Any]]] = None
+    dt_tribunals: Optional[List[Dict[str, Any]]] = None
+
+
+@router.post("/api/reports/generate-pdf")
+def generate_unified_report_pdf(req: UnifiedReportPdfRequest, request: Request):
+    """
+    Unified single-source PDF report generator for the Web Report Page (/report -> Save PDF).
+    Produces the exact same pixel-identical Watch Dog AI Legal Case Analytics Report PDF
+    used by Legal Advocate QC Email, Partner REST API, and Pay-Per-Search — encrypted with AES-256.
+    """
+    from app.core.security import decode_access_token, build_report_pdf_password, encrypt_pdf_bytes_aes256
+    from app.core.state import get_sqlite_conn
+    from app.services.report_pdf_service import generate_official_analytics_report_pdf
+
+    auth_hdr = request.headers.get("authorization") or ""
+    token = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else (request.cookies.get("access_token") or "")
+    payload = decode_access_token(token) if token else None
+    if not payload or not payload.get("sub"):
+        raise HTTPException(status_code=401, detail="Authentication required to generate report PDF.")
+
+    user_email = str(payload.get("sub") or "").strip().lower()
+    user_phone = str(payload.get("phone") or "").strip()
+    user_name = user_email
+    user_org = "Watch Dog AI"
+
+    conn = get_sqlite_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT full_name, phone, organization_name FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1;",
+            (user_email,),
+        )
+        urow = cur.fetchone()
+        if urow:
+            if urow["full_name"]:
+                user_name = f"{urow['full_name']} ({user_email})"
+            if not user_phone and urow["phone"]:
+                user_phone = str(urow["phone"]).strip()
+            if urow["organization_name"]:
+                user_org = str(urow["organization_name"]).strip()
+        if not user_phone:
+            cur.execute("SELECT phone FROM pps_users WHERE LOWER(email) = LOWER(?) LIMIT 1;", (user_email,))
+            prow = cur.fetchone()
+            if prow and prow["phone"]:
+                user_phone = str(prow["phone"]).strip()
+    except Exception:
+        pass
+    finally:
+        conn.close()
+
+    branding_cfg = None
+    try:
+        from app.routers.branding import get_effective_branding_for_email
+        branding_cfg = get_effective_branding_for_email(user_email, include_data_urls=False)
+    except Exception:
+        pass
+
+    rid = (req.report_id or "").strip() or f"RPT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
+    has_pre_quad = (
+        req.aml_matches is not None
+        and req.mca_matches is not None
+        and req.dt_defaulters is not None
+        and req.dt_tribunals is not None
+    )
+
+    raw_pdf = generate_official_analytics_report_pdf(
+        report_id=rid,
+        subject_name=req.subject_name or "Legal Verification",
+        records=req.records or [],
+        requested_by=user_name,
+        organization=user_org,
+        jurisdiction=req.jurisdiction or "All India",
+        branding=branding_cfg,
+        aml_matches=req.aml_matches,
+        mca_matches=req.mca_matches,
+        dt_defaulters=req.dt_defaulters,
+        dt_tribunals=req.dt_tribunals,
+        auto_screen_quad=not has_pre_quad,
+        is_qc_verified=False,
+        search_id=req.search_id,
+    )
+
+    pw_info = build_report_pdf_password(email=user_email, phone=user_phone, report_id=rid)
+    protected_pdf = encrypt_pdf_bytes_aes256(raw_pdf, pw_info["password"])
+
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", (req.filename or f"{rid}_WatchDogAI.pdf").strip())
     if not safe_name.lower().endswith(".pdf"):
         safe_name += ".pdf"
 

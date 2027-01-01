@@ -321,168 +321,29 @@ def partner_quad_report_pdf(
     _require_enterprise_api_access(client.get("user_email", ""))
     report = _build_quad_source_partner_report(req, background_tasks, client)
 
-    import html as _html
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image as RLImage
     from app.routers.branding import get_effective_branding_for_email
-
-    def _rl_esc(val) -> str:
-        return _html.escape(str(val or ""), quote=False)
+    from app.services.report_pdf_service import generate_official_analytics_report_pdf
 
     branding_cfg = get_effective_branding_for_email(client.get("user_email", ""), include_data_urls=False)
-    b_data = branding_cfg.get("branding") or {}
-    is_whitelabel = bool(branding_cfg.get("is_enterprise_whitelabel"))
-
-    buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=36)
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("WDPartnerTitle", parent=styles["Heading1"], fontSize=16, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)
-    sub_style = ParagraphStyle("WDPartnerSub", parent=styles["Normal"], fontSize=8.5, textColor=colors.HexColor("#475569"), spaceAfter=10)
-    h2_style = ParagraphStyle("WDPartnerH2", parent=styles["Heading2"], fontSize=11, textColor=colors.HexColor("#0f172a"), spaceBefore=12, spaceAfter=6)
-    cell_style = ParagraphStyle("WDPartnerCell", parent=styles["Normal"], fontSize=7.8, leading=10)
-
     ra = report["risk_assessment"]
-    summ = ra["summary"]
     subj = report["subject"]
+    jurisdiction = ", ".join(p for p in [subj.get("district"), subj.get("state")] if p) or "All India"
 
-    story = []
-    if is_whitelabel:
-        header_brand = _rl_esc(b_data.get("brand_name") or report["partner"].get("organization") or "Enterprise Verification")
-        header_sub = _rl_esc(b_data.get("brand_subtitle") or "Person & Global Verification Report")
-        logo_path = b_data.get("logo_path")
-        if logo_path and os.path.isfile(logo_path):
-            try:
-                rl_logo = RLImage(logo_path, width=110, height=36, kind="proportional")
-                hdr_tbl = Table(
-                    [[rl_logo, Paragraph(f"<b>{header_brand}</b><br/><font size='8.5' color='#475569'>{header_sub}</font>", title_style)]],
-                    colWidths=[125, 395],
-                )
-                hdr_tbl.setStyle(TableStyle([
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ]))
-                story.append(hdr_tbl)
-            except Exception:
-                story.append(Paragraph(f"{header_brand} — {header_sub}", title_style))
-        else:
-            story.append(Paragraph(f"{header_brand} — {header_sub}", title_style))
-    else:
-        story.append(Paragraph("WATCH DOG AI — Person &amp; Global Check", title_style))
-
-    story.extend([
-        Paragraph(
-            f"Report ID: <b>{_rl_esc(report['report_id'])}</b> &nbsp;|&nbsp; Generated: {_rl_esc(report['generated_at'].replace('T', ' '))} &nbsp;|&nbsp; Partner Org: <b>{_rl_esc(report['partner'].get('organization') or 'Enterprise')}</b>",
-            sub_style,
-        ),
-        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")),
-        Spacer(1, 10),
-    ])
-
-    summary_data = [
-        ["Searched Subject", str(subj.get("name") or subj.get("cnr") or "N/A"), "Composite Risk Score", f"{ra['composite_score']}/100 ({ra['risk_level']})"],
-        ["Indian Courts", f"{summ['indian_courts_total']} Total ({summ['criminal_cases']} Criminal, {summ['pending_cases']} Pending)", "Global AML / PEP", f"{summ['aml_pep_matches']} Match(es)"],
-        ["MCA Corporate / DIN", f"{summ['mca_matches']} Match(es)", "RBI Defaulters / Tribunals", f"{summ['rbi_defaulter_matches']} Defaulter(s), {summ['tribunal_matches']} Tribunal(s)"],
-    ]
-    summary_tbl = Table(summary_data, colWidths=[105, 165, 115, 135])
-    summary_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#eff6ff")),
-        ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#eff6ff")),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
-        ("PADDING", (0, 0), (-1, -1), 6),
-    ]))
-    story.append(summary_tbl)
-
-    # Indian Court Records Section
-    story.append(Paragraph("1. Indian Court Litigation Records", h2_style))
-    court_records = report["courts"]["records"]
-    if not court_records:
-        story.append(Paragraph("No adverse Indian court records matched.", styles["Normal"]))
-    else:
-        rows = [["#", "Party / Subject", "CNR / Case No", "Type", "Court / Location", "Status"]]
-        for idx, rec in enumerate(court_records[:50], start=1):
-            party = str(rec.get("party_name") or rec.get("name") or rec.get("petitioner") or "N/A")[:80]
-            cnr = str(rec.get("cnr") or rec.get("case_number") or "N/A")[:30]
-            ctype = str(rec.get("case_type") or ("CRIMINAL" if _is_criminal_record_py(rec) else "CIVIL"))[:20]
-            court = " / ".join(x for x in [str(rec.get("court_name") or ""), str(rec.get("district_name") or ""), str(rec.get("state_name") or "")] if x) or "Indian Court"
-            status_str = f"{rec.get('registration_date') or 'N/A'} | {rec.get('case_status') or rec.get('status') or 'Recorded'}"
-            rows.append([str(idx), Paragraph(_rl_esc(party), cell_style), Paragraph(_rl_esc(cnr), cell_style), Paragraph(_rl_esc(ctype), cell_style), Paragraph(_rl_esc(court[:90]), cell_style), Paragraph(_rl_esc(status_str[:60]), cell_style)])
-        rec_tbl = Table(rows, colWidths=[22, 130, 95, 58, 125, 90], repeatRows=1)
-        rec_tbl.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
-        story.append(rec_tbl)
-
-    # AML/PEP Section
-    story.append(Paragraph("2. Global Sanctions, AML &amp; PEP Watchlists", h2_style))
-    aml_matches = report["aml_pep"]["matches"]
-    if not aml_matches:
-        story.append(Paragraph("No adverse Global Sanctions, AML, or PEP matches found.", styles["Normal"]))
-    else:
-        for m in aml_matches[:15]:
-            story.append(Paragraph(f"• <b>{_rl_esc(m.get('name') or 'Entity')}</b> — {_rl_esc(m.get('category') or m.get('dataset') or 'Watchlist')} (Score: {_rl_esc(m.get('score') or 'Matched')})", cell_style))
-
-    # MCA & Defaulters Section
-    story.append(Paragraph("3. MCA Corporate &amp; RBI Defaulters / Tribunals", h2_style))
-    mca_matches = report["mca"]["matches"]
-    dt_defs = report["defaulters_tribunals"]["defaulters"]
-    dt_tribs = report["defaulters_tribunals"]["tribunals"]
-    if not mca_matches and not dt_defs and not dt_tribs:
-        story.append(Paragraph("No adverse MCA Corporate, RBI Defaulter, or Tribunal matches found.", styles["Normal"]))
-    else:
-        for m in mca_matches[:15]:
-            story.append(Paragraph(f"• <b>[MCA]</b> {_rl_esc(m.get('name') or m.get('company_name') or 'Record')} — {_rl_esc(m.get('category') or 'MCA Registry')}", cell_style))
-        for d in dt_defs[:15]:
-            story.append(Paragraph(f"• <b>[RBI Defaulter]</b> {_rl_esc(d.get('borrower_name') or d.get('name') or 'Record')} — {_rl_esc(d.get('bank_name') or '')}", cell_style))
-        for t in dt_tribs[:15]:
-            story.append(Paragraph(f"• <b>[Tribunal]</b> {_rl_esc(t.get('party_name') or t.get('case_title') or 'Record')} — {_rl_esc(t.get('tribunal_name') or 'Tribunal')}", cell_style))
-
-    # Digital Signature & Self-Attestation Block (if configured for this Enterprise org)
-    if branding_cfg.get("enabled") and b_data.get("enable_signature") and (b_data.get("signature_path") or b_data.get("signatory_name")):
-        story.append(Spacer(1, 14))
-        story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#cbd5e1")))
-        story.append(Spacer(1, 8))
-        sig_elements = [
-            Paragraph("<b>DIGITALLY SIGNED &amp; ATTESTED</b>", ParagraphStyle("WDSigHdr", parent=styles["Normal"], fontSize=8.5, textColor=colors.HexColor("#1e3a8a"), spaceAfter=4)),
-            Paragraph(_rl_esc(b_data.get("attestation_text") or ""), cell_style),
-            Spacer(1, 6),
-        ]
-        sig_path = b_data.get("signature_path")
-        if sig_path and os.path.isfile(sig_path):
-            try:
-                sig_elements.append(RLImage(sig_path, width=130, height=48, kind="proportional"))
-                sig_elements.append(Spacer(1, 4))
-            except Exception:
-                pass
-        sig_name = _rl_esc(b_data.get("signatory_name") or "Authorized Signatory")
-        sig_title = _rl_esc(b_data.get("signatory_title") or "")
-        sig_elements.append(Paragraph(f"<b>{sig_name}</b>" + (f" &nbsp;|&nbsp; {sig_title}" if sig_title else ""), cell_style))
-        story.extend(sig_elements)
-
-    story.append(Spacer(1, 14))
-    if is_whitelabel:
-        footer_parts = [_rl_esc(b_data.get("footer_text") or f"{b_data.get('brand_name') or report['partner'].get('organization') or 'Enterprise'} — Confidential Verification Report.")]
-        if b_data.get("show_powered_by"):
-            footer_parts.append("Verification Engine powered by Watch Dog AI.")
-        story.append(Paragraph(" ".join(footer_parts), sub_style))
-    else:
-        story.append(Paragraph("Generated via Watch Dog AI Enterprise Partner API (watchdogai.in). Strictly confidential.", sub_style))
-    doc.build(story)
-    raw_pdf = buf.getvalue()
+    raw_pdf = generate_official_analytics_report_pdf(
+        report_id=report["report_id"],
+        subject_name=str(subj.get("name") or subj.get("cnr") or "Legal Verification"),
+        records=report["courts"]["records"] or [],
+        requested_by=str(client.get("user_email") or "Partner API"),
+        organization=str(report["partner"].get("organization") or "Enterprise Partner"),
+        jurisdiction=jurisdiction,
+        branding=branding_cfg,
+        aml_matches=report["aml_pep"]["matches"] or [],
+        mca_matches=report["mca"]["matches"] or [],
+        dt_defaulters=report["defaulters_tribunals"]["defaulters"] or [],
+        dt_tribunals=report["defaulters_tribunals"]["tribunals"] or [],
+        auto_screen_quad=False,
+        is_qc_verified=False,
+    )
 
     pdf_protected = "false"
     if req.pdf_password and req.pdf_password.strip():
